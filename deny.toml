@@ -22,3 +22,8 @@ allow-wildcard-paths = true
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
+allow-git = [
+    "https://github.com/algesten/str0m",
+    "https://github.com/algesten/dimpl",
+    "https://github.com/askanen/sctp-proto",
+]

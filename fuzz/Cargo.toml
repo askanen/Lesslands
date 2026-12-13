@@ -16,6 +16,7 @@ lesslands-sim = { path = "../crates/sim" }
 lesslands-auth = { path = "../crates/auth", features = ["fuzzing"] }
 lesslands-guard = { path = "../crates/guard" }
 lesslands-types = { path = "../crates/types" }
+str0m = { git = "https://github.com/algesten/str0m", rev = "c4459022b3982a115ac1b1049aa6dfb85f688f90", default-features = false, features = ["rust-crypto"] }
 
 [[bin]]
 name = "proto_batch"
@@ -53,6 +54,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "net_peer"
+path = "fuzz_targets/net_peer.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "world_subchunk"
 path = "fuzz_targets/world_subchunk.rs"
 test = false
@@ -82,3 +90,7 @@ bench = false
 
 [workspace]
 members = ["."]
+
+[patch.crates-io]
+dimpl = { git = "https://github.com/algesten/dimpl", rev = "2123bfa6de582d7612471633aff530ffc1f17c51" }
+sctp-proto = { git = "https://github.com/askanen/sctp-proto", rev = "19abbe490fa16c811e03bd258414b0d734bf8a9d" }
