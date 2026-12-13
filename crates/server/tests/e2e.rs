@@ -28,6 +28,7 @@ use lesslands_proto::packets::{
     ClientCacheStatus, ClientPacket, Login, PROTOCOL_VERSION, PlayerAuthInput, RequestChunkRadius,
     RequestNetworkSettings, ResourcePackClientResponse, ServerPacket, SetLocalPlayerAsInitialised,
 };
+use lesslands_server::game::logins::LoginLimits;
 use lesslands_server::game::{Clock, Game, GameSetup, TICK, World};
 use lesslands_sim::movement::physics::{Body, Controls};
 use lesslands_sim::movement::{SolidBlocks, WorldView, step};
@@ -330,11 +331,12 @@ impl Harness {
                 seed: 7,
                 ids: BlockIdMode::Hashes,
                 guard: GuardConfig::default(),
+                login: LoginLimits::default(),
             },
             World { states, generator },
             jwks_rx,
             now,
-        );
+        )?;
 
         let client_dtls = DtlsIdentity::generate(now)?;
         let player = player_key()?;
@@ -488,7 +490,22 @@ impl Harness {
         Ok(())
     }
 
+    fn await_logins(&mut self) -> TestResult {
+        let give_up = Instant::now() + Duration::from_secs(30);
+        while self.game.verifying() > 0 {
+            if Instant::now() > give_up {
+                return Err("login verification never finished".into());
+            }
+            std::thread::sleep(Duration::from_millis(1));
+            let clock = self.clock();
+            self.game.poll_logins(clock);
+            self.collect_server()?;
+        }
+        Ok(())
+    }
+
     fn advance_to(&mut self, next: Instant) -> TestResult {
+        self.await_logins()?;
         self.now = next;
         self.client.handle_input(Input::Timeout(self.now))?;
         self.drain_client()?;

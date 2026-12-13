@@ -16,6 +16,7 @@ use tokio::sync::{mpsc, watch};
 
 use crate::config::{self, Config};
 use crate::console::{self, Control};
+use crate::game::logins::LoginLimits;
 use crate::game::{Game, GameSetup, TICK, World};
 use crate::jwks;
 use crate::pump::{self, Exit, Link};
@@ -95,6 +96,24 @@ pub fn run(config_path: &Path) -> Result<(), String> {
     );
     endpoint.sdp.allow_loopback = n.allow_loopback;
 
+    let setup = GameSetup {
+        name: config.server.name.clone(),
+        max_players: usize::try_from(config.server.max_players).unwrap_or(1),
+        view_distance: config.server.view_distance,
+        compression_threshold: n.compression_threshold,
+        seed: config.world.seed,
+        ids: config.world.block_network_ids,
+        guard: config.guard,
+        login: LoginLimits {
+            workers: usize::try_from(config.login.workers).unwrap_or(0),
+            queue: usize::try_from(config.login.queue).unwrap_or(1),
+            per_ip: usize::try_from(config.login.per_ip).unwrap_or(1),
+        },
+    };
+    let world = World { states, generator };
+    let mut game = Game::new(setup, world, jwks_rx.clone(), Instant::now())
+        .map_err(|e| format!("login workers: {e}"))?;
+
     let (command_tx, command_rx) = mpsc::channel(COMMAND_QUEUE);
     let (event_tx, event_rx) = mpsc::channel(EVENT_QUEUE);
     let (control_tx, control_rx) = std::sync::mpsc::channel();
@@ -102,7 +121,7 @@ pub fn run(config_path: &Path) -> Result<(), String> {
     let channels = Channels {
         commands: command_rx,
         events: event_tx,
-        jwks: jwks_rx.clone(),
+        jwks: jwks_rx,
     };
     let signal_tx = control_tx.clone();
     let net = std::thread::Builder::new()
@@ -115,20 +134,9 @@ pub fn run(config_path: &Path) -> Result<(), String> {
         })
         .map_err(|e| format!("network thread: {e}"))?;
 
-    let setup = GameSetup {
-        name: config.server.name.clone(),
-        max_players: usize::try_from(config.server.max_players).unwrap_or(1),
-        view_distance: config.server.view_distance,
-        compression_threshold: n.compression_threshold,
-        seed: config.world.seed,
-        ids: config.world.block_network_ids,
-        guard: config.guard,
-    };
-    let world = World { states, generator };
     let simulation = std::thread::Builder::new()
         .name("region-0".into())
         .spawn(move || {
-            let mut game = Game::new(setup, world, jwks_rx, Instant::now());
             pump::run(
                 &mut game,
                 Link {
