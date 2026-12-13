@@ -5,3 +5,5 @@
     clippy::indexing_slicing,
     clippy::panic
 )]
+
+pub mod nethernet;

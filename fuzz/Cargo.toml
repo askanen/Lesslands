@@ -10,6 +10,7 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 lesslands-proto = { path = "../crates/proto" }
+lesslands-net = { path = "../crates/net" }
 
 [[bin]]
 name = "proto_batch"
@@ -21,6 +22,27 @@ bench = false
 [[bin]]
 name = "proto_packets"
 path = "fuzz_targets/proto_packets.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "net_http"
+path = "fuzz_targets/net_http.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "net_sdp"
+path = "fuzz_targets/net_sdp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "net_framing"
+path = "fuzz_targets/net_framing.rs"
 test = false
 doc = false
 bench = false
