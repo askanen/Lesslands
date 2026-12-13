@@ -26,3 +26,8 @@ The fuzz harness under `fuzz/` is not part of the server and is exempt: `libfuzz
 | `base64ct` 1.8.3 | Base64 for JWT, JWS and `a=identity` (`net`), PEM bodies | `from_utf8_unchecked` on encoder output | Review on each bump |
 | `base16ct` 1.0.0 | Hex in `elliptic-curve` and `sec1` | `from_utf8_unchecked` on encoder output | Review on each bump |
 | `num-traits` 0.2.19 | Numeric traits in `crypto-bigint` | One `to_int_unchecked` float cast in code we never call | Review on each bump |
+| `proc-macro2` 1.0.107 | In the lock file only, through the inactive `serdect` dependency of `crypto-bigint` (`rsa`); never built | `ptr::read` and unchecked literal constructors | Leaves the lock file if `crypto-bigint` drops its weak `serdect?/alloc` feature or Cargo stops locking inactive weak dependencies |
+| `serde` 1.0.230 | Same: lock file only, never built | `from_utf8_unchecked` in formatting helpers | Same as `proc-macro2` |
+| `serde_core` 1.0.230 | Same: lock file only, never built | `from_utf8_unchecked` in formatting helpers | Same as `proc-macro2` |
+| `syn` 3.0.10 | Same: lock file only, never built | Raw-pointer cursor over the token buffer, one lifetime `transmute` | Same as `proc-macro2` |
+| `unicode-ident` 1.0.27 | Same: lock file only, never built | Unchecked table lookups | Same as `proc-macro2` |

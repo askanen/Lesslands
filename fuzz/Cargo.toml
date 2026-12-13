@@ -13,6 +13,7 @@ lesslands-proto = { path = "../crates/proto" }
 lesslands-net = { path = "../crates/net" }
 lesslands-world = { path = "../crates/world" }
 lesslands-sim = { path = "../crates/sim" }
+lesslands-auth = { path = "../crates/auth", features = ["fuzzing"] }
 
 [[bin]]
 name = "proto_batch"
@@ -59,6 +60,13 @@ bench = false
 [[bin]]
 name = "world_block_states"
 path = "fuzz_targets/world_block_states.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "auth_login"
+path = "fuzz_targets/auth_login.rs"
 test = false
 doc = false
 bench = false
