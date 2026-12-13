@@ -11,6 +11,7 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 lesslands-proto = { path = "../crates/proto" }
 lesslands-net = { path = "../crates/net" }
+lesslands-auth = { path = "../crates/auth", features = ["fuzzing"] }
 
 [[bin]]
 name = "proto_batch"
@@ -43,6 +44,13 @@ bench = false
 [[bin]]
 name = "net_framing"
 path = "fuzz_targets/net_framing.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "auth_login"
+path = "fuzz_targets/auth_login.rs"
 test = false
 doc = false
 bench = false
