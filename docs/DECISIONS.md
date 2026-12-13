@@ -114,3 +114,8 @@ Binding for humans and agents. A decision is amended by a new entry, never rewri
 ## Proxy mode after v0 (D29) — approved on 13/12/2026, amends D8
 - **Decision**: proxy mode is designed after v0. Planned shape: connections accepted only from configured proxy IPs, each proxied login signed with a shared HMAC secret by a small Lesslands plugin for the proxy (MIT licensed), and strikes (D10) counted per player session instead of per IP for proxied connections.
 - **Why**: stock WaterdogPE sends a self-signed token and no secret, and it is unknown whether it follows Bedrock to NetherNet. Per-IP strikes would cut off a whole proxy.
+
+## Mojang keys fetched outside the server (D30) — approved on 14/12/2026
+- **Decision**: the server never opens a TLS connection. A separate helper (a `curl` loop, a cron job, or the egg's startup script) follows Mojang's OIDC discovery document to its JWKS and writes it to a file. The server reads that file at startup and every 30 minutes.
+- **Why**: keeps D28 intact for outbound traffic too; the JWKS changes rarely.
+- **Consequences**: the JWKS file is untrusted input like any other (bounded parser). A bad or missing reload keeps the last valid set. With no valid set at all, online logins are refused and the server logs why. The egg starts the helper loop next to the server. A sample helper script ships in `tools/`.
