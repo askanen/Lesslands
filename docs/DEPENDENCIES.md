@@ -25,8 +25,8 @@ Block states, item tables and hashes are data, not code; they ship with the serv
 
 | Source | License | State on 13/12/2026 | Status |
 |---|---|---|---|
-| CloudburstMC/Data | Apache-2.0 | To check for 1.26.70 | Candidate |
-| Dragonfly data files | MIT | 1.26.70 | Candidate |
+| CloudburstMC/Data | Apache-2.0 | 1.26.70 | Candidate; block palette used to cross-check ids, not embedded |
+| Dragonfly data files | MIT | 1.26.70 | In use: `data/block_states.nbt` (provenance in `data/README.md`) |
 | pmmp/BedrockData | CC0 | Stale (1.26.30) | Fallback |
 | Mojang bedrock-samples, bedrock-protocol-docs | Minecraft EULA | Current | Read only, never embedded |
 
