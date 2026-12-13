@@ -17,3 +17,7 @@ unsafe_code = "forbid"
 [workspace.lints.clippy]
 dbg_macro = "deny"
 todo = "warn"
+
+[patch.crates-io]
+dimpl = { git = "https://github.com/algesten/dimpl", rev = "2123bfa6de582d7612471633aff530ffc1f17c51" }
+sctp-proto = { git = "https://github.com/askanen/sctp-proto", rev = "19abbe490fa16c811e03bd258414b0d734bf8a9d" }

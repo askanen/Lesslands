@@ -14,6 +14,13 @@ lesslands-auth = { path = "../auth" }
 base64ct = { version = "1.8.3", features = ["alloc"] }
 getrandom = "0.4.4"
 p384 = { version = "0.14.0", default-features = false, features = ["ecdsa", "pem", "getrandom"] }
+str0m = { git = "https://github.com/algesten/str0m", rev = "c4459022b3982a115ac1b1049aa6dfb85f688f90", default-features = false, features = ["rust-crypto"] }
+dimpl = { version = "0.9.0", default-features = false, features = ["rust-crypto", "rcgen"] }
+tokio = { version = "1", default-features = false, features = ["net", "rt", "time", "sync", "io-util"] }
+
+[dev-dependencies]
+p384 = { version = "0.14.0", default-features = false, features = ["ecdsa"] }
+rsa = { version = "0.10.0", default-features = false, features = ["pkcs1v15"] }
 
 [lints]
 workspace = true
