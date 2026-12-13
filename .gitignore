@@ -18,5 +18,5 @@ GEMINI.md
 .github/copilot-instructions.md
 docs/HANDOFF.md
 docs/lots.md
-docs/audit/
-docs/notes/
+docs/audit
+docs/notes

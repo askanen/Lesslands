@@ -22,8 +22,8 @@ Read [DECISIONS.md](DECISIONS.md) first. This document says how the decisions ar
 | Crate | Role | Phase |
 |---|---|---|
 | `types` | Shared types: ids, math, block and item ids, config structs, error kinds | 0 |
-| `proto` | Internal packet model and versioned codecs (one module per protocol: `v2225`, `v2259`) | 0 |
-| `net` | RakNet adapter, per-IP rate limits, strikes and blackhole, batching, compression, encryption | 0 |
+| `proto` | Internal packet model and the codec of the current protocol (`v2259`) | 0 |
+| `net` | RakNet (then NetherNet) adapter, per-IP rate limits, strikes and blackhole, batching, compression, encryption | 0 |
 | `auth` | Login verification: OIDC token, legacy chain, proxy mode | 0 |
 | `world` | Chunks, sub-chunks, palettes, block states, region ownership | 0 |
 | `sim` | Region scheduler, tick, physics, entities, redstone | 0 (flat world, players only) |

@@ -26,7 +26,7 @@ Binding for humans and agents. A decision is amended by a new entry, never rewri
 ## Platforms (D6) — approved on 13/12/2026
 - **Decision**: Linux and Windows, x86_64. Linux aarch64 is built in CI but not a release blocker until 1.0.
 
-## Protocol versions (D7) — approved on 13/12/2026
+## Protocol versions (D7) — approved on 13/12/2026, amended by D26
 - **Decision**: one server accepts the latest Bedrock release and the previous one at the same time. Older versions are dropped when a new release ships. On 13/12/2026: 1.26.70 (protocol 2259) and 1.26.66 (protocol 2225).
 - **Consequences**: packet codecs are versioned behind one internal model. Version-specific differences live in the codec layer only.
 
@@ -91,3 +91,12 @@ Binding for humans and agents. A decision is amended by a new entry, never rewri
 - **Decision**: AI-assisted contributions are accepted; fully AI-generated ones are not. Issues and pull requests must say whether and how AI was used. No AI-written content at all in Discussions or the wiki.
 - **Why**: fully generated issues and patches cost reviewers more than they bring, and nobody can answer for them.
 - **Consequences**: issue and pull request templates carry a disclosure field. Policy text lives in CONTRIBUTING.md.
+
+## Transports (D25) — approved on 13/12/2026
+- **Decision**: Lesslands accepts both RakNet and NetherNet (Mojang's WebRTC transport, used for LAN, Realms and friend joins). RakNet comes first (phase 0); NetherNet follows once its signaling path for third-party servers is understood.
+- **Consequences**: `net` exposes one session interface above both transports; nothing above it knows which one a player uses. NetherNet brings DTLS, SCTP and ICE: their crates go through D19 and `UNSAFE.md` like any other dependency.
+
+## Latest protocol only (D26) — approved on 13/12/2026, amends D7
+- **Decision**: one server accepts only the latest Bedrock release. On 13/12/2026: 1.26.70 (protocol 2259).
+- **Why**: one codec to secure, fuzz and keep up to date. Bedrock clients update automatically, so older versions disappear quickly.
+- **Consequences**: the codec stays behind the internal packet model so a new release only replaces the codec. A new Bedrock release is a priority update.

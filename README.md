@@ -15,7 +15,7 @@ A Minecraft Bedrock server written from scratch in Rust, built for security firs
 - **Plugin migration.** A translator for Altay and PowerNukkitX plugins is planned.
 - **Easy hosting.** Official Pterodactyl and Pelican egg, plus an optional built-in web panel (console, files, plugins, resource usage).
 
-Supported clients: the latest Bedrock release and the previous one (currently 1.26.70 and 1.26.66). Linux and Windows.
+Supported clients: the latest Bedrock release (currently 1.26.70), over RakNet, and later NetherNet. Linux and Windows.
 
 ## Building
 
