@@ -12,6 +12,7 @@ ALLOWED = {
     "lesslands-guard": {"lesslands-types", "lesslands-proto"},
     "lesslands-net": {"lesslands-types", "lesslands-proto", "lesslands-auth"},
     "lesslands-sim": {"lesslands-types", "lesslands-proto", "lesslands-world", "lesslands-guard"},
+    "lesslands-flood": {"lesslands-proto", "lesslands-net", "lesslands-auth"},
 }
 
 root = pathlib.Path(__file__).resolve().parent.parent
