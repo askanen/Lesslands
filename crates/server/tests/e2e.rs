@@ -1,0 +1,926 @@
+#![forbid(unsafe_code)]
+
+use std::collections::VecDeque;
+use std::net::SocketAddr;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use base64ct::{Base64, Base64UrlUnpadded, Encoding};
+use lesslands_auth::{AUDIENCE, ISSUER, Jwks};
+use lesslands_guard::GuardConfig;
+use lesslands_net::nethernet::cert::DtlsIdentity;
+use lesslands_net::nethernet::endpoint::{Endpoint, EndpointConfig, Reply};
+use lesslands_net::nethernet::framing::{self, FramingLimits, Reassembler};
+use lesslands_net::nethernet::http::{GameType, HttpLimits, Motd, Progress, RequestParser};
+use lesslands_net::nethernet::identity::{IdentityKey, ServerIdentity, fingerprint_payload};
+use lesslands_net::nethernet::sdp::{Offer, SdpLimits};
+use lesslands_net::session::{DisconnectReason as NetReason, NetEvent, SessionId};
+use lesslands_proto::Writer;
+use lesslands_proto::batch::{self, BatchLimits};
+use lesslands_proto::compression;
+use lesslands_proto::packets::common::{Vec2, Vec3};
+use lesslands_proto::packets::login::{DisconnectReason, PlayStatusKind};
+use lesslands_proto::packets::player_auth_input::{
+    InputFlag, InputFlags, InputMode, InteractionModel, PlayMode,
+};
+use lesslands_proto::packets::resource_packs::PackResponse;
+use lesslands_proto::packets::{
+    ClientCacheStatus, ClientPacket, Login, PROTOCOL_VERSION, PlayerAuthInput, RequestChunkRadius,
+    RequestNetworkSettings, ResourcePackClientResponse, ServerPacket, SetLocalPlayerAsInitialised,
+};
+use lesslands_server::game::{Clock, Game, GameSetup, TICK, World};
+use lesslands_sim::movement::physics::{Body, Controls};
+use lesslands_sim::movement::{SolidBlocks, WorldView, step};
+use lesslands_types::ChunkPos;
+use lesslands_world::{BlockIdMode, BlockStates, FlatGenerator, Region};
+use p384::ecdsa::signature::Signer;
+use p384::ecdsa::{Signature, SigningKey};
+use rsa::sha2::{Digest, Sha256, Sha384};
+use rsa::traits::PublicKeyParts;
+use rsa::{BoxedUint, PrivateKey};
+use str0m::channel::{ChannelConfig, ChannelId, Reliability};
+use str0m::config::Fingerprint as RtcFingerprint;
+use str0m::net::{Protocol, Receive};
+use str0m::{Candidate, Event, IceCreds, Input, Output, Rtc, RtcConfig};
+use tokio::sync::watch;
+
+type TestResult = Result<(), Box<dyn std::error::Error>>;
+type AnyResult<T> = Result<T, Box<dyn std::error::Error>>;
+
+const NOW_UNIX: u64 = 1_765_600_000;
+const XUID: &str = "2535400000000042";
+const CLIENT_UFRAG: &str = "cLiEnTuFrAg1";
+const CLIENT_PWD: &str = "clientpasswordclientpassword0123";
+const RSA_PRIMES: [&str; 2] = [
+    "f4d11af82c17546fae83d4bafefbffe47f10f82818b290ea38ec2525c295edc3\
+     43da80fea69399b3c1579b90a94d80d4409d58e66fdac6815cf46cbc8958d5d1\
+     44a661bb0210e525df6780c30f70efcb04dadcaec4e8251647044863c50fb30a\
+     24a3716036d11239caa1d2742dff16abfe64257841ec4d7d6f288ec97b31434b",
+    "c296ec6edff6f0885e890becbeb6ed4976cc4ef4cb4bd5b01a14adc63e99da22\
+     11512addf362ed1f628d206d667d7d7e9768a967abf7f9b5d4c7805d3f686cb7\
+     a8c95ca06c69e00d0bc5cfecca541cff53e65db1509830c0c5787dee012cfde5\
+     8d32da92ac99da2510b6c91334f04fa7158fb68682592ca92ecc01cae184541d",
+];
+const P384_SPKI_PREFIX: [u8; 23] = [
+    0x30, 0x76, 0x30, 0x10, 0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01, 0x06, 0x05, 0x2b,
+    0x81, 0x04, 0x00, 0x22, 0x03, 0x62, 0x00,
+];
+
+fn b64url(bytes: &[u8]) -> String {
+    Base64UrlUnpadded::encode_string(bytes)
+}
+
+fn hex(s: &str) -> Vec<u8> {
+    s.as_bytes()
+        .chunks(2)
+        .filter_map(|pair| std::str::from_utf8(pair).ok())
+        .filter_map(|pair| u8::from_str_radix(pair, 16).ok())
+        .collect()
+}
+
+fn server_address() -> SocketAddr {
+    SocketAddr::from(([198, 51, 100, 1], 19132))
+}
+
+fn client_address() -> SocketAddr {
+    SocketAddr::from(([203, 0, 113, 10], 50000))
+}
+
+fn player_key() -> Result<SigningKey, p384::ecdsa::Error> {
+    let mut secret = Sha384::new()
+        .chain_update(b"lesslands-server-test-player")
+        .finalize();
+    if let Some(first) = secret.first_mut() {
+        *first = 0x01;
+    }
+    SigningKey::from_slice(&secret)
+}
+
+struct Authority {
+    rsa: PrivateKey,
+    jwks: Arc<Jwks>,
+}
+
+impl Authority {
+    fn new() -> AnyResult<Self> {
+        let [p, q] = RSA_PRIMES;
+        let rsa = PrivateKey::from_p_q(
+            BoxedUint::from_be_slice(&hex(p), 1024)?,
+            BoxedUint::from_be_slice(&hex(q), 1024)?,
+            BoxedUint::from(65_537u64),
+        )?;
+        let public = rsa.as_public_key();
+        let e: Vec<u8> = public
+            .e()
+            .to_be_bytes()
+            .iter()
+            .copied()
+            .skip_while(|b| *b == 0)
+            .collect();
+        let json = format!(
+            r#"{{"keys":[{{"kty":"RSA","kid":"K1","n":"{}","e":"{}"}}]}}"#,
+            b64url(&public.n().to_be_bytes()),
+            b64url(&e)
+        );
+        Ok(Self {
+            rsa,
+            jwks: Arc::new(Jwks::from_json(json.as_bytes())?),
+        })
+    }
+
+    fn cpk(player: &SigningKey) -> String {
+        let point = player.verifying_key().to_sec1_point(false);
+        let mut der = P384_SPKI_PREFIX.to_vec();
+        der.extend_from_slice(point.as_bytes());
+        Base64::encode_string(&der)
+    }
+
+    fn token(&self, player: &SigningKey) -> AnyResult<String> {
+        let claims = format!(
+            r#"{{"iss":"{ISSUER}","aud":"{AUDIENCE}","exp":{},"nbf":{NOW_UNIX},"iat":{NOW_UNIX},"cpk":"{}","xid":"{XUID}","xname":"Alex Test"}}"#,
+            NOW_UNIX + 3600,
+            Self::cpk(player)
+        );
+        let input = format!(
+            "{}.{}",
+            b64url(br#"{"alg":"RS256","kid":"K1"}"#),
+            b64url(claims.as_bytes())
+        );
+        Ok(format!(
+            "{input}.{}",
+            b64url(&self.rsa.pkcs1v15_sign::<Sha256>(input.as_bytes())?)
+        ))
+    }
+
+    fn assertion(&self, player: &SigningKey, dtls: &DtlsIdentity) -> AnyResult<String> {
+        let token = self.token(player)?;
+        let header = b64url(br#"{"alg":"ES384"}"#);
+        let payload = fingerprint_payload(&[dtls.fingerprint()]);
+        let signing_input = format!("{header}.{}", b64url(payload.as_bytes()));
+        let signature: Signature = player.sign(signing_input.as_bytes());
+        let detached = format!("{header}..{}", b64url(&signature.to_bytes()));
+        let inner = format!(r#"{{"fingerprints":"{detached}","token":"{token}"}}"#);
+        let outer = format!(
+            r#"{{"assertion":"{}","idp":{{"domain":"auth.example","protocol":"default"}}}}"#,
+            inner.replace('"', "\\\"")
+        );
+        Ok(Base64::encode_string(outer.as_bytes()))
+    }
+
+    fn connection_request(&self, player: &SigningKey) -> AnyResult<Vec<u8>> {
+        let envelope = format!(
+            r#"{{"AuthenticationType":0,"Certificate":"","Token":"{}"}}"#,
+            self.token(player)?
+        );
+        let skin = Base64::encode_string(&[0x5A; 64 * 64 * 4]);
+        let patch =
+            Base64::encode_string(br#"{"geometry":{"default":"geometry.humanoid.custom"}}"#);
+        let data = format!(
+            r#"{{"GameVersion":"1.26.70","DeviceOS":7,"LanguageCode":"en_US","SkinId":"test.skin","SkinImageWidth":64,"SkinImageHeight":64,"SkinData":"{skin}","SkinResourcePatch":"{patch}","SelfSignedId":"05601fd2-9c71-30b1-b174-5fa11b9de09f","PlayFabId":"0123456789abcdef"}}"#
+        );
+        let header = format!(r#"{{"alg":"ES384","x5u":"{}"}}"#, Self::cpk(player));
+        let input = format!("{}.{}", b64url(header.as_bytes()), b64url(data.as_bytes()));
+        let signature: Signature = player.sign(input.as_bytes());
+        let jwt = format!("{input}.{}", b64url(&signature.to_bytes()));
+        let mut out = Vec::new();
+        for part in [envelope.as_bytes(), jwt.as_bytes()] {
+            out.extend_from_slice(&i32::try_from(part.len())?.to_le_bytes());
+            out.extend_from_slice(part);
+        }
+        Ok(out)
+    }
+}
+
+fn offer_sdp(dtls: &DtlsIdentity, identity: &str) -> String {
+    let c = client_address();
+    format!(
+        "v=0\r\no=- 4611686018427387904 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\n\
+         a=group:BUNDLE 0\r\na=extmap-allow-mixed\r\na=msid-semantic: WMS\r\n\
+         a=identity:{identity}\r\n\
+         m=application {port} UDP/DTLS/SCTP webrtc-datachannel\r\nc=IN IP4 {ip}\r\n\
+         a=candidate:1 1 udp 2122260223 {ip} {port} typ host generation 0 network-id 1\r\n\
+         a=ice-ufrag:{CLIENT_UFRAG}\r\na=ice-pwd:{CLIENT_PWD}\r\na=ice-options:trickle\r\n\
+         a=fingerprint:sha-256 {fp}\r\na=setup:actpass\r\na=mid:0\r\n\
+         a=sctp-port:5000\r\na=max-message-size:262144\r\n",
+        ip = c.ip(),
+        port = c.port(),
+        fp = dtls.fingerprint().digest_text(),
+    )
+}
+
+fn post(offer: &str) -> Vec<u8> {
+    format!(
+        "POST /v1/join/1234567890 HTTP/1.1\r\nHost: play.example\r\nContent-Type: application/sdp\r\nContent-Length: {}\r\n\r\n{offer}",
+        offer.len()
+    )
+    .into_bytes()
+}
+
+fn parse_answer(raw: &[u8]) -> AnyResult<Offer> {
+    let text = std::str::from_utf8(raw)?;
+    let (head, body) = text.split_once("\r\n\r\n").ok_or("bad response")?;
+    assert!(head.starts_with("HTTP/1.1 200"), "{head}");
+    Ok(Offer::parse(
+        body.replace("a=setup:active", "a=setup:actpass").as_bytes(),
+        &SdpLimits {
+            allow_loopback: true,
+            ..SdpLimits::default()
+        },
+    )?)
+}
+
+fn client_rtc(answer: &Offer, dtls: &DtlsIdentity, now: Instant) -> AnyResult<(Rtc, ChannelId)> {
+    let remote = answer.candidates.first().ok_or("no candidate")?.address;
+    let mut rtc = RtcConfig::new()
+        .set_local_ice_credentials(IceCreds {
+            ufrag: CLIENT_UFRAG.into(),
+            pass: CLIENT_PWD.into(),
+        })
+        .set_dtls_cert(dtls.certificate().clone())
+        .build(now);
+    rtc.add_local_candidate(Candidate::host(client_address(), "udp")?);
+    rtc.add_remote_candidate(Candidate::host(remote, "udp")?);
+    let mut api = rtc.direct_api();
+    api.set_ice_controlling(true);
+    api.set_remote_ice_credentials(IceCreds {
+        ufrag: answer.ice_ufrag.clone(),
+        pass: answer.ice_pwd.clone(),
+    });
+    api.set_remote_fingerprint(RtcFingerprint {
+        hash_func: "sha-256".into(),
+        bytes: answer.fingerprint.0.to_vec(),
+    });
+    api.start_dtls(false)?;
+    api.start_sctp(false)?;
+    let reliable = api.create_data_channel(ChannelConfig {
+        label: "ReliableDataChannel".into(),
+        ordered: true,
+        reliability: Reliability::Reliable,
+        negotiated: None,
+        protocol: String::new(),
+    });
+    api.create_data_channel(ChannelConfig {
+        label: "UnreliableDataChannel".into(),
+        ordered: false,
+        reliability: Reliability::MaxRetransmits { retransmits: 0 },
+        negotiated: None,
+        protocol: String::new(),
+    });
+    Ok((rtc, reliable))
+}
+
+fn flat_world() -> AnyResult<(BlockStates, FlatGenerator)> {
+    let states = BlockStates::vanilla()?;
+    let generator = FlatGenerator::vanilla(&states)?;
+    Ok((states, generator))
+}
+
+struct Harness {
+    start: Instant,
+    now: Instant,
+    next_tick: Instant,
+    authority: Authority,
+    player: SigningKey,
+    endpoint: Endpoint,
+    game: Game,
+    client: Rtc,
+    client_timeout: Instant,
+    to_server: VecDeque<(SocketAddr, Vec<u8>)>,
+    reliable: ChannelId,
+    opened: usize,
+    reassembler: Reassembler,
+    compressed: bool,
+    threshold: u16,
+    received: Vec<ServerPacket>,
+    net_events: Vec<String>,
+    session: Option<SessionId>,
+    closed: Option<NetReason>,
+}
+
+impl Harness {
+    fn connect() -> AnyResult<Self> {
+        let now = Instant::now();
+        let authority = Authority::new()?;
+        let server = ServerIdentity::new(IdentityKey::generate()?, "self")?;
+        let mut endpoint = Endpoint::new(
+            EndpointConfig::new(
+                vec![server_address()],
+                Motd {
+                    name: "Lesslands test".into(),
+                    protocol: 2259,
+                    version: "1.26.70".into(),
+                    level: "flat".into(),
+                    players: 0,
+                    max_players: 20,
+                    game_type: GameType::Survival,
+                },
+            ),
+            server,
+            now,
+        )?;
+        endpoint.set_jwks(Some(Arc::clone(&authority.jwks)));
+        let (_jwks_tx, jwks_rx) = watch::channel(Some(Arc::clone(&authority.jwks)));
+        let (states, generator) = flat_world()?;
+        let game = Game::new(
+            GameSetup {
+                name: "Lesslands test".into(),
+                max_players: 4,
+                view_distance: 4,
+                compression_threshold: 256,
+                seed: 7,
+                ids: BlockIdMode::Hashes,
+                guard: GuardConfig::default(),
+            },
+            World { states, generator },
+            jwks_rx,
+            now,
+        );
+
+        let client_dtls = DtlsIdentity::generate(now)?;
+        let player = player_key()?;
+        let identity = authority.assertion(&player, &client_dtls)?;
+        let mut parser = RequestParser::new(HttpLimits::default());
+        let Progress::Complete(request) =
+            parser.feed(&post(&offer_sdp(&client_dtls, &identity)))?
+        else {
+            return Err("request not complete".into());
+        };
+        let Reply::Respond(raw) =
+            endpoint.handle_request(client_address().ip(), request, now, NOW_UNIX)
+        else {
+            return Err("silent reply".into());
+        };
+        let answer = parse_answer(&raw)?;
+        let (client, reliable) = client_rtc(&answer, &client_dtls, now)?;
+        let mut h = Self {
+            start: now,
+            now,
+            next_tick: now + TICK,
+            authority,
+            player,
+            endpoint,
+            game,
+            client,
+            client_timeout: now,
+            to_server: VecDeque::new(),
+            reliable,
+            opened: 0,
+            reassembler: Reassembler::new(FramingLimits::default()),
+            compressed: false,
+            threshold: 0,
+            received: Vec::new(),
+            net_events: Vec::new(),
+            session: None,
+            closed: None,
+        };
+        h.drain_client()?;
+        h.collect_server()?;
+        h.run_until(|h| h.session.is_some() && h.opened == 2, 4000)?;
+        Ok(h)
+    }
+
+    fn clock(&self) -> Clock {
+        Clock {
+            now: self.now,
+            unix: NOW_UNIX + self.now.duration_since(self.start).as_secs(),
+        }
+    }
+
+    fn drain_client(&mut self) -> TestResult {
+        loop {
+            match self.client.poll_output()? {
+                Output::Timeout(t) => {
+                    self.client_timeout = t;
+                    return Ok(());
+                }
+                Output::Transmit(t) => self.to_server.push_back((t.source, t.contents.into())),
+                Output::Event(Event::ChannelOpen(..)) => self.opened += 1,
+                Output::Event(Event::ChannelData(data)) => {
+                    if let Some(message) = self.reassembler.push(&data.data)? {
+                        let message = message.into_owned();
+                        self.decode_message(&message)?;
+                    }
+                }
+                Output::Event(_) => {}
+            }
+        }
+    }
+
+    fn decode_message(&mut self, message: &[u8]) -> TestResult {
+        let payload = if self.compressed {
+            compression::decompress(message, 4 * 1024 * 1024)?.into_owned()
+        } else {
+            message.to_vec()
+        };
+        let packets = batch::split(
+            &payload,
+            BatchLimits {
+                max_packets: 1024,
+                max_packet_len: 4 * 1024 * 1024,
+            },
+        )?;
+        for raw in packets {
+            let (_, packet) = ServerPacket::decode(raw)?;
+            if let ServerPacket::NetworkSettings(s) = &packet {
+                self.compressed = true;
+                self.threshold = s.compression_threshold;
+            }
+            self.received.push(packet);
+        }
+        Ok(())
+    }
+
+    fn collect_server(&mut self) -> TestResult {
+        loop {
+            let mut progressed = false;
+            while let Some(event) = self.endpoint.poll_event() {
+                progressed = true;
+                match &event {
+                    NetEvent::Connected { session, .. } => self.session = Some(*session),
+                    NetEvent::Disconnected { reason, .. } => self.closed = Some(*reason),
+                    NetEvent::Message { .. } => {}
+                }
+                self.net_events
+                    .push(format!("{event:?}").chars().take(40).collect());
+                let clock = self.clock();
+                self.game.handle_event(event, clock);
+            }
+            for command in self.game.take_commands() {
+                progressed = true;
+                self.endpoint.handle_command(command, self.now);
+            }
+            let mut datagrams = Vec::new();
+            while let Some(d) = self.endpoint.poll_transmit() {
+                datagrams.push(d);
+            }
+            for d in datagrams {
+                progressed = true;
+                let receive = Receive::new(
+                    Protocol::Udp,
+                    server_address(),
+                    client_address(),
+                    &d.contents,
+                )?;
+                self.client
+                    .handle_input(Input::Receive(self.now, receive))?;
+                self.drain_client()?;
+            }
+            if !progressed {
+                return Ok(());
+            }
+        }
+    }
+
+    fn step(&mut self) -> TestResult {
+        let moved = !self.to_server.is_empty();
+        while let Some((source, data)) = self.to_server.pop_front() {
+            self.endpoint.handle_datagram(source, &data, self.now);
+        }
+        self.collect_server()?;
+        if !moved && self.to_server.is_empty() {
+            let next = self
+                .client_timeout
+                .min(self.endpoint.poll_timeout())
+                .min(self.next_tick)
+                .max(self.now + Duration::from_millis(1));
+            self.advance_to(next)?;
+        }
+        Ok(())
+    }
+
+    fn advance_to(&mut self, next: Instant) -> TestResult {
+        self.now = next;
+        self.client.handle_input(Input::Timeout(self.now))?;
+        self.drain_client()?;
+        self.endpoint.handle_timeout(self.now);
+        while self.now >= self.next_tick {
+            let clock = self.clock();
+            self.game.tick(clock);
+            self.next_tick += TICK;
+        }
+        self.collect_server()
+    }
+
+    fn run_until(&mut self, mut done: impl FnMut(&Self) -> bool, limit: usize) -> TestResult {
+        for _ in 0..limit {
+            if done(self) {
+                return Ok(());
+            }
+            self.step()?;
+        }
+        Err(format!("condition not reached; events: {:?}", self.net_events).into())
+    }
+
+    fn wait(&mut self, duration: Duration) -> TestResult {
+        let until = self.now + duration;
+        for _ in 0..100_000 {
+            if self.now >= until {
+                return Ok(());
+            }
+            self.step()?;
+        }
+        Err("time did not advance".into())
+    }
+
+    fn send(&mut self, packets: &[ClientPacket]) -> TestResult {
+        let mut encoded = Vec::new();
+        for p in packets {
+            let mut w = Writer::new();
+            p.encode(&mut w)?;
+            encoded.push(w.into_inner());
+        }
+        let body = batch::join(encoded.iter().map(Vec::as_slice))?;
+        let message = if self.compressed {
+            compression::compress(&body, self.threshold, compression::DEFAULT_LEVEL)
+        } else {
+            body
+        };
+        self.send_raw(&message)
+    }
+
+    fn send_raw(&mut self, message: &[u8]) -> TestResult {
+        let limits = FramingLimits::new(65_536, 4 * 1024 * 1024)?;
+        for fragment in framing::fragments(message, &limits)? {
+            let frame = fragment.to_frame();
+            let mut written = false;
+            for _ in 0..2000 {
+                let mut ch = self.client.channel(self.reliable).ok_or("client channel")?;
+                written = ch.write(true, &frame)?;
+                self.drain_client()?;
+                if written {
+                    break;
+                }
+                self.step()?;
+            }
+            if !written {
+                return Err("client channel stayed full".into());
+            }
+        }
+        Ok(())
+    }
+
+    fn count(&self, matches: impl Fn(&ServerPacket) -> bool) -> usize {
+        self.received.iter().filter(|p| matches(p)).count()
+    }
+
+    fn session(&self) -> AnyResult<SessionId> {
+        self.session.ok_or_else(|| "no session".into())
+    }
+
+    fn spawn(&mut self) -> AnyResult<u64> {
+        self.send(&[RequestNetworkSettings {
+            client_protocol: PROTOCOL_VERSION,
+        }
+        .into()])?;
+        self.run_until(|h| h.compressed, 2000)?;
+
+        let request = self.authority.connection_request(&self.player)?;
+        self.send(&[Login {
+            client_protocol: PROTOCOL_VERSION,
+            connection_request: request,
+        }
+        .into()])?;
+        self.run_until(
+            |h| h.count(|p| matches!(p, ServerPacket::ResourcePacksInfo(_))) == 1,
+            2000,
+        )?;
+        assert!(self.received.iter().any(|p| matches!(
+            p,
+            ServerPacket::PlayStatus(s) if s.status == PlayStatusKind::LoginSuccess
+        )));
+
+        self.send(&[
+            ClientCacheStatus { enabled: false }.into(),
+            ResourcePackClientResponse {
+                response: PackResponse::AllPacksDownloaded,
+            }
+            .into(),
+        ])?;
+        self.run_until(
+            |h| h.count(|p| matches!(p, ServerPacket::ResourcePackStack(_))) == 1,
+            2000,
+        )?;
+        self.send(&[ResourcePackClientResponse {
+            response: PackResponse::Completed,
+        }
+        .into()])?;
+        self.run_until(
+            |h| h.count(|p| matches!(p, ServerPacket::UpdateAbilities(_))) == 1,
+            2000,
+        )?;
+        let start = self
+            .received
+            .iter()
+            .find_map(|p| match p {
+                ServerPacket::StartGame(s) => Some(s.clone()),
+                _ => None,
+            })
+            .ok_or("no StartGame")?;
+        assert_eq!(start.world_seed, 7);
+        assert!(start.block_network_ids_are_hashes);
+        assert!((start.player_position.y - (-60.0 + 1.62)).abs() < 0.01);
+        let position = self
+            .received
+            .iter()
+            .position(|p| matches!(p, ServerPacket::StartGame(_)))
+            .ok_or("no StartGame")?;
+        assert!(matches!(
+            self.received.get(position + 1),
+            Some(ServerPacket::ItemRegistry(_))
+        ));
+
+        self.send(&[RequestChunkRadius {
+            chunk_radius: 3,
+            max_chunk_radius: 3,
+        }
+        .into()])?;
+        self.run_until(
+            |h| {
+                h.received.iter().any(|p| {
+                    matches!(
+                        p,
+                        ServerPacket::PlayStatus(s) if s.status == PlayStatusKind::PlayerSpawn
+                    )
+                })
+            },
+            2000,
+        )?;
+        assert!(
+            self.received
+                .iter()
+                .any(|p| matches!(p, ServerPacket::ChunkRadiusUpdated(r) if r.chunk_radius == 3))
+        );
+        let spawn_chunk = self.received.iter().any(
+            |p| matches!(p, ServerPacket::LevelChunk(c) if c.position.x == 0 && c.position.z == 0),
+        );
+        assert!(spawn_chunk, "the spawn chunk comes before PlayerSpawn");
+        self.send(&[SetLocalPlayerAsInitialised {
+            entity_runtime_id: start.entity_runtime_id,
+        }
+        .into()])?;
+        self.run_until(|h| h.game.players().len() == 1, 2000)?;
+        Ok(start.entity_runtime_id)
+    }
+}
+
+struct ClientModel {
+    body: Body,
+    tick: u64,
+    region: Region,
+    solids: SolidBlocks,
+}
+
+impl ClientModel {
+    fn new() -> AnyResult<Self> {
+        let (states, generator) = flat_world()?;
+        let mut region = Region::whole_world(256);
+        for x in -3..=3 {
+            for z in -3..=3 {
+                region.load_or_generate(ChunkPos::new(x, z), &generator)?;
+            }
+        }
+        let spawn = generator.spawn();
+        Ok(Self {
+            body: Body::at_feet(Vec3 {
+                x: spawn.x as f32 + 0.5,
+                y: spawn.y as f32,
+                z: spawn.z as f32 + 0.5,
+            }),
+            tick: 0,
+            region,
+            solids: SolidBlocks::from_states(&states),
+        })
+    }
+
+    fn input(&self, controls: &Controls) -> PlayerAuthInput {
+        let mut flags = InputFlags::default();
+        if self.body.vertical_collision {
+            flags.insert(InputFlag::VerticalCollision);
+        }
+        PlayerAuthInput {
+            pitch: 0.0,
+            yaw: controls.yaw,
+            position: self.body.eye(),
+            move_vector: controls.raw_move,
+            head_yaw: controls.yaw,
+            input_flags: flags,
+            input_mode: InputMode::Mouse,
+            play_mode: PlayMode::Normal,
+            interaction_model: InteractionModel::Crosshair,
+            interact_pitch: 0.0,
+            interact_yaw: controls.yaw,
+            tick: self.tick,
+            delta: self.body.velocity,
+            item_interaction: None,
+            block_actions: None,
+            vehicle_rotation: None,
+            client_predicted_vehicle: None,
+            analogue_move_vector: controls.raw_move,
+            camera_orientation: Vec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 1.0,
+            },
+            raw_move_vector: controls.raw_move,
+        }
+    }
+
+    fn acknowledge(&mut self) -> PlayerAuthInput {
+        self.tick += 1;
+        let mut input = self.input(&Controls::default());
+        input.input_flags.insert(InputFlag::HandledTeleport);
+        input
+    }
+
+    fn walk(&mut self, yaw: f32) -> PlayerAuthInput {
+        let controls = Controls {
+            raw_move: Vec2 { x: 0.0, y: 1.0 },
+            yaw,
+            ..Controls::default()
+        };
+        let world = WorldView::new(&self.region, &self.solids);
+        step(&mut self.body, &controls, &world);
+        self.tick += 1;
+        self.input(&controls)
+    }
+}
+
+fn walk(h: &mut Harness, model: &mut ClientModel, ticks: usize) -> TestResult {
+    for _ in 0..ticks {
+        let input = model.walk(90.0);
+        h.send(&[input.into()])?;
+        h.wait(TICK)?;
+    }
+    Ok(())
+}
+
+fn distance(a: Vec3, b: Vec3) -> f32 {
+    ((a.x - b.x).powi(2) + (a.y - b.y).powi(2) + (a.z - b.z).powi(2)).sqrt()
+}
+
+fn corrections(h: &Harness) -> usize {
+    h.count(|p| matches!(p, ServerPacket::CorrectPlayerMovePrediction(_)))
+}
+
+#[test]
+fn player_joins_gets_chunks_and_walks() -> TestResult {
+    let mut h = Harness::connect()?;
+    h.spawn()?;
+    let session = h.session()?;
+    let mut model = ClientModel::new()?;
+    let spawn = h.game.player_feet(session).ok_or("no player")?;
+    let acknowledge = model.acknowledge();
+    h.send(&[acknowledge.into()])?;
+    h.wait(TICK)?;
+    walk(&mut h, &mut model, 40)?;
+    h.wait(Duration::from_millis(200))?;
+
+    let feet = h.game.player_feet(session).ok_or("no player")?;
+    assert!(distance(feet, spawn) > 2.0, "server moved {feet:?}");
+    assert!(
+        distance(feet, model.body.feet()) < 0.01,
+        "{feet:?} vs {:?}",
+        model.body.feet()
+    );
+    assert_eq!(corrections(&h), 0);
+    assert!(feet.x < -0.5, "walking west crosses into chunk -1");
+    assert!(h.count(|p| matches!(p, ServerPacket::NetworkChunkPublisherUpdate(_))) >= 2);
+    let chunks = h.count(|p| matches!(p, ServerPacket::LevelChunk(_)));
+    assert!(chunks >= 29, "{chunks} chunks");
+    assert!(h.count(|p| matches!(p, ServerPacket::NetworkStackLatency(_))) >= 1);
+    assert_eq!(h.closed, None);
+    Ok(())
+}
+
+#[test]
+fn teleport_like_input_is_corrected() -> TestResult {
+    let mut h = Harness::connect()?;
+    h.spawn()?;
+    let session = h.session()?;
+    let mut model = ClientModel::new()?;
+    h.send(&[model.acknowledge().into()])?;
+    h.wait(TICK)?;
+    walk(&mut h, &mut model, 5)?;
+    let before = h.game.player_feet(session).ok_or("no player")?;
+    assert_eq!(corrections(&h), 0);
+
+    model.tick += 1;
+    let mut cheat = model.input(&Controls::default());
+    cheat.position.x += 30.0;
+    h.send(&[cheat.into()])?;
+    h.wait(Duration::from_millis(200))?;
+
+    assert!(corrections(&h) >= 1);
+    let correction = h
+        .received
+        .iter()
+        .rev()
+        .find_map(|p| match p {
+            ServerPacket::CorrectPlayerMovePrediction(c) => Some(*c),
+            _ => None,
+        })
+        .ok_or("no correction")?;
+    assert!(
+        distance(correction.position, before) < 2.0,
+        "{correction:?}"
+    );
+    let after = h.game.player_feet(session).ok_or("no player")?;
+    assert!(distance(after, before) < 1.0, "{after:?} vs {before:?}");
+    assert_eq!(h.closed, None);
+    Ok(())
+}
+
+#[test]
+fn non_finite_input_is_kicked() -> TestResult {
+    let mut h = Harness::connect()?;
+    h.spawn()?;
+    let mut model = ClientModel::new()?;
+    h.send(&[model.acknowledge().into()])?;
+    h.wait(TICK)?;
+    model.tick += 1;
+    let mut bad = model.input(&Controls::default());
+    bad.position.y = f32::NAN;
+    h.send(&[bad.into()])?;
+    h.run_until(|h| h.closed.is_some(), 2000)?;
+    h.wait(Duration::from_millis(500))?;
+
+    assert_eq!(h.closed, Some(NetReason::Requested));
+    let kicked = h
+        .received
+        .iter()
+        .any(|p| matches!(p, ServerPacket::Disconnect(d) if d.reason == DisconnectReason::KICKED));
+    assert!(kicked, "the client sees a Disconnect packet");
+    assert_eq!(h.game.sessions(), 0);
+    assert!(h.game.players().is_empty());
+    Ok(())
+}
+
+#[test]
+fn wrong_protocol_is_refused_before_login() -> TestResult {
+    let mut h = Harness::connect()?;
+    h.send(&[RequestNetworkSettings {
+        client_protocol: PROTOCOL_VERSION - 1,
+    }
+    .into()])?;
+    h.run_until(|h| h.closed.is_some(), 2000)?;
+    h.wait(Duration::from_millis(500))?;
+    assert!(h.received.iter().any(|p| matches!(
+        p,
+        ServerPacket::PlayStatus(s) if s.status == PlayStatusKind::LoginFailedClient
+    )));
+    assert_eq!(h.game.sessions(), 0);
+    Ok(())
+}
+
+#[test]
+fn garbage_batches_end_the_session() -> TestResult {
+    let mut h = Harness::connect()?;
+    h.send(&[RequestNetworkSettings {
+        client_protocol: PROTOCOL_VERSION,
+    }
+    .into()])?;
+    h.run_until(|h| h.compressed, 2000)?;
+    h.send_raw(&[0x00, 0xFF, 0xFF, 0xFF, 0x13])?;
+    h.run_until(|h| h.closed.is_some(), 2000)?;
+    assert_eq!(h.game.sessions(), 0);
+    Ok(())
+}
+
+#[test]
+fn login_must_match_the_signaling_identity() -> TestResult {
+    let mut h = Harness::connect()?;
+    h.send(&[RequestNetworkSettings {
+        client_protocol: PROTOCOL_VERSION,
+    }
+    .into()])?;
+    h.run_until(|h| h.compressed, 2000)?;
+    let mut secret = Sha384::new().chain_update(b"someone else").finalize();
+    if let Some(first) = secret.first_mut() {
+        *first = 0x01;
+    }
+    let other = SigningKey::from_slice(&secret)?;
+    let request = h.authority.connection_request(&other)?;
+    h.send(&[Login {
+        client_protocol: PROTOCOL_VERSION,
+        connection_request: request,
+    }
+    .into()])?;
+    h.run_until(|h| h.closed.is_some(), 2000)?;
+    h.wait(Duration::from_millis(500))?;
+    assert!(h.received.iter().any(|p| matches!(
+        p,
+        ServerPacket::Disconnect(d) if d.reason == DisconnectReason::NOT_AUTHENTICATED
+    )));
+    assert!(h.game.players().is_empty());
+    Ok(())
+}
+
+#[test]
+fn idle_sessions_time_out_before_login() -> TestResult {
+    let mut h = Harness::connect()?;
+    h.wait(Duration::from_secs(11))?;
+    h.run_until(|h| h.closed.is_some(), 2000)?;
+    assert_eq!(h.closed, Some(NetReason::Requested));
+    assert_eq!(h.game.sessions(), 0);
+    Ok(())
+}
