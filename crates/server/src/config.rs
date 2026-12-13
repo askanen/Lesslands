@@ -9,6 +9,7 @@ use std::time::Duration;
 use lesslands_guard::GuardConfig;
 use lesslands_world::BlockIdMode;
 
+use crate::game::logins::{self, LoginLimits};
 use crate::toml::{self, Entry, ParseError, Value};
 
 pub const FILE_NAME: &str = "lesslands.toml";
@@ -27,6 +28,7 @@ pub struct Config {
     pub network: NetworkSection,
     pub world: WorldSection,
     pub paths: PathsSection,
+    pub login: LoginSection,
     pub guard: GuardConfig,
 }
 
@@ -58,6 +60,13 @@ pub struct WorldSection {
     pub seed: i64,
     pub flat_layers: Vec<FlatLayer>,
     pub block_network_ids: BlockIdMode,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LoginSection {
+    pub workers: u32,
+    pub queue: u32,
+    pub per_ip: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -105,6 +114,14 @@ impl Default for Config {
                 identity_key: "identity.key".into(),
                 jwks: "jwks.json".into(),
                 block_states: "data/block_states.nbt".into(),
+            },
+            login: {
+                let l = LoginLimits::default();
+                LoginSection {
+                    workers: u32::try_from(l.workers).unwrap_or(0),
+                    queue: u32::try_from(l.queue).unwrap_or(1),
+                    per_ip: u32::try_from(l.per_ip).unwrap_or(1),
+                }
             },
             guard: GuardConfig::default(),
         }
@@ -289,6 +306,24 @@ impl Config {
             quote(&p.jwks.to_string_lossy()),
             quote(&p.block_states.to_string_lossy()),
         );
+        let l = &self.login;
+        let _ = write!(
+            out,
+            "\n[login]\n\
+             # Threads that verify logins, 0 to {}. 0: half the cores, at most {}.\n\
+             workers = {}\n\
+             # Logins waiting for or under verification, 1 to {}. Past it, logins are refused.\n\
+             queue = {}\n\
+             # Logins under verification from one IP address, 1 to {}.\n\
+             per_ip = {}\n",
+            logins::MAX_WORKERS,
+            logins::AUTO_WORKERS_CAP,
+            l.workers,
+            logins::MAX_QUEUE,
+            l.queue,
+            logins::MAX_PER_IP,
+            l.per_ip,
+        );
         let b = &g.budgets;
         let _ = write!(
             out,
@@ -453,6 +488,9 @@ fn apply(config: &mut Config, entry: &Entry) -> Result<(), String> {
         ("paths", "identity_key") => c.paths.identity_key = path(v)?,
         ("paths", "jwks") => c.paths.jwks = path(v)?,
         ("paths", "block_states") => c.paths.block_states = path(v)?,
+        ("login", "workers") => c.login.workers = uint(v, 0, bound(logins::MAX_WORKERS))?,
+        ("login", "queue") => c.login.queue = uint(v, 1, bound(logins::MAX_QUEUE))?,
+        ("login", "per_ip") => c.login.per_ip = uint(v, 1, bound(logins::MAX_PER_IP))?,
         ("guard.budgets", key) => {
             let b = &mut g.budgets;
             match key {
@@ -507,7 +545,7 @@ fn apply(config: &mut Config, entry: &Entry) -> Result<(), String> {
                 _ => return Err("unknown key".into()),
             }
         }
-        ("server" | "network" | "world" | "paths", _) => return Err("unknown key".into()),
+        ("server" | "network" | "world" | "paths" | "login", _) => return Err("unknown key".into()),
         _ => return Err("unknown table".into()),
     }
     Ok(())
@@ -543,6 +581,10 @@ fn uint(v: &Value, min: u32, max: u32) -> Result<u32, String> {
         .ok()
         .filter(|n| (min..=max).contains(n))
         .ok_or_else(|| format!("must be between {min} and {max}"))
+}
+
+fn bound(max: usize) -> u32 {
+    u32::try_from(max).unwrap_or(u32::MAX)
 }
 
 fn count(v: &Value) -> Result<u32, String> {
@@ -684,6 +726,11 @@ mod tests {
         config.world.block_network_ids = BlockIdMode::Sequential;
         config.guard.movement.max_teleport_distance = 12.5;
         config.guard.latency.spike = Duration::from_millis(750);
+        config.login = LoginSection {
+            workers: 3,
+            queue: 4096,
+            per_ip: 1,
+        };
         assert_eq!(Config::parse(config.render().as_bytes())?, config);
         Ok(())
     }
@@ -728,6 +775,13 @@ mod tests {
             "[world]\nflat_layers = \"\"",
             "[world]\nblock_network_ids = \"runtime\"",
             "[paths]\njwks = \"\"",
+            "[login]\nworkers = 65",
+            "[login]\nworkers = -1",
+            "[login]\nqueue = 0",
+            "[login]\nqueue = 4097",
+            "[login]\nper_ip = 0",
+            "[login]\nper_ip = 65",
+            "[login]\nthreads = 2",
             "[guard.movement]\nmax_teleport_distance = -1.0",
             "[guard.movement]\nmax_teleport_distance = 0",
             "[guard.budgets]\nstrike_window_ms = 0",

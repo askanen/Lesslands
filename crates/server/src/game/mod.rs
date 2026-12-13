@@ -1,4 +1,5 @@
 pub mod codec;
+pub mod logins;
 pub mod packets;
 
 use std::collections::{BTreeMap, HashSet, VecDeque};
@@ -6,7 +7,7 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use lesslands_auth::{Jwks, VerifiedIdentity, verify_login};
+use lesslands_auth::{Jwks, VerifiedIdentity};
 use lesslands_guard::{Budgets, GuardConfig, Reason, Recidivism, Verdict};
 use lesslands_net::session::{NetCommand, NetEvent, SessionId};
 use lesslands_proto::DecodeError;
@@ -29,6 +30,7 @@ use tokio::sync::watch;
 use crate::log::printable;
 use crate::outbox::Outbox;
 use codec::Compression;
+use logins::{Done, Job, LoginLimits, Outcome, Pool, Verifier};
 
 pub const TICK: Duration = Duration::from_millis(50);
 pub const LOGIN_TIMEOUT: Duration = Duration::from_secs(10);
@@ -43,6 +45,7 @@ pub const UNLOAD_INTERVAL: u64 = 100;
 pub const UNLOAD_MARGIN: i64 = 2;
 pub const MIN_CHUNK_RADIUS: u32 = 2;
 pub const MAX_NAME_CHARS: usize = 32;
+pub const BUSY: &str = "The server is busy, try again";
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct GameSetup {
@@ -53,6 +56,7 @@ pub struct GameSetup {
     pub seed: i64,
     pub ids: BlockIdMode,
     pub guard: GuardConfig,
+    pub login: LoginLimits,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -65,6 +69,7 @@ pub struct Clock {
 enum Stage {
     NetworkSettings,
     Login,
+    Verifying { ticket: u64 },
     Packs { stack_sent: bool },
     ChunkRadius,
     Initialise,
@@ -124,16 +129,30 @@ pub struct Game {
     tick: u64,
     next_runtime_id: u64,
     next_probe: i64,
+    next_ticket: u64,
+    logins: Pool,
     outbox: Outbox,
 }
 
 impl Game {
     pub fn new(
+        setup: GameSetup,
+        world: World,
+        jwks: watch::Receiver<Option<Arc<Jwks>>>,
+        epoch: Instant,
+    ) -> std::io::Result<Self> {
+        Self::with_verifier(setup, world, jwks, epoch, logins::mojang())
+    }
+
+    pub(crate) fn with_verifier(
         mut setup: GameSetup,
         world: World,
         jwks: watch::Receiver<Option<Arc<Jwks>>>,
         epoch: Instant,
-    ) -> Self {
+        verifier: Verifier,
+    ) -> std::io::Result<Self> {
+        setup.login = setup.login.sanitized();
+        let logins = Pool::new(setup.login, verifier)?;
         setup.guard = setup.guard.sanitized();
         setup.max_players = setup.max_players.max(1);
         setup.view_distance = setup.view_distance.max(MIN_CHUNK_RADIUS);
@@ -141,7 +160,7 @@ impl Game {
         let max_chunks = (setup.max_players as u64)
             .saturating_mul(side * side)
             .clamp(1024, 1 << 20);
-        Self {
+        Ok(Self {
             player_config: PlayerConfig {
                 guard: setup.guard,
                 ..PlayerConfig::default()
@@ -159,9 +178,11 @@ impl Game {
             tick: 0,
             next_runtime_id: 1,
             next_probe: 1,
+            next_ticket: 1,
+            logins,
             outbox: Outbox::default(),
             setup,
-        }
+        })
     }
 
     pub fn outbox(&mut self) -> &mut Outbox {
@@ -182,6 +203,10 @@ impl Game {
 
     pub fn sessions(&self) -> usize {
         self.sessions.len()
+    }
+
+    pub fn verifying(&self) -> usize {
+        self.logins.in_flight()
     }
 
     pub fn player_feet(&self, session: SessionId) -> Option<Vec3> {
@@ -213,6 +238,7 @@ impl Game {
     }
 
     pub fn tick(&mut self, clock: Clock) {
+        self.poll_logins(clock);
         self.tick = self.tick.wrapping_add(1);
         let ids: Vec<SessionId> = self.sessions.keys().copied().collect();
         for id in ids {
@@ -369,7 +395,7 @@ impl Game {
             (Stage::NetworkSettings, ClientPacket::RequestNetworkSettings(p)) => {
                 self.network_settings(s, id, &p)
             }
-            (Stage::Login, ClientPacket::Login(p)) => self.login(s, id, &p, clock),
+            (Stage::Login, ClientPacket::Login(p)) => self.login(s, id, p, clock),
             (Stage::Packs { stack_sent }, ClientPacket::ResourcePackClientResponse(p)) => {
                 match p.response {
                     PackResponse::Completed => {
@@ -430,13 +456,7 @@ impl Game {
         Ok(())
     }
 
-    fn login(
-        &mut self,
-        s: &mut Session,
-        id: SessionId,
-        p: &Login,
-        clock: Clock,
-    ) -> Result<(), End> {
+    fn login(&mut self, s: &mut Session, id: SessionId, p: Login, clock: Clock) -> Result<(), End> {
         if p.client_protocol != PROTOCOL_VERSION {
             return Err(End::Refuse(outdated(p.client_protocol)));
         }
@@ -448,13 +468,80 @@ impl Game {
                 "Authentication is unavailable",
             ));
         };
-        let login = verify_login(&p.connection_request, &jwks, clock.unix).map_err(|e| {
-            crate::info!("session {}: login refused: {e}", id.get());
-            End::Disconnect(DisconnectReason::NOT_AUTHENTICATED, "Authentication failed")
-        })?;
-        if login.identity.xuid != s.identity.xuid
-            || login.identity.client_key != s.identity.client_key
+        let ip = s.address.ip();
+        let same_ip = self
+            .sessions
+            .values()
+            .filter(|o| matches!(o.stage, Stage::Verifying { .. }) && o.address.ip() == ip)
+            .count();
+        let ticket = self.next_ticket;
+        let queued = same_ip < self.setup.login.per_ip
+            && self
+                .logins
+                .submit(Job {
+                    session: id,
+                    ticket,
+                    request: p.connection_request,
+                    jwks,
+                    unix: clock.unix,
+                })
+                .is_ok();
+        if !queued {
+            crate::info!("session {}: login refused, verification busy", id.get());
+            return Err(End::Disconnect(DisconnectReason::NO_REASON, BUSY));
+        }
+        self.next_ticket = self.next_ticket.wrapping_add(1);
+        s.stage = Stage::Verifying { ticket };
+        Ok(())
+    }
+
+    pub fn poll_logins(&mut self, clock: Clock) {
+        for done in self.logins.poll() {
+            self.finish_login(done, clock);
+        }
+    }
+
+    fn finish_login(&mut self, done: Done, clock: Clock) {
+        let id = done.session;
+        let Some(mut s) = self.sessions.remove(&id) else {
+            return;
+        };
+        if s.stage
+            != (Stage::Verifying {
+                ticket: done.ticket,
+            })
         {
+            self.sessions.insert(id, s);
+            return;
+        }
+        let result = self
+            .admit(&mut s, id, done.outcome, clock)
+            .and_then(|()| self.flush(id, &mut s));
+        self.settle(id, s, result, clock.now);
+    }
+
+    fn admit(
+        &mut self,
+        s: &mut Session,
+        id: SessionId,
+        outcome: Outcome,
+        clock: Clock,
+    ) -> Result<(), End> {
+        let identity = match outcome {
+            Outcome::Verified(identity) => identity,
+            Outcome::Refused(e) => {
+                crate::info!("session {}: login refused: {e}", id.get());
+                return Err(End::Disconnect(
+                    DisconnectReason::NOT_AUTHENTICATED,
+                    "Authentication failed",
+                ));
+            }
+            Outcome::Crashed => {
+                crate::error!("session {}: login verification crashed", id.get());
+                return Err(End::Disconnect(DisconnectReason::UNKNOWN, "Server error"));
+            }
+        };
+        if identity.xuid != s.identity.xuid || identity.client_key != s.identity.client_key {
             crate::info!(
                 "session {}: login refused: identity differs from signaling",
                 id.get()
@@ -485,7 +572,7 @@ impl Game {
         if players >= self.setup.max_players {
             return Err(End::Refuse(PlayStatusKind::LoginFailedServerFull));
         }
-        let name = printable(&login.identity.name, MAX_NAME_CHARS);
+        let name = printable(&identity.name, MAX_NAME_CHARS);
         crate::info!("{name} logged in (session {})", id.get());
         s.name = Some(name);
         push(
@@ -900,6 +987,9 @@ fn refresh_view(view: &mut View, pending: &mut Vec<Vec<u8>>) {
         },
     );
 }
+
+#[cfg(test)]
+mod login_tests;
 
 #[cfg(test)]
 mod tests {
