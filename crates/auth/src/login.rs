@@ -212,7 +212,7 @@ mod tests {
             r#"{{"AuthenticationType":0,"Token":"{}"}}"#,
             "t".repeat(MAX_TOKEN_LEN + 1)
         );
-        for (envelope, expected) in [
+        for (case, (envelope, expected)) in [
             (
                 "{".to_string(),
                 AuthError::Json(Part::Envelope, crate::error::JsonError::UnexpectedEnd),
@@ -269,12 +269,15 @@ mod tests {
                 ),
                 AuthError::Json(Part::Envelope, crate::error::JsonError::TooDeep),
             ),
-        ] {
+        ]
+        .into_iter()
+        .enumerate()
+        {
             let raw = frame(envelope.as_bytes(), b"a.b.c");
             assert_eq!(
                 verify_login(&raw, &jwks, NOW).err(),
                 Some(expected),
-                "{envelope}"
+                "case {case}"
             );
         }
         let not_utf8 = frame(envelope(&token).as_bytes(), &[0xFF, 0xFE]);
