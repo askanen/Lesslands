@@ -5,3 +5,10 @@
     clippy::indexing_slicing,
     clippy::panic
 )]
+
+pub mod batch;
+pub mod io;
+pub mod packet;
+
+pub use io::{DecodeError, EncodeError, Reader, Writer};
+pub use packet::{Header, Packet};

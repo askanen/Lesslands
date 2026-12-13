@@ -1,0 +1,19 @@
+[package]
+name = "lesslands-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+lesslands-proto = { path = "../crates/proto" }
+
+[[bin]]
+name = "proto_batch"
+path = "fuzz_targets/proto_batch.rs"
+test = false
+doc = false
+bench = false
