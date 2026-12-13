@@ -191,3 +191,22 @@ impl fmt::Display for JwksError {
 }
 
 impl std::error::Error for JwksError {}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum JwksFileError {
+    Io(std::io::ErrorKind),
+    NotAFile,
+    Invalid(JwksError),
+}
+
+impl fmt::Display for JwksFileError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Io(kind) => write!(f, "cannot read the key set file: {kind}"),
+            Self::NotAFile => f.write_str("the key set path is not a regular file"),
+            Self::Invalid(e) => write!(f, "{e}"),
+        }
+    }
+}
+
+impl std::error::Error for JwksFileError {}

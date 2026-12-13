@@ -22,7 +22,7 @@ mod token;
 mod test_util;
 
 pub use client_data::{ClientData, PersonaPiece, PieceTintColor, Skin, SkinAnimation, SkinImage};
-pub use error::{AuthError, FieldProblem, JsonError, JwksError, Part};
+pub use error::{AuthError, FieldProblem, JsonError, JwksError, JwksFileError, Part};
 pub use jwks::Jwks;
 pub use key::ClientKey;
 pub use login::{VerifiedLogin, verify_login};
