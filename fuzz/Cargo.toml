@@ -11,6 +11,8 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 lesslands-proto = { path = "../crates/proto" }
 lesslands-net = { path = "../crates/net" }
+lesslands-world = { path = "../crates/world" }
+lesslands-sim = { path = "../crates/sim" }
 
 [[bin]]
 name = "proto_batch"
@@ -43,6 +45,20 @@ bench = false
 [[bin]]
 name = "net_framing"
 path = "fuzz_targets/net_framing.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "world_subchunk"
+path = "fuzz_targets/world_subchunk.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "world_block_states"
+path = "fuzz_targets/world_block_states.rs"
 test = false
 doc = false
 bench = false

@@ -263,7 +263,17 @@ version = "0.0.0"
 dependencies = [
  "lesslands-net",
  "lesslands-proto",
+ "lesslands-sim",
+ "lesslands-world",
  "libfuzzer-sys",
+]
+
+[[package]]
+name = "lesslands-guard"
+version = "0.1.0"
+dependencies = [
+ "lesslands-proto",
+ "lesslands-types",
 ]
 
 [[package]]
@@ -286,8 +296,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "lesslands-sim"
+version = "0.1.0"
+dependencies = [
+ "lesslands-guard",
+ "lesslands-proto",
+ "lesslands-types",
+ "lesslands-world",
+]
+
+[[package]]
 name = "lesslands-types"
 version = "0.1.0"
+
+[[package]]
+name = "lesslands-world"
+version = "0.1.0"
+dependencies = [
+ "lesslands-types",
+]
 
 [[package]]
 name = "libc"
