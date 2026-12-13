@@ -1,0 +1,93 @@
+# Decisions
+
+Binding for humans and agents. A decision is amended by a new entry, never rewritten. Status: proposed, approved on DD/MM/YYYY, amended by Dn, replaced by Dn.
+
+## Purpose and scope (D1) — approved on 13/12/2026
+- **Decision**: Lesslands is an open-source Minecraft Bedrock server engine written from scratch in Rust. It targets full vanilla survival and minigame servers alike.
+- **Why**: existing Bedrock servers are PHP (PocketMine, Altay), Java (PowerNukkitX, Allay), Go (Dragonfly) or the closed BDS. None gives memory safety and real multi-threading together.
+- **Consequences**: everything is reimplemented (protocol, world, generation, entities, redstone). No wrapping of BDS, no Java Edition support.
+
+## Priorities (D2) — approved on 13/12/2026
+- **Decision**: security, then performance, then vanilla fidelity.
+- **Consequences**: a vanilla mechanic that can be abused to crash or lag the server is bounded or changed. A faster path that weakens a check is refused.
+
+## License (D3) — approved on 13/12/2026
+- **Decision**: the server is licensed AGPL-3.0-or-later. Plugins are separate works under their authors' license.
+- **Why**: AGPL keeps hosted forks open. Altay and PowerNukkitX are LGPLv3, compatible with AGPLv3, and reimplementing an API without copying code does not create a derivative work (CJEU, SAS Institute, C-406/10).
+- **Consequences**: no code is copied from Altay, PocketMine, PowerNukkitX, Nukkit or BDS. See D15 for how plugins stay outside the AGPL.
+
+## No unsafe code (D4) — approved on 13/12/2026
+- **Decision**: every crate of the workspace has `#![forbid(unsafe_code)]`. Dependencies that use `unsafe` are listed in `UNSAFE.md` with the reason and an exit criterion.
+- **Consequences**: no FFI of our own, no `transmute`, no manual SIMD. `tools/verify.sh` fails on a missing `forbid` or an unlisted unsafe dependency.
+
+## Language (D5) — approved on 13/12/2026
+- **Decision**: English for code, docs, commits and issues.
+
+## Platforms (D6) — approved on 13/12/2026
+- **Decision**: Linux and Windows, x86_64. Linux aarch64 is built in CI but not a release blocker until 1.0.
+
+## Protocol versions (D7) — approved on 13/12/2026
+- **Decision**: one server accepts the latest Bedrock release and the previous one at the same time. Older versions are dropped when a new release ships. On 13/12/2026: 1.26.70 (protocol 2259) and 1.26.66 (protocol 2225).
+- **Consequences**: packet codecs are versioned behind one internal model. Version-specific differences live in the codec layer only.
+
+## Authentication (D8) — approved on 13/12/2026
+- **Decision**: Xbox Live authentication is mandatory by default. Offline mode exists only as proxy mode: connections are accepted only from configured proxy IPs, and the proxy proves itself with a shared secret.
+- **Consequences**: no setting turns off authentication on a public listener.
+
+## Server authority (D9) — approved on 13/12/2026
+- **Decision**: the server is authoritative over movement, combat, inventory, block placement and breaking. Client packets are requests.
+- **Consequences**: server-authoritative movement with rewind is required at login. Item data from the client is never trusted (counts, NBT, enchantments, durability are recomputed or rejected).
+
+## Malformed packets (D10) — approved on 13/12/2026
+- **Decision**: a malformed packet is dropped silently and adds a strike to the source IP. Past a threshold, the IP is ignored for several minutes: no reply at all, the client times out on its own. RakNet traffic is rate-limited per IP before login.
+- **Consequences**: decoders return errors, never panic. Thresholds and durations are configurable with safe defaults.
+
+## Resource abuse (D11) — approved on 13/12/2026
+- **Decision**: each player has budgets (packets per second, chunk requests, actions per tick). Over budget, the excess is dropped and the player is rolled back to the last valid state. A player who keeps forcing is kicked and the connection dropped.
+
+## High latency (D12) — approved on 13/12/2026
+- **Decision**: latency spikes above 500 ms are counted. 5 to 10 spikes in a sliding window (configurable) kick the player and drop the connection. Repeated kicks lead to a temporary IP block, as in D10.
+
+## Base anti-cheat (D13) — approved on 13/12/2026
+- **Decision**: the built-in checks cover reach, anti-knockback, movement speed and flight, item tampering, and crash payloads. Anti-lag limits cover redstone updates per tick and entity counts per chunk, scaled to the chunk's load.
+
+## Plugins (D14) — approved on 13/12/2026
+- **Decision**: plugins are WebAssembly components run by wasmtime. Each plugin has its own store, a memory limit and a CPU deadline per call (epoch interruption). No file or network access except through host functions that the server controls.
+
+## Plugin license boundary (D15) — approved on 13/12/2026
+- **Decision**: the plugin interface (WIT files) and the plugin SDK crates are licensed MIT OR Apache-2.0. The server's license adds an AGPL section 7 exception for plugins that only talk to the server through that interface.
+- **Why**: makes D3's "plugins keep their authors' license" hold legally, as Pumpkin does with its plugin API.
+- **Consequences**: the exception text is written with the first version of the plugin interface (phase 3), since it has to name that interface.
+
+## Plugin translation (D16) — approved on 13/12/2026
+- **Decision**: a separate tool translates Altay (PHP, PocketMine 5 API) and PowerNukkitX (Java) plugins into Lesslands WASM plugins. Proposed approach: static analysis that maps the source API onto Lesslands' plugin API through shims, and reports what it cannot translate (reflection, threads, raw file and network access, native extensions). PowerNukkitX first, since Java is statically typed.
+- **Consequences**: built last (phase 5), but designed all along: every addition to the plugin API records its Altay and PowerNukkitX counterparts in `docs/TRANSLATOR.md`. Some plugins will never translate; the tool says so instead of producing broken output.
+
+## Worlds (D17) — approved on 13/12/2026
+- **Decision**: Lesslands reads and writes Bedrock worlds (Mojang's LevelDB format) and has its own storage format tuned for its threading model.
+
+## Threading model (D18) — approved on 13/12/2026
+- **Decision**: worlds are split into regions that tick in parallel (Folia's model: a region owns its chunks and entities, regions never touch, interactions cross through message queues). A minigame instance is one region. Network and disk I/O run on Tokio; chunk generation and pathfinding run on a separate Rayon pool; region ticks run on dedicated OS threads.
+- **Why**: shared-state locking does not scale and Folia proves the region approach on 300+ players. Designing for regions from day one costs less than retrofitting it.
+- **Consequences**: no global mutable world state. Teleports and cross-region effects are asynchronous.
+
+## Dependencies (D19) — approved on 13/12/2026
+- **Decision**: existing crates are allowed after an audit, either independent or done here (agent reading plus partial fuzzing). Each one is listed in `docs/DEPENDENCIES.md`.
+
+## Web panel (D20) — approved on 13/12/2026
+- **Decision**: a simple built-in web panel: resource usage, live console, file explorer, drag-and-drop plugin install. Disabled by default. When enabled it listens on 127.0.0.1, requires a password (argon2), and is exposed through a TLS reverse proxy if needed.
+
+## Pterodactyl and Pelican egg (D21) — approved on 13/12/2026
+- **Decision**: Lesslands maintains an official egg, in Pelican (PLCN_v3) and Pterodactyl (PTDL_v2) formats, using stock Pelican yolk images, and submits it to `pelican-eggs/minecraft`.
+- **Consequences**: releases ship a static Linux binary on GitHub Releases. The server prints a fixed startup-done line that the egg matches.
+
+## First milestone (D22) — approved on 13/12/2026
+- **Decision**: v0 is reached when a player logs in, walks in a flat world, and malformed packets are rejected under fuzzing.
+
+## Versioning (D23) — approved on 13/12/2026
+- **Decision**: SemVer, starting at 0.1.0. Breaking changes are allowed in 0.x and listed in the changelog.
+
+## AI-generated contributions (D24) — approved on 13/12/2026
+- **Decision**: AI-assisted contributions are accepted; fully AI-generated ones are not. Issues and pull requests must say whether and how AI was used. No AI-written content at all in Discussions or the wiki.
+- **Why**: fully generated issues and patches cost reviewers more than they bring, and nobody can answer for them.
+- **Consequences**: issue and pull request templates carry a disclosure field. Policy text lives in CONTRIBUTING.md.

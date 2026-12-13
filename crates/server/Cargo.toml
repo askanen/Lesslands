@@ -1,0 +1,20 @@
+[package]
+name = "lesslands-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "lesslands"
+path = "src/main.rs"
+
+[dependencies]
+lesslands-types = { path = "../types" }
+lesslands-net = { path = "../net" }
+lesslands-sim = { path = "../sim" }
+
+[lints]
+workspace = true

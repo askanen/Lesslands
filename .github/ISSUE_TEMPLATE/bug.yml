@@ -1,0 +1,35 @@
+name: Bug report
+description: Something does not work as documented
+labels: ["type: bug", "status: triage"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Lesslands version or commit, client version, OS
+    validations:
+      required: true
+  - type: dropdown
+    id: ai
+    attributes:
+      label: Use of AI (see CONTRIBUTING.md)
+      options:
+        - No AI used
+        - AI-assisted (explain below)
+    validations:
+      required: true
+  - type: input
+    id: ai-detail
+    attributes:
+      label: If AI-assisted, what for

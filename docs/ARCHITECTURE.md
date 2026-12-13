@@ -1,0 +1,108 @@
+# Architecture
+
+Read [DECISIONS.md](DECISIONS.md) first. This document says how the decisions are implemented.
+
+## Crates
+
+```
+                    lesslands-server (bin: config, startup, wiring)
+                           │
+   ┌──────────┬────────────┼─────────────┬──────────────┬───────────┐
+   │          │            │             │              │           │
+  net ──────▶ auth        sim ◀──────── guard      plugin-host    panel
+   │                       │                            │
+   └──────▶ proto ◀────────┤                       plugin-api (MIT OR Apache-2.0)
+                           │
+                         world ──▶ leveldb
+                           │
+                          gen
+                 all ──▶ types
+```
+
+| Crate | Role | Phase |
+|---|---|---|
+| `types` | Shared types: ids, math, block and item ids, config structs, error kinds | 0 |
+| `proto` | Internal packet model and versioned codecs (one module per protocol: `v2225`, `v2259`) | 0 |
+| `net` | RakNet adapter, per-IP rate limits, strikes and blackhole, batching, compression, encryption | 0 |
+| `auth` | Login verification: OIDC token, legacy chain, proxy mode | 0 |
+| `world` | Chunks, sub-chunks, palettes, block states, region ownership | 0 |
+| `sim` | Region scheduler, tick, physics, entities, redstone | 0 (flat world, players only) |
+| `guard` | Movement and combat validation, per-player budgets, latency tracking, rollback decisions | 0 |
+| `server` | Binary: config, startup, shutdown, logs | 0 |
+| `leveldb` | Safe reader and writer for Mojang's LevelDB world format | 2 |
+| `gen` | Vanilla world generation | 2 |
+| `plugin-api` | WIT interface and guest SDK (MIT OR Apache-2.0, D15) | 3 |
+| `plugin-host` | wasmtime host, limits, event batching | 3 |
+| `panel` | Built-in web panel | 4 |
+| `translate` | Altay and PowerNukkitX plugin translator (separate binary) | 5 |
+
+## Trust boundaries
+
+| Boundary | Untrusted input | Validated by | Bounds |
+|---|---|---|---|
+| UDP socket | Datagrams from anyone | `net` | Per-IP rate before login, RakNet MTU 400–1492, fragment count and reassembly size, blackhole list |
+| Game packet | Decrypted, decompressed batch | `net` then `proto` | Decompressed size cap, packets per batch, string and list lengths, NBT depth |
+| Login | Tokens, client data | `auth` | Signature, issuer, audience, expiry; proxy IP and secret in proxy mode |
+| Player actions | Inputs, item requests, block actions | `guard` then `sim` | Per-player budgets, reach, speed, rewind window |
+| World files | LevelDB, level.dat, NBT | `leveldb`, `world` | Same rules as network input |
+| Plugins | WASM calls into host functions | `plugin-host` | Memory limit, epoch deadline per call, host functions only |
+| Panel | HTTP requests, uploads | `panel` | Auth on every route, upload size, path confinement to the server directory |
+
+## Flow of a client packet
+
+1. `net` receives a datagram, checks the IP against the blackhole and rate limit, and hands it to RakNet.
+2. A complete game batch is decrypted, decompressed under a size cap, and split into packets.
+3. `proto` decodes each packet with the codec of the session's protocol version into the internal model. A decode error drops the packet and adds a strike to the IP (D10).
+4. The packet goes to the queue of the region that owns the player. `guard` checks budgets and validity during that region's tick; `sim` applies the accepted result.
+5. Outgoing packets go the other way: internal model, codec, batch, compress, encrypt, send.
+
+## Threading (D18)
+
+- **Tokio runtime**: sockets, RakNet, login, disk I/O, panel.
+- **Region threads**: a fixed pool of OS threads ticks regions, earliest deadline first. A region owns its chunks and entities; nothing else mutates them.
+- **Rayon pool**: chunk generation, lighting, pathfinding batches. Never shares threads with region ticks.
+- **Global region**: time, weather, console commands, world border.
+- Cross-region effects (entity crossing, teleport, explosion at a border) are messages handled at the start of the next tick of the target region.
+
+## Frozen contracts
+
+Changed only by the integrator, on a written request (what, why, consumers affected), in one merge with all consumers updated.
+
+| Contract | Location | Consumers |
+|---|---|---|
+| Internal packet model | `proto/src/model/` | net, sim, guard, server |
+| Codec trait and version table | `proto/src/codec.rs` | net |
+| Shared ids and config | `types` | all |
+| Region and chunk ownership API | `world/src/region.rs` | sim, gen, leveldb |
+| Guard verdicts | `guard/src/verdict.rs` | sim, net |
+| Plugin interface | `plugin-api/wit/` | plugin-host, plugin authors, translate |
+
+## Dependency rules
+
+- `types` depends on no other workspace crate.
+- `proto` depends only on `types`. It knows nothing about sockets or the world.
+- `world` does not depend on `net`, `proto` or `sim`.
+- Only `server` depends on everything.
+- `plugin-api` has no dependency on the AGPL crates.
+
+Checked by `tools/check-deps.sh` in `tools/verify.sh`.
+
+## Invariants
+
+| Rule | Guarded by |
+|---|---|
+| `#![forbid(unsafe_code)]` in every crate root | `tools/check-unsafe.sh` |
+| Every unsafe dependency is listed in `UNSAFE.md` | `tools/check-unsafe.sh` |
+| No panic on untrusted input | Fuzz targets per decoder; clippy `unwrap_used`, `expect_used`, `indexing_slicing` denied in `proto`, `net`, `auth`, `leveldb` |
+| Every list, string and nesting level read from input has a bound | Code review and fuzzing |
+| Only the owning region mutates a chunk or entity | Ownership API in `world/src/region.rs` |
+
+## Budgets
+
+| Measure | Budget | Tool |
+|---|---|---|
+| Region tick | p99 ≤ 35 ms (tick is 50 ms) | Built-in tick profiler, `docs/BASELINE.md` |
+| Decode of one packet | No allocation above the bounds of its type | Fuzzing with memory limit |
+| Idle memory, empty flat world | To be measured at v0 | `/proc` and the panel |
+
+Player counts per core are estimates until the v0 benchmark exists.

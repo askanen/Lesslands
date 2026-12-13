@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show
+      - run: cargo install --locked cargo-deny cargo-audit
+        if: matrix.os == 'ubuntu-latest'
+      - run: bash tools/verify.sh full
+        if: matrix.os == 'ubuntu-latest'
+      - run: bash tools/verify.sh quick
+        if: matrix.os == 'windows-latest'
