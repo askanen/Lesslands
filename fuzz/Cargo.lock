@@ -261,9 +261,11 @@ dependencies = [
 name = "lesslands-fuzz"
 version = "0.0.0"
 dependencies = [
+ "lesslands-guard",
  "lesslands-net",
  "lesslands-proto",
  "lesslands-sim",
+ "lesslands-types",
  "lesslands-world",
  "libfuzzer-sys",
 ]
