@@ -36,6 +36,8 @@ The fuzz harness under `fuzz/` is not part of the server and is exempt: `libfuzz
 | `tokio` 1.54.2 | Async runtime of the single I/O loop in `net::runtime` (UDP socket, signalling listener, bounded channels) | Task scheduler, intrusive lists, waker vtables, raw socket I/O | None; standard runtime, audited widely |
 | `mio` 1.2.6 | Readiness I/O under `tokio` | `epoll`/IOCP system calls | None; it is the OS boundary |
 | `socket2` 0.6.7 | Socket creation and options under `tokio` | `libc`/WinSock calls | None; it is the OS boundary |
+| `signal-hook-registry` 1.4.9 | Unix signal handlers behind `tokio::signal` (SIGINT, SIGTERM shut the `server` down cleanly) | `sigaction` registration and an async-signal-safe handler table | None; it is the OS boundary |
+| `errno` 0.3.15 | `errno` access for `signal-hook-registry` | FFI to the C library errno location and `strerror_r` | None; it is the OS boundary |
 | `pin-project-lite` 0.2.19 | Pin projections in `tokio` and `tracing` | Generated pin projection code | None; sound by construction |
 | `windows-sys` 0.61.2 | Windows backend of `mio`, `socket2`, `tokio`; never built on Linux | Win32 FFI declarations | None; it is the Windows boundary |
 | `wasi` 0.11.1 | WASI backend of `mio`; in the lock file, never built for Linux or Windows | WASI FFI bindings | Leaves the lock file if `mio` stops listing it |

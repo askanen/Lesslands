@@ -16,6 +16,7 @@ lesslands-sim = { path = "../crates/sim" }
 lesslands-auth = { path = "../crates/auth", features = ["fuzzing"] }
 lesslands-guard = { path = "../crates/guard" }
 lesslands-types = { path = "../crates/types" }
+lesslands-server = { path = "../crates/server" }
 str0m = { git = "https://github.com/algesten/str0m", rev = "c4459022b3982a115ac1b1049aa6dfb85f688f90", default-features = false, features = ["rust-crypto"] }
 
 [[bin]]
@@ -28,6 +29,20 @@ bench = false
 [[bin]]
 name = "proto_packets"
 path = "fuzz_targets/proto_packets.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "proto_compression"
+path = "fuzz_targets/proto_compression.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "server_config"
+path = "fuzz_targets/server_config.rs"
 test = false
 doc = false
 bench = false

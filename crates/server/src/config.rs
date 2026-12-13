@@ -1,0 +1,772 @@
+use std::fmt;
+use std::fmt::Write as _;
+use std::fs::{File, OpenOptions};
+use std::io::{self, Read, Write};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::path::{Path, PathBuf};
+use std::time::Duration;
+
+use lesslands_guard::GuardConfig;
+use lesslands_world::BlockIdMode;
+
+use crate::toml::{self, Entry, ParseError, Value};
+
+pub const FILE_NAME: &str = "lesslands.toml";
+pub const MAX_PLAYERS: u32 = 1024;
+pub const MIN_VIEW_DISTANCE: u32 = 2;
+pub const MAX_VIEW_DISTANCE: u32 = 32;
+pub const MAX_NAME_CHARS: usize = 64;
+pub const MAX_ADVERTISED: usize = 16;
+pub const MAX_FLAT_LAYERS: usize = 64;
+pub const MAX_WORLD_HEIGHT: u32 = 384;
+pub const MAX_PATH_LEN: usize = 512;
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Config {
+    pub server: ServerSection,
+    pub network: NetworkSection,
+    pub world: WorldSection,
+    pub paths: PathsSection,
+    pub guard: GuardConfig,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ServerSection {
+    pub name: String,
+    pub max_players: u32,
+    pub view_distance: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NetworkSection {
+    pub bind: IpAddr,
+    pub udp_port: u16,
+    pub signaling_port: u16,
+    pub advertise: Vec<SocketAddr>,
+    pub allow_loopback: bool,
+    pub compression_threshold: u16,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FlatLayer {
+    pub block: String,
+    pub thickness: u16,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WorldSection {
+    pub seed: i64,
+    pub flat_layers: Vec<FlatLayer>,
+    pub block_network_ids: BlockIdMode,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PathsSection {
+    pub identity_key: PathBuf,
+    pub jwks: PathBuf,
+    pub block_states: PathBuf,
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Self {
+            server: ServerSection {
+                name: "Lesslands".into(),
+                max_players: 20,
+                view_distance: 8,
+            },
+            network: NetworkSection {
+                bind: IpAddr::V4(Ipv4Addr::UNSPECIFIED),
+                udp_port: 19132,
+                signaling_port: 19132,
+                advertise: Vec::new(),
+                allow_loopback: false,
+                compression_threshold: 256,
+            },
+            world: WorldSection {
+                seed: 0,
+                flat_layers: vec![
+                    FlatLayer {
+                        block: "minecraft:bedrock".into(),
+                        thickness: 1,
+                    },
+                    FlatLayer {
+                        block: "minecraft:dirt".into(),
+                        thickness: 2,
+                    },
+                    FlatLayer {
+                        block: "minecraft:grass_block".into(),
+                        thickness: 1,
+                    },
+                ],
+                block_network_ids: BlockIdMode::Hashes,
+            },
+            paths: PathsSection {
+                identity_key: "identity.key".into(),
+                jwks: "jwks.json".into(),
+                block_states: "data/block_states.nbt".into(),
+            },
+            guard: GuardConfig::default(),
+        }
+    }
+}
+
+#[derive(Debug)]
+pub enum ConfigError {
+    Io(PathBuf, io::Error),
+    Parse(PathBuf, ParseError),
+    Value {
+        path: PathBuf,
+        line: usize,
+        table: String,
+        key: String,
+        problem: String,
+    },
+}
+
+impl fmt::Display for ConfigError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Io(path, e) => write!(f, "{}: {e}", path.display()),
+            Self::Parse(path, e) => write!(f, "{}: {e}", path.display()),
+            Self::Value {
+                path,
+                line,
+                table,
+                key,
+                problem,
+            } => write!(
+                f,
+                "{}: line {line}: [{table}] {key}: {problem}",
+                path.display()
+            ),
+        }
+    }
+}
+
+impl std::error::Error for ConfigError {}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ValueError {
+    pub line: usize,
+    pub table: String,
+    pub key: String,
+    pub problem: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Invalid {
+    Parse(ParseError),
+    Value(ValueError),
+}
+
+impl fmt::Display for Invalid {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Parse(e) => write!(f, "{e}"),
+            Self::Value(v) => write!(f, "line {}: [{}] {}: {}", v.line, v.table, v.key, v.problem),
+        }
+    }
+}
+
+impl Config {
+    pub fn parse(input: &[u8]) -> Result<Self, Invalid> {
+        let entries = toml::parse(input).map_err(Invalid::Parse)?;
+        let mut config = Self::default();
+        for entry in &entries {
+            apply(&mut config, entry).map_err(|problem| {
+                Invalid::Value(ValueError {
+                    line: entry.line,
+                    table: entry.table.clone(),
+                    key: entry.key.clone(),
+                    problem,
+                })
+            })?;
+        }
+        config.guard = config.guard.sanitized();
+        Ok(config)
+    }
+
+    pub fn load_or_create(path: &Path) -> Result<(Self, bool), ConfigError> {
+        match File::open(path) {
+            Ok(file) => {
+                let limit = u64::try_from(toml::MAX_FILE_LEN).unwrap_or(u64::MAX);
+                let mut bytes = Vec::new();
+                file.take(limit.saturating_add(1))
+                    .read_to_end(&mut bytes)
+                    .map_err(|e| ConfigError::Io(path.to_owned(), e))?;
+                let config = Self::parse(&bytes).map_err(|e| match e {
+                    Invalid::Parse(p) => ConfigError::Parse(path.to_owned(), p),
+                    Invalid::Value(v) => ConfigError::Value {
+                        path: path.to_owned(),
+                        line: v.line,
+                        table: v.table,
+                        key: v.key,
+                        problem: v.problem,
+                    },
+                })?;
+                Ok((config, false))
+            }
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                let config = Self::default();
+                let mut file = OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(path)
+                    .map_err(|e| ConfigError::Io(path.to_owned(), e))?;
+                file.write_all(config.render().as_bytes())
+                    .and_then(|()| file.sync_all())
+                    .map_err(|e| ConfigError::Io(path.to_owned(), e))?;
+                Ok((config, true))
+            }
+            Err(e) => Err(ConfigError::Io(path.to_owned(), e)),
+        }
+    }
+
+    pub fn resolve(&self, base: &Path, path: &Path) -> PathBuf {
+        if path.is_absolute() {
+            path.to_owned()
+        } else {
+            base.join(path)
+        }
+    }
+
+    pub fn render(&self) -> String {
+        let mut out = String::new();
+        let s = &self.server;
+        let n = &self.network;
+        let w = &self.world;
+        let p = &self.paths;
+        let g = &self.guard;
+        let _ = write!(
+            out,
+            "# Lesslands configuration. Durations are in milliseconds.\n\
+             \n\
+             [server]\n\
+             name = {}\n\
+             max_players = {}\n\
+             # Chunks, {MIN_VIEW_DISTANCE} to {MAX_VIEW_DISTANCE}.\n\
+             view_distance = {}\n\
+             \n\
+             [network]\n\
+             bind = {}\n\
+             udp_port = {}\n\
+             signaling_port = {}\n\
+             # Comma separated public addresses given to clients (ip or ip:port). Empty: detect.\n\
+             advertise = {}\n\
+             allow_loopback = {}\n\
+             # Smallest batch in bytes that gets compressed. 0 disables compression.\n\
+             compression_threshold = {}\n\
+             \n\
+             [world]\n\
+             seed = {}\n\
+             # Bottom to top, `count*block` repeats a layer.\n\
+             flat_layers = {}\n\
+             # \"hashes\" or \"sequential\".\n\
+             block_network_ids = {}\n\
+             \n\
+             [paths]\n\
+             # Relative paths start from the folder of this file.\n\
+             identity_key = {}\n\
+             jwks = {}\n\
+             block_states = {}\n",
+            quote(&s.name),
+            s.max_players,
+            s.view_distance,
+            quote(&n.bind.to_string()),
+            n.udp_port,
+            n.signaling_port,
+            quote(&join_addresses(&n.advertise)),
+            n.allow_loopback,
+            n.compression_threshold,
+            w.seed,
+            quote(&join_layers(&w.flat_layers)),
+            quote(match w.block_network_ids {
+                BlockIdMode::Hashes => "hashes",
+                BlockIdMode::Sequential => "sequential",
+            }),
+            quote(&p.identity_key.to_string_lossy()),
+            quote(&p.jwks.to_string_lossy()),
+            quote(&p.block_states.to_string_lossy()),
+        );
+        let b = &g.budgets;
+        let _ = write!(
+            out,
+            "\n[guard.budgets]\n\
+             packets_per_second = {}\n\
+             packet_burst = {}\n\
+             chunk_requests_per_second = {}\n\
+             chunk_request_burst = {}\n\
+             actions_per_tick = {}\n\
+             strike_interval_ms = {}\n\
+             strike_window_ms = {}\n\
+             strikes_to_kick = {}\n",
+            b.packets_per_second,
+            b.packet_burst,
+            b.chunk_requests_per_second,
+            b.chunk_request_burst,
+            b.actions_per_tick,
+            b.strike_interval.as_millis(),
+            b.strike_window.as_millis(),
+            b.strikes_to_kick,
+        );
+        let l = &g.latency;
+        let _ = write!(
+            out,
+            "\n[guard.latency]\n\
+             spike_ms = {}\n\
+             window_ms = {}\n\
+             spikes_to_kick = {}\n",
+            l.spike.as_millis(),
+            l.window.as_millis(),
+            l.spikes_to_kick,
+        );
+        let r = &g.recidivism;
+        let _ = write!(
+            out,
+            "\n[guard.recidivism]\n\
+             kicks_to_block = {}\n\
+             memory_ms = {}\n\
+             block_duration_ms = {}\n\
+             tracked_ips = {}\n",
+            r.kicks_to_block,
+            r.memory.as_millis(),
+            r.block_duration.as_millis(),
+            r.tracked_ips,
+        );
+        let m = &g.movement;
+        let _ = write!(
+            out,
+            "\n[guard.movement]\n\
+             max_horizontal_speed = {}\n\
+             max_teleport_distance = {}\n\
+             max_abs_coordinate = {}\n\
+             move_vector_limit = {}\n\
+             pitch_limit = {}\n\
+             max_ticks_ahead = {}\n\
+             max_tick_lag = {}\n\
+             max_tick_gap = {}\n\
+             strike_window_ms = {}\n\
+             strikes_to_kick = {}\n\
+             correction_window_ms = {}\n\
+             corrections_to_kick = {}\n",
+            float(m.max_horizontal_speed),
+            float(m.max_teleport_distance),
+            float(m.max_abs_coordinate),
+            float(m.move_vector_limit),
+            float(m.pitch_limit),
+            m.max_ticks_ahead,
+            m.max_tick_lag,
+            m.max_tick_gap,
+            m.strike_window.as_millis(),
+            m.strikes_to_kick,
+            m.correction_window.as_millis(),
+            m.corrections_to_kick,
+        );
+        out
+    }
+}
+
+fn float(value: f32) -> String {
+    let short = format!("{value:?}");
+    if short.parse::<f64>().is_ok_and(|v| v as f32 == value) {
+        short
+    } else {
+        format!("{:?}", f64::from(value))
+    }
+}
+
+fn quote(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 2);
+    out.push('"');
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\t' => out.push_str("\\t"),
+            '\r' => out.push_str("\\r"),
+            c if c.is_control() => {
+                let _ = write!(out, "\\u{:04X}", u32::from(c));
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+fn join_addresses(addresses: &[SocketAddr]) -> String {
+    addresses
+        .iter()
+        .map(SocketAddr::to_string)
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
+fn join_layers(layers: &[FlatLayer]) -> String {
+    layers
+        .iter()
+        .map(|l| {
+            if l.thickness == 1 {
+                l.block.clone()
+            } else {
+                format!("{}*{}", l.thickness, l.block)
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
+fn apply(config: &mut Config, entry: &Entry) -> Result<(), String> {
+    let v = &entry.value;
+    let c = config;
+    let g = &mut c.guard;
+    match (entry.table.as_str(), entry.key.as_str()) {
+        ("server", "name") => c.server.name = name(v)?,
+        ("server", "max_players") => c.server.max_players = uint(v, 1, MAX_PLAYERS)?,
+        ("server", "view_distance") => {
+            c.server.view_distance = uint(v, MIN_VIEW_DISTANCE, MAX_VIEW_DISTANCE)?;
+        }
+        ("network", "bind") => {
+            c.network.bind = string(v)?
+                .parse()
+                .map_err(|_| "expected an IP address".to_owned())?;
+        }
+        ("network", "udp_port") => c.network.udp_port = port(v)?,
+        ("network", "signaling_port") => c.network.signaling_port = port(v)?,
+        ("network", "advertise") => c.network.advertise = advertise(string(v)?)?,
+        ("network", "allow_loopback") => c.network.allow_loopback = boolean(v)?,
+        ("network", "compression_threshold") => {
+            c.network.compression_threshold = u16::try_from(uint(v, 0, u32::from(u16::MAX))?)
+                .map_err(|_| "out of range".to_owned())?;
+        }
+        ("world", "seed") => c.world.seed = integer(v)?,
+        ("world", "flat_layers") => c.world.flat_layers = layers(string(v)?)?,
+        ("world", "block_network_ids") => {
+            c.world.block_network_ids = match string(v)? {
+                "hashes" => BlockIdMode::Hashes,
+                "sequential" => BlockIdMode::Sequential,
+                _ => return Err("expected \"hashes\" or \"sequential\"".into()),
+            };
+        }
+        ("paths", "identity_key") => c.paths.identity_key = path(v)?,
+        ("paths", "jwks") => c.paths.jwks = path(v)?,
+        ("paths", "block_states") => c.paths.block_states = path(v)?,
+        ("guard.budgets", key) => {
+            let b = &mut g.budgets;
+            match key {
+                "packets_per_second" => b.packets_per_second = count(v)?,
+                "packet_burst" => b.packet_burst = count(v)?,
+                "chunk_requests_per_second" => b.chunk_requests_per_second = count(v)?,
+                "chunk_request_burst" => b.chunk_request_burst = count(v)?,
+                "actions_per_tick" => b.actions_per_tick = count(v)?,
+                "strike_interval_ms" => b.strike_interval = millis(v)?,
+                "strike_window_ms" => b.strike_window = millis(v)?,
+                "strikes_to_kick" => b.strikes_to_kick = count(v)?,
+                _ => return Err("unknown key".into()),
+            }
+        }
+        ("guard.latency", key) => {
+            let l = &mut g.latency;
+            match key {
+                "spike_ms" => l.spike = millis(v)?,
+                "window_ms" => l.window = millis(v)?,
+                "spikes_to_kick" => l.spikes_to_kick = count(v)?,
+                _ => return Err("unknown key".into()),
+            }
+        }
+        ("guard.recidivism", key) => {
+            let r = &mut g.recidivism;
+            match key {
+                "kicks_to_block" => r.kicks_to_block = count(v)?,
+                "memory_ms" => r.memory = millis(v)?,
+                "block_duration_ms" => r.block_duration = millis(v)?,
+                "tracked_ips" => {
+                    r.tracked_ips = usize::try_from(uint(v, 1, 1 << 20)?)
+                        .map_err(|_| "out of range".to_owned())?;
+                }
+                _ => return Err("unknown key".into()),
+            }
+        }
+        ("guard.movement", key) => {
+            let m = &mut g.movement;
+            match key {
+                "max_horizontal_speed" => m.max_horizontal_speed = positive(v)?,
+                "max_teleport_distance" => m.max_teleport_distance = positive(v)?,
+                "max_abs_coordinate" => m.max_abs_coordinate = positive(v)?,
+                "move_vector_limit" => m.move_vector_limit = positive(v)?,
+                "pitch_limit" => m.pitch_limit = positive(v)?,
+                "max_ticks_ahead" => m.max_ticks_ahead = ticks(v)?,
+                "max_tick_lag" => m.max_tick_lag = ticks(v)?,
+                "max_tick_gap" => m.max_tick_gap = ticks(v)?,
+                "strike_window_ms" => m.strike_window = millis(v)?,
+                "strikes_to_kick" => m.strikes_to_kick = count(v)?,
+                "correction_window_ms" => m.correction_window = millis(v)?,
+                "corrections_to_kick" => m.corrections_to_kick = count(v)?,
+                _ => return Err("unknown key".into()),
+            }
+        }
+        ("server" | "network" | "world" | "paths", _) => return Err("unknown key".into()),
+        _ => return Err("unknown table".into()),
+    }
+    Ok(())
+}
+
+fn expected(what: &str, v: &Value) -> String {
+    format!("expected {what}, found {}", v.kind())
+}
+
+fn string(v: &Value) -> Result<&str, String> {
+    match v {
+        Value::String(s) => Ok(s),
+        _ => Err(expected("a string", v)),
+    }
+}
+
+fn integer(v: &Value) -> Result<i64, String> {
+    match v {
+        Value::Integer(i) => Ok(*i),
+        _ => Err(expected("an integer", v)),
+    }
+}
+
+fn boolean(v: &Value) -> Result<bool, String> {
+    match v {
+        Value::Boolean(b) => Ok(*b),
+        _ => Err(expected("true or false", v)),
+    }
+}
+
+fn uint(v: &Value, min: u32, max: u32) -> Result<u32, String> {
+    u32::try_from(integer(v)?)
+        .ok()
+        .filter(|n| (min..=max).contains(n))
+        .ok_or_else(|| format!("must be between {min} and {max}"))
+}
+
+fn count(v: &Value) -> Result<u32, String> {
+    uint(v, 1, 1_000_000)
+}
+
+fn ticks(v: &Value) -> Result<u64, String> {
+    uint(v, 0, 72_000).map(u64::from)
+}
+
+fn port(v: &Value) -> Result<u16, String> {
+    u16::try_from(uint(v, 0, u32::from(u16::MAX))?).map_err(|_| "out of range".to_owned())
+}
+
+fn millis(v: &Value) -> Result<Duration, String> {
+    const MAX_MS: u32 = 7 * 24 * 3600 * 1000;
+    uint(v, 1, MAX_MS).map(|ms| Duration::from_millis(u64::from(ms)))
+}
+
+fn positive(v: &Value) -> Result<f32, String> {
+    let n = match v {
+        Value::Float(f) => *f,
+        Value::Integer(i) if i.unsigned_abs() <= 1 << 24 => *i as f64,
+        _ => return Err(expected("a number", v)),
+    };
+    let n = n as f32;
+    if n.is_finite() && n > 0.0 {
+        Ok(n)
+    } else {
+        Err("must be a positive number".into())
+    }
+}
+
+fn name(v: &Value) -> Result<String, String> {
+    let s = string(v)?;
+    let chars = s.chars().count();
+    if chars == 0 || chars > MAX_NAME_CHARS || s.chars().any(char::is_control) {
+        return Err(format!(
+            "must be 1 to {MAX_NAME_CHARS} characters without control characters"
+        ));
+    }
+    Ok(s.to_owned())
+}
+
+fn path(v: &Value) -> Result<PathBuf, String> {
+    let s = string(v)?;
+    if s.is_empty() || s.len() > MAX_PATH_LEN || s.chars().any(char::is_control) {
+        return Err(format!("must be a path of 1 to {MAX_PATH_LEN} bytes"));
+    }
+    Ok(PathBuf::from(s))
+}
+
+fn advertise(s: &str) -> Result<Vec<SocketAddr>, String> {
+    let mut out = Vec::new();
+    for item in s.split(',').map(str::trim).filter(|i| !i.is_empty()) {
+        if out.len() == MAX_ADVERTISED {
+            return Err(format!("at most {MAX_ADVERTISED} addresses"));
+        }
+        let address = match item.parse::<IpAddr>() {
+            Ok(ip) => SocketAddr::new(ip, 0),
+            Err(_) => item.parse::<SocketAddr>().map_err(|_| {
+                format!("`{}` is not an IP address", crate::log::printable(item, 64))
+            })?,
+        };
+        if address.ip().is_unspecified() || address.ip().is_multicast() {
+            return Err("advertised addresses must be unicast".into());
+        }
+        out.push(address);
+    }
+    Ok(out)
+}
+
+fn layers(s: &str) -> Result<Vec<FlatLayer>, String> {
+    let mut out = Vec::new();
+    let mut total = 0u32;
+    for item in s.split(',').map(str::trim) {
+        if out.len() == MAX_FLAT_LAYERS {
+            return Err(format!("at most {MAX_FLAT_LAYERS} layers"));
+        }
+        let (count, block) = match item.split_once('*') {
+            Some((n, block)) => (
+                n.trim()
+                    .parse::<u16>()
+                    .ok()
+                    .filter(|n| *n >= 1)
+                    .ok_or("layer counts must be positive integers")?,
+                block.trim(),
+            ),
+            None => (1, item),
+        };
+        let valid = block.len() <= 128
+            && block.split_once(':').is_some_and(|(ns, path)| {
+                !ns.is_empty()
+                    && !path.is_empty()
+                    && block.bytes().all(|b| {
+                        b.is_ascii_lowercase() || b.is_ascii_digit() || b"_:.-/".contains(&b)
+                    })
+            });
+        if !valid {
+            return Err("layers must look like `minecraft:stone` or `3*minecraft:dirt`".into());
+        }
+        total = total.saturating_add(u32::from(count));
+        if total > MAX_WORLD_HEIGHT {
+            return Err(format!("layers are thicker than {MAX_WORLD_HEIGHT} blocks"));
+        }
+        out.push(FlatLayer {
+            block: block.to_owned(),
+            thickness: count,
+        });
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn default_file_round_trips() -> Result<(), Invalid> {
+        let config = Config::default();
+        let parsed = Config::parse(config.render().as_bytes())?;
+        assert_eq!(parsed, config);
+        Ok(())
+    }
+
+    #[test]
+    fn custom_values_round_trip() -> Result<(), Invalid> {
+        let mut config = Config::default();
+        config.server.name = "My \"server\"\\".into();
+        config.network.advertise = vec![
+            "203.0.113.5:19132"
+                .parse()
+                .map_err(|_| Invalid::Parse(ParseError::NotUtf8))?,
+        ];
+        config.world.flat_layers = vec![FlatLayer {
+            block: "minecraft:stone".into(),
+            thickness: 60,
+        }];
+        config.world.block_network_ids = BlockIdMode::Sequential;
+        config.guard.movement.max_teleport_distance = 12.5;
+        config.guard.latency.spike = Duration::from_millis(750);
+        assert_eq!(Config::parse(config.render().as_bytes())?, config);
+        Ok(())
+    }
+
+    #[test]
+    fn partial_files_keep_defaults() -> Result<(), Invalid> {
+        let config = Config::parse(
+            b"[server]\nmax_players = 5\n\n[network]\nadvertise = \"198.51.100.2, 2001:db8::1\"\n",
+        )?;
+        assert_eq!(config.server.max_players, 5);
+        assert_eq!(config.server.view_distance, 8);
+        assert_eq!(config.network.advertise.len(), 2);
+        assert_eq!(config.guard, GuardConfig::default());
+        Ok(())
+    }
+
+    fn problem(input: &str) -> Option<String> {
+        match Config::parse(input.as_bytes()) {
+            Err(Invalid::Value(v)) => Some(v.problem),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn rejects_bad_values() {
+        for input in [
+            "[server]\nmax_players = 0",
+            "[server]\nmax_players = 5000",
+            "[server]\nview_distance = 1",
+            "[server]\nview_distance = \"8\"",
+            "[server]\nname = \"\"",
+            "[server]\nname = \"a\\nb\"",
+            "[server]\nmotd = \"x\"",
+            "[network]\nbind = \"localhost\"",
+            "[network]\nudp_port = 70000",
+            "[network]\nadvertise = \"0.0.0.0\"",
+            "[network]\nadvertise = \"example.com\"",
+            "[network]\ncompression_threshold = -1",
+            "[world]\nflat_layers = \"stone\"",
+            "[world]\nflat_layers = \"0*minecraft:stone\"",
+            "[world]\nflat_layers = \"400*minecraft:stone\"",
+            "[world]\nflat_layers = \"\"",
+            "[world]\nblock_network_ids = \"runtime\"",
+            "[paths]\njwks = \"\"",
+            "[guard.movement]\nmax_teleport_distance = -1.0",
+            "[guard.movement]\nmax_teleport_distance = 0",
+            "[guard.budgets]\nstrike_window_ms = 0",
+            "[guard.budgets]\nunknown = 1",
+            "[guard.other]\nx = 1",
+            "[other]\nx = 1",
+            "top = 1",
+        ] {
+            assert!(problem(input).is_some(), "{input}");
+        }
+        assert_eq!(
+            problem("[server]\nmax_players = 0").as_deref(),
+            Some("must be between 1 and 1024")
+        );
+    }
+
+    #[test]
+    fn creates_the_default_file_once() -> Result<(), Box<dyn std::error::Error>> {
+        let dir = std::env::temp_dir().join(format!("lesslands-config-{}", std::process::id()));
+        std::fs::create_dir_all(&dir)?;
+        let path = dir.join(FILE_NAME);
+        let _ = std::fs::remove_file(&path);
+        let (first, created) = Config::load_or_create(&path)?;
+        assert!(created);
+        assert_eq!(first, Config::default());
+        std::fs::write(&path, "[server]\nmax_players = 3\n")?;
+        let (second, created) = Config::load_or_create(&path)?;
+        assert!(!created);
+        assert_eq!(second.server.max_players, 3);
+        std::fs::write(&path, "[server]\nmax_players = 0\n")?;
+        let error = Config::load_or_create(&path)
+            .err()
+            .ok_or("bad file accepted")?;
+        assert!(
+            error
+                .to_string()
+                .ends_with("line 2: [server] max_players: must be between 1 and 1024")
+        );
+        std::fs::remove_dir_all(&dir)?;
+        Ok(())
+    }
+}

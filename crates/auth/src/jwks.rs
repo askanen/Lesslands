@@ -1,8 +1,12 @@
+use std::fs::File;
+use std::io::Read;
+use std::path::Path;
+
 use rsa::BoxedUint;
 use rsa::sha2::Sha256;
 
 use crate::b64;
-use crate::error::JwksError;
+use crate::error::{JwksError, JwksFileError};
 use crate::json::{self, Value};
 use crate::limits::{
     JWKS_JSON, MAX_JWKS_KEYS, MAX_JWKS_LEN, MAX_KEY_ID_LEN, MAX_RSA_BITS, MIN_RSA_BITS,
@@ -46,6 +50,22 @@ impl Jwks {
             return Err(JwksError::NoUsableKey);
         }
         Ok(Self { keys })
+    }
+
+    pub fn from_file(path: &Path) -> Result<Self, JwksFileError> {
+        let file = File::open(path).map_err(|e| JwksFileError::Io(e.kind()))?;
+        let metadata = file.metadata().map_err(|e| JwksFileError::Io(e.kind()))?;
+        if !metadata.is_file() {
+            return Err(JwksFileError::NotAFile);
+        }
+        let limit = u64::try_from(MAX_JWKS_LEN)
+            .unwrap_or(u64::MAX)
+            .saturating_add(1);
+        let mut json = Vec::new();
+        file.take(limit)
+            .read_to_end(&mut json)
+            .map_err(|e| JwksFileError::Io(e.kind()))?;
+        Self::from_json(&json).map_err(JwksFileError::Invalid)
     }
 
     pub fn len(&self) -> usize {
@@ -284,6 +304,54 @@ mod tests {
         assert_eq!(
             Jwks::from_json(&vec![b' '; MAX_JWKS_LEN + 1]).err(),
             Some(JwksError::TooLarge)
+        );
+        Ok(())
+    }
+
+    fn temp_path(name: &str) -> std::path::PathBuf {
+        std::env::temp_dir().join(format!("lesslands-auth-{}-{name}", std::process::id()))
+    }
+
+    #[test]
+    fn loads_a_key_set_file() -> TestResult {
+        let a = rsa_key(0)?;
+        let path = temp_path("good.json");
+        std::fs::write(
+            &path,
+            format!("{{\"keys\":[{}]}}\n", jwks_entry("A1", a.as_public_key())),
+        )?;
+        let loaded = Jwks::from_file(&path);
+        std::fs::remove_file(&path)?;
+        assert_eq!(loaded?.key_ids().collect::<Vec<_>>(), ["A1"]);
+        Ok(())
+    }
+
+    #[test]
+    fn key_set_file_failures_are_typed() -> TestResult {
+        let missing = temp_path("missing.json");
+        assert_eq!(
+            Jwks::from_file(&missing).err(),
+            Some(JwksFileError::Io(std::io::ErrorKind::NotFound))
+        );
+        assert!(matches!(
+            Jwks::from_file(&std::env::temp_dir()).err(),
+            Some(JwksFileError::NotAFile | JwksFileError::Io(_))
+        ));
+        let big = temp_path("big.json");
+        std::fs::write(&big, vec![b' '; MAX_JWKS_LEN + 10])?;
+        let too_large = Jwks::from_file(&big);
+        std::fs::remove_file(&big)?;
+        assert_eq!(
+            too_large.err(),
+            Some(JwksFileError::Invalid(JwksError::TooLarge))
+        );
+        let bad = temp_path("bad.json");
+        std::fs::write(&bad, b"{\"keys\":[]}")?;
+        let empty = Jwks::from_file(&bad);
+        std::fs::remove_file(&bad)?;
+        assert_eq!(
+            empty.err(),
+            Some(JwksFileError::Invalid(JwksError::NoUsableKey))
         );
         Ok(())
     }

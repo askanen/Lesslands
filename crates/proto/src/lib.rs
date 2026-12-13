@@ -7,6 +7,7 @@
 )]
 
 pub mod batch;
+pub mod compression;
 pub mod io;
 pub mod packet;
 pub mod packets;
