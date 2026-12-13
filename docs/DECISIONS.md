@@ -30,7 +30,7 @@ Binding for humans and agents. A decision is amended by a new entry, never rewri
 - **Decision**: one server accepts the latest Bedrock release and the previous one at the same time. Older versions are dropped when a new release ships. On 13/12/2026: 1.26.70 (protocol 2259) and 1.26.66 (protocol 2225).
 - **Consequences**: packet codecs are versioned behind one internal model. Version-specific differences live in the codec layer only.
 
-## Authentication (D8) — approved on 13/12/2026
+## Authentication (D8) — approved on 13/12/2026, amended by D29
 - **Decision**: Xbox Live authentication is mandatory by default. Offline mode exists only as proxy mode: connections are accepted only from configured proxy IPs, and the proxy proves itself with a shared secret.
 - **Consequences**: no setting turns off authentication on a public listener.
 
@@ -92,7 +92,7 @@ Binding for humans and agents. A decision is amended by a new entry, never rewri
 - **Why**: fully generated issues and patches cost reviewers more than they bring, and nobody can answer for them.
 - **Consequences**: issue and pull request templates carry a disclosure field. Policy text lives in CONTRIBUTING.md.
 
-## Transports (D25) — approved on 13/12/2026
+## Transports (D25) — approved on 13/12/2026, amended by D27
 - **Decision**: Lesslands accepts both RakNet and NetherNet (Mojang's WebRTC transport, used for LAN, Realms and friend joins). RakNet comes first (phase 0); NetherNet follows once its signaling path for third-party servers is understood.
 - **Consequences**: `net` exposes one session interface above both transports; nothing above it knows which one a player uses. NetherNet brings DTLS, SCTP and ICE: their crates go through D19 and `UNSAFE.md` like any other dependency.
 
@@ -100,3 +100,17 @@ Binding for humans and agents. A decision is amended by a new entry, never rewri
 - **Decision**: one server accepts only the latest Bedrock release. On 13/12/2026: 1.26.70 (protocol 2259).
 - **Why**: one codec to secure, fuzz and keep up to date. Bedrock clients update automatically, so older versions disappear quickly.
 - **Consequences**: the codec stays behind the internal packet model so a new release only replaces the codec. A new Bedrock release is a priority update.
+
+## NetherNet first (D27) — approved on 13/12/2026, amends D25
+- **Decision**: NetherNet with HTTP(S) signaling is the transport of v0. RakNet becomes secondary (proxies, clients that still use it), after a test with a real 1.26.70 client. LAN discovery comes later. Xbox and Franchise signaling (Realms, friend joins) are out of scope.
+- **Why**: Dragonfly made NetherNet its only built-in transport for 1.26.70, BDS defaults to it since 1.26.50, and Geyser reports that 1.26.60+ clients no longer join over RakNet. Mojang documents HTTP signaling for third-party servers (`GET /v1/join`, `POST /v1/join/{networkId}` with full SDP offer and answer).
+- **Consequences**: the pre-authentication surface grows: HTTP request parsing, SDP, STUN, DTLS, SCTP and the identity token are all reachable by anyone. Each gets bounds, a fuzz target, and per-IP limits on `POST /v1/join` and on half-open connections. WebRTC comes from sans-I/O crates in safe Rust (str0m, dimpl with its pure-Rust crypto backend, sctp-proto), subject to D19. Bedrock encryption does not apply over NetherNet; DTLS replaces it. C crypto backends (aws-lc, OpenSSL) are banned.
+
+## No TLS in the binary (D28) — approved on 13/12/2026
+- **Decision**: the NetherNet signaling endpoint speaks plain HTTP only. HTTPS is provided by a reverse proxy in front of it (Caddy, nginx). The web panel (D20) follows the same rule.
+- **Why**: no pure-Rust TLS crypto provider is mature in December 2026; the alternatives bring C or assembly. A reverse proxy keeps TLS out of our attack surface and our `UNSAFE.md`.
+- **Consequences**: documentation and the egg describe the reverse proxy setup. Plain HTTP works without it, with the client's trust-on-first-use prompt.
+
+## Proxy mode after v0 (D29) — approved on 13/12/2026, amends D8
+- **Decision**: proxy mode is designed after v0. Planned shape: connections accepted only from configured proxy IPs, each proxied login signed with a shared HMAC secret by a small Lesslands plugin for the proxy (MIT licensed), and strikes (D10) counted per player session instead of per IP for proxied connections.
+- **Why**: stock WaterdogPE sends a self-signed token and no secret, and it is unknown whether it follows Bedrock to NetherNet. Per-IP strikes would cut off a whole proxy.

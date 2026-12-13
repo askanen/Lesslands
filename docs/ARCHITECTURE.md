@@ -23,7 +23,7 @@ Read [DECISIONS.md](DECISIONS.md) first. This document says how the decisions ar
 |---|---|---|
 | `types` | Shared types: ids, math, block and item ids, config structs, error kinds | 0 |
 | `proto` | Internal packet model and the codec of the current protocol (`v2259`) | 0 |
-| `net` | RakNet (then NetherNet) adapter, per-IP rate limits, strikes and blackhole, batching, compression, encryption | 0 |
+| `net` | NetherNet (HTTP signaling, WebRTC data channels) and RakNet adapters behind one session interface, per-IP rate limits, strikes and blackhole, batching, compression, encryption | 0 |
 | `auth` | Login verification: OIDC token, legacy chain, proxy mode | 0 |
 | `world` | Chunks, sub-chunks, palettes, block states, region ownership | 0 |
 | `sim` | Region scheduler, tick, physics, entities, redstone | 0 (flat world, players only) |
@@ -40,7 +40,8 @@ Read [DECISIONS.md](DECISIONS.md) first. This document says how the decisions ar
 
 | Boundary | Untrusted input | Validated by | Bounds |
 |---|---|---|---|
-| UDP socket | Datagrams from anyone | `net` | Per-IP rate before login, RakNet MTU 400–1492, fragment count and reassembly size, blackhole list |
+| Signaling port (TCP) | HTTP requests, SDP offers, identity tokens | `net` | Request line and header sizes, body ≤ 1 MiB, SDP line and candidate counts, per-IP rate on `POST /v1/join`, cap on half-open peers |
+| UDP socket | STUN, DTLS, SCTP (NetherNet); RakNet datagrams | `net` | Per-IP rate before login, DTLS and SCTP state per peer, NetherNet fragments ≤ 255, RakNet MTU 400–1492 and reassembly size, blackhole list |
 | Game packet | Decrypted, decompressed batch | `net` then `proto` | Decompressed size cap, packets per batch, string and list lengths, NBT depth |
 | Login | Tokens, client data | `auth` | Signature, issuer, audience, expiry; proxy IP and secret in proxy mode |
 | Player actions | Inputs, item requests, block actions | `guard` then `sim` | Per-player budgets, reach, speed, rewind window |
@@ -50,8 +51,8 @@ Read [DECISIONS.md](DECISIONS.md) first. This document says how the decisions ar
 
 ## Flow of a client packet
 
-1. `net` receives a datagram, checks the IP against the blackhole and rate limit, and hands it to RakNet.
-2. A complete game batch is decrypted, decompressed under a size cap, and split into packets.
+1. `net` receives a datagram, checks the IP against the blackhole and rate limit, and hands it to the peer's transport state machine (WebRTC or RakNet).
+2. A complete game message is reassembled, decrypted if the transport is RakNet, decompressed under a size cap, and split into packets.
 3. `proto` decodes each packet with the codec of the session's protocol version into the internal model. A decode error drops the packet and adds a strike to the IP (D10).
 4. The packet goes to the queue of the region that owns the player. `guard` checks budgets and validity during that region's tick; `sim` applies the accepted result.
 5. Outgoing packets go the other way: internal model, codec, batch, compress, encrypt, send.
@@ -70,8 +71,10 @@ Changed only by the integrator, on a written request (what, why, consumers affec
 
 | Contract | Location | Consumers |
 |---|---|---|
-| Internal packet model | `proto/src/model/` | net, sim, guard, server |
-| Codec trait and version table | `proto/src/codec.rs` | net |
+| Bounded reader and writer, errors | `proto/src/io.rs` | every decoder |
+| `Packet` trait, header, batch split | `proto/src/packet.rs`, `proto/src/batch.rs` | net, sim, guard, server |
+| Packet structs and the client/server packet enums | `proto/src/packets/` | net, sim, guard, server |
+| Session events and commands | `net/src/session.rs` | server |
 | Shared ids and config | `types` | all |
 | Region and chunk ownership API | `world/src/region.rs` | sim, gen, leveldb |
 | Guard verdicts | `guard/src/verdict.rs` | sim, net |

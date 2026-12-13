@@ -10,6 +10,12 @@ confidence-threshold = 0.9
 
 [bans]
 multiple-versions = "warn"
+deny = [
+    { crate = "aws-lc-rs" },
+    { crate = "aws-lc-sys" },
+    { crate = "openssl" },
+    { crate = "openssl-sys" },
+]
 wildcards = "deny"
 allow-wildcard-paths = true
 
