@@ -24,3 +24,6 @@ path = "fuzz_targets/proto_packets.rs"
 test = false
 doc = false
 bench = false
+
+[workspace]
+members = ["."]
