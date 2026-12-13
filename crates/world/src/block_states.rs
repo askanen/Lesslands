@@ -11,6 +11,28 @@ pub const MAX_STRING_LEN: usize = 256;
 pub const UNKNOWN_BLOCK: &str = "minecraft:unknown";
 pub const UNKNOWN_BLOCK_HASH: u32 = 0xffff_fffe;
 
+pub const NON_SOLID_BLOCKS: &[&str] = &[
+    "minecraft:air",
+    "minecraft:structure_void",
+    "minecraft:water",
+    "minecraft:flowing_water",
+    "minecraft:lava",
+    "minecraft:flowing_lava",
+    "minecraft:short_grass",
+    "minecraft:tall_grass",
+    "minecraft:fern",
+    "minecraft:large_fern",
+    "minecraft:deadbush",
+    "minecraft:dandelion",
+    "minecraft:poppy",
+    "minecraft:torch",
+    "minecraft:redstone_wire",
+    "minecraft:rail",
+    "minecraft:fire",
+    "minecraft:portal",
+    "minecraft:end_portal",
+];
+
 const TAG_END: u8 = 0;
 const TAG_BYTE: u8 = 1;
 const TAG_SHORT: u8 = 2;
@@ -378,6 +400,11 @@ impl BlockStates {
     pub fn default_state(&self, name: &str) -> Option<StateId> {
         self.by_name.get(name)?.first().copied()
     }
+
+    pub fn is_solid(&self, id: StateId) -> bool {
+        self.state(id)
+            .is_some_and(|s| !NON_SOLID_BLOCKS.contains(&&*s.name))
+    }
 }
 
 #[cfg(test)]
@@ -423,6 +450,30 @@ mod tests {
                 .state(states.air())
                 .is_some_and(|s| &*s.name == "minecraft:air")
         );
+        Ok(())
+    }
+
+    #[test]
+    fn solidity_comes_from_the_block_name() -> TestResult {
+        let states = vanilla()?;
+        assert!(!states.is_solid(states.air()));
+        for name in [
+            "minecraft:bedrock",
+            "minecraft:dirt",
+            "minecraft:grass_block",
+        ] {
+            let id = states.default_state(name).ok_or(name)?;
+            assert!(states.is_solid(id), "{name}");
+        }
+        for name in [
+            "minecraft:water",
+            "minecraft:short_grass",
+            "minecraft:torch",
+        ] {
+            let id = states.default_state(name).ok_or(name)?;
+            assert!(!states.is_solid(id), "{name}");
+        }
+        assert!(!states.is_solid(StateId(u32::MAX)));
         Ok(())
     }
 

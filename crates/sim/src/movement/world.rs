@@ -7,28 +7,6 @@ use lesslands_world::{Chunk, Region};
 use super::aabb::{Aabb, vec3};
 use super::constants::MAX_SCAN_BLOCKS;
 
-pub const NON_SOLID_BLOCKS: &[&str] = &[
-    "minecraft:air",
-    "minecraft:structure_void",
-    "minecraft:water",
-    "minecraft:flowing_water",
-    "minecraft:lava",
-    "minecraft:flowing_lava",
-    "minecraft:short_grass",
-    "minecraft:tall_grass",
-    "minecraft:fern",
-    "minecraft:large_fern",
-    "minecraft:deadbush",
-    "minecraft:dandelion",
-    "minecraft:poppy",
-    "minecraft:torch",
-    "minecraft:redstone_wire",
-    "minecraft:rail",
-    "minecraft:fire",
-    "minecraft:portal",
-    "minecraft:end_portal",
-];
-
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Shape {
     Empty,
@@ -53,8 +31,7 @@ impl SolidBlocks {
             let Ok(raw) = u32::try_from(n) else { break };
             let solid = states
                 .from_network_id(raw, BlockIdMode::Sequential)
-                .and_then(|id| states.state(id))
-                .is_some_and(|s| !NON_SOLID_BLOCKS.contains(&&*s.name));
+                .is_some_and(|id| states.is_solid(id));
             if let (true, Some(word)) = (solid, bits.get_mut(n / 64)) {
                 *word |= 1 << (n % 64);
             }
