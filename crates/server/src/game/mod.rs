@@ -1,0 +1,936 @@
+pub mod codec;
+pub mod packets;
+
+use std::collections::{BTreeMap, HashSet, VecDeque};
+use std::net::SocketAddr;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use lesslands_auth::{Jwks, VerifiedIdentity, verify_login};
+use lesslands_guard::{Budgets, GuardConfig, Reason, Recidivism, Verdict};
+use lesslands_net::session::{NetCommand, NetEvent, SessionId};
+use lesslands_proto::DecodeError;
+use lesslands_proto::packets::common::{BlockPos as WireBlockPos, Vec3};
+use lesslands_proto::packets::login::{DisconnectReason, PlayStatusKind};
+use lesslands_proto::packets::resource_packs::PackResponse;
+use lesslands_proto::packets::{
+    AvailableActorIdentifiers, BiomeDefinitionList, ChunkRadiusUpdated, ClientPacket,
+    CreativeContent, ItemRegistry, Login, NetworkChunkPublisherUpdate, NetworkStackLatency,
+    PROTOCOL_VERSION, PlayStatus, PlayerAuthInput, RequestChunkRadius, RequestNetworkSettings,
+    ServerPacket,
+};
+use lesslands_sim::chunk_encode::{self, ChunkEncoding, ChunkMode};
+use lesslands_sim::movement::{SolidBlocks, WorldView};
+use lesslands_sim::player::{InputContext, Player, PlayerConfig};
+use lesslands_types::ChunkPos;
+use lesslands_world::{BlockIdMode, BlockStates, FlatGenerator, Region};
+use tokio::sync::watch;
+
+use crate::log::printable;
+use crate::outbox::Outbox;
+use codec::Compression;
+
+pub const TICK: Duration = Duration::from_millis(50);
+pub const LOGIN_TIMEOUT: Duration = Duration::from_secs(10);
+pub const PACKS_TIMEOUT: Duration = Duration::from_secs(30);
+pub const SPAWN_TIMEOUT: Duration = Duration::from_secs(30);
+pub const PROBE_INTERVAL: Duration = Duration::from_secs(2);
+pub const PROBE_TIMEOUT: Duration = Duration::from_secs(10);
+pub const CHUNKS_PER_TICK: usize = 16;
+pub const SPAWN_CHUNKS: usize = 25;
+pub const MAX_MALFORMED: u32 = 64;
+pub const UNLOAD_INTERVAL: u64 = 100;
+pub const UNLOAD_MARGIN: i64 = 2;
+pub const MIN_CHUNK_RADIUS: u32 = 2;
+pub const MAX_NAME_CHARS: usize = 32;
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct GameSetup {
+    pub name: String,
+    pub max_players: usize,
+    pub view_distance: u32,
+    pub compression_threshold: u16,
+    pub seed: i64,
+    pub ids: BlockIdMode,
+    pub guard: GuardConfig,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Clock {
+    pub now: Instant,
+    pub unix: u64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Stage {
+    NetworkSettings,
+    Login,
+    Packs { stack_sent: bool },
+    ChunkRadius,
+    Initialise,
+    Playing,
+}
+
+#[derive(Debug)]
+enum End {
+    Disconnect(DisconnectReason, &'static str),
+    Refuse(PlayStatusKind),
+    Verdict(Verdict),
+    Quiet,
+}
+
+struct View {
+    runtime_id: u64,
+    player: Player,
+    radius: u32,
+    center: ChunkPos,
+    sent: HashSet<ChunkPos>,
+    queue: VecDeque<ChunkPos>,
+    probe: Option<(i64, Instant)>,
+    next_probe: Instant,
+}
+
+struct Session {
+    address: SocketAddr,
+    identity: Box<VerifiedIdentity>,
+    stage: Stage,
+    compression: Compression,
+    deadline: Instant,
+    budgets: Budgets,
+    malformed: u32,
+    name: Option<String>,
+    pending: Vec<Vec<u8>>,
+    view: Option<View>,
+}
+
+pub struct World {
+    pub states: BlockStates,
+    pub generator: FlatGenerator,
+}
+
+pub struct Game {
+    setup: GameSetup,
+    player_config: PlayerConfig,
+    states: BlockStates,
+    generator: FlatGenerator,
+    solids: SolidBlocks,
+    region: Region,
+    loaded: HashSet<ChunkPos>,
+    region_full: bool,
+    jwks: watch::Receiver<Option<Arc<Jwks>>>,
+    recidivism: Recidivism,
+    sessions: BTreeMap<SessionId, Session>,
+    epoch: Instant,
+    tick: u64,
+    next_runtime_id: u64,
+    next_probe: i64,
+    outbox: Outbox,
+}
+
+impl Game {
+    pub fn new(
+        mut setup: GameSetup,
+        world: World,
+        jwks: watch::Receiver<Option<Arc<Jwks>>>,
+        epoch: Instant,
+    ) -> Self {
+        setup.guard = setup.guard.sanitized();
+        setup.max_players = setup.max_players.max(1);
+        setup.view_distance = setup.view_distance.max(MIN_CHUNK_RADIUS);
+        let side = u64::from(setup.view_distance) * 2 + 1 + 2 * UNLOAD_MARGIN as u64;
+        let max_chunks = (setup.max_players as u64)
+            .saturating_mul(side * side)
+            .clamp(1024, 1 << 20);
+        Self {
+            player_config: PlayerConfig {
+                guard: setup.guard,
+                ..PlayerConfig::default()
+            },
+            recidivism: Recidivism::new(&setup.guard.recidivism),
+            solids: SolidBlocks::from_states(&world.states),
+            states: world.states,
+            generator: world.generator,
+            region: Region::whole_world(usize::try_from(max_chunks).unwrap_or(1 << 20)),
+            loaded: HashSet::new(),
+            region_full: false,
+            jwks,
+            sessions: BTreeMap::new(),
+            epoch,
+            tick: 0,
+            next_runtime_id: 1,
+            next_probe: 1,
+            outbox: Outbox::default(),
+            setup,
+        }
+    }
+
+    pub fn outbox(&mut self) -> &mut Outbox {
+        &mut self.outbox
+    }
+
+    pub fn server_tick(&self) -> u64 {
+        self.tick
+    }
+
+    pub fn players(&self) -> Vec<String> {
+        self.sessions
+            .values()
+            .filter(|s| s.stage == Stage::Playing)
+            .filter_map(|s| s.name.clone())
+            .collect()
+    }
+
+    pub fn sessions(&self) -> usize {
+        self.sessions.len()
+    }
+
+    pub fn player_feet(&self, session: SessionId) -> Option<Vec3> {
+        let view = self.sessions.get(&session)?.view.as_ref()?;
+        Some(view.player.feet())
+    }
+
+    fn elapsed(&self, now: Instant) -> Duration {
+        now.saturating_duration_since(self.epoch)
+    }
+
+    pub fn handle_event(&mut self, event: NetEvent, clock: Clock) {
+        match event {
+            NetEvent::Connected {
+                session,
+                address,
+                identity,
+            } => self.connect(session, address, identity, clock.now),
+            NetEvent::Message { session, message } => self.message(session, &message, clock),
+            NetEvent::Disconnected { session, reason } => {
+                self.outbox.forget(session);
+                if let Some(s) = self.sessions.remove(&session)
+                    && let Some(name) = &s.name
+                {
+                    crate::info!("{name} left ({reason})");
+                }
+            }
+        }
+    }
+
+    pub fn tick(&mut self, clock: Clock) {
+        self.tick = self.tick.wrapping_add(1);
+        let ids: Vec<SessionId> = self.sessions.keys().copied().collect();
+        for id in ids {
+            let Some(mut s) = self.sessions.remove(&id) else {
+                continue;
+            };
+            let result = self
+                .tick_session(&mut s, clock.now)
+                .and_then(|()| self.flush(id, &mut s));
+            self.settle(id, s, result, clock.now);
+        }
+        if self.tick.is_multiple_of(UNLOAD_INTERVAL) {
+            self.unload_far_chunks();
+        }
+    }
+
+    pub fn shutdown(&mut self, now: Instant) {
+        let ids: Vec<SessionId> = self.sessions.keys().copied().collect();
+        for id in ids {
+            if let Some(s) = self.sessions.remove(&id) {
+                self.end(
+                    id,
+                    s,
+                    End::Disconnect(DisconnectReason::SHUTDOWN, "Server closed"),
+                    now,
+                );
+            }
+        }
+    }
+
+    pub fn take_commands(&mut self) -> Vec<NetCommand> {
+        self.outbox.drain()
+    }
+
+    fn connect(
+        &mut self,
+        id: SessionId,
+        address: SocketAddr,
+        identity: Box<VerifiedIdentity>,
+        now: Instant,
+    ) {
+        let elapsed = self.elapsed(now);
+        if self.recidivism.blocked_for(address.ip(), elapsed).is_some() {
+            self.outbox.silence(id);
+            return;
+        }
+        self.sessions.insert(
+            id,
+            Session {
+                address,
+                identity,
+                stage: Stage::NetworkSettings,
+                compression: Compression::Off,
+                deadline: now + LOGIN_TIMEOUT,
+                budgets: Budgets::new(&self.setup.guard.budgets, elapsed),
+                malformed: 0,
+                name: None,
+                pending: Vec::new(),
+                view: None,
+            },
+        );
+    }
+
+    fn message(&mut self, id: SessionId, message: &[u8], clock: Clock) {
+        let Some(mut s) = self.sessions.remove(&id) else {
+            return;
+        };
+        let result = self
+            .process(&mut s, id, message, clock)
+            .and_then(|()| self.flush(id, &mut s));
+        self.settle(id, s, result, clock.now);
+    }
+
+    fn settle(&mut self, id: SessionId, s: Session, result: Result<(), End>, now: Instant) {
+        match result {
+            Ok(()) => {
+                self.sessions.insert(id, s);
+            }
+            Err(end) => self.end(id, s, end, now),
+        }
+    }
+
+    fn process(
+        &mut self,
+        s: &mut Session,
+        id: SessionId,
+        message: &[u8],
+        clock: Clock,
+    ) -> Result<(), End> {
+        let limit = match s.stage {
+            Stage::NetworkSettings => codec::PRE_LOGIN_LIMIT,
+            Stage::Login => codec::LOGIN_LIMIT,
+            _ => codec::PLAY_LIMIT,
+        };
+        let payload = codec::decode_batch(message, s.compression, limit)
+            .map_err(|_| End::Disconnect(DisconnectReason::BROKEN_DATA, "Invalid data"))?;
+        let packets = codec::split(&payload, limit)
+            .map_err(|_| End::Disconnect(DisconnectReason::BROKEN_DATA, "Invalid data"))?;
+        for raw in packets {
+            let verdict = s.budgets.on_packet(self.elapsed(clock.now));
+            if !self.allow(s, verdict)? {
+                continue;
+            }
+            match ClientPacket::decode(raw) {
+                Ok((header, packet)) => {
+                    if header.sender_sub_client == 0 && header.target_sub_client == 0 {
+                        self.packet(s, id, packet, clock)?;
+                    }
+                }
+                Err(DecodeError::UnknownPacket(_)) => {}
+                Err(e) => {
+                    s.malformed = s.malformed.saturating_add(1);
+                    if s.malformed == 1 {
+                        crate::warn!(
+                            "session {}: malformed packet {}: {e}",
+                            id.get(),
+                            packet_id(raw)
+                        );
+                    }
+                    if s.malformed > MAX_MALFORMED {
+                        return Err(End::Disconnect(
+                            DisconnectReason::BROKEN_DATA,
+                            "Invalid data",
+                        ));
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn allow(&mut self, s: &mut Session, verdict: Verdict) -> Result<bool, End> {
+        match verdict {
+            Verdict::Accept => Ok(true),
+            Verdict::Drop(_) => Ok(false),
+            Verdict::Rollback(_) => {
+                if let Some(view) = s.view.as_mut() {
+                    view.player.rollback();
+                }
+                Ok(false)
+            }
+            Verdict::Kick(_) | Verdict::Block(..) => Err(End::Verdict(verdict)),
+        }
+    }
+
+    fn packet(
+        &mut self,
+        s: &mut Session,
+        id: SessionId,
+        packet: ClientPacket,
+        clock: Clock,
+    ) -> Result<(), End> {
+        match (s.stage, packet) {
+            (Stage::NetworkSettings, ClientPacket::RequestNetworkSettings(p)) => {
+                self.network_settings(s, id, &p)
+            }
+            (Stage::Login, ClientPacket::Login(p)) => self.login(s, id, &p, clock),
+            (Stage::Packs { stack_sent }, ClientPacket::ResourcePackClientResponse(p)) => {
+                match p.response {
+                    PackResponse::Completed => {
+                        if !stack_sent {
+                            push(&mut s.pending, packets::resource_pack_stack());
+                        }
+                        self.start_game(s, clock.now);
+                    }
+                    _ if !stack_sent => {
+                        push(&mut s.pending, packets::resource_pack_stack());
+                        s.stage = Stage::Packs { stack_sent: true };
+                    }
+                    _ => {}
+                }
+                Ok(())
+            }
+            (
+                Stage::ChunkRadius | Stage::Initialise | Stage::Playing,
+                ClientPacket::RequestChunkRadius(p),
+            ) => self.chunk_radius(s, &p, clock.now),
+            (Stage::Initialise, ClientPacket::SetLocalPlayerAsInitialised(p)) => {
+                if s.view.as_ref().map(|v| v.runtime_id) == Some(p.entity_runtime_id) {
+                    s.stage = Stage::Playing;
+                    if let Some(name) = &s.name {
+                        crate::info!("{name} joined");
+                    }
+                }
+                Ok(())
+            }
+            (Stage::Initialise | Stage::Playing, ClientPacket::PlayerAuthInput(p)) => {
+                self.input(s, &p, clock.now)
+            }
+            (Stage::Playing, ClientPacket::NetworkStackLatency(p)) => {
+                self.latency(s, &p, clock.now)
+            }
+            _ => Ok(()),
+        }
+    }
+
+    fn network_settings(
+        &mut self,
+        s: &mut Session,
+        id: SessionId,
+        p: &RequestNetworkSettings,
+    ) -> Result<(), End> {
+        if p.client_protocol != PROTOCOL_VERSION {
+            return Err(End::Refuse(outdated(p.client_protocol)));
+        }
+        push(
+            &mut s.pending,
+            packets::network_settings(self.setup.compression_threshold),
+        );
+        self.flush(id, s)?;
+        s.compression = Compression::On {
+            threshold: self.setup.compression_threshold,
+        };
+        s.stage = Stage::Login;
+        Ok(())
+    }
+
+    fn login(
+        &mut self,
+        s: &mut Session,
+        id: SessionId,
+        p: &Login,
+        clock: Clock,
+    ) -> Result<(), End> {
+        if p.client_protocol != PROTOCOL_VERSION {
+            return Err(End::Refuse(outdated(p.client_protocol)));
+        }
+        let jwks = self.jwks.borrow().clone();
+        let Some(jwks) = jwks else {
+            crate::info!("session {}: login refused, no valid key set", id.get());
+            return Err(End::Disconnect(
+                DisconnectReason::NOT_AUTHENTICATED,
+                "Authentication is unavailable",
+            ));
+        };
+        let login = verify_login(&p.connection_request, &jwks, clock.unix).map_err(|e| {
+            crate::info!("session {}: login refused: {e}", id.get());
+            End::Disconnect(DisconnectReason::NOT_AUTHENTICATED, "Authentication failed")
+        })?;
+        if login.identity.xuid != s.identity.xuid
+            || login.identity.client_key != s.identity.client_key
+        {
+            crate::info!(
+                "session {}: login refused: identity differs from signaling",
+                id.get()
+            );
+            return Err(End::Disconnect(
+                DisconnectReason::NOT_AUTHENTICATED,
+                "Authentication failed",
+            ));
+        }
+        let xuid = s.identity.xuid;
+        let twins: Vec<SessionId> = self
+            .sessions
+            .iter()
+            .filter(|(_, o)| o.name.is_some() && o.identity.xuid == xuid)
+            .map(|(other, _)| *other)
+            .collect();
+        for twin in twins {
+            if let Some(old) = self.sessions.remove(&twin) {
+                self.end(
+                    twin,
+                    old,
+                    End::Disconnect(DisconnectReason::KICKED, "Logged in from another location"),
+                    clock.now,
+                );
+            }
+        }
+        let players = self.sessions.values().filter(|o| o.name.is_some()).count();
+        if players >= self.setup.max_players {
+            return Err(End::Refuse(PlayStatusKind::LoginFailedServerFull));
+        }
+        let name = printable(&login.identity.name, MAX_NAME_CHARS);
+        crate::info!("{name} logged in (session {})", id.get());
+        s.name = Some(name);
+        push(
+            &mut s.pending,
+            PlayStatus {
+                status: PlayStatusKind::LoginSuccess,
+            },
+        );
+        push(&mut s.pending, packets::resource_packs_info());
+        s.stage = Stage::Packs { stack_sent: false };
+        s.deadline = clock.now + PACKS_TIMEOUT;
+        Ok(())
+    }
+
+    fn spawn_feet(&self) -> Vec3 {
+        let spawn = self.generator.spawn();
+        Vec3 {
+            x: spawn.x as f32 + 0.5,
+            y: spawn.y as f32,
+            z: spawn.z as f32 + 0.5,
+        }
+    }
+
+    fn start_game(&mut self, s: &mut Session, now: Instant) {
+        let feet = self.spawn_feet();
+        let player = Player::new(feet, &self.player_config, self.elapsed(now));
+        let runtime_id = self.next_runtime_id;
+        self.next_runtime_id = self.next_runtime_id.wrapping_add(1).max(1);
+        let spawn = self.generator.spawn();
+        let world = packets::WorldInfo {
+            name: &self.setup.name,
+            seed: self.setup.seed,
+            spawn: WireBlockPos {
+                x: spawn.x,
+                y: spawn.y,
+                z: spawn.z,
+            },
+            hashed_ids: self.setup.ids == BlockIdMode::Hashes,
+        };
+        let unique_id = i64::try_from(runtime_id).unwrap_or(i64::MAX);
+        push(
+            &mut s.pending,
+            packets::start_game(&world, runtime_id, player.eye()),
+        );
+        push(&mut s.pending, ItemRegistry { items: Vec::new() });
+        push(
+            &mut s.pending,
+            BiomeDefinitionList {
+                definitions: Vec::new(),
+                strings: Vec::new(),
+            },
+        );
+        push(
+            &mut s.pending,
+            AvailableActorIdentifiers {
+                serialised_identifiers: packets::ACTOR_IDENTIFIERS.to_vec(),
+            },
+        );
+        push(
+            &mut s.pending,
+            CreativeContent {
+                groups: Vec::new(),
+                items: Vec::new(),
+            },
+        );
+        push(&mut s.pending, packets::attributes(runtime_id, self.tick));
+        push(&mut s.pending, packets::abilities(unique_id));
+        s.view = Some(View {
+            runtime_id,
+            center: chunk_of(player.feet()),
+            player,
+            radius: 0,
+            sent: HashSet::new(),
+            queue: VecDeque::new(),
+            probe: None,
+            next_probe: now + PROBE_INTERVAL,
+        });
+        s.stage = Stage::ChunkRadius;
+        s.deadline = now + SPAWN_TIMEOUT;
+    }
+
+    fn chunk_radius(
+        &mut self,
+        s: &mut Session,
+        p: &RequestChunkRadius,
+        now: Instant,
+    ) -> Result<(), End> {
+        let verdict = s.budgets.on_chunk_requests(self.elapsed(now), 1);
+        if !self.allow(s, verdict)? {
+            return Ok(());
+        }
+        let Some(view) = s.view.as_mut() else {
+            return Ok(());
+        };
+        let mut radius = u32::try_from(p.chunk_radius.max(0))
+            .unwrap_or(0)
+            .clamp(MIN_CHUNK_RADIUS, self.setup.view_distance);
+        if u32::from(p.max_chunk_radius) >= MIN_CHUNK_RADIUS {
+            radius = radius.min(u32::from(p.max_chunk_radius));
+        }
+        view.radius = radius;
+        push(
+            &mut s.pending,
+            ChunkRadiusUpdated {
+                chunk_radius: i32::try_from(radius).unwrap_or(i32::MAX),
+            },
+        );
+        refresh_view(view, &mut s.pending);
+        if s.stage == Stage::ChunkRadius {
+            self.stream_chunks(s, SPAWN_CHUNKS)?;
+            push(
+                &mut s.pending,
+                PlayStatus {
+                    status: PlayStatusKind::PlayerSpawn,
+                },
+            );
+            s.stage = Stage::Initialise;
+        }
+        Ok(())
+    }
+
+    fn input(&mut self, s: &mut Session, p: &PlayerAuthInput, now: Instant) -> Result<(), End> {
+        let elapsed = self.elapsed(now);
+        let Some(view) = s.view.as_mut() else {
+            return Ok(());
+        };
+        let world = WorldView::new(&self.region, &self.solids);
+        let outcome = view.player.handle_input(
+            p,
+            InputContext {
+                now: elapsed,
+                server_tick: self.tick,
+            },
+            &world,
+        );
+        if let Some(correction) = outcome.correction {
+            push(&mut s.pending, correction);
+        }
+        if matches!(outcome.verdict, Verdict::Kick(_) | Verdict::Block(..)) {
+            return Err(End::Verdict(outcome.verdict));
+        }
+        let center = chunk_of(view.player.feet());
+        if center != view.center && view.radius > 0 {
+            view.center = center;
+            refresh_view(view, &mut s.pending);
+        }
+        Ok(())
+    }
+
+    fn latency(
+        &mut self,
+        s: &mut Session,
+        p: &NetworkStackLatency,
+        now: Instant,
+    ) -> Result<(), End> {
+        let elapsed = self.elapsed(now);
+        let Some(view) = s.view.as_mut() else {
+            return Ok(());
+        };
+        let Some((stamp, sent)) = view.probe else {
+            return Ok(());
+        };
+        if !probe_matches(stamp, p.timestamp) {
+            return Ok(());
+        }
+        view.probe = None;
+        let verdict = view
+            .player
+            .guard_mut()
+            .latency
+            .on_sample(elapsed, now.saturating_duration_since(sent));
+        self.allow(s, verdict).map(|_| ())
+    }
+
+    fn tick_session(&mut self, s: &mut Session, now: Instant) -> Result<(), End> {
+        if s.stage != Stage::Playing && now >= s.deadline {
+            return Err(End::Disconnect(DisconnectReason::TIMEOUT, "Timed out"));
+        }
+        let Some(view) = s.view.as_mut() else {
+            return Ok(());
+        };
+        if s.stage == Stage::Playing {
+            if let Some((_, sent)) = view.probe
+                && now.saturating_duration_since(sent) >= PROBE_TIMEOUT
+            {
+                view.probe = None;
+                let verdict = view
+                    .player
+                    .guard_mut()
+                    .latency
+                    .on_sample(self.elapsed(now), PROBE_TIMEOUT);
+                self.allow(s, verdict)?;
+            } else if view.probe.is_none() && now >= view.next_probe {
+                let stamp = self.next_probe;
+                self.next_probe = (self.next_probe % 1_000_000).saturating_add(1);
+                view.probe = Some((stamp, now));
+                view.next_probe = now + PROBE_INTERVAL;
+                push(
+                    &mut s.pending,
+                    NetworkStackLatency {
+                        timestamp: stamp,
+                        needs_response: true,
+                    },
+                );
+            }
+        }
+        if s.view.as_ref().is_some_and(|v| v.radius > 0) {
+            self.stream_chunks(s, CHUNKS_PER_TICK)?;
+        }
+        Ok(())
+    }
+
+    fn stream_chunks(&mut self, s: &mut Session, budget: usize) -> Result<(), End> {
+        let Some(view) = s.view.as_mut() else {
+            return Ok(());
+        };
+        let encoding = ChunkEncoding {
+            ids: self.setup.ids,
+            mode: ChunkMode::Full,
+        };
+        let mut sent = 0;
+        while sent < budget {
+            let Some(pos) = view.queue.pop_front() else {
+                break;
+            };
+            if !within(pos, view.center, i64::from(view.radius)) || view.sent.contains(&pos) {
+                continue;
+            }
+            let chunk = match self.region.load_or_generate(pos, &self.generator) {
+                Ok(chunk) => chunk,
+                Err(e) => {
+                    if !self.region_full {
+                        self.region_full = true;
+                        crate::warn!("cannot load chunk {} {}: {e}", pos.x, pos.z);
+                    }
+                    view.queue.push_front(pos);
+                    break;
+                }
+            };
+            self.loaded.insert(pos);
+            match chunk_encode::level_chunk(chunk, &self.states, encoding) {
+                Ok(packet) => push(&mut s.pending, packet),
+                Err(e) => {
+                    crate::error!("cannot encode chunk {} {}: {e}", pos.x, pos.z);
+                    return Err(End::Disconnect(DisconnectReason::UNKNOWN, "Server error"));
+                }
+            }
+            view.sent.insert(pos);
+            sent += 1;
+        }
+        Ok(())
+    }
+
+    fn unload_far_chunks(&mut self) {
+        let views: Vec<(ChunkPos, i64)> = self
+            .sessions
+            .values()
+            .filter_map(|s| s.view.as_ref())
+            .map(|v| (v.center, i64::from(v.radius) + UNLOAD_MARGIN))
+            .collect();
+        let far: Vec<ChunkPos> = self
+            .loaded
+            .iter()
+            .copied()
+            .filter(|pos| !views.iter().any(|(c, r)| within(*pos, *c, *r)))
+            .collect();
+        for pos in far {
+            self.region.unload(pos);
+            self.loaded.remove(&pos);
+            self.region_full = false;
+        }
+    }
+
+    fn flush(&mut self, id: SessionId, s: &mut Session) -> Result<(), End> {
+        if s.pending.is_empty() {
+            return Ok(());
+        }
+        let pending = std::mem::take(&mut s.pending);
+        let messages = codec::encode_batches(&pending, s.compression).map_err(|e| {
+            crate::error!("session {}: cannot encode a batch: {e}", id.get());
+            End::Quiet
+        })?;
+        for message in messages {
+            if self.outbox.send(id, message).is_err() {
+                crate::warn!("session {}: outgoing queue full", id.get());
+                return Err(End::Quiet);
+            }
+        }
+        Ok(())
+    }
+
+    fn farewell(&self, s: &Session, packet: ServerPacket) -> Option<Vec<u8>> {
+        let bytes = codec::encode_packet(&packet).ok()?;
+        codec::encode_batches(&[bytes], s.compression)
+            .ok()?
+            .into_iter()
+            .next()
+    }
+
+    fn end(&mut self, id: SessionId, mut s: Session, end: End, now: Instant) {
+        let label = s
+            .name
+            .clone()
+            .unwrap_or_else(|| format!("session {}", id.get()));
+        match end {
+            End::Disconnect(reason, message) => {
+                let _ = self.flush(id, &mut s);
+                let farewell = self.farewell(&s, packets::disconnect(reason, message).into());
+                self.outbox.disconnect(id, farewell);
+                crate::info!("{label} disconnected: {message}");
+            }
+            End::Refuse(status) => {
+                let _ = self.flush(id, &mut s);
+                let farewell = self.farewell(&s, PlayStatus { status }.into());
+                self.outbox.disconnect(id, farewell);
+                crate::info!("{label} refused: {status:?}");
+            }
+            End::Verdict(verdict) => {
+                let ip = s.address.ip();
+                match self.recidivism.on_kick(ip, self.elapsed(now), verdict) {
+                    Verdict::Block(reason, duration) => {
+                        self.outbox.silence(id);
+                        crate::warn!(
+                            "{label} blocked for {}s from {ip}: {reason:?}",
+                            duration.as_secs()
+                        );
+                    }
+                    other => {
+                        let reason = other.reason().unwrap_or(Reason::PacketRate);
+                        let _ = self.flush(id, &mut s);
+                        let farewell = self.farewell(
+                            &s,
+                            packets::disconnect(DisconnectReason::KICKED, "Kicked by the server")
+                                .into(),
+                        );
+                        self.outbox.disconnect(id, farewell);
+                        crate::info!("{label} kicked: {reason:?}");
+                    }
+                }
+            }
+            End::Quiet => {
+                self.outbox.forget(id);
+                self.outbox.disconnect(id, None);
+            }
+        }
+    }
+}
+
+fn push<P: Into<ServerPacket>>(pending: &mut Vec<Vec<u8>>, packet: P) {
+    match codec::encode_packet(&packet.into()) {
+        Ok(bytes) => pending.push(bytes),
+        Err(e) => crate::error!("cannot encode a packet: {e}"),
+    }
+}
+
+fn outdated(client_protocol: i32) -> PlayStatusKind {
+    if client_protocol < PROTOCOL_VERSION {
+        PlayStatusKind::LoginFailedClient
+    } else {
+        PlayStatusKind::LoginFailedServer
+    }
+}
+
+fn packet_id(raw: &[u8]) -> u32 {
+    let mut r = lesslands_proto::Reader::new(raw);
+    r.var_u32().map_or(0, |v| v & 0x3FF)
+}
+
+fn probe_matches(stamp: i64, reply: i64) -> bool {
+    reply == stamp
+        || stamp.checked_mul(1_000_000) == Some(reply)
+        || stamp.checked_mul(1000) == Some(reply)
+}
+
+fn chunk_of(feet: Vec3) -> ChunkPos {
+    ChunkPos::new((feet.x.floor() as i32) >> 4, (feet.z.floor() as i32) >> 4)
+}
+
+fn within(pos: ChunkPos, center: ChunkPos, radius: i64) -> bool {
+    let dx = i64::from(pos.x) - i64::from(center.x);
+    let dz = i64::from(pos.z) - i64::from(center.z);
+    dx.saturating_mul(dx).saturating_add(dz.saturating_mul(dz)) <= radius.saturating_mul(radius)
+}
+
+fn refresh_view(view: &mut View, pending: &mut Vec<Vec<u8>>) {
+    let r = i64::from(view.radius);
+    let center = view.center;
+    view.sent.retain(|p| within(*p, center, r));
+    let mut wanted = Vec::new();
+    let ri = i32::try_from(view.radius).unwrap_or(0);
+    for dx in -ri..=ri {
+        for dz in -ri..=ri {
+            let pos = ChunkPos::new(center.x.saturating_add(dx), center.z.saturating_add(dz));
+            if within(pos, center, r) && !view.sent.contains(&pos) {
+                wanted.push((dx * dx + dz * dz, pos));
+            }
+        }
+    }
+    wanted.sort_by_key(|(d, p)| (*d, p.x, p.z));
+    view.queue = wanted.into_iter().map(|(_, p)| p).collect();
+    let feet = view.player.feet();
+    push(
+        pending,
+        NetworkChunkPublisherUpdate {
+            position: WireBlockPos {
+                x: feet.x.floor() as i32,
+                y: feet.y.floor() as i32,
+                z: feet.z.floor() as i32,
+            },
+            radius: view.radius.saturating_mul(16),
+            saved_chunks: Vec::new(),
+        },
+    );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn probes_accept_known_scalings() {
+        assert!(probe_matches(7, 7_000_000));
+        assert!(probe_matches(7, 7000));
+        assert!(probe_matches(7, 7));
+        assert!(!probe_matches(7, 8_000_000));
+        assert!(!probe_matches(i64::MAX, -1));
+    }
+
+    #[test]
+    fn chunk_circles_are_inclusive() {
+        let c = ChunkPos::new(0, 0);
+        assert!(within(ChunkPos::new(2, 0), c, 2));
+        assert!(!within(ChunkPos::new(2, 1), c, 2));
+        assert!(within(
+            ChunkPos::new(i32::MIN, 0),
+            ChunkPos::new(i32::MIN, 0),
+            0
+        ));
+        assert_eq!(
+            chunk_of(Vec3 {
+                x: -0.5,
+                y: 0.0,
+                z: 31.9
+            }),
+            ChunkPos::new(-1, 1)
+        );
+    }
+}

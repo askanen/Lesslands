@@ -1,0 +1,313 @@
+use std::fs::File;
+use std::io::{self, Read};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, UdpSocket};
+use std::path::{Path, PathBuf};
+use std::sync::mpsc::Sender;
+use std::time::Instant;
+
+use lesslands_net::nethernet::endpoint::EndpointConfig;
+use lesslands_net::nethernet::http::{GameType, Motd};
+use lesslands_net::nethernet::identity::{DEFAULT_DOMAIN, IdentityKey, ServerIdentity};
+use lesslands_net::runtime::{self, Channels, RuntimeConfig, Sockets};
+use lesslands_proto::packets::{GAME_VERSION, PROTOCOL_VERSION};
+use lesslands_world::chunk::PLAINS;
+use lesslands_world::{BlockStates, FlatGenerator, Layer};
+use tokio::sync::{mpsc, watch};
+
+use crate::config::{self, Config};
+use crate::console::{self, Control};
+use crate::game::{Game, GameSetup, TICK, World};
+use crate::jwks;
+use crate::pump::{self, Exit, Link};
+
+pub const EVENT_QUEUE: usize = 4096;
+pub const COMMAND_QUEUE: usize = 4096;
+pub const MAX_BLOCK_STATES_LEN: u64 = 32 * 1024 * 1024;
+
+pub fn config_path(args: &[String]) -> Result<PathBuf, String> {
+    match args {
+        [] => {
+            let exe = std::env::current_exe()
+                .map_err(|e| format!("cannot locate the executable: {e}"))?;
+            let dir = exe.parent().ok_or("cannot locate the executable folder")?;
+            Ok(dir.join(config::FILE_NAME))
+        }
+        [flag, path] if flag == "--config" && !path.is_empty() => Ok(PathBuf::from(path)),
+        _ => Err("usage: lesslands [--config <path>]".into()),
+    }
+}
+
+pub fn run(config_path: &Path) -> Result<(), String> {
+    let (config, created) = Config::load_or_create(config_path).map_err(|e| e.to_string())?;
+    if created {
+        crate::info!(
+            "wrote the default configuration to {}",
+            config_path.display()
+        );
+    }
+    let base = config_path
+        .parent()
+        .map(Path::to_path_buf)
+        .unwrap_or_default();
+
+    let key_path = config.resolve(&base, &config.paths.identity_key);
+    let key = IdentityKey::load_or_create(&key_path)
+        .map_err(|e| format!("identity key {}: {e}", key_path.display()))?;
+    let identity =
+        ServerIdentity::new(key, DEFAULT_DOMAIN).map_err(|e| format!("server identity: {e}"))?;
+
+    let states = load_block_states(&config.resolve(&base, &config.paths.block_states))?;
+    let generator = flat_world(&config, &states)?;
+
+    let (jwks_tx, jwks_rx) = watch::channel(None);
+    let jwks_path = config.resolve(&base, &config.paths.jwks);
+    jwks::reload_and_log(&jwks_path, &jwks_tx);
+
+    let net_runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .map_err(|e| format!("network runtime: {e}"))?;
+    let n = &config.network;
+    let udp = SocketAddr::new(n.bind, n.udp_port);
+    let signaling = SocketAddr::new(n.bind, n.signaling_port);
+    let sockets = net_runtime
+        .block_on(Sockets::bind(udp, signaling))
+        .map_err(|e| format!("cannot bind udp {udp} and tcp {signaling}: {e}"))?;
+    let udp_local = sockets
+        .udp_address()
+        .map_err(|e| format!("udp socket: {e}"))?;
+    let signaling_local = sockets
+        .signaling_address()
+        .map_err(|e| format!("signaling socket: {e}"))?;
+    let advertised = advertised_addresses(n, udp_local)?;
+
+    let mut endpoint = EndpointConfig::new(
+        advertised,
+        Motd {
+            name: config.server.name.clone(),
+            protocol: u32::try_from(PROTOCOL_VERSION).unwrap_or(0),
+            version: GAME_VERSION.into(),
+            level: "flat".into(),
+            players: 0,
+            max_players: config.server.max_players,
+            game_type: GameType::Survival,
+        },
+    );
+    endpoint.sdp.allow_loopback = n.allow_loopback;
+
+    let (command_tx, command_rx) = mpsc::channel(COMMAND_QUEUE);
+    let (event_tx, event_rx) = mpsc::channel(EVENT_QUEUE);
+    let (control_tx, control_rx) = std::sync::mpsc::channel();
+
+    let channels = Channels {
+        commands: command_rx,
+        events: event_tx,
+        jwks: jwks_rx.clone(),
+    };
+    let signal_tx = control_tx.clone();
+    let net = std::thread::Builder::new()
+        .name("net".into())
+        .spawn(move || {
+            net_runtime.block_on(async move {
+                watch_signals(signal_tx);
+                runtime::run(RuntimeConfig::new(endpoint), sockets, identity, channels).await
+            })
+        })
+        .map_err(|e| format!("network thread: {e}"))?;
+
+    let setup = GameSetup {
+        name: config.server.name.clone(),
+        max_players: usize::try_from(config.server.max_players).unwrap_or(1),
+        view_distance: config.server.view_distance,
+        compression_threshold: n.compression_threshold,
+        seed: config.world.seed,
+        ids: config.world.block_network_ids,
+        guard: config.guard,
+    };
+    let world = World { states, generator };
+    let simulation = std::thread::Builder::new()
+        .name("region-0".into())
+        .spawn(move || {
+            let mut game = Game::new(setup, world, jwks_rx, Instant::now());
+            pump::run(
+                &mut game,
+                Link {
+                    events: event_rx,
+                    commands: command_tx,
+                    controls: control_rx,
+                },
+                TICK,
+            )
+        })
+        .map_err(|e| format!("simulation thread: {e}"))?;
+
+    let (jwks_stop, jwks_stop_rx) = std::sync::mpsc::channel();
+    let reloader = jwks::spawn(jwks_path, jwks_tx, jwks::RELOAD_INTERVAL, jwks_stop_rx)
+        .map_err(|e| format!("key reload thread: {e}"))?;
+    console::spawn(control_tx.clone()).map_err(|e| format!("console thread: {e}"))?;
+
+    crate::log::raw(&format!(
+        "Lesslands ready on udp {udp_local}, signaling {signaling_local}"
+    ));
+
+    let exit = simulation.join();
+    let _ = jwks_stop.send(());
+    let net_result = net.join();
+    let _ = reloader.join();
+    drop(control_tx);
+    match exit {
+        Ok(Ok(Exit::Stopped)) => {}
+        Ok(Ok(Exit::NetworkGone)) => crate::error!("the network runtime stopped"),
+        Ok(Err(e)) => return Err(format!("simulation: {e}")),
+        Err(_) => return Err("the simulation thread panicked".into()),
+    }
+    match net_result {
+        Ok(Ok(())) => {
+            crate::info!("Lesslands stopped");
+            Ok(())
+        }
+        Ok(Err(e)) => Err(format!("network: {e}")),
+        Err(_) => Err("the network thread panicked".into()),
+    }
+}
+
+fn watch_signals(stop: Sender<Control>) {
+    let ctrl_c = stop.clone();
+    tokio::spawn(async move {
+        if tokio::signal::ctrl_c().await.is_ok() {
+            let _ = ctrl_c.send(Control::Stop);
+        }
+    });
+    #[cfg(unix)]
+    {
+        use tokio::signal::unix::{SignalKind, signal};
+        if let Ok(mut terminate) = signal(SignalKind::terminate()) {
+            let stop = stop.clone();
+            tokio::spawn(async move {
+                if terminate.recv().await.is_some() {
+                    let _ = stop.send(Control::Stop);
+                }
+            });
+        }
+    }
+    #[cfg(windows)]
+    {
+        use tokio::signal::windows::{ctrl_close, ctrl_shutdown};
+        if let Ok(mut close) = ctrl_close() {
+            let stop = stop.clone();
+            tokio::spawn(async move {
+                if close.recv().await.is_some() {
+                    let _ = stop.send(Control::Stop);
+                }
+            });
+        }
+        if let Ok(mut shutdown) = ctrl_shutdown() {
+            let stop = stop.clone();
+            tokio::spawn(async move {
+                if shutdown.recv().await.is_some() {
+                    let _ = stop.send(Control::Stop);
+                }
+            });
+        }
+    }
+    drop(stop);
+}
+
+fn load_block_states(path: &Path) -> Result<BlockStates, String> {
+    match File::open(path) {
+        Ok(file) => {
+            let mut bytes = Vec::new();
+            file.take(MAX_BLOCK_STATES_LEN + 1)
+                .read_to_end(&mut bytes)
+                .map_err(|e| format!("{}: {e}", path.display()))?;
+            let states =
+                BlockStates::from_nbt(&bytes).map_err(|e| format!("{}: {e}", path.display()))?;
+            crate::info!(
+                "loaded {} block states from {}",
+                states.len(),
+                path.display()
+            );
+            Ok(states)
+        }
+        Err(e) if e.kind() == io::ErrorKind::NotFound => {
+            let states = BlockStates::vanilla().map_err(|e| format!("built-in block data: {e}"))?;
+            crate::info!(
+                "{} not found, using the built-in block data ({} states)",
+                path.display(),
+                states.len()
+            );
+            Ok(states)
+        }
+        Err(e) => Err(format!("{}: {e}", path.display())),
+    }
+}
+
+fn flat_world(config: &Config, states: &BlockStates) -> Result<FlatGenerator, String> {
+    let layers = config
+        .world
+        .flat_layers
+        .iter()
+        .map(|l| {
+            states
+                .default_state(&l.block)
+                .map(|state| Layer {
+                    state,
+                    thickness: l.thickness,
+                })
+                .ok_or_else(|| format!("[world] flat_layers: unknown block {}", l.block))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    FlatGenerator::new(states, &layers, PLAINS).map_err(|e| format!("[world] flat_layers: {e}"))
+}
+
+fn advertised_addresses(
+    network: &config::NetworkSection,
+    udp: SocketAddr,
+) -> Result<Vec<SocketAddr>, String> {
+    if !network.advertise.is_empty() {
+        return Ok(network
+            .advertise
+            .iter()
+            .map(|a| {
+                if a.port() == 0 {
+                    SocketAddr::new(a.ip(), udp.port())
+                } else {
+                    *a
+                }
+            })
+            .collect());
+    }
+    if !network.bind.is_unspecified() {
+        return Ok(vec![SocketAddr::new(network.bind, udp.port())]);
+    }
+    let mut found = Vec::new();
+    if let Some(ip) = outward_ip(IpAddr::V4(Ipv4Addr::new(192, 0, 2, 1))) {
+        found.push(SocketAddr::new(ip, udp.port()));
+    }
+    if network.bind.is_ipv6()
+        && let Some(ip) = outward_ip(IpAddr::V6(Ipv6Addr::new(0x2001, 0xdb8, 0, 0, 0, 0, 0, 1)))
+    {
+        found.push(SocketAddr::new(ip, udp.port()));
+    }
+    if found.is_empty() {
+        return Err(
+            "cannot find this machine's address; set [network] advertise in the configuration"
+                .into(),
+        );
+    }
+    for address in &found {
+        crate::info!("advertising {address} (set [network] advertise to change it)");
+    }
+    Ok(found)
+}
+
+fn outward_ip(probe: IpAddr) -> Option<IpAddr> {
+    let any: SocketAddr = match probe {
+        IpAddr::V4(_) => SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), 0),
+        IpAddr::V6(_) => SocketAddr::new(IpAddr::V6(Ipv6Addr::UNSPECIFIED), 0),
+    };
+    let socket = UdpSocket::bind(any).ok()?;
+    socket.connect(SocketAddr::new(probe, 9)).ok()?;
+    let ip = socket.local_addr().ok()?.ip();
+    (!ip.is_unspecified() && !ip.is_loopback()).then_some(ip)
+}
