@@ -33,6 +33,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "proto_compression"
+path = "fuzz_targets/proto_compression.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "net_http"
 path = "fuzz_targets/net_http.rs"
 test = false
