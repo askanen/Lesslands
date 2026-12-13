@@ -9,6 +9,7 @@ use tokio::sync::mpsc;
 
 use crate::console::Control;
 use crate::game::{Clock, Game};
+use crate::metrics::{REPORT_INTERVAL, TickStats};
 use crate::outbox::{Flush, Outbox};
 
 pub const MAX_EVENTS_PER_WAKE: usize = 1024;
@@ -77,6 +78,10 @@ pub fn run<S: Service>(service: &mut S, link: Link, tick: Duration) -> std::io::
         controls,
     } = link;
     let mut next_tick = Instant::now() + tick;
+    let mut stats = TickStats::default();
+    let mut period_start = Instant::now();
+    let mut idle = Duration::ZERO;
+    let mut next_report = period_start + REPORT_INTERVAL;
     let exit = loop {
         match controls.try_recv() {
             Ok(Control::Stop) | Err(TryRecvError::Disconnected) => break Exit::Stopped,
@@ -85,10 +90,17 @@ pub fn run<S: Service>(service: &mut S, link: Link, tick: Duration) -> std::io::
                 crate::info!("{} player(s) online: {}", players.len(), players.join(", "));
                 continue;
             }
+            Ok(Control::Tps) => {
+                log_stats(&stats);
+                continue;
+            }
             Err(TryRecvError::Empty) => {}
         }
         let pending = !service.outbox().is_empty();
-        match wait(&runtime, &mut events, &commands, pending, next_tick) {
+        let waited = Instant::now();
+        let wake = wait(&runtime, &mut events, &commands, pending, next_tick);
+        idle += waited.elapsed();
+        match wake {
             Wake::Event(Some(event)) => {
                 service.event(event, clock());
                 for _ in 1..MAX_EVENTS_PER_WAKE {
@@ -104,6 +116,21 @@ pub fn run<S: Service>(service: &mut S, link: Link, tick: Duration) -> std::io::
         let now = Instant::now();
         if now >= next_tick {
             service.tick(clock());
+            let done = Instant::now();
+            let busy = done
+                .saturating_duration_since(period_start)
+                .saturating_sub(idle);
+            stats.record(
+                done.saturating_duration_since(now),
+                busy,
+                now.saturating_duration_since(next_tick),
+            );
+            period_start = done;
+            idle = Duration::ZERO;
+            if done >= next_report {
+                log_stats(&stats);
+                next_report = done + REPORT_INTERVAL;
+            }
             next_tick += tick;
             if next_tick <= now {
                 next_tick = now + tick;
@@ -126,6 +153,13 @@ pub fn run<S: Service>(service: &mut S, link: Link, tick: Duration) -> std::io::
     drop(commands);
     drain_for(&runtime, &mut events, NET_STOP_WAIT);
     Ok(exit)
+}
+
+fn log_stats(stats: &TickStats) {
+    match stats.report() {
+        Some(report) => crate::info!("{report}"),
+        None => crate::info!("no tick yet"),
+    }
 }
 
 enum Wake {
