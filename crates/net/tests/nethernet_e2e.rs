@@ -1,0 +1,809 @@
+#![forbid(unsafe_code)]
+
+use std::collections::VecDeque;
+use std::net::{IpAddr, SocketAddr};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use base64ct::{Base64, Base64UrlUnpadded, Encoding};
+use lesslands_auth::{AUDIENCE, ISSUER, Jwks};
+use lesslands_net::nethernet::cert::DtlsIdentity;
+use lesslands_net::nethernet::endpoint::{Endpoint, EndpointConfig, Reply};
+use lesslands_net::nethernet::framing::{self, FramingLimits, Reassembler};
+use lesslands_net::nethernet::http::{GameType, HttpLimits, Motd, Progress, RequestParser};
+use lesslands_net::nethernet::identity::{IdentityKey, ServerIdentity, fingerprint_payload};
+use lesslands_net::nethernet::sdp::{Offer, SdpLimits};
+use lesslands_net::session::{DisconnectReason, NetCommand, NetEvent, SessionId};
+use p384::ecdsa::signature::Signer;
+use p384::ecdsa::{Signature, SigningKey};
+use rsa::sha2::{Digest, Sha256, Sha384};
+use rsa::traits::PublicKeyParts;
+use rsa::{BoxedUint, PrivateKey};
+use str0m::channel::{ChannelConfig, ChannelId, Reliability};
+use str0m::config::Fingerprint as RtcFingerprint;
+use str0m::net::{Protocol, Receive};
+use str0m::{Candidate, Event, IceCreds, Input, Output, Rtc, RtcConfig};
+
+type TestResult = Result<(), Box<dyn std::error::Error>>;
+
+const NOW_UNIX: u64 = 1_765_600_000;
+const CLIENT_UFRAG: &str = "cLiEnTuFrAg1";
+const CLIENT_PWD: &str = "clientpasswordclientpassword0123";
+const RSA_PRIMES: [&str; 2] = [
+    "f4d11af82c17546fae83d4bafefbffe47f10f82818b290ea38ec2525c295edc3\
+     43da80fea69399b3c1579b90a94d80d4409d58e66fdac6815cf46cbc8958d5d1\
+     44a661bb0210e525df6780c30f70efcb04dadcaec4e8251647044863c50fb30a\
+     24a3716036d11239caa1d2742dff16abfe64257841ec4d7d6f288ec97b31434b",
+    "c296ec6edff6f0885e890becbeb6ed4976cc4ef4cb4bd5b01a14adc63e99da22\
+     11512addf362ed1f628d206d667d7d7e9768a967abf7f9b5d4c7805d3f686cb7\
+     a8c95ca06c69e00d0bc5cfecca541cff53e65db1509830c0c5787dee012cfde5\
+     8d32da92ac99da2510b6c91334f04fa7158fb68682592ca92ecc01cae184541d",
+];
+
+const P384_SPKI_PREFIX: [u8; 23] = [
+    0x30, 0x76, 0x30, 0x10, 0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01, 0x06, 0x05, 0x2b,
+    0x81, 0x04, 0x00, 0x22, 0x03, 0x62, 0x00,
+];
+
+fn player_key(seed: u8) -> Result<SigningKey, p384::ecdsa::Error> {
+    let mut secret = Sha384::new()
+        .chain_update(b"lesslands-net-test-player")
+        .chain_update([seed])
+        .finalize();
+    if let Some(first) = secret.first_mut() {
+        *first = 0x01;
+    }
+    SigningKey::from_slice(&secret)
+}
+
+fn server_address() -> SocketAddr {
+    SocketAddr::from(([198, 51, 100, 1], 19132))
+}
+
+fn client_address() -> SocketAddr {
+    SocketAddr::from(([203, 0, 113, 10], 50000))
+}
+
+fn b64url(bytes: &[u8]) -> String {
+    Base64UrlUnpadded::encode_string(bytes)
+}
+
+fn hex(s: &str) -> Vec<u8> {
+    s.as_bytes()
+        .chunks(2)
+        .filter_map(|pair| std::str::from_utf8(pair).ok())
+        .filter_map(|pair| u8::from_str_radix(pair, 16).ok())
+        .collect()
+}
+
+struct Authority {
+    rsa: PrivateKey,
+    jwks: Arc<Jwks>,
+}
+
+impl Authority {
+    fn new() -> Result<Self, Box<dyn std::error::Error>> {
+        let [p, q] = RSA_PRIMES;
+        let rsa = PrivateKey::from_p_q(
+            BoxedUint::from_be_slice(&hex(p), 1024)?,
+            BoxedUint::from_be_slice(&hex(q), 1024)?,
+            BoxedUint::from(65_537u64),
+        )?;
+        let public = rsa.as_public_key();
+        let e: Vec<u8> = public
+            .e()
+            .to_be_bytes()
+            .iter()
+            .copied()
+            .skip_while(|b| *b == 0)
+            .collect();
+        let json = format!(
+            r#"{{"keys":[{{"kty":"RSA","kid":"K1","n":"{}","e":"{}"}}]}}"#,
+            b64url(&public.n().to_be_bytes()),
+            b64url(&e)
+        );
+        Ok(Self {
+            rsa,
+            jwks: Arc::new(Jwks::from_json(json.as_bytes())?),
+        })
+    }
+
+    fn assertion(
+        &self,
+        player: &SigningKey,
+        dtls: &DtlsIdentity,
+    ) -> Result<String, Box<dyn std::error::Error>> {
+        self.assertion_at(player, dtls, NOW_UNIX)
+    }
+
+    fn assertion_at(
+        &self,
+        player: &SigningKey,
+        dtls: &DtlsIdentity,
+        issued: u64,
+    ) -> Result<String, Box<dyn std::error::Error>> {
+        let point = player.verifying_key().to_sec1_point(false);
+        let mut der = P384_SPKI_PREFIX.to_vec();
+        der.extend_from_slice(point.as_bytes());
+        let cpk = Base64::encode_string(&der);
+        let claims = format!(
+            r#"{{"iss":"{ISSUER}","aud":"{AUDIENCE}","exp":{},"nbf":{issued},"iat":{issued},"cpk":"{cpk}","xid":"2535400000000042","xname":"Alex Test"}}"#,
+            issued + 3600
+        );
+        let input = format!(
+            "{}.{}",
+            b64url(br#"{"alg":"RS256","kid":"K1"}"#),
+            b64url(claims.as_bytes())
+        );
+        let token = format!(
+            "{input}.{}",
+            b64url(&self.rsa.pkcs1v15_sign::<Sha256>(input.as_bytes())?)
+        );
+        let header = b64url(br#"{"alg":"ES384"}"#);
+        let payload = fingerprint_payload(&[dtls.fingerprint()]);
+        let signing_input = format!("{header}.{}", b64url(payload.as_bytes()));
+        let signature: Signature = player.sign(signing_input.as_bytes());
+        let detached = format!("{header}..{}", b64url(&signature.to_bytes()));
+        let inner = format!(r#"{{"fingerprints":"{detached}","token":"{token}"}}"#);
+        let outer = format!(
+            r#"{{"assertion":"{}","idp":{{"domain":"auth.example","protocol":"default"}}}}"#,
+            inner.replace('"', "\\\"")
+        );
+        Ok(Base64::encode_string(outer.as_bytes()))
+    }
+}
+
+fn offer_sdp(dtls: &DtlsIdentity, identity: &str) -> String {
+    offer_from(client_address(), dtls, identity)
+}
+
+fn offer_from(c: SocketAddr, dtls: &DtlsIdentity, identity: &str) -> String {
+    format!(
+        "v=0\r\no=- 4611686018427387904 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\n\
+         a=group:BUNDLE 0\r\na=extmap-allow-mixed\r\na=msid-semantic: WMS\r\n\
+         a=identity:{identity}\r\n\
+         m=application {port} UDP/DTLS/SCTP webrtc-datachannel\r\nc=IN IP4 {ip}\r\n\
+         a=candidate:1 1 udp 2122260223 {ip} {port} typ host generation 0 network-id 1\r\n\
+         a=ice-ufrag:{CLIENT_UFRAG}\r\na=ice-pwd:{CLIENT_PWD}\r\na=ice-options:trickle\r\n\
+         a=fingerprint:sha-256 {fp}\r\na=setup:actpass\r\na=mid:0\r\n\
+         a=sctp-port:5000\r\na=max-message-size:262144\r\n",
+        ip = c.ip(),
+        port = c.port(),
+        fp = dtls.fingerprint().digest_text(),
+    )
+}
+
+fn post(offer: &str) -> Vec<u8> {
+    format!(
+        "POST /v1/join/1234567890 HTTP/1.1\r\nHost: play.example\r\nContent-Type: application/sdp\r\nContent-Length: {}\r\n\r\n{offer}",
+        offer.len()
+    )
+    .into_bytes()
+}
+
+fn parse_answer(raw: &[u8]) -> Result<Offer, Box<dyn std::error::Error>> {
+    let (status, body) = split_response(raw).ok_or("bad response")?;
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains("a=setup:active\r\n"));
+    assert!(body.contains("a=identity:"));
+    Ok(Offer::parse(
+        body.replace("a=setup:active", "a=setup:actpass").as_bytes(),
+        &SdpLimits {
+            allow_loopback: true,
+            ..SdpLimits::default()
+        },
+    )?)
+}
+
+struct ClientRtc {
+    rtc: Rtc,
+    reliable: ChannelId,
+    unreliable: ChannelId,
+}
+
+fn client_rtc(
+    answer: &Offer,
+    dtls: &DtlsIdentity,
+    local: SocketAddr,
+    now: Instant,
+) -> Result<ClientRtc, Box<dyn std::error::Error>> {
+    let remote = answer.candidates.first().ok_or("no candidate")?.address;
+    let mut rtc = RtcConfig::new()
+        .set_local_ice_credentials(IceCreds {
+            ufrag: CLIENT_UFRAG.into(),
+            pass: CLIENT_PWD.into(),
+        })
+        .set_dtls_cert(dtls.certificate().clone())
+        .build(now);
+    rtc.add_local_candidate(Candidate::host(local, "udp")?);
+    rtc.add_remote_candidate(Candidate::host(remote, "udp")?);
+    let mut api = rtc.direct_api();
+    api.set_ice_controlling(true);
+    api.set_remote_ice_credentials(IceCreds {
+        ufrag: answer.ice_ufrag.clone(),
+        pass: answer.ice_pwd.clone(),
+    });
+    api.set_remote_fingerprint(RtcFingerprint {
+        hash_func: "sha-256".into(),
+        bytes: answer.fingerprint.0.to_vec(),
+    });
+    api.start_dtls(false)?;
+    api.start_sctp(false)?;
+    let reliable = api.create_data_channel(ChannelConfig {
+        label: "ReliableDataChannel".into(),
+        ordered: true,
+        reliability: Reliability::Reliable,
+        negotiated: None,
+        protocol: String::new(),
+    });
+    let unreliable = api.create_data_channel(ChannelConfig {
+        label: "UnreliableDataChannel".into(),
+        ordered: false,
+        reliability: Reliability::MaxRetransmits { retransmits: 0 },
+        negotiated: None,
+        protocol: String::new(),
+    });
+    Ok(ClientRtc {
+        rtc,
+        reliable,
+        unreliable,
+    })
+}
+
+fn split_response(raw: &[u8]) -> Option<(u16, String)> {
+    let text = std::str::from_utf8(raw).ok()?;
+    let (head, body) = text.split_once("\r\n\r\n")?;
+    let status = head.split(' ').nth(1)?.parse().ok()?;
+    Some((status, body.to_string()))
+}
+
+fn endpoint_config() -> EndpointConfig {
+    EndpointConfig::new(
+        vec![server_address()],
+        Motd {
+            name: "Lesslands test".into(),
+            protocol: 2259,
+            version: "1.26.70".into(),
+            level: "flat".into(),
+            players: 0,
+            max_players: 20,
+            game_type: GameType::Survival,
+        },
+    )
+}
+
+struct Harness {
+    now: Instant,
+    endpoint: Endpoint,
+    client: Rtc,
+    client_timeout: Instant,
+    to_server: VecDeque<(SocketAddr, Vec<u8>)>,
+    server_events: Vec<NetEvent>,
+    reliable: ChannelId,
+    unreliable: ChannelId,
+    opened: Vec<ChannelId>,
+    reassembler: Reassembler,
+    received: Vec<Vec<u8>>,
+    client_closed: bool,
+}
+
+impl Harness {
+    fn join() -> Result<Self, Box<dyn std::error::Error>> {
+        let now = Instant::now();
+        let authority = Authority::new()?;
+        let server = ServerIdentity::new(IdentityKey::generate()?, "self")?;
+        let mut endpoint = Endpoint::new(endpoint_config(), server, now)?;
+        endpoint.set_jwks(Some(Arc::clone(&authority.jwks)));
+
+        let client_dtls = DtlsIdentity::generate(now)?;
+        let player = player_key(1)?;
+        let identity = authority.assertion(&player, &client_dtls)?;
+        let offer = offer_sdp(&client_dtls, &identity);
+
+        let mut parser = RequestParser::new(HttpLimits::default());
+        let Progress::Complete(request) = parser.feed(&post(&offer))? else {
+            return Err("request not complete".into());
+        };
+        let Reply::Respond(raw) =
+            endpoint.handle_request(client_address().ip(), request, now, NOW_UNIX)
+        else {
+            return Err("silent reply".into());
+        };
+        let answer = parse_answer(&raw)?;
+        assert_eq!(answer.fingerprint, endpoint.dtls_fingerprint());
+        assert_eq!(
+            answer.candidates.first().map(|c| c.address),
+            Some(server_address())
+        );
+        let ClientRtc {
+            rtc: client,
+            reliable,
+            unreliable,
+        } = client_rtc(&answer, &client_dtls, client_address(), now)?;
+
+        let mut harness = Self {
+            now,
+            endpoint,
+            client,
+            client_timeout: now,
+            to_server: VecDeque::new(),
+            server_events: Vec::new(),
+            reliable,
+            unreliable,
+            opened: Vec::new(),
+            reassembler: Reassembler::new(FramingLimits::default()),
+            received: Vec::new(),
+            client_closed: false,
+        };
+        harness.drain_client()?;
+        harness.collect_server()?;
+        Ok(harness)
+    }
+
+    fn drain_client(&mut self) -> TestResult {
+        loop {
+            match self.client.poll_output()? {
+                Output::Timeout(t) => {
+                    self.client_timeout = t;
+                    return Ok(());
+                }
+                Output::Transmit(t) => {
+                    assert_eq!(t.destination, server_address());
+                    self.to_server.push_back((t.source, t.contents.into()));
+                }
+                Output::Event(Event::ChannelOpen(id, _)) => self.opened.push(id),
+                Output::Event(Event::ChannelData(data)) => {
+                    assert_eq!(data.id, self.reliable);
+                    if let Some(message) = self.reassembler.push(&data.data)? {
+                        self.received.push(message.into_owned());
+                    }
+                }
+                Output::Event(Event::Closed) => self.client_closed = true,
+                Output::Event(_) => {}
+            }
+        }
+    }
+
+    fn collect_server(&mut self) -> TestResult {
+        let mut datagrams = Vec::new();
+        while let Some(d) = self.endpoint.poll_transmit() {
+            datagrams.push(d);
+        }
+        while let Some(event) = self.endpoint.poll_event() {
+            self.server_events.push(event);
+        }
+        for d in datagrams {
+            assert_eq!(d.destination, client_address());
+            let receive = Receive::new(
+                Protocol::Udp,
+                server_address(),
+                client_address(),
+                &d.contents,
+            )?;
+            self.client
+                .handle_input(Input::Receive(self.now, receive))?;
+            self.drain_client()?;
+        }
+        Ok(())
+    }
+
+    fn step(&mut self) -> TestResult {
+        let moved = !self.to_server.is_empty();
+        while let Some((source, data)) = self.to_server.pop_front() {
+            self.endpoint.handle_datagram(source, &data, self.now);
+        }
+        self.collect_server()?;
+        if !moved && self.to_server.is_empty() {
+            let next = self
+                .client_timeout
+                .min(self.endpoint.poll_timeout())
+                .max(self.now + Duration::from_millis(1));
+            self.now = next;
+            self.client.handle_input(Input::Timeout(self.now))?;
+            self.drain_client()?;
+            self.endpoint.handle_timeout(self.now);
+            self.collect_server()?;
+        }
+        Ok(())
+    }
+
+    fn run_until(&mut self, mut done: impl FnMut(&Self) -> bool, limit: usize) -> TestResult {
+        for _ in 0..limit {
+            if done(self) {
+                return Ok(());
+            }
+            self.step()?;
+        }
+        Err("condition not reached".into())
+    }
+
+    fn connected(&self) -> Option<SessionId> {
+        self.server_events.iter().find_map(|e| match e {
+            NetEvent::Connected { session, .. } => Some(*session),
+            _ => None,
+        })
+    }
+
+    fn server_messages(&self) -> Vec<&[u8]> {
+        self.server_events
+            .iter()
+            .filter_map(|e| match e {
+                NetEvent::Message { message, .. } => Some(message.as_slice()),
+                _ => None,
+            })
+            .collect()
+    }
+
+    fn disconnected(&self) -> Option<DisconnectReason> {
+        self.server_events.iter().find_map(|e| match e {
+            NetEvent::Disconnected { reason, .. } => Some(*reason),
+            _ => None,
+        })
+    }
+
+    fn client_send(&mut self, channel: ChannelId, message: &[u8]) -> TestResult {
+        let limits = FramingLimits::new(65_536, 4 * 1024 * 1024)?;
+        for fragment in framing::fragments(message, &limits)? {
+            let frame = fragment.to_frame();
+            let mut written = false;
+            for _ in 0..2000 {
+                let mut ch = self.client.channel(channel).ok_or("client channel")?;
+                written = ch.write(true, &frame)?;
+                self.drain_client()?;
+                if written {
+                    break;
+                }
+                self.step()?;
+            }
+            if !written {
+                return Err("client channel stayed full".into());
+            }
+        }
+        Ok(())
+    }
+
+    fn connect() -> Result<(Self, SessionId), Box<dyn std::error::Error>> {
+        let mut h = Self::join()?;
+        h.run_until(|h| h.connected().is_some() && h.opened.len() == 2, 2000)?;
+        let session = h.connected().ok_or("not connected")?;
+        Ok((h, session))
+    }
+}
+
+#[test]
+fn client_and_server_exchange_game_messages() -> TestResult {
+    let (mut h, session) = Harness::connect()?;
+    match h.server_events.first() {
+        Some(NetEvent::Connected {
+            address, identity, ..
+        }) => {
+            assert_eq!(*address, client_address());
+            assert_eq!(identity.xuid, 2_535_400_000_000_042);
+            assert_eq!(identity.name, "Alex Test");
+        }
+        other => return Err(format!("unexpected first event {other:?}").into()),
+    }
+    assert_eq!(h.endpoint.connected(), 1);
+
+    h.client_send(h.reliable, b"\xc1\x01request network settings")?;
+    let big: Vec<u8> = (0..300_000u32).map(|i| (i % 251) as u8).collect();
+    h.client_send(h.reliable, &big)?;
+    h.client_send(h.unreliable, b"move")?;
+    h.run_until(|h| h.server_messages().len() == 3, 2000)?;
+    let messages = h.server_messages();
+    assert_eq!(
+        messages.first().copied(),
+        Some(&b"\xc1\x01request network settings"[..])
+    );
+    assert!(messages.contains(&big.as_slice()));
+    assert!(messages.contains(&&b"move"[..]));
+
+    let reply: Vec<u8> = (0..200_000u32).map(|i| (i % 241) as u8).collect();
+    h.endpoint.handle_command(
+        NetCommand::Send {
+            session,
+            message: b"start game".to_vec(),
+        },
+        h.now,
+    );
+    h.endpoint.handle_command(
+        NetCommand::Send {
+            session,
+            message: reply.clone(),
+        },
+        h.now,
+    );
+    h.collect_server()?;
+    h.run_until(|h| h.received.len() == 2, 2000)?;
+    assert_eq!(
+        h.received.first().map(Vec::as_slice),
+        Some(&b"start game"[..])
+    );
+    assert_eq!(h.received.get(1), Some(&reply));
+
+    h.endpoint.handle_command(
+        NetCommand::Disconnect {
+            session,
+            farewell: Some(b"bye".to_vec()),
+        },
+        h.now,
+    );
+    h.collect_server()?;
+    assert_eq!(h.disconnected(), Some(DisconnectReason::Requested));
+    assert_eq!(h.endpoint.connected(), 0);
+    h.run_until(
+        |h| h.received.len() == 3 && h.endpoint.sessions() == 0,
+        2000,
+    )?;
+    assert_eq!(h.received.get(2).map(Vec::as_slice), Some(&b"bye"[..]));
+    let disconnects = h
+        .server_events
+        .iter()
+        .filter(|e| matches!(e, NetEvent::Disconnected { .. }))
+        .count();
+    assert_eq!(disconnects, 1);
+    Ok(())
+}
+
+#[test]
+fn unexpected_data_channel_ends_the_session() -> TestResult {
+    let (mut h, _) = Harness::connect()?;
+    h.client.direct_api().create_data_channel(ChannelConfig {
+        label: "Evil".into(),
+        ..ChannelConfig::default()
+    });
+    h.drain_client()?;
+    h.run_until(|h| h.disconnected().is_some(), 2000)?;
+    assert_eq!(h.disconnected(), Some(DisconnectReason::ProtocolError));
+    assert_eq!(h.endpoint.sessions(), 0);
+    Ok(())
+}
+
+#[test]
+fn bad_framing_ends_the_session() -> TestResult {
+    let (mut h, _) = Harness::connect()?;
+    let mut ch = h.client.channel(h.unreliable).ok_or("channel")?;
+    assert!(ch.write(true, &[3, 1, 2, 3])?);
+    h.drain_client()?;
+    h.run_until(|h| h.disconnected().is_some(), 2000)?;
+    assert_eq!(h.disconnected(), Some(DisconnectReason::ProtocolError));
+    Ok(())
+}
+
+#[test]
+fn silence_sends_nothing_more() -> TestResult {
+    let (mut h, session) = Harness::connect()?;
+    h.endpoint
+        .handle_command(NetCommand::Silence { session }, h.now);
+    assert!(h.endpoint.poll_transmit().is_none());
+    h.collect_server()?;
+    assert_eq!(h.disconnected(), Some(DisconnectReason::Silenced));
+    assert_eq!(h.endpoint.sessions(), 0);
+    h.client_send(h.reliable, b"late")?;
+    while let Some((source, data)) = h.to_server.pop_front() {
+        h.endpoint.handle_datagram(source, &data, h.now);
+    }
+    assert!(h.endpoint.poll_transmit().is_none());
+    assert!(h.endpoint.poll_event().is_none());
+    Ok(())
+}
+
+#[test]
+fn join_refusals() -> TestResult {
+    let now = Instant::now();
+    let authority = Authority::new()?;
+    let server = ServerIdentity::new(IdentityKey::generate()?, "self")?;
+    let mut endpoint = Endpoint::new(endpoint_config(), server, now)?;
+    let client_dtls = DtlsIdentity::generate(now)?;
+    let player = player_key(1)?;
+    let identity = authority.assertion(&player, &client_dtls)?;
+    let ip: IpAddr = [203, 0, 113, 77].into();
+    let status = |endpoint: &mut Endpoint, raw: &[u8], at: Instant| -> Option<u16> {
+        let mut parser = RequestParser::new(HttpLimits::default());
+        let Ok(Progress::Complete(request)) = parser.feed(raw) else {
+            return None;
+        };
+        match endpoint.handle_request(ip, request, at, NOW_UNIX) {
+            Reply::Respond(raw) => split_response(&raw).map(|(s, _)| s),
+            Reply::Silent => Some(0),
+        }
+    };
+
+    let get = b"GET /v1/join HTTP/1.1\r\nHost: x\r\n\r\n";
+    assert_eq!(status(&mut endpoint, get, now), Some(200));
+    let good = post(&offer_sdp(&client_dtls, &identity));
+    assert_eq!(status(&mut endpoint, &good, now), Some(503));
+
+    endpoint.set_jwks(Some(Arc::clone(&authority.jwks)));
+    let later = now + Duration::from_secs(10);
+    let other_dtls = DtlsIdentity::generate(now)?;
+    let wrong_fingerprint = post(&offer_sdp(&other_dtls, &identity));
+    assert_eq!(status(&mut endpoint, &wrong_fingerprint, later), Some(403));
+    let garbage = post("v=0\r\nm=audio 9 RTP/AVP 0\r\n");
+    assert_eq!(
+        status(&mut endpoint, &garbage, later + Duration::from_secs(1)),
+        Some(400)
+    );
+    assert_eq!(
+        status(&mut endpoint, &good, later + Duration::from_secs(2)),
+        Some(200)
+    );
+    assert_eq!(
+        status(&mut endpoint, &good, later + Duration::from_secs(3)),
+        Some(200)
+    );
+    assert_eq!(
+        status(&mut endpoint, &good, later + Duration::from_secs(4)),
+        Some(429)
+    );
+    assert_eq!(endpoint.sessions(), 2);
+    endpoint.handle_timeout(later + Duration::from_secs(30));
+    assert_eq!(endpoint.sessions(), 0);
+    assert!(endpoint.poll_event().is_none());
+    Ok(())
+}
+
+#[test]
+fn unknown_datagrams_strike_until_blocked() {
+    let now = Instant::now();
+    let Ok(key) = IdentityKey::generate() else {
+        return;
+    };
+    let Ok(server) = ServerIdentity::new(key, "self") else {
+        return;
+    };
+    let Ok(mut endpoint) = Endpoint::new(endpoint_config(), server, now) else {
+        return;
+    };
+    let source = SocketAddr::from(([203, 0, 113, 99], 4000));
+    for _ in 0..64 {
+        endpoint.handle_datagram(source, &[0x80, 0x60, 0, 1], now);
+    }
+    assert!(endpoint.is_blocked(source.ip(), now));
+    assert!(!endpoint.is_blocked(client_address().ip(), now));
+    assert!(endpoint.poll_transmit().is_none());
+}
+
+#[test]
+#[ignore = "binds UDP and TCP sockets on 127.0.0.1"]
+fn runtime_over_local_sockets() -> TestResult {
+    use std::io::{ErrorKind, Read, Write};
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    use lesslands_net::runtime::{self, Channels, RuntimeConfig, Sockets};
+    use tokio::sync::{mpsc, watch};
+
+    let authority = Authority::new()?;
+    let (address_tx, address_rx) = std::sync::mpsc::channel();
+    let (command_tx, command_rx) = mpsc::channel(64);
+    let (event_tx, mut event_rx) = mpsc::channel(64);
+    let (_jwks_tx, jwks_rx) = watch::channel(Some(Arc::clone(&authority.jwks)));
+    let server = std::thread::spawn(move || -> std::io::Result<()> {
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()?;
+        rt.block_on(async move {
+            let loopback = SocketAddr::from(([127, 0, 0, 1], 0));
+            let sockets = Sockets::bind(loopback, loopback).await?;
+            let udp = sockets.udp_address()?;
+            let _ = address_tx.send((udp, sockets.signaling_address()?));
+            let mut config = endpoint_config();
+            config.advertised = vec![udp];
+            config.sdp.allow_loopback = true;
+            let key = IdentityKey::generate().map_err(std::io::Error::other)?;
+            let identity = ServerIdentity::new(key, "self").map_err(std::io::Error::other)?;
+            let channels = Channels {
+                commands: command_rx,
+                events: event_tx,
+                jwks: jwks_rx,
+            };
+            runtime::run(RuntimeConfig::new(config), sockets, identity, channels).await
+        })
+    });
+    let (udp, signaling) = address_rx.recv_timeout(Duration::from_secs(10))?;
+
+    let socket = std::net::UdpSocket::bind("127.0.0.1:0")?;
+    let local = socket.local_addr()?;
+    let client_dtls = DtlsIdentity::generate(Instant::now())?;
+    let unix = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
+    let identity = authority.assertion_at(&player_key(2)?, &client_dtls, unix)?;
+    let mut http = std::net::TcpStream::connect(signaling)?;
+    http.write_all(&post(&offer_from(local, &client_dtls, &identity)))?;
+    let mut raw = Vec::new();
+    http.read_to_end(&mut raw)?;
+    let answer = parse_answer(&raw)?;
+    assert_eq!(answer.candidates.first().map(|c| c.address), Some(udp));
+
+    let ClientRtc {
+        mut rtc,
+        reliable,
+        unreliable,
+    } = client_rtc(&answer, &client_dtls, local, Instant::now())?;
+    let limits = FramingLimits::new(65_536, 4 * 1024 * 1024)?;
+    let mut reassembler = Reassembler::new(FramingLimits::default());
+    let mut opened = 0;
+    let mut session = None;
+    let mut server_got = false;
+    let mut client_got = false;
+    let mut sent = false;
+    let mut buf = vec![0u8; 2048];
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while !(server_got && client_got) {
+        if Instant::now() > deadline {
+            return Err("runtime exchange timed out".into());
+        }
+        let timeout = loop {
+            match rtc.poll_output()? {
+                Output::Timeout(t) => break t,
+                Output::Transmit(t) => {
+                    socket.send_to(&t.contents, t.destination)?;
+                }
+                Output::Event(Event::ChannelOpen(..)) => opened += 1,
+                Output::Event(Event::ChannelData(data)) => {
+                    if let Some(message) = reassembler.push(&data.data)? {
+                        assert_eq!(&*message, b"pong");
+                        client_got = true;
+                    }
+                }
+                Output::Event(_) => {}
+            }
+        };
+        while let Ok(event) = event_rx.try_recv() {
+            match event {
+                NetEvent::Connected { session: id, .. } => {
+                    session = Some(id);
+                    command_tx.blocking_send(NetCommand::Send {
+                        session: id,
+                        message: b"pong".to_vec(),
+                    })?;
+                }
+                NetEvent::Message { message, .. } => {
+                    assert_eq!(message, b"ping");
+                    server_got = true;
+                }
+                NetEvent::Disconnected { reason, .. } => {
+                    return Err(format!("disconnected: {reason}").into());
+                }
+            }
+        }
+        if opened == 2 && session.is_some() && !sent {
+            sent = true;
+            for fragment in framing::fragments(b"ping", &limits)? {
+                let mut channel = rtc.channel(reliable).ok_or("channel")?;
+                assert!(channel.write(true, &fragment.to_frame())?);
+            }
+            assert!(rtc.channel(unreliable).is_some());
+            continue;
+        }
+        let wait = timeout
+            .saturating_duration_since(Instant::now())
+            .clamp(Duration::from_millis(1), Duration::from_millis(50));
+        socket.set_read_timeout(Some(wait))?;
+        match socket.recv_from(&mut buf) {
+            Ok((len, from)) => {
+                let data = buf.get(..len).ok_or("length")?;
+                let receive = Receive::new(Protocol::Udp, from, local, data)?;
+                rtc.handle_input(Input::Receive(Instant::now(), receive))?;
+            }
+            Err(e) if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut) => {
+                rtc.handle_input(Input::Timeout(Instant::now()))?;
+            }
+            Err(e) => return Err(e.into()),
+        }
+    }
+
+    drop(command_tx);
+    server.join().map_err(|_| "server thread panicked")??;
+    let mut shutdown = false;
+    while let Ok(event) = event_rx.try_recv() {
+        shutdown |= matches!(
+            event,
+            NetEvent::Disconnected {
+                reason: DisconnectReason::Shutdown,
+                ..
+            }
+        );
+    }
+    assert!(shutdown);
+    Ok(())
+}

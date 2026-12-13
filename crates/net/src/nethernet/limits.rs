@@ -235,6 +235,150 @@ impl JoinLimiter {
     }
 }
 
+pub const DEFAULT_STRIKE_THRESHOLD: u32 = 16;
+pub const DEFAULT_STRIKE_WINDOW: Duration = Duration::from_secs(60);
+pub const DEFAULT_BLOCK_DURATION: Duration = Duration::from_secs(300);
+pub const DEFAULT_GLOBAL_JOINS_PER_SEC: u32 = 64;
+pub const DEFAULT_GLOBAL_JOIN_BURST: u32 = 128;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct StrikeLimits {
+    pub threshold: u32,
+    pub window: Duration,
+    pub block_for: Duration,
+    pub max_tracked_addresses: usize,
+}
+
+impl Default for StrikeLimits {
+    fn default() -> Self {
+        Self {
+            threshold: DEFAULT_STRIKE_THRESHOLD,
+            window: DEFAULT_STRIKE_WINDOW,
+            block_for: DEFAULT_BLOCK_DURATION,
+            max_tracked_addresses: DEFAULT_MAX_TRACKED_ADDRESSES,
+        }
+    }
+}
+
+#[derive(Debug)]
+struct StrikeEntry {
+    count: u32,
+    window_start: Instant,
+    blocked_until: Option<Instant>,
+}
+
+#[derive(Debug)]
+pub struct Strikes {
+    limits: StrikeLimits,
+    entries: HashMap<AddressKey, StrikeEntry>,
+    last_prune: Option<Instant>,
+}
+
+impl Strikes {
+    pub fn new(limits: StrikeLimits) -> Self {
+        Self {
+            limits,
+            entries: HashMap::new(),
+            last_prune: None,
+        }
+    }
+
+    pub fn tracked_addresses(&self) -> usize {
+        self.entries.len()
+    }
+
+    pub fn is_blocked(&self, ip: IpAddr, now: Instant) -> bool {
+        self.entries
+            .get(&AddressKey::from(ip))
+            .and_then(|e| e.blocked_until)
+            .is_some_and(|until| now < until)
+    }
+
+    pub fn strike(&mut self, ip: IpAddr, now: Instant) -> bool {
+        let key = AddressKey::from(ip);
+        if !self.entries.contains_key(&key)
+            && self.entries.len() >= self.limits.max_tracked_addresses
+        {
+            let due = self
+                .last_prune
+                .is_none_or(|last| now.saturating_duration_since(last) >= PRUNE_INTERVAL);
+            if due {
+                self.prune(now);
+            }
+            if self.entries.len() >= self.limits.max_tracked_addresses {
+                return false;
+            }
+        }
+        let limits = self.limits;
+        let entry = self.entries.entry(key).or_insert(StrikeEntry {
+            count: 0,
+            window_start: now,
+            blocked_until: None,
+        });
+        if entry.blocked_until.is_some_and(|until| now < until) {
+            return true;
+        }
+        if now.saturating_duration_since(entry.window_start) >= limits.window {
+            entry.count = 0;
+            entry.window_start = now;
+        }
+        entry.count = entry.count.saturating_add(1);
+        if entry.count >= limits.threshold {
+            entry.blocked_until = Some(now.checked_add(limits.block_for).unwrap_or(now));
+            entry.count = 0;
+            entry.window_start = now;
+            return true;
+        }
+        false
+    }
+
+    pub fn prune(&mut self, now: Instant) {
+        let window = self.limits.window;
+        self.entries.retain(|_, e| {
+            e.blocked_until.is_some_and(|until| now < until)
+                || now.saturating_duration_since(e.window_start) < window
+        });
+        self.last_prune = Some(now);
+    }
+}
+
+#[derive(Debug)]
+pub struct RateLimit {
+    rate_per_sec: u32,
+    capacity: u64,
+    milli_tokens: u64,
+    updated: Option<Instant>,
+}
+
+impl RateLimit {
+    pub fn new(rate_per_sec: u32, burst: u32) -> Self {
+        let capacity = u64::from(burst).saturating_mul(MILLI);
+        Self {
+            rate_per_sec,
+            capacity,
+            milli_tokens: capacity,
+            updated: None,
+        }
+    }
+
+    pub fn try_take(&mut self, now: Instant) -> bool {
+        if let Some(updated) = self.updated {
+            let elapsed = now.saturating_duration_since(updated);
+            let elapsed_ms = u64::try_from(elapsed.as_millis()).unwrap_or(u64::MAX);
+            let added = elapsed_ms.saturating_mul(u64::from(self.rate_per_sec));
+            self.milli_tokens = self.milli_tokens.saturating_add(added).min(self.capacity);
+        }
+        if self.updated.is_none_or(|updated| now > updated) {
+            self.updated = Some(now);
+        }
+        if self.milli_tokens < MILLI {
+            return false;
+        }
+        self.milli_tokens = self.milli_tokens.saturating_sub(MILLI);
+        true
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -398,5 +542,54 @@ mod tests {
             max_tracked_addresses: 0,
         });
         assert_eq!(l.begin(v4(1), t0), Err(Refusal::TooManyAddresses));
+    }
+
+    #[test]
+    fn strikes_block_then_expire() {
+        let t0 = Instant::now();
+        let mut s = Strikes::new(StrikeLimits {
+            threshold: 3,
+            window: Duration::from_secs(10),
+            block_for: Duration::from_secs(60),
+            max_tracked_addresses: 2,
+        });
+        assert!(!s.strike(v4(1), t0));
+        assert!(!s.strike(v4(1), t0));
+        assert!(!s.is_blocked(v4(1), t0));
+        assert!(s.strike(v4(1), t0 + ms(5)));
+        assert!(s.is_blocked(v4(1), t0 + Duration::from_secs(59)));
+        assert!(!s.is_blocked(v4(1), t0 + Duration::from_secs(61)));
+        assert!(!s.is_blocked(v4(2), t0));
+    }
+
+    #[test]
+    fn strikes_window_resets_and_table_is_bounded() {
+        let t0 = Instant::now();
+        let mut s = Strikes::new(StrikeLimits {
+            threshold: 2,
+            window: Duration::from_secs(1),
+            block_for: Duration::from_secs(60),
+            max_tracked_addresses: 1,
+        });
+        assert!(!s.strike(v4(1), t0));
+        assert!(!s.strike(v4(1), t0 + Duration::from_secs(2)));
+        assert!(!s.strike(v4(2), t0 + Duration::from_secs(2)));
+        assert_eq!(s.tracked_addresses(), 1);
+        assert!(!s.strike(v4(2), t0 + Duration::from_secs(4)));
+        assert!(s.strike(v4(2), t0 + Duration::from_secs(4)));
+        assert!(!s.strike(v4(1), t0 + Duration::from_secs(4)));
+    }
+
+    #[test]
+    fn rate_limit_refills() {
+        let t0 = Instant::now();
+        let mut r = RateLimit::new(2, 2);
+        assert!(r.try_take(t0));
+        assert!(r.try_take(t0));
+        assert!(!r.try_take(t0));
+        assert!(!r.try_take(t0 + ms(499)));
+        assert!(r.try_take(t0 + ms(1000)));
+        let mut zero = RateLimit::new(0, 0);
+        assert!(!zero.try_take(t0));
     }
 }
