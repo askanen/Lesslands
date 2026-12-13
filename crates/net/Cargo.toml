@@ -11,6 +11,9 @@ publish.workspace = true
 lesslands-types = { path = "../types" }
 lesslands-proto = { path = "../proto" }
 lesslands-auth = { path = "../auth" }
+base64ct = { version = "1.8.3", features = ["alloc"] }
+getrandom = "0.4.4"
+p384 = { version = "0.14.0", default-features = false, features = ["ecdsa", "pem", "getrandom"] }
 
 [lints]
 workspace = true
