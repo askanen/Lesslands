@@ -1,0 +1,37 @@
+use std::f32::consts::{FRAC_1_SQRT_2, PI};
+
+pub const GRAVITY: f32 = 0.08;
+pub const VERTICAL_DRAG: f32 = 0.98;
+pub const AIR_DRAG: f32 = 0.91;
+pub const DEFAULT_FRICTION: f32 = 0.6;
+pub const MOVEMENT_SPEED: f32 = 0.1;
+pub const SPRINT_MULTIPLIER: f32 = 1.3;
+pub const WALK_AIR_SPEED: f32 = 0.02;
+pub const SPRINT_AIR_SPEED: f32 = 0.026;
+pub const IMPULSE_SCALE: f32 = 0.98;
+pub const SNEAK_IMPULSE: f32 = 0.3;
+pub const MIN_IMPULSE_SQ: f32 = 1e-4;
+pub const SPRINT_MIN_IMPULSE: f32 = FRAC_1_SQRT_2;
+pub const JUMP_VELOCITY: f32 = 0.42;
+pub const SPRINT_JUMP_BOOST: f32 = 0.2;
+pub const JUMP_DELAY_TICKS: u8 = 10;
+pub const STEP_HEIGHT: f32 = 0.5625;
+pub const PLAYER_WIDTH: f32 = 0.6;
+pub const STANDING_HEIGHT: f32 = 1.8;
+pub const SNEAKING_HEIGHT: f32 = 1.49;
+pub const STANDING_EYE_HEIGHT: f32 = 1.62001;
+pub const SNEAKING_EYE_HEIGHT: f32 = 1.27;
+pub const DEGREES_TO_RADIANS: f32 = PI / 180.0;
+pub const SINE_TABLE_SCALE: f32 = 10430.378;
+pub const SINE_TABLE_QUARTER: f32 = 16384.0;
+pub const CONTACT_EPSILON: f32 = 1e-6;
+pub const COLLISION_EPSILON: f32 = f32::EPSILON;
+pub const VELOCITY_FLOOR: f32 = 1e-8;
+pub const EDGE_MARGIN: f32 = 0.025;
+pub const EDGE_STEP: f32 = 0.05;
+pub const EDGE_PROBE_DEPTH: f32 = STEP_HEIGHT * 1.01;
+
+pub const MAX_AXIS_VELOCITY: f32 = 10.0;
+pub const MAX_EDGE_ITERATIONS: u32 = 256;
+pub const MAX_SCAN_BLOCKS: i64 = 4096;
+pub const REWIND_TICKS: usize = 40;
