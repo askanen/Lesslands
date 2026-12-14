@@ -11,6 +11,7 @@ use lesslands_net::nethernet::http::{GameType, Motd};
 use lesslands_net::nethernet::identity::{DEFAULT_DOMAIN, ServerIdentity};
 use lesslands_net::runtime::{self, Channels, RuntimeConfig, Sockets};
 use lesslands_proto::packets::{GAME_VERSION, PROTOCOL_VERSION};
+use lesslands_storage::{Blocks, Storage, WorldStore};
 use lesslands_world::chunk::PLAINS;
 use lesslands_world::{BlockStates, FlatGenerator, Layer, Vanilla};
 use lesslands_worldgen::Service;
@@ -20,6 +21,7 @@ use crate::config::{self, Config};
 use crate::console::{self, Control};
 use crate::game::logins::LoginLimits;
 use crate::game::{Game, GameSetup, TICK, World};
+use crate::persist::{self, Persisting};
 use crate::pump::{self, Exit, Link};
 use crate::{jwks, key_file};
 
@@ -71,13 +73,43 @@ pub fn run(config_path: &Path) -> Result<(), String> {
 
     let states = load_block_states(&config.resolve(&base, &config.paths.block_states))?;
     let generator = flat_world(&config, &states)?;
-    let spawn = generator.spawn();
+    let world_dir = config.world_dir(&base);
+    let world_identity = persist::identity(&config);
+    let (store, opened) = WorldStore::open(
+        &world_dir,
+        &world_identity,
+        generator.spawn(),
+        Arc::new(Blocks::new(&states)),
+        lesslands_storage::Options {
+            max_open: usize::try_from(config.storage.max_region_files_open).unwrap_or(1),
+            ..lesslands_storage::Options::default()
+        },
+        persist::log(),
+    )
+    .map_err(|e| format!("world {}: {e}", world_dir.display()))?;
+    persist::describe(&world_dir, opened, world_identity.generator_version);
+    let spawn = store.meta().spawn;
     let settings = config.worldgen_settings();
-    let source = Service::start(settings, Arc::new(generator))
-        .map_err(|e| format!("world generation: {e}"))?;
+    let storage = Storage::start(
+        store,
+        lesslands_storage::Settings {
+            per_player_in_flight: settings.per_player_in_flight,
+            queue: settings.queue,
+        },
+        persist::log(),
+    )
+    .map_err(|e| format!("world storage: {e}"))?;
+    let saver = storage.saver();
+    let generation = Service::start(
+        settings,
+        Arc::new(Persisting::new(generator, saver.clone())),
+    )
+    .map_err(|e| format!("world generation: {e}"))?;
+    let threads = generation.threads();
+    let source = storage.source(Arc::new(generation));
     crate::info!(
         "flat world, {} generation thread(s), {} chunks/s per player (burst {}, {} in flight), queue {}",
-        source.threads(),
+        threads,
         settings.per_player_rate,
         settings.per_player_burst,
         settings.per_player_in_flight,
@@ -146,6 +178,7 @@ pub fn run(config_path: &Path) -> Result<(), String> {
     };
     let mut game = Game::new(setup, world, jwks_rx.clone(), Instant::now())
         .map_err(|e| format!("cannot start the game: {e}"))?;
+    game.attach_storage(saver, config.autosave(), Instant::now());
 
     let (command_tx, command_rx) = mpsc::channel(COMMAND_QUEUE);
     let (event_tx, event_rx) = mpsc::channel(EVENT_QUEUE);
@@ -170,7 +203,7 @@ pub fn run(config_path: &Path) -> Result<(), String> {
     let simulation = std::thread::Builder::new()
         .name("region-0".into())
         .spawn(move || {
-            pump::run(
+            let exit = pump::run(
                 &mut game,
                 Link {
                     events: event_rx,
@@ -178,7 +211,9 @@ pub fn run(config_path: &Path) -> Result<(), String> {
                     controls: control_rx,
                 },
                 TICK,
-            )
+            );
+            game.save_everything();
+            exit
         })
         .map_err(|e| format!("simulation thread: {e}"))?;
 
@@ -192,6 +227,20 @@ pub fn run(config_path: &Path) -> Result<(), String> {
     ));
 
     let exit = simulation.join();
+    crate::info!("saving the world");
+    let stats = storage.close();
+    if stats.failed > 0 {
+        crate::error!(
+            "{} chunk(s) could not be saved; see the errors above",
+            stats.failed
+        );
+    } else {
+        crate::info!(
+            "world saved ({} chunk(s) written this session, {} loaded from disk)",
+            stats.saved,
+            stats.loaded
+        );
+    }
     let _ = jwks_stop.send(());
     let net_result = net.join();
     let _ = reloader.join();

@@ -656,6 +656,7 @@ dependencies = [
  "lesslands-net",
  "lesslands-proto",
  "lesslands-sim",
+ "lesslands-storage",
  "lesslands-types",
  "lesslands-world",
  "lesslands-worldgen",
