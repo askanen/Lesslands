@@ -2667,10 +2667,8 @@ fn placing_inside_oneself_or_out_of_reach_is_refused_and_rolled_back() -> TestRe
     Ok(())
 }
 
-#[test]
-fn creative_players_take_blocks_from_the_menu_and_place_them_for_free() -> TestResult {
-    let (mut h, model) = joined(Mode::Creative)?;
-    let stone = item_id(&h, "minecraft:stone")?;
+fn take_stone_from_the_menu(h: &mut Harness) -> AnyResult<i16> {
+    let stone = item_id(h, "minecraft:stone")?;
     let creative_id = h
         .received
         .iter()
@@ -2712,11 +2710,18 @@ fn creative_players_take_blocks_from_the_menu_and_place_them_for_free() -> TestR
     .into()])?;
     h.wait(TICK)?;
     assert_eq!(
-        responses(&h).last().map(|r| r.status),
+        responses(h).last().map(|r| r.status),
         Some(status::OK),
         "{:?}",
-        responses(&h)
+        responses(h)
     );
+    Ok(stone)
+}
+
+#[test]
+fn creative_players_take_blocks_from_the_menu_and_place_them_for_free() -> TestResult {
+    let (mut h, model) = joined(Mode::Creative)?;
+    let stone = take_stone_from_the_menu(&mut h)?;
     let updates_before = slot_updates(&h, 0, 0).len();
     for x in 1..=3 {
         place_on(&mut h, &model, BlockPos::new(x, -61, 0), stone)?;
@@ -2814,5 +2819,39 @@ fn sprint_and_place(through_input: bool) -> TestResult {
     let session = h.session()?;
     let feet = h.game.player_feet(session).ok_or("no player")?;
     assert!((feet.x - model.body.network_position().x).abs() < 1e-3);
+    Ok(())
+}
+
+#[test]
+fn a_placement_flood_is_rate_limited_then_kicked_within_the_tick_budget() -> TestResult {
+    let (mut h, model) = joined(Mode::Creative)?;
+    let stone = take_stone_from_the_menu(&mut h)?;
+    let position = model.body.network_position();
+    let mut sent = 0;
+    for round in 0..40 {
+        if h.closed.is_some() {
+            break;
+        }
+        let clicks: Vec<ClientPacket> = (0..200)
+            .map(|n| {
+                let x = (round * 200 + n) % 13 - 6;
+                let y = -61 + (round * 200 + n) / 13 % 10;
+                let face = if n % 10 == 0 { 9 } else { FACE_UP };
+                click_block(BlockPos::new(x, y, 3), face, stone, position)
+            })
+            .collect();
+        sent += clicks.len();
+        h.send(&clicks)?;
+        h.wait(TICK)?;
+    }
+    h.run_until(|h| h.closed.is_some(), 4000)?;
+    let placed = (-6..=6)
+        .flat_map(|x| (-60..-50).map(move |y| BlockPos::new(x, y, 3)))
+        .filter(|&pos| h.game.block_name(pos) == Some("minecraft:stone"))
+        .count();
+    assert!(sent >= 1000, "{sent}");
+    assert!((10..=80).contains(&placed), "{placed} placed");
+    assert!(h.closed.is_some());
+    assert!(h.max_tick < Duration::from_millis(35), "{:?}", h.max_tick);
     Ok(())
 }
