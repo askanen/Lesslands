@@ -53,7 +53,10 @@ impl Grid {
 
 impl Blocks for Grid {
     fn block(&self, pos: BlockPos) -> Option<StateId> {
-        if pos.x.abs() > LIMIT || pos.z.abs() > LIMIT || !(-64..320).contains(&pos.y) {
+        if pos.x.unsigned_abs() > LIMIT.unsigned_abs()
+            || pos.z.unsigned_abs() > LIMIT.unsigned_abs()
+            || !(-64..320).contains(&pos.y)
+        {
             return None;
         }
         Some(
