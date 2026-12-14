@@ -5,6 +5,7 @@ mod authority;
 mod client;
 mod elytra;
 mod http;
+mod items;
 mod joined;
 mod legit;
 mod signaling;

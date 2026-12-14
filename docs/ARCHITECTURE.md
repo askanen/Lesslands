@@ -47,7 +47,7 @@ Read [DECISIONS.md](DECISIONS.md) first. This document says how the decisions ar
 | UDP socket | STUN, DTLS, SCTP (NetherNet); RakNet datagrams | `net` | Per-IP rate before login, DTLS and SCTP state per peer, NetherNet fragments ≤ 255, RakNet MTU 400–1492 and reassembly size, blackhole list |
 | Game packet | Decrypted, decompressed batch | `net` then `proto` | Decompressed size cap, packets per batch, string and list lengths, NBT depth |
 | Login | Tokens, client data | `auth` | Signature, issuer, audience, expiry; proxy IP and secret in proxy mode |
-| Player actions | Inputs, item requests, block actions | `guard` then `sim` | Per-player budgets, reach, speed, rewind window |
+| Player actions | Inputs, item requests, block actions | `guard` then `sim` | Per-player budgets, reach, speed, rewind window; item stack requests applied to a copy of the inventory and kept only when every action checks out (stack ids, counts, slots, stack sizes), 16 handled per packet, item drops 20/s (burst 40), item entities capped per chunk (`[entities]`, D37) |
 | Chunk requests | Positions a player's view asks to generate | `worldgen` admission | Per player 32 chunks/s, burst 64, 16 in flight; 4096 queued in total; 16,384 requesters; radius limit (1,875,000 chunks by default); bounded outbox per region. Over a limit the request is refused, never queued (D36) |
 | World files | LevelDB, level.dat, NBT | `leveldb`, `world` | Same rules as network input |
 | Plugins | WASM calls into host functions | `plugin-host` | Memory limit, epoch deadline per call, host functions only |

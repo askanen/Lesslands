@@ -110,6 +110,16 @@ pub struct Client {
     pub radius_rtts: Vec<Duration>,
     pub chunks: u64,
     pub new_chunks: Vec<(i32, i32)>,
+    pub hotbar: [Option<(i32, u16)>; 9],
+    pub stack_ok: u64,
+    pub stack_refused: u64,
+    pub items_seen: u64,
+    pub items_taken: u64,
+}
+
+fn hotbar_entry(item: &lesslands_proto::packets::item::ItemInstance) -> Option<(i32, u16)> {
+    (item.network_id != 0 && item.count > 0)
+        .then(|| (item.stack_network_id.unwrap_or(0), item.count))
 }
 
 fn local_ip(source: IpAddr, target: SocketAddr) -> Result<IpAddr, JoinError> {
@@ -251,6 +261,11 @@ impl Client {
             radius_rtts: Vec::new(),
             chunks: 0,
             new_chunks: Vec::new(),
+            hotbar: [None; 9],
+            stack_ok: 0,
+            stack_refused: 0,
+            items_seen: 0,
+            items_taken: 0,
         };
         client.wait_for("data channels", Duration::from_secs(10), |c| c.opened >= 2)?;
         Ok(client)
@@ -383,6 +398,44 @@ impl Client {
                 if self.new_chunks.len() < MAX_NEW_CHUNKS {
                     self.new_chunks.push((c.position.x, c.position.z));
                 }
+            }
+            ServerPacket::InventoryContent(c) if c.window_id == 0 => {
+                for (slot, item) in self.hotbar.iter_mut().zip(&c.content) {
+                    *slot = hotbar_entry(item);
+                }
+            }
+            ServerPacket::InventorySlot(s) if s.window_id == 0 => {
+                if let Some(slot) = usize::try_from(s.slot)
+                    .ok()
+                    .and_then(|i| self.hotbar.get_mut(i))
+                {
+                    *slot = hotbar_entry(&s.new_item);
+                }
+            }
+            ServerPacket::ItemStackResponse(r) => {
+                for response in &r.responses {
+                    if response.status != 0 {
+                        self.stack_refused += 1;
+                        continue;
+                    }
+                    self.stack_ok += 1;
+                    for info in response.containers.iter().flatten() {
+                        if !matches!(info.container.container_id, 12 | 28 | 29) {
+                            continue;
+                        }
+                        for slot in &info.slots {
+                            if let Some(entry) = self.hotbar.get_mut(usize::from(slot.slot)) {
+                                *entry = (slot.count > 0).then(|| {
+                                    (slot.stack_network_id.unwrap_or(0), u16::from(slot.count))
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+            ServerPacket::AddItemActor(_) => self.items_seen += 1,
+            ServerPacket::TakeItemActor(t) if Some(t.taker_runtime_id) == self.runtime_id => {
+                self.items_taken += 1;
             }
             ServerPacket::ChunkRadiusUpdated(_) => {
                 if let Some(sent) = self.radius_sent.take() {
