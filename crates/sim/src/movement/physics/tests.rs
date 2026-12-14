@@ -340,3 +340,21 @@ fn walking_on_the_real_flat_world() -> TestResult {
     assert_eq!(b.bounds.max.x, crate::movement::testkit::WALL_X as f32);
     Ok(())
 }
+
+#[test]
+fn non_finite_controls_freeze_the_body_instead_of_poisoning_it() {
+    let world = TestWorld::flat();
+    let mut b = Body::at_feet(vec3(0.5, 3.0, 0.5));
+    let before = b;
+    let c = Controls {
+        raw_move: Vec2 {
+            x: f32::MAX,
+            y: f32::INFINITY,
+        },
+        yaw: f32::NAN,
+        ..Controls::default()
+    };
+    assert_eq!(step(&mut b, &c, &world), StepOutcome::Frozen);
+    assert_eq!(b.bounds, before.bounds);
+    assert_eq!(b.velocity, Vec3::default());
+}
