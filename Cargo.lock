@@ -593,6 +593,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "lesslands-entity"
+version = "0.1.0"
+dependencies = [
+ "lesslands-types",
+ "lesslands-world",
+ "proptest",
+]
+
+[[package]]
 name = "lesslands-flood"
 version = "0.1.0"
 dependencies = [
