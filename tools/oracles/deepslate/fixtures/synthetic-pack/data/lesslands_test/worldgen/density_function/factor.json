@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:spline",
+  "spline": {
+    "coordinate": "lesslands_test:erosion",
+    "points": [
+      {
+        "location": -1,
+        "value": 4.5,
+        "derivative": 0
+      },
+      {
+        "location": -0.2,
+        "value": 3.2,
+        "derivative": -0.5
+      },
+      {
+        "location": 0.4,
+        "value": 1.4,
+        "derivative": -0.4
+      },
+      {
+        "location": 1,
+        "value": 0.9,
+        "derivative": 0
+      }
+    ]
+  }
+}

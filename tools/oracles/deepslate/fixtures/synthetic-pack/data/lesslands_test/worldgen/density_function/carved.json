@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:range_choice",
+  "input": "lesslands_test:sloped_cheese",
+  "min_inclusive": -1000000,
+  "max_exclusive": 1.5625,
+  "when_in_range": {
+    "type": "minecraft:min",
+    "argument1": "lesslands_test:sloped_cheese",
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": 5,
+      "argument2": "lesslands_test:cave_shape"
+    }
+  },
+  "when_out_of_range": {
+    "type": "minecraft:max",
+    "argument1": "lesslands_test:sloped_cheese",
+    "argument2": {
+      "type": "minecraft:half_negative",
+      "argument": {
+        "type": "minecraft:abs",
+        "argument": "lesslands_test:cave_shape"
+      }
+    }
+  }
+}
