@@ -42,10 +42,10 @@ Binding for humans and agents. A decision is amended by a new entry, never rewri
 - **Decision**: a malformed packet is dropped silently and adds a strike to the source IP. Past a threshold, the IP is ignored for several minutes: no reply at all, the client times out on its own. RakNet traffic is rate-limited per IP before login.
 - **Consequences**: decoders return errors, never panic. Thresholds and durations are configurable with safe defaults.
 
-## Resource abuse (D11) — approved on 13/12/2026
+## Resource abuse (D11) — approved on 13/12/2026 — amended by D32
 - **Decision**: each player has budgets (packets per second, chunk requests, actions per tick). Over budget, the excess is dropped and the player is rolled back to the last valid state. A player who keeps forcing is kicked and the connection dropped.
 
-## High latency (D12) — approved on 13/12/2026
+## High latency (D12) — approved on 13/12/2026 — amended by D32, D33
 - **Decision**: latency spikes above 500 ms are counted. 5 to 10 spikes in a sliding window (configurable) kick the player and drop the connection. Repeated kicks lead to a temporary IP block, as in D10.
 
 ## Base anti-cheat (D13) — approved on 13/12/2026
