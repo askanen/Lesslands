@@ -698,6 +698,7 @@ dependencies = [
  "lesslands-world",
  "proptest",
  "rayon-core",
+ "serde_json",
 ]
 
 [[package]]
