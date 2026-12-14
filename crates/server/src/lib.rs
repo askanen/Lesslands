@@ -13,6 +13,7 @@ pub mod config;
 pub mod console;
 pub mod game;
 pub mod jwks;
+pub mod metrics;
 pub mod outbox;
 pub mod pump;
 pub mod toml;

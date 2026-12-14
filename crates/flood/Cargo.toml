@@ -1,0 +1,25 @@
+[package]
+name = "lesslands-flood"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "lesslands-flood"
+path = "src/main.rs"
+
+[dependencies]
+lesslands-proto = { path = "../proto" }
+lesslands-net = { path = "../net" }
+lesslands-auth = { path = "../auth" }
+base64ct = { version = "1.8.3", features = ["alloc"] }
+p384 = { version = "0.14.0", default-features = false, features = ["ecdsa"] }
+rsa = { version = "0.10.0", default-features = false, features = ["pkcs1v15"] }
+str0m = { git = "https://github.com/algesten/str0m", rev = "c4459022b3982a115ac1b1049aa6dfb85f688f90", default-features = false, features = ["rust-crypto"] }
+tokio = { version = "1", default-features = false, features = ["net", "rt", "time", "io-util"] }
+
+[lints]
+workspace = true

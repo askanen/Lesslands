@@ -555,6 +555,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "lesslands-flood"
+version = "0.1.0"
+dependencies = [
+ "base64ct",
+ "lesslands-auth",
+ "lesslands-net",
+ "lesslands-proto",
+ "p384",
+ "rsa",
+ "str0m",
+ "tokio",
+]
+
+[[package]]
 name = "lesslands-guard"
 version = "0.1.0"
 dependencies = [

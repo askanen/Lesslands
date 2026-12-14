@@ -1,0 +1,76 @@
+# Flood test
+
+Checks the phase 0 exit criterion: a malformed-packet flood leaves the tick under budget. `lesslands-flood` is a separate binary, never shipped with the server. It refuses targets that are not loopback addresses unless `--i-own-this-target` is given, and more than 50,000 datagrams, requests or messages per second. Only flood servers you run.
+
+## Pass criterion
+
+During each scenario:
+
+- `busy p99` in the server's `tick` line stays at or under 35 ms;
+- the tool prints `legitimate client served during the flood: yes`.
+
+The server logs one line every 60 s, and the `tps` console command prints it on demand:
+
+```
+tick p50 0.01 ms p99 0.08 ms max 0.20 ms over 1200 ticks; busy p50 0.03 ms p99 0.12 ms max 0.42 ms; late p99 2.06 ms max 2.47 ms
+```
+
+All figures cover the last 1200 ticks (60 s). `tick` is the time of the tick itself. `busy` is all the work of the simulation thread during one 50 ms tick period: network events (decompression, decoding, packet handling), the tick and the outgoing flush. Packets are handled on the simulation thread between ticks, so `busy` is the figure held against the 35 ms budget. `late` is how long after its due time a tick started.
+
+## Setup
+
+```sh
+cargo build --release -p lesslands-server -p lesslands-flood
+mkdir -p target/flood && cd target/flood
+../release/lesslands-flood write-jwks jwks.json
+../release/lesslands --config lesslands.toml   # writes the default configuration, stop it with `stop`
+```
+
+Edit `target/flood/lesslands.toml`: under `[network]` set `bind = "127.0.0.1"`, `allow_loopback = true`, and pick a free port for `udp_port` and `signaling_port` (29132 below). Leave `[paths] jwks = "jwks.json"`: the server then trusts the tool's test key, so the tool's clients can log in. Never use that key set on a real server.
+
+Start the server in its own terminal and keep the console open:
+
+```sh
+../release/lesslands --config lesslands.toml
+```
+
+## Running a scenario
+
+```sh
+../release/lesslands-flood <scenario> --port 29132 --duration 60 --rate <n> [--sources <n>] [--clients <n>]
+```
+
+The attack comes from `127.0.0.2` upward (`--source`, `--sources`), the legitimate client from `127.0.0.1`. Linux routes all of `127.0.0.0/8` to loopback, so the server sees distinct addresses and per-address limits apply as they would on the internet. The legitimate client joins first, stands still, answers latency probes, asks for its chunk radius every second (round-trip time), and its address queries `GET /v1/join` every 2 s. `--no-legit` turns it off.
+
+Type `tps` in the server console as soon as the tool prints `flood finished`, and also keep the periodic line logged during the run. Both cover only the last 60 s, and most game attacks burn out in their first seconds, once kicks and blocks set in: take the worse of the two.
+
+| Scenario | What it sends | Suggested rate |
+|---|---|---|
+| `udp-random` | random datagrams | 20000, `--sources 4` |
+| `udp-stun` | STUN binding requests for unknown peers | 20000, `--sources 4` |
+| `udp-dtls` | fake DTLS records, some with false lengths | 20000, `--sources 4` |
+| `udp-oversized` | datagrams of 1.5 to 64 KiB | 2000, `--sources 4` |
+| `udp-ports` | garbage from a new source port each time | 5000 |
+| `http-connections` | idle TCP connections | 200, `--sources 64` |
+| `http-slowloris` | request headers one byte every 0.5 s | 200, `--sources 16` |
+| `http-headers` | oversized request lines and headers, too many headers, huge `Content-Length` | 200, `--sources 16` |
+| `http-json` | malformed JSON bodies, assertions and identities | 200, `--sources 16` |
+| `http-join` | bursts of valid `POST /v1/join` | 100, `--sources 16` |
+| `game-batches` | joined clients sending broken compression, lengths and packet headers | 400, `--clients 8 --sources 8` |
+| `game-unknown` | batches of unknown packet ids | 2000, `--clients 8 --sources 8` |
+| `game-oversized` | packets and batches on both sides of the size and count limits | 100, `--clients 4 --sources 4` |
+| `game-bomb` | 1 KiB messages that inflate to 1 MiB, then a 64 MiB bomb after 10 s | 2000, `--clients 8 --sources 8` |
+| `game-input` | `PlayerAuthInput` with teleports, ticks far ahead, out-of-range values, NaN | 2000, `--clients 8 --sources 8` |
+| `game-clients` | as many joined clients as the limits allow | `--clients 30 --sources 8` |
+| `udp`, `http`, `game` | the scenarios of the group mixed (`game` gives one kind per client) | |
+| `legit` | only the legitimate client, as a baseline | |
+
+For joined-client scenarios `--rate` is the total over all clients. Attacking clients rejoin when the server ends their session, as long as it lets them.
+
+## Reading the output
+
+The tool prints what the attack saw: HTTP status codes, connections closed without a reply, how long the server held slow connections, how each game session ended (`kicked`, `disconnected (Invalid data)`, `refused`, `silenced`, closed), and join failures. It then asks `GET /v1/join` from each attacking address: `blocked` means the network layer ignores that address (strikes, D10). A player-level block (repeated kicks, D12) shows as later joins being silenced. The legitimate client's section must show `still connected`, no unanswered chunk radius request and no failed status request.
+
+In the server log, look for `blocked for`, `kicked` and `malformed packet` lines, and for the `tick` line.
+
+Numbers depend on the machine: note its core count and load next to any result.
