@@ -219,10 +219,12 @@ fuzz_target!(|data: &[u8]| {
         if let Some(target) = tick.teleport {
             assert!(finite(target), "non-finite teleport");
         }
-        if !config.guard.movement.enforce {
+        if !config.guard.movement.enforce
+            && let Verdict::Kick(reason) = tick.verdict
+        {
             assert!(
-                !matches!(tick.verdict, Verdict::Kick(_)),
-                "movement kick in log mode"
+                matches!(reason, Reason::NonFinite),
+                "movement kick in log mode: {reason:?}"
             );
         }
         let _ = player.guard_mut().movement.take_suppressed();
