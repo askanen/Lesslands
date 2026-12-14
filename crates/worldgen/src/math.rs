@@ -152,6 +152,10 @@ pub fn round32(value: f64) -> f64 {
     f64::from(value as f32)
 }
 
+pub fn float_lerp(t: f64, a: f64, b: f64) -> f64 {
+    round32(a + round32(t * round32(b - a)))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

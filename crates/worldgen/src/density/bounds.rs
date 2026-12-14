@@ -2,6 +2,7 @@ use super::SplineRounding;
 use super::graph::{BinaryOp, Graph, Node, Rarity, Spline, SplineValue, UnaryOp};
 use super::spline::{apply_unary, rounded_constant};
 use crate::math::{java_max, java_min, round32};
+use crate::noise::layered_max_value;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Bounds {
@@ -32,6 +33,8 @@ fn or_zero(value: f64) -> f64 {
 fn binary(op: BinaryOp, a: Bounds, b: Bounds) -> Bounds {
     match op {
         BinaryOp::Add => Bounds::new(a.min + b.min, a.max + b.max),
+        BinaryOp::Sub => Bounds::new(a.min - b.max, a.max - b.min),
+        BinaryOp::Div => Bounds::UNBOUNDED,
         BinaryOp::Mul => {
             let positive = a.min > 0.0 && b.min > 0.0;
             let negative = a.max < 0.0 && b.max < 0.0;
@@ -61,6 +64,7 @@ fn unary(op: UnaryOp, input: Bounds) -> Bounds {
     let max = apply_unary(op, input.max);
     match op {
         UnaryOp::Abs | UnaryOp::Square => Bounds::new(java_max(0.0, input.min), java_max(min, max)),
+        UnaryOp::Negate => Bounds::new(max, min),
         _ => Bounds::new(min, max),
     }
 }
@@ -70,8 +74,7 @@ pub fn node_bounds(graph: &Graph, rounding: SplineRounding) -> Vec<Bounds> {
     let mut splines: Vec<Option<Bounds>> = vec![None; graph.splines().len()];
     for node in graph.nodes() {
         let of = |id: super::NodeId| bounds.get(id.index()).copied().unwrap_or(Bounds::UNBOUNDED);
-        let noise_max =
-            |id: super::NoiseId| graph.noise(id).map_or(2.0, |n| n.params.normal_max_value());
+        let noise_max = |id: super::NoiseId| graph.noise(id).map_or(2.0, |n| n.params.max_value());
         let value = match *node {
             Node::Constant(v) => Bounds::new(v, v),
             Node::Noise { noise, .. } | Node::ShiftedNoise { noise, .. } => {
@@ -81,6 +84,25 @@ pub fn node_bounds(graph: &Graph, rounding: SplineRounding) -> Vec<Bounds> {
                 Bounds::symmetric(noise_max(noise) * 4.0)
             }
             Node::OldBlendedNoise(params) => Bounds::symmetric(params.max_value()),
+            Node::LayeredBlendedNoise(params) => Bounds::symmetric(layered_max_value(&params)),
+            Node::Gradient {
+                from_value,
+                to_value,
+                ..
+            } => Bounds::new(
+                java_min(from_value, to_value),
+                java_max(from_value, to_value),
+            ),
+            Node::Lerp { .. } => Bounds::UNBOUNDED,
+            Node::Select(id) => graph.select(id).map_or(Bounds::UNBOUNDED, |select| {
+                select
+                    .functions
+                    .iter()
+                    .map(|f| of(*f))
+                    .reduce(|a, b| Bounds::new(java_min(a.min, b.min), java_max(a.max, b.max)))
+                    .unwrap_or(Bounds::UNBOUNDED)
+            }),
+            Node::Interpolate { input, .. } => of(input),
             Node::YClampedGradient {
                 from_value,
                 to_value,

@@ -4,8 +4,8 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 
 use lesslands_worldgen::density::{
-    BinaryOp, Graph, Marker, Node, NodeId, NoiseId, Options, Rarity, SplinePoint, SplineRounding,
-    SplineValue, UnaryOp,
+    BinaryOp, Graph, Marker, Node, NodeId, NoiseId, Options, Precision, Rarity, SplinePoint,
+    SplineRounding, SplineValue, UnaryOp,
 };
 use lesslands_worldgen::noise::{BlendedParams, NoiseParams};
 use serde_json::Value;
@@ -114,6 +114,7 @@ impl Pack {
             cell_width: self.cell_width,
             cell_height: self.cell_height,
             rounding,
+            precision: Precision::Double,
         }
     }
 

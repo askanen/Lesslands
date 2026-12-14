@@ -1,8 +1,9 @@
 use super::{
-    BinaryOp, Evaluator, Graph, Grid, Instance, Marker, Node, NodeId, NoiseId, Options, Program,
-    Rarity, SplineId, SplinePoint, SplineRounding, SplineValue, UnaryOp,
+    Axis, BinaryOp, Evaluator, Graph, Grid, Instance, Marker, Node, NodeId, NoiseId, Options,
+    Precision, Program, Rarity, SplineId, SplinePoint, SplineRounding, SplineValue, Tiling,
+    UnaryOp,
 };
-use crate::noise::{BlendedParams, NoiseParams};
+use crate::noise::{BlendedParams, FbmParams, NoiseConfig, NoiseParams, Normalize};
 
 pub const MAX_FUZZ_NODES: usize = 48;
 pub const RADIUS_BLOCKS: i32 = 30_000_000;
@@ -76,11 +77,12 @@ fn blended(bytes: &mut Bytes<'_>) -> BlendedParams {
     }
 }
 
-fn noise_params(bytes: &mut Bytes<'_>) -> Option<NoiseParams> {
+fn noise_params(bytes: &mut Bytes<'_>) -> Option<NoiseConfig> {
     const AMPLITUDES: [f64; 5] = [0.0, 0.5, 1.0, 1.5, 2.0];
+    let fbm = bytes.byte().is_multiple_of(2);
     let first_octave = -(bytes.below(12) as i32) + 2;
     let count = 1 + bytes.below(4);
-    let amplitudes = (0..count)
+    let amplitudes: Vec<f64> = (0..count)
         .map(|_| {
             AMPLITUDES
                 .get(bytes.below(AMPLITUDES.len()))
@@ -88,7 +90,35 @@ fn noise_params(bytes: &mut Bytes<'_>) -> Option<NoiseParams> {
                 .unwrap_or(1.0)
         })
         .collect();
-    NoiseParams::new(first_octave, amplitudes).ok()
+    if fbm {
+        let normalize = [Normalize::Enabled, Normalize::Disabled, Normalize::Legacy]
+            .get(bytes.below(3))
+            .copied()
+            .unwrap_or_default();
+        let base = f64::from(bytes.byte()) / 128.0;
+        let octaves = count + bytes.below(3);
+        FbmParams::new(base, first_octave, octaves, normalize, amplitudes)
+            .ok()
+            .map(NoiseConfig::from)
+    } else {
+        NoiseParams::new(first_octave, amplitudes)
+            .ok()
+            .map(NoiseConfig::from)
+    }
+}
+
+fn select(bytes: &mut Bytes<'_>, graph: &mut Graph, nodes: usize) -> Option<Node> {
+    let arms = 1 + bytes.below(5);
+    let mut thresholds = Vec::with_capacity(arms - 1);
+    let mut threshold = -1.0;
+    for _ in 1..arms {
+        threshold += f64::from(bytes.byte()) / 128.0;
+        thresholds.push(threshold);
+    }
+    let functions = (0..arms).map(|_| bytes.pick(nodes)).collect();
+    let input = bytes.pick(nodes);
+    let id = graph.add_select(input, thresholds, functions).ok()?;
+    Some(Node::Select(id))
 }
 
 fn spline(bytes: &mut Bytes<'_>, graph: &mut Graph, nodes: usize) -> Option<Node> {
@@ -118,9 +148,9 @@ fn node(bytes: &mut Bytes<'_>, graph: &mut Graph, noises: usize) -> Option<Node>
     let nodes = graph.nodes().len();
     let noise = NoiseId::from_index(bytes.below(noises));
     let kind = if nodes == 0 {
-        bytes.below(9)
+        bytes.below(11)
     } else {
-        bytes.below(26)
+        bytes.below(33)
     };
     let node = match kind {
         0 => Node::Constant(bytes.value()),
@@ -144,15 +174,37 @@ fn node(bytes: &mut Bytes<'_>, graph: &mut Graph, noises: usize) -> Option<Node>
             .get(bytes.below(2))
             .cloned()
             .unwrap_or(Node::BlendOffset),
-        9..=12 => Node::Binary {
-            op: [BinaryOp::Add, BinaryOp::Mul, BinaryOp::Min, BinaryOp::Max]
-                .get(kind - 9)
+        9 => Node::LayeredBlendedNoise(blended(bytes)),
+        10 => Node::Gradient {
+            axis: [Axis::X, Axis::Y, Axis::Z]
+                .get(bytes.below(3))
                 .copied()
-                .unwrap_or(BinaryOp::Add),
+                .unwrap_or(Axis::Y),
+            tiling: [Tiling::ClampToEdge, Tiling::Repeat, Tiling::MirroredRepeat]
+                .get(bytes.below(3))
+                .copied()
+                .unwrap_or(Tiling::ClampToEdge),
+            from: i32::from(bytes.byte() as i8) * 4,
+            to: i32::from(bytes.byte() as i8) * 4,
+            from_value: bytes.value(),
+            to_value: bytes.value(),
+        },
+        11..=16 => Node::Binary {
+            op: [
+                BinaryOp::Add,
+                BinaryOp::Mul,
+                BinaryOp::Min,
+                BinaryOp::Max,
+                BinaryOp::Sub,
+                BinaryOp::Div,
+            ]
+            .get(kind - 11)
+            .copied()
+            .unwrap_or(BinaryOp::Add),
             a: bytes.pick(nodes),
             b: bytes.pick(nodes),
         },
-        13 => Node::Unary {
+        17 => Node::Unary {
             op: [
                 UnaryOp::Abs,
                 UnaryOp::Square,
@@ -160,13 +212,14 @@ fn node(bytes: &mut Bytes<'_>, graph: &mut Graph, noises: usize) -> Option<Node>
                 UnaryOp::HalfNegative,
                 UnaryOp::QuarterNegative,
                 UnaryOp::Squeeze,
+                UnaryOp::Negate,
             ]
-            .get(bytes.below(6))
+            .get(bytes.below(7))
             .copied()
             .unwrap_or(UnaryOp::Abs),
             input: bytes.pick(nodes),
         },
-        14 => {
+        18 => {
             let a = bytes.value();
             let b = bytes.value();
             Node::Clamp {
@@ -175,15 +228,15 @@ fn node(bytes: &mut Bytes<'_>, graph: &mut Graph, noises: usize) -> Option<Node>
                 max: a.max(b),
             }
         }
-        15 => Node::RangeChoice {
+        19 => Node::RangeChoice {
             input: bytes.pick(nodes),
             min_inclusive: bytes.value(),
             max_exclusive: bytes.value(),
             when_in_range: bytes.pick(nodes),
             when_out_of_range: bytes.pick(nodes),
         },
-        16 | 17 => return spline(bytes, graph, nodes),
-        18 => Node::WeirdScaledSampler {
+        20 | 21 => return spline(bytes, graph, nodes),
+        22 => Node::WeirdScaledSampler {
             input: bytes.pick(nodes),
             noise,
             rarity: if bytes.byte().is_multiple_of(2) {
@@ -192,7 +245,7 @@ fn node(bytes: &mut Bytes<'_>, graph: &mut Graph, noises: usize) -> Option<Node>
                 Rarity::Type2
             },
         },
-        19..=23 => Node::Marker {
+        23..=27 => Node::Marker {
             kind: [
                 Marker::Interpolated,
                 Marker::FlatCache,
@@ -200,12 +253,23 @@ fn node(bytes: &mut Bytes<'_>, graph: &mut Graph, noises: usize) -> Option<Node>
                 Marker::CacheOnce,
                 Marker::CacheAllInCell,
             ]
-            .get(kind - 19)
+            .get(kind - 23)
             .copied()
             .unwrap_or(Marker::CacheOnce),
             input: bytes.pick(nodes),
         },
-        24 => Node::BlendDensity(bytes.pick(nodes)),
+        28 => Node::BlendDensity(bytes.pick(nodes)),
+        29 => Node::Lerp {
+            alpha: bytes.pick(nodes),
+            first: bytes.pick(nodes),
+            second: bytes.pick(nodes),
+        },
+        30 => return select(bytes, graph, nodes),
+        31 => Node::Interpolate {
+            input: bytes.pick(nodes),
+            cell_width: 1 + bytes.below(16) as i32,
+            cell_height: 1 + bytes.below(16) as i32,
+        },
         _ => Node::ShiftedNoise {
             noise,
             xz_scale: bytes.value(),
@@ -228,6 +292,11 @@ pub fn decode(data: &[u8]) -> Option<Case> {
             SplineRounding::Single
         } else {
             SplineRounding::Deepslate
+        },
+        precision: if bytes.byte().is_multiple_of(2) {
+            Precision::Double
+        } else {
+            Precision::Single
         },
     };
     let mut graph = Graph::new();
@@ -393,7 +462,7 @@ mod tests {
             }
             check(&case).unwrap();
         }
-        assert_eq!(kinds.len(), 19, "node kinds reached");
+        assert_eq!(kinds.len(), 24, "node kinds reached");
         assert!(compiled > 100, "{compiled}");
     }
 }
