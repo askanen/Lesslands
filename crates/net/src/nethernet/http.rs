@@ -290,6 +290,11 @@ impl RequestParser {
         }
     }
 
+    #[cfg(test)]
+    pub(crate) fn retained(&self) -> (usize, usize, usize) {
+        (self.line.len(), self.body.len(), self.header_count)
+    }
+
     pub fn feed(&mut self, input: &[u8]) -> Result<Progress, HttpError> {
         let result = self.advance(input);
         if result.is_err() && self.state != State::Done {

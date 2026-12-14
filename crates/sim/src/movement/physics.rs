@@ -1,7 +1,7 @@
 use lesslands_proto::packets::common::{Vec2, Vec3};
 use lesslands_proto::packets::player_auth_input::{InputFlag, PlayerAuthInput};
 
-use super::aabb::{Aabb, Axis, add, along, axis, clip, horizontal_sq, neg, vec3};
+use super::aabb::{Aabb, Axis, add, along, axis, clip, horizontal_sq, is_finite, neg, vec3};
 use super::constants::*;
 use super::world::{BlockQuery, for_each_box, intersects_any};
 
@@ -118,7 +118,7 @@ pub fn step<W: BlockQuery + ?Sized>(
     world: &W,
 ) -> StepOutcome {
     let before = *body;
-    match advance(body, controls, world) {
+    match advance(body, controls, world).filter(|()| is_finite_body(body)) {
         Some(()) => StepOutcome::Moved,
         None => {
             *body = before;
@@ -126,6 +126,10 @@ pub fn step<W: BlockQuery + ?Sized>(
             StepOutcome::Frozen
         }
     }
+}
+
+fn is_finite_body(b: &Body) -> bool {
+    is_finite(b.bounds.min) && is_finite(b.bounds.max) && is_finite(b.velocity)
 }
 
 fn advance<W: BlockQuery + ?Sized>(b: &mut Body, c: &Controls, world: &W) -> Option<()> {

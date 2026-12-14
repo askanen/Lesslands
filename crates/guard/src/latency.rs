@@ -89,6 +89,11 @@ impl Recidivism {
         verdict
     }
 
+    #[cfg(test)]
+    pub(crate) fn tracked(&self) -> usize {
+        self.records.len()
+    }
+
     pub fn blocked_for(&self, ip: IpAddr, now: Duration) -> Option<Duration> {
         let key = block_key(ip);
         self.records

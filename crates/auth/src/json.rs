@@ -22,6 +22,16 @@ pub(crate) enum Value {
 pub(crate) struct Object(Vec<(String, Value)>);
 
 impl Object {
+    #[cfg(test)]
+    pub(crate) fn from_entries(members: Vec<(String, Value)>) -> Self {
+        Self(members)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn entries(&self) -> impl Iterator<Item = (&String, &Value)> {
+        self.0.iter().map(|(k, v)| (k, v))
+    }
+
     pub(crate) fn get(&self, key: &str) -> Option<&Value> {
         self.0
             .iter()
@@ -166,9 +176,7 @@ impl Parser<'_> {
             }
             self.skip_ws();
             let value = self.value(depth)?;
-            if self.keep {
-                members.push((key, value));
-            }
+            members.push((key, if self.keep { value } else { Value::Null }));
             self.skip_ws();
             match self.bump()? {
                 b',' => self.skip_ws(),
@@ -436,6 +444,20 @@ mod tests {
         assert_eq!(o.get("b"), Some(&Value::Int(2)));
         assert_eq!(parse_object(b"[]", LIMITS), Err(JsonError::NotAnObject));
         Ok(())
+    }
+
+    #[test]
+    fn validation_refuses_duplicate_keys_like_parsing() {
+        for text in [
+            br#"{"a":1,"a":2}"#.as_slice(),
+            br#"{"w":[{"k":1,"k":[2]}]}"#.as_slice(),
+        ] {
+            assert_eq!(validate_object(text, LIMITS), Err(JsonError::DuplicateKey));
+            assert_eq!(
+                parse_object(text, LIMITS).map(drop),
+                Err(JsonError::DuplicateKey)
+            );
+        }
     }
 
     #[test]

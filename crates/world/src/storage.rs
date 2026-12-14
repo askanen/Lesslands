@@ -246,10 +246,6 @@ impl<T: Copy + Eq> PalettedStorage<T> {
         let index = match self.palette.iter().position(|&v| v == value) {
             Some(i) => i,
             None => {
-                if self.palette.len() >= VOLUME {
-                    self.set_palette_index(pos, 0);
-                    self.compact();
-                }
                 self.palette.push(value);
                 let len = self.palette.len();
                 if len > self.bits.capacity() {
@@ -259,6 +255,9 @@ impl<T: Copy + Eq> PalettedStorage<T> {
             }
         };
         self.set_palette_index(pos, index as u32);
+        if self.palette.len() > VOLUME {
+            self.compact();
+        }
     }
 
     fn grow(&mut self, len: usize) {
@@ -394,6 +393,21 @@ mod tests {
         assert_eq!(s.get(LocalPos::new(0, 0, 0)), 9_999);
         assert_eq!(s.get(LocalPos::new(15, 15, 15)), 10_000);
         assert_eq!(s.get(LocalPos::new(3, 3, 3)), 0);
+    }
+
+    #[test]
+    fn palette_never_exceeds_the_sub_chunk_volume() {
+        let mut s = PalettedStorage::uniform(u32::MAX);
+        for i in 0..4110u32 {
+            s.set(LocalPos::from_index((i % 4096) as u16), i);
+            assert!(s.palette().len() <= s.bits().capacity());
+        }
+        assert_eq!(s.get(LocalPos::from_index(0)), 4096);
+        assert_eq!(s.get(LocalPos::from_index(13)), 4109);
+        assert_eq!(s.get(LocalPos::from_index(14)), 14);
+        assert!(
+            PalettedStorage::from_parts(s.bits(), s.words().to_vec(), s.palette().to_vec()).is_ok()
+        );
     }
 
     #[test]
