@@ -115,6 +115,8 @@ pub struct Client {
     pub stack_refused: u64,
     pub items_seen: u64,
     pub items_taken: u64,
+    pub creative_block: Option<(u32, i16)>,
+    pub block_updates: u64,
 }
 
 fn hotbar_entry(item: &lesslands_proto::packets::item::ItemInstance) -> Option<(i32, u16)> {
@@ -266,6 +268,8 @@ impl Client {
             stack_refused: 0,
             items_seen: 0,
             items_taken: 0,
+            creative_block: None,
+            block_updates: 0,
         };
         client.wait_for("data channels", Duration::from_secs(10), |c| c.opened >= 2)?;
         Ok(client)
@@ -434,6 +438,19 @@ impl Client {
                 }
             }
             ServerPacket::AddItemActor(_) => self.items_seen += 1,
+            ServerPacket::UpdateBlock(_) => self.block_updates += 1,
+            ServerPacket::CreativeContent(c) => {
+                self.creative_block = c
+                    .items
+                    .iter()
+                    .find(|i| i.item.block_runtime_id != 0)
+                    .and_then(|i| {
+                        Some((
+                            i.creative_network_id,
+                            i16::try_from(i.item.network_id).ok()?,
+                        ))
+                    });
+            }
             ServerPacket::TakeItemActor(t) if Some(t.taker_runtime_id) == self.runtime_id => {
                 self.items_taken += 1;
             }
