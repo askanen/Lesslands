@@ -55,6 +55,7 @@ use super::resource_packs::{
     ClientCacheStatus, Experiment, PackResponse, ResourcePackClientResponse, ResourcePackStack,
     ResourcePacksInfo, ResourcePacksReadyForValidation, StackResourcePack, TexturePackInfo,
 };
+use super::sound::LevelSoundEvent;
 use super::spawn::{
     ChunkRadiusUpdated, LoadingScreenType, RequestChunkRadius, ServerboundLoadingScreen,
     SetLocalPlayerAsInitialised, SetTime,
@@ -1312,6 +1313,38 @@ fn update_block() -> impl Strategy<Value = UpdateBlock> {
     )
 }
 
+fn level_sound_event() -> impl Strategy<Value = LevelSoundEvent> {
+    (
+        ("[a-z._]{0,24}", "[a-z:_]{0,24}"),
+        vec3(),
+        any::<i32>(),
+        (any::<bool>(), any::<bool>()),
+        any::<i64>(),
+        proptest::option::of(vec3()),
+    )
+        .prop_map(
+            |(
+                (sound, entity_type),
+                position,
+                extra_data,
+                (baby_mob, disable_relative_volume),
+                entity_unique_id,
+                fire_at_position,
+            )| {
+                LevelSoundEvent {
+                    sound,
+                    position,
+                    extra_data,
+                    entity_type,
+                    baby_mob,
+                    disable_relative_volume,
+                    entity_unique_id,
+                    fire_at_position,
+                }
+            },
+        )
+}
+
 fn level_event() -> impl Strategy<Value = LevelEvent> {
     (any::<i32>(), vec3(), any::<i32>()).prop_map(|(event, position, data)| LevelEvent {
         event,
@@ -1906,6 +1939,7 @@ packet_properties! {
     set_actor_data_round_trip: SetActorData = set_actor_data();
     update_block_round_trip: UpdateBlock = update_block();
     level_event_round_trip: LevelEvent = level_event();
+    level_sound_event_round_trip: LevelSoundEvent = level_sound_event();
     add_item_actor_round_trip: AddItemActor = add_item_actor();
     remove_actor_round_trip: RemoveActor = any::<i64>().prop_map(|entity_unique_id| RemoveActor { entity_unique_id });
     take_item_actor_round_trip: TakeItemActor = (any::<u64>(), any::<u64>()).prop_map(|(item_runtime_id, taker_runtime_id)| TakeItemActor { item_runtime_id, taker_runtime_id });
@@ -2100,6 +2134,9 @@ fn server_bounds(p: &ServerPacket) -> bool {
                 })
         }
         ServerPacket::AddItemActor(p) => p.metadata.len() <= MAX_METADATA_ENTRIES,
+        ServerPacket::LevelSoundEvent(p) => {
+            p.sound.len() <= MAX_SHORT_STRING_LEN && p.entity_type.len() <= MAX_SHORT_STRING_LEN
+        }
         ServerPacket::Text(p) => {
             p.message.len() <= MAX_TEXT_LEN
                 && !p.message.is_empty()
