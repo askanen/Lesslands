@@ -4,20 +4,26 @@ use lesslands_proto::packets::movement::{
     AbilityLayer, AbilityLayerType, Attribute, CommandPermissions,
 };
 use lesslands_proto::packets::network_settings::{CompressionAlgorithm, SctpRecoveryProfile};
+use lesslands_proto::packets::registries::{
+    BiomeDefinition, ItemEntry, ItemVersion, VoxelShape, VoxelShapeName,
+};
 use lesslands_proto::packets::resource_packs::ResourcePackStack;
 use lesslands_proto::packets::start_game::{
-    BroadcastMode, ChatRestrictionLevel, Difficulty, Dimension, EditorWorldType,
+    BlockEntry, BroadcastMode, ChatRestrictionLevel, Difficulty, Dimension, EditorWorldType,
     EducationEditionOffer, EducationSharedResourceUri, GameMode, GameRule, GameRuleValue,
     Generator, PlayerMovementSettings, PlayerPermissions, SpawnBiomeType, StartGame,
 };
 use lesslands_proto::packets::{
-    Disconnect, GAME_VERSION, NetworkSettings, ResourcePacksInfo, UpdateAbilities, UpdateAttributes,
+    AvailableActorIdentifiers, BiomeDefinitionList, Disconnect, GAME_VERSION, ItemRegistry,
+    JigsawStructureData, NetworkSettings, ResourcePacksInfo, UpdateAbilities, UpdateAttributes,
+    VoxelShapes,
 };
+use lesslands_world::nbt::{self, Encoding, TAG_COMPOUND, Tag};
+use lesslands_world::vanilla::{self, Vanilla};
 
 pub const EMPTY_COMPOUND: &[u8] = &[0x0A, 0x00, 0x00];
-pub const ACTOR_IDENTIFIERS: &[u8] = &[
-    0x0A, 0x00, 0x09, 0x06, b'i', b'd', b'l', b'i', b's', b't', 0x0A, 0x00, 0x00,
-];
+pub const JIGSAW_LISTS: [&str; 4] = ["processors", "template_pools", "jigsaws", "structure_sets"];
+pub const VANILLA_BIOME_ID: i16 = -1;
 pub const ABILITY_COUNT: u32 = 20;
 pub const DEFAULT_ABILITIES: u32 = 0x3F;
 pub const FLY_SPEED: f32 = 0.05;
@@ -77,7 +83,12 @@ pub fn resource_pack_stack() -> ResourcePackStack {
     }
 }
 
-pub fn start_game(world: &WorldInfo<'_>, runtime_id: u64, eye: Vec3) -> StartGame {
+pub fn start_game(
+    world: &WorldInfo<'_>,
+    runtime_id: u64,
+    eye: Vec3,
+    blocks: Vec<BlockEntry>,
+) -> StartGame {
     StartGame {
         entity_unique_id: i64::try_from(runtime_id).unwrap_or(i64::MAX),
         entity_runtime_id: runtime_id,
@@ -153,7 +164,7 @@ pub fn start_game(world: &WorldInfo<'_>, runtime_id: u64, eye: Vec3) -> StartGam
         },
         time: 6000,
         enchantment_seed: 0,
-        blocks: Vec::new(),
+        blocks,
         multiplayer_correlation_id: "00000000-0000-0000-0000-000000000000".into(),
         server_authoritative_inventory: false,
         game_version: GAME_VERSION.into(),
@@ -216,5 +227,168 @@ pub fn abilities(unique_id: i64) -> UpdateAbilities {
             vertical_fly_speed: VERTICAL_FLY_SPEED,
             walk_speed: WALK_SPEED,
         }],
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SpawnDataError {
+    Nbt(nbt::NbtError),
+    ItemVersion(i32),
+    TooManyBiomeStrings,
+}
+
+impl std::fmt::Display for SpawnDataError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Nbt(e) => write!(f, "jigsaw structure data: {e}"),
+            Self::ItemVersion(v) => write!(f, "unknown item version {v}"),
+            Self::TooManyBiomeStrings => f.write_str("too many biome strings"),
+        }
+    }
+}
+
+impl std::error::Error for SpawnDataError {}
+
+pub fn jigsaw_structure_data() -> Result<JigsawStructureData, SpawnDataError> {
+    let root = Tag::Compound(
+        JIGSAW_LISTS
+            .iter()
+            .map(|&name| (name.into(), Tag::List(TAG_COMPOUND, Vec::new())))
+            .collect(),
+    );
+    Ok(JigsawStructureData {
+        structure_data: nbt::write("", &root, Encoding::NetworkLittleEndian)
+            .map_err(SpawnDataError::Nbt)?,
+    })
+}
+
+pub fn voxel_shapes(shapes: &vanilla::VoxelShapes) -> VoxelShapes {
+    VoxelShapes {
+        shapes: shapes
+            .shapes
+            .iter()
+            .map(|s| VoxelShape {
+                x_size: s.x_size,
+                y_size: s.y_size,
+                z_size: s.z_size,
+                storage: s.storage.clone(),
+                x_coordinates: s.x_coordinates.clone(),
+                y_coordinates: s.y_coordinates.clone(),
+                z_coordinates: s.z_coordinates.clone(),
+            })
+            .collect(),
+        names: shapes
+            .names
+            .iter()
+            .map(|(name, id)| VoxelShapeName {
+                name: name.to_string(),
+                id: *id,
+            })
+            .collect(),
+        custom_shape_count: shapes.custom_shape_count,
+    }
+}
+
+pub fn item_registry(items: &[vanilla::ItemEntry]) -> Result<ItemRegistry, SpawnDataError> {
+    Ok(ItemRegistry {
+        items: items
+            .iter()
+            .map(|i| {
+                Ok(ItemEntry {
+                    name: i.name.to_string(),
+                    runtime_id: i.runtime_id,
+                    component_based: i.component_based,
+                    version: ItemVersion::from_raw(i.version)
+                        .map_err(|_| SpawnDataError::ItemVersion(i.version))?,
+                    data: i.data.clone(),
+                })
+            })
+            .collect::<Result<_, _>>()?,
+    })
+}
+
+pub fn block_entries(blocks: &[vanilla::BlockDefinition]) -> Vec<BlockEntry> {
+    blocks
+        .iter()
+        .map(|b| BlockEntry {
+            name: b.name.to_string(),
+            properties: b.properties.clone(),
+        })
+        .collect()
+}
+
+pub fn actor_identifiers(serialised: &[u8]) -> AvailableActorIdentifiers {
+    AvailableActorIdentifiers {
+        serialised_identifiers: serialised.to_vec(),
+    }
+}
+
+pub fn biome_definitions(biomes: &[vanilla::Biome]) -> Result<BiomeDefinitionList, SpawnDataError> {
+    let mut strings: Vec<String> = Vec::new();
+    let mut index: std::collections::HashMap<String, u16> = std::collections::HashMap::new();
+    let mut intern = |s: &str| -> Result<u16, SpawnDataError> {
+        if let Some(&i) = index.get(s) {
+            return Ok(i);
+        }
+        let i = u16::try_from(strings.len())
+            .ok()
+            .filter(|&i| i16::try_from(i).is_ok())
+            .ok_or(SpawnDataError::TooManyBiomeStrings)?;
+        strings.push(s.to_owned());
+        index.insert(s.to_owned(), i);
+        Ok(i)
+    };
+    for b in biomes {
+        intern(&b.name)?;
+    }
+    let mut definitions = Vec::with_capacity(biomes.len());
+    for b in biomes {
+        let name_index =
+            i16::try_from(intern(&b.name)?).map_err(|_| SpawnDataError::TooManyBiomeStrings)?;
+        let tags = b
+            .tags
+            .iter()
+            .map(|t| intern(t))
+            .collect::<Result<Vec<u16>, _>>()?;
+        definitions.push(BiomeDefinition {
+            name_index,
+            biome_id: VANILLA_BIOME_ID,
+            temperature: b.temperature,
+            downfall: b.downfall,
+            foliage_snow: 0.0,
+            depth: b.depth,
+            scale: b.scale,
+            map_water_colour: b.map_water_colour,
+            rain: b.rain,
+            tags: Some(tags),
+        });
+    }
+    Ok(BiomeDefinitionList {
+        definitions,
+        strings,
+    })
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct SpawnData {
+    pub before_start: Vec<lesslands_proto::packets::ServerPacket>,
+    pub blocks: Vec<BlockEntry>,
+    pub after_start: Vec<lesslands_proto::packets::ServerPacket>,
+}
+
+impl SpawnData {
+    pub fn new(data: &Vanilla) -> Result<Self, SpawnDataError> {
+        Ok(Self {
+            before_start: vec![
+                jigsaw_structure_data()?.into(),
+                voxel_shapes(&data.voxel_shapes).into(),
+            ],
+            blocks: block_entries(&data.blocks),
+            after_start: vec![
+                item_registry(&data.items)?.into(),
+                actor_identifiers(&data.actor_identifiers).into(),
+                biome_definitions(&data.biomes)?.into(),
+            ],
+        })
     }
 }

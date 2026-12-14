@@ -11,7 +11,7 @@ use lesslands_net::nethernet::identity::{DEFAULT_DOMAIN, ServerIdentity};
 use lesslands_net::runtime::{self, Channels, RuntimeConfig, Sockets};
 use lesslands_proto::packets::{GAME_VERSION, PROTOCOL_VERSION};
 use lesslands_world::chunk::PLAINS;
-use lesslands_world::{BlockStates, FlatGenerator, Layer};
+use lesslands_world::{BlockStates, FlatGenerator, Layer, Vanilla};
 use tokio::sync::{mpsc, watch};
 
 use crate::config::{self, Config};
@@ -122,9 +122,14 @@ pub fn run(config_path: &Path) -> Result<(), String> {
             pending_per_account: usize::try_from(config.login.pending_per_account).unwrap_or(1),
         },
     };
-    let world = World { states, generator };
+    let vanilla = Vanilla::load().map_err(|e| format!("built-in vanilla data: {e}"))?;
+    let world = World {
+        states,
+        generator,
+        vanilla,
+    };
     let mut game = Game::new(setup, world, jwks_rx.clone(), Instant::now())
-        .map_err(|e| format!("login workers: {e}"))?;
+        .map_err(|e| format!("cannot start the game: {e}"))?;
 
     let (command_tx, command_rx) = mpsc::channel(COMMAND_QUEUE);
     let (event_tx, event_rx) = mpsc::channel(EVENT_QUEUE);

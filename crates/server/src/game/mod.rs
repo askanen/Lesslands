@@ -16,17 +16,17 @@ use lesslands_proto::packets::common::{BlockPos as WireBlockPos, Vec3};
 use lesslands_proto::packets::login::{DisconnectReason, PlayStatusKind};
 use lesslands_proto::packets::movement::{MoveMode, MovePlayer, TeleportData};
 use lesslands_proto::packets::resource_packs::PackResponse;
+use lesslands_proto::packets::start_game::BlockEntry;
 use lesslands_proto::packets::{
-    AvailableActorIdentifiers, BiomeDefinitionList, ChunkRadiusUpdated, ClientPacket,
-    CreativeContent, ItemRegistry, Login, NetworkChunkPublisherUpdate, NetworkStackLatency,
-    PROTOCOL_VERSION, PlayStatus, PlayerAuthInput, RequestChunkRadius, RequestNetworkSettings,
-    ServerPacket,
+    ChunkRadiusUpdated, ClientPacket, CreativeContent, Login, NetworkChunkPublisherUpdate,
+    NetworkStackLatency, PROTOCOL_VERSION, PlayStatus, PlayerAuthInput, RequestChunkRadius,
+    RequestNetworkSettings, ServerPacket,
 };
 use lesslands_sim::chunk_encode::{self, ChunkEncoding, ChunkMode};
 use lesslands_sim::movement::{SolidBlocks, WorldView};
 use lesslands_sim::player::{InputContext, Player, PlayerConfig, TickOutcome};
 use lesslands_types::ChunkPos;
-use lesslands_world::{BlockIdMode, BlockStates, FlatGenerator, Region};
+use lesslands_world::{BlockIdMode, BlockStates, FlatGenerator, Region, Vanilla};
 use tokio::sync::watch;
 
 use crate::log::printable;
@@ -129,6 +129,29 @@ impl Session {
 pub struct World {
     pub states: BlockStates,
     pub generator: FlatGenerator,
+    pub vanilla: Vanilla,
+}
+
+struct SpawnPackets {
+    before_start: Vec<Vec<u8>>,
+    blocks: Vec<BlockEntry>,
+    after_start: Vec<Vec<u8>>,
+}
+
+impl SpawnPackets {
+    fn new(vanilla: &Vanilla) -> std::io::Result<Self> {
+        let data = packets::SpawnData::new(vanilla).map_err(std::io::Error::other)?;
+        let encode = |list: &[ServerPacket]| {
+            list.iter()
+                .map(|p| codec::encode_packet(p).map_err(std::io::Error::other))
+                .collect::<std::io::Result<Vec<_>>>()
+        };
+        Ok(Self {
+            before_start: encode(&data.before_start)?,
+            blocks: data.blocks,
+            after_start: encode(&data.after_start)?,
+        })
+    }
 }
 
 pub struct Game {
@@ -137,6 +160,7 @@ pub struct Game {
     states: BlockStates,
     generator: FlatGenerator,
     solids: SolidBlocks,
+    spawn_packets: SpawnPackets,
     region: Region,
     loaded: HashSet<ChunkPos>,
     region_full: bool,
@@ -180,7 +204,9 @@ impl Game {
         let max_chunks = (setup.max_players as u64)
             .saturating_mul(side * side)
             .clamp(1024, 1 << 20);
+        let spawn_packets = SpawnPackets::new(&world.vanilla)?;
         Ok(Self {
+            spawn_packets,
             player_config: PlayerConfig {
                 guard: setup.guard,
                 ..PlayerConfig::default()
@@ -686,24 +712,19 @@ impl Game {
             hashed_ids: self.setup.ids == BlockIdMode::Hashes,
         };
         let unique_id = i64::try_from(runtime_id).unwrap_or(i64::MAX);
+        s.pending
+            .extend(self.spawn_packets.before_start.iter().cloned());
         push(
             &mut s.pending,
-            packets::start_game(&world, runtime_id, player.eye()),
+            packets::start_game(
+                &world,
+                runtime_id,
+                player.eye(),
+                self.spawn_packets.blocks.clone(),
+            ),
         );
-        push(&mut s.pending, ItemRegistry { items: Vec::new() });
-        push(
-            &mut s.pending,
-            BiomeDefinitionList {
-                definitions: Vec::new(),
-                strings: Vec::new(),
-            },
-        );
-        push(
-            &mut s.pending,
-            AvailableActorIdentifiers {
-                serialised_identifiers: packets::ACTOR_IDENTIFIERS.to_vec(),
-            },
-        );
+        s.pending
+            .extend(self.spawn_packets.after_start.iter().cloned());
         push(
             &mut s.pending,
             CreativeContent {

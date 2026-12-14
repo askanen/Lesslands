@@ -18,6 +18,7 @@ use lesslands_net::session::{DisconnectReason as NetReason, NetEvent, SessionId}
 use lesslands_proto::Writer;
 use lesslands_proto::batch::{self, BatchLimits};
 use lesslands_proto::compression;
+use lesslands_proto::packet::Packet;
 use lesslands_proto::packets::common::{Vec2, Vec3};
 use lesslands_proto::packets::login::{DisconnectReason, PlayStatusKind};
 use lesslands_proto::packets::player_auth_input::{
@@ -25,15 +26,17 @@ use lesslands_proto::packets::player_auth_input::{
 };
 use lesslands_proto::packets::resource_packs::PackResponse;
 use lesslands_proto::packets::{
-    ClientCacheStatus, ClientPacket, Login, PROTOCOL_VERSION, PlayerAuthInput, RequestChunkRadius,
-    RequestNetworkSettings, ResourcePackClientResponse, ServerPacket, SetLocalPlayerAsInitialised,
+    AvailableActorIdentifiers, BiomeDefinitionList, ClientCacheStatus, ClientPacket,
+    CreativeContent, ItemRegistry, JigsawStructureData, Login, PROTOCOL_VERSION, PlayerAuthInput,
+    RequestChunkRadius, RequestNetworkSettings, ResourcePackClientResponse, ServerPacket,
+    SetLocalPlayerAsInitialised, StartGame, UpdateAbilities, UpdateAttributes, VoxelShapes,
 };
 use lesslands_server::game::logins::LoginLimits;
 use lesslands_server::game::{Clock, Game, GameSetup, TICK, World};
 use lesslands_sim::movement::physics::{Body, Controls};
 use lesslands_sim::movement::{SolidBlocks, WorldView, step};
 use lesslands_types::ChunkPos;
-use lesslands_world::{BlockIdMode, BlockStates, FlatGenerator, Region};
+use lesslands_world::{BlockIdMode, BlockStates, FlatGenerator, Region, Vanilla};
 use p384::ecdsa::signature::Signer;
 use p384::ecdsa::{Signature, SigningKey};
 use rsa::sha2::{Digest, Sha256, Sha384};
@@ -276,6 +279,18 @@ fn flat_world() -> AnyResult<(BlockStates, FlatGenerator)> {
     Ok((states, generator))
 }
 
+const SPAWN_ORDER: [u32; 9] = [
+    JigsawStructureData::ID,
+    VoxelShapes::ID,
+    StartGame::ID,
+    ItemRegistry::ID,
+    AvailableActorIdentifiers::ID,
+    BiomeDefinitionList::ID,
+    CreativeContent::ID,
+    UpdateAttributes::ID,
+    UpdateAbilities::ID,
+];
+
 struct Harness {
     start: Instant,
     now: Instant,
@@ -333,7 +348,11 @@ impl Harness {
                 guard: GuardConfig::default(),
                 login: LoginLimits::default(),
             },
-            World { states, generator },
+            World {
+                states,
+                generator,
+                vanilla: Vanilla::load()?,
+            },
             jwks_rx,
             now,
         )?;
@@ -636,15 +655,57 @@ impl Harness {
         assert_eq!(start.world_seed, 7);
         assert!(start.block_network_ids_are_hashes);
         assert!((start.player_position.y - (-60.0 + 1.62)).abs() < 0.01);
-        let position = self
+        let stack = self
             .received
             .iter()
-            .position(|p| matches!(p, ServerPacket::StartGame(_)))
-            .ok_or("no StartGame")?;
-        assert!(matches!(
-            self.received.get(position + 1),
-            Some(ServerPacket::ItemRegistry(_))
-        ));
+            .position(|p| matches!(p, ServerPacket::ResourcePackStack(_)))
+            .ok_or("no ResourcePackStack")?;
+        let order: Vec<u32> = self
+            .received
+            .iter()
+            .skip(stack + 1)
+            .map(ServerPacket::id)
+            .collect();
+        assert_eq!(order, SPAWN_ORDER);
+        assert_eq!(start.blocks.len(), 125);
+        assert!(
+            start
+                .blocks
+                .iter()
+                .all(|b| b.name.starts_with("minecraft:"))
+        );
+        for packet in &self.received {
+            match packet {
+                ServerPacket::JigsawStructureData(j) => {
+                    assert!(j.structure_data.len() > 3);
+                }
+                ServerPacket::VoxelShapes(v) => {
+                    assert_eq!(v.shapes.len(), 287);
+                    assert_eq!(v.names.len(), 220);
+                }
+                ServerPacket::ItemRegistry(r) => {
+                    assert_eq!(r.items.len(), 2109);
+                    assert!(
+                        r.items
+                            .iter()
+                            .any(|i| i.name == "minecraft:oak_boat" && i.runtime_id > 0)
+                    );
+                }
+                ServerPacket::AvailableActorIdentifiers(a) => {
+                    assert!(a.serialised_identifiers.len() > 1000);
+                }
+                ServerPacket::BiomeDefinitionList(b) => {
+                    assert_eq!(b.definitions.len(), 90);
+                    let plains = b.definitions.iter().any(|d| {
+                        b.strings
+                            .get(usize::try_from(d.name_index).unwrap_or(usize::MAX))
+                            == Some(&"plains".to_owned())
+                    });
+                    assert!(plains, "the flat world's biome is defined");
+                }
+                _ => {}
+            }
+        }
 
         self.send(&[RequestChunkRadius {
             chunk_radius: 3,

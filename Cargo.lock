@@ -635,6 +635,7 @@ dependencies = [
  "lesslands-world",
  "p384",
  "rsa",
+ "serde_json",
  "str0m",
  "tokio",
 ]
