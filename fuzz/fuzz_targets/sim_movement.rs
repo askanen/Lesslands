@@ -1,10 +1,9 @@
 #![no_main]
 
-use std::net::{IpAddr, Ipv4Addr};
 use std::sync::LazyLock;
 use std::time::Duration;
 
-use lesslands_guard::{Recidivism, Verdict};
+use lesslands_guard::{Reason, Recidivism, Verdict};
 use lesslands_proto::packet::decode_body;
 use lesslands_proto::packets::PlayerAuthInput;
 use lesslands_proto::packets::common::{Vec2, Vec3};
@@ -151,10 +150,11 @@ fn finite(v: Vec3) -> bool {
 fuzz_target!(|data: &[u8]| {
     let fixture = &*FIXTURE;
     let world = WorldView::new(&fixture.region, &fixture.solids);
-    let config = PlayerConfig::default();
+    let mut config = PlayerConfig::default();
+    config.guard.movement.enforce = data.first().is_some_and(|b| b & 1 == 1);
     let mut player = Player::new(SPAWN, &config, Duration::ZERO);
     let mut recidivism = Recidivism::new(&config.guard.recidivism);
-    let ip = IpAddr::V4(Ipv4Addr::new(192, 0, 2, 1));
+    let xuid = 2_535_400_000_000_001u64;
     let mut now = Duration::ZERO;
     let mut server_tick = 0u64;
     let mut client_tick = 1000u64;
@@ -183,7 +183,15 @@ fuzz_target!(|data: &[u8]| {
                     "non-finite correction"
                 );
             }
-            let verdict = recidivism.on_kick(ip, now, out.verdict);
+            if !config.guard.movement.enforce
+                && let Verdict::Kick(reason) = out.verdict
+            {
+                assert!(
+                    matches!(reason, Reason::NonFinite | Reason::ActionsPerTick),
+                    "movement kick in log mode: {reason:?}"
+                );
+            }
+            let verdict = recidivism.on_kick(xuid, now, out.verdict);
             if matches!(out.verdict, Verdict::Kick(_)) {
                 assert!(matches!(verdict, Verdict::Kick(_) | Verdict::Block(..)));
             }
@@ -197,7 +205,7 @@ fuzz_target!(|data: &[u8]| {
             let _ = guard.budgets.on_packet(now);
             let _ = guard.budgets.on_chunk_requests(now, u32::from(*len));
             let rtt = Duration::from_millis(u64::from(*len) * 8);
-            let _ = recidivism.on_kick(ip, now, guard.latency.on_sample(now, rtt));
+            let _ = recidivism.on_kick(xuid, now, guard.latency.on_sample(now, rtt));
         }
         match ctrl >> 6 {
             1 => {
@@ -207,6 +215,19 @@ fuzz_target!(|data: &[u8]| {
             3 => player.set_may_fly(!player.may_fly()),
             _ => {}
         }
-        let _ = recidivism.blocked_for(ip, now);
+        let tick = player.on_server_tick(InputContext { now, server_tick }, &world);
+        if let Some(target) = tick.teleport {
+            assert!(finite(target), "non-finite teleport");
+        }
+        if !config.guard.movement.enforce
+            && let Verdict::Kick(reason) = tick.verdict
+        {
+            assert!(
+                matches!(reason, Reason::NonFinite),
+                "movement kick in log mode: {reason:?}"
+            );
+        }
+        let _ = player.guard_mut().movement.take_suppressed();
+        let _ = recidivism.blocked_for(xuid, now);
     }
 });

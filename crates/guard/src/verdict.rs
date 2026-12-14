@@ -15,6 +15,8 @@ pub enum Reason {
     TickReplayed,
     TickAhead,
     Corrections,
+    Malformed,
+    InflatedBytes,
 }
 
 #[must_use]

@@ -1,10 +1,10 @@
 use std::collections::HashMap;
-use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 use lesslands_auth::{AuthError, Jwks, VerifiedIdentity};
-use lesslands_guard::GuardConfig;
+use lesslands_guard::{GuardConfig, Reason, Verdict};
 use lesslands_net::session::{NetCommand, NetEvent, SessionId};
 use lesslands_proto::Writer;
 use lesslands_proto::batch;
@@ -18,7 +18,7 @@ use tokio::sync::watch;
 
 use super::codec::{self, Compression};
 use super::logins::{LoginLimits, Verifier};
-use super::{BUSY, Clock, Game, GameSetup, LOGIN_TIMEOUT, Stage, TICK, World};
+use super::{BUSY, Clock, End, Game, GameSetup, LOGIN_TIMEOUT, Stage, TICK, World};
 use crate::test_keys::{self, NOW_UNIX};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -26,6 +26,7 @@ type AnyResult<T> = Result<T, Box<dyn std::error::Error>>;
 
 const THRESHOLD: u16 = 256;
 const XUID_BASE: u64 = 2_535_400_000_000_000;
+const UNKNOWN_ID: u32 = 0x3FE;
 
 struct Gate {
     open: Mutex<bool>,
@@ -108,6 +109,29 @@ fn client_message(packet: ClientPacket, compressed: bool) -> AnyResult<Vec<u8>> 
     })
 }
 
+fn period_two_message(len: usize) -> AnyResult<Vec<u8>> {
+    let mut w = Writer::new();
+    w.var_u32(UNKNOWN_ID);
+    let mut packet = w.into_inner();
+    let body = len.saturating_sub(packet.len() + 8);
+    packet.extend([0x5Au8, 0xA5].iter().copied().cycle().take(body));
+    let batch = batch::join([packet.as_slice()])?;
+    Ok(compression::compress(&batch, 1, 10))
+}
+
+fn unknown_message(compressed: bool) -> AnyResult<Vec<u8>> {
+    let mut w = Writer::new();
+    w.var_u32(UNKNOWN_ID);
+    w.u8(1);
+    let raw = w.into_inner();
+    let body = batch::join([raw.as_slice()])?;
+    Ok(if compressed {
+        compression::compress(&body, THRESHOLD, DEFAULT_LEVEL)
+    } else {
+        body
+    })
+}
+
 fn decode(message: &[u8]) -> AnyResult<Vec<ServerPacket>> {
     let payload = codec::decode_batch(
         message,
@@ -127,6 +151,7 @@ fn decode(message: &[u8]) -> AnyResult<Vec<ServerPacket>> {
 struct Seen {
     packets: Vec<ServerPacket>,
     farewell: Option<Vec<ServerPacket>>,
+    struck: bool,
 }
 
 struct Rig {
@@ -187,19 +212,38 @@ impl Rig {
     }
 
     fn connect(&mut self, n: u64, ip: Ipv4Addr, now: Instant) -> AnyResult<SessionId> {
+        self.connect_as(n, IpAddr::V4(ip), XUID_BASE + n, now)
+    }
+
+    fn connected(&mut self, n: u64, ip: IpAddr, xuid: u64, now: Instant) -> AnyResult<SessionId> {
         self.collect()?;
         let id = SessionId::from_raw(n);
         self.game.handle_event(
             NetEvent::Connected {
                 session: id,
-                address: SocketAddr::new(IpAddr::V4(ip), 40_000),
+                address: SocketAddr::new(ip, 40_000),
                 identity: Box::new(VerifiedIdentity {
-                    xuid: XUID_BASE + n,
+                    xuid,
                     ..self.base.clone()
                 }),
             },
             Self::clock(now),
         );
+        Ok(id)
+    }
+
+    fn send(&mut self, id: SessionId, message: Vec<u8>, now: Instant) {
+        self.game.handle_event(
+            NetEvent::Message {
+                session: id,
+                message,
+            },
+            Self::clock(now),
+        );
+    }
+
+    fn connect_as(&mut self, n: u64, ip: IpAddr, xuid: u64, now: Instant) -> AnyResult<SessionId> {
+        let id = self.connected(n, ip, xuid, now)?;
         let settings = client_message(
             RequestNetworkSettings {
                 client_protocol: PROTOCOL_VERSION,
@@ -258,7 +302,10 @@ impl Rig {
                     };
                     self.seen.entry(session).or_default().farewell = Some(packets);
                 }
-                NetCommand::Silence { .. } | NetCommand::Strike { .. } => {}
+                NetCommand::Strike { session } => {
+                    self.seen.entry(session).or_default().struck = true;
+                }
+                NetCommand::Silence { .. } => {}
             }
         }
         Ok(())
@@ -314,6 +361,7 @@ fn a_login_burst_does_not_stretch_ticks() -> TestResult {
         workers: 4,
         queue: 64,
         per_ip: 4,
+        ..LoginLimits::default()
     };
     let (mut rig, _) = Rig::new(limits, None)?;
     let mut ids = Vec::new();
@@ -370,6 +418,7 @@ fn a_full_queue_refuses_logins() -> TestResult {
         workers: 1,
         queue: 2,
         per_ip: 64,
+        ..LoginLimits::default()
     };
     let (mut rig, _) = Rig::new(limits, Some(Arc::clone(&gate)))?;
     let now = Instant::now();
@@ -407,6 +456,7 @@ fn one_address_cannot_hold_every_slot() -> TestResult {
         workers: 1,
         queue: 64,
         per_ip: 2,
+        ..LoginLimits::default()
     };
     let (mut rig, _) = Rig::new(limits, Some(Arc::clone(&gate)))?;
     let now = Instant::now();
@@ -473,6 +523,7 @@ fn results_may_come_back_in_any_order() -> TestResult {
         workers: 2,
         queue: 8,
         per_ip: 8,
+        ..LoginLimits::default()
     };
     let (mut rig, _) = Rig::new(limits, None)?;
     let now = Instant::now();
@@ -524,5 +575,231 @@ fn verifying_sessions_still_time_out() -> TestResult {
     gate.release();
     rig.settle(Duration::from_secs(10))?;
     assert!(rig.seen.is_empty());
+    Ok(())
+}
+
+fn v6(n: u16) -> IpAddr {
+    IpAddr::V6(Ipv6Addr::new(0x2001, 0xdb8, 0, 7, 0, 0, 0, n))
+}
+
+#[test]
+fn connections_not_yet_in_game_are_capped_per_address_and_account() -> TestResult {
+    let (mut rig, _) = Rig::new(LoginLimits::default(), None)?;
+    let now = Instant::now();
+    let defaults = LoginLimits::default();
+    let per_address = u64::try_from(defaults.pending_per_address)?;
+    for n in 1..=per_address + 1 {
+        let id = rig.connect(n, ip(1), now)?;
+        assert_eq!(rig.game.sessions.contains_key(&id), n <= per_address, "{n}");
+    }
+    let other = rig.connect(20, ip(2), now)?;
+    assert!(rig.game.sessions.contains_key(&other));
+    for n in 0..=per_address {
+        let id = rig.connect_as(30 + n, v6(u16::try_from(n)? + 1), XUID_BASE + 30 + n, now)?;
+        assert_eq!(
+            rig.game.sessions.contains_key(&id),
+            n < per_address,
+            "v6 {n}"
+        );
+    }
+    let account = XUID_BASE + 99;
+    let per_account = u64::try_from(defaults.pending_per_account)?;
+    for n in 0..=per_account {
+        let id = rig.connect_as(40 + n, IpAddr::V4(ip(50 + n)), account, now)?;
+        assert_eq!(
+            rig.game.sessions.contains_key(&id),
+            n < per_account,
+            "account {n}"
+        );
+    }
+    rig.collect()?;
+    assert!(rig.seen.values().all(|s| !s.struck));
+    Ok(())
+}
+
+#[test]
+fn an_unexpected_packet_before_login_strikes_and_ends_the_session() -> TestResult {
+    let (mut rig, _) = Rig::new(LoginLimits::default(), None)?;
+    let now = Instant::now();
+    let early = rig.connected(1, IpAddr::V4(ip(1)), XUID_BASE + 1, now)?;
+    let login = client_message(
+        Login {
+            client_protocol: PROTOCOL_VERSION,
+            connection_request: request(XUID_BASE + 1, 0),
+        }
+        .into(),
+        false,
+    )?;
+    rig.send(early, login, now);
+    let unknown = rig.connect(2, ip(2), now)?;
+    rig.send(unknown, unknown_message(true)?, now);
+    let raw = rig.connect(3, ip(3), now)?;
+    rig.send(raw, unknown_message(false)?, now);
+    rig.collect()?;
+    for id in [early, unknown, raw] {
+        let seen = rig.seen.get(&id).ok_or("nothing sent")?;
+        assert!(seen.struck, "session {}", id.get());
+        assert_eq!(
+            seen.farewell.as_deref(),
+            Some(&[][..]),
+            "session {}",
+            id.get()
+        );
+        assert!(!rig.game.sessions.contains_key(&id));
+    }
+    Ok(())
+}
+
+#[test]
+fn an_invalid_batch_before_login_strikes_without_a_reply() -> TestResult {
+    let (mut rig, _) = Rig::new(LoginLimits::default(), None)?;
+    let now = Instant::now();
+    let id = rig.connect(1, ip(1), now)?;
+    rig.send(id, vec![0x00, 0xFF, 0xFF, 0xFF, 0x13], now);
+    let other = rig.connect(2, ip(2), now)?;
+    rig.send(other, vec![0x42, 1, 2, 3], now);
+    rig.collect()?;
+    for id in [id, other] {
+        let seen = rig.seen.get(&id).ok_or("nothing sent")?;
+        assert!(seen.struck);
+        assert!(seen.packets.is_empty());
+        assert_eq!(seen.farewell.as_deref(), Some(&[][..]));
+    }
+    Ok(())
+}
+
+#[test]
+fn audit_pas01_a_slow_inflate_in_place_of_login_costs_one_inflate() -> TestResult {
+    let (mut rig, _) = Rig::new(LoginLimits::default(), None)?;
+    let now = Instant::now();
+    let message = period_two_message(codec::LOGIN_LIMIT)?;
+    assert!(message.len() < 4096);
+    let ids: Vec<SessionId> = (1..=4)
+        .map(|n| rig.connect(n, ip(n), now))
+        .collect::<AnyResult<_>>()?;
+    let started = Instant::now();
+    for _ in 0..120 {
+        for id in &ids {
+            rig.send(*id, message.clone(), now);
+        }
+    }
+    let spent = started.elapsed();
+    rig.collect()?;
+    eprintln!("4 sessions x 120 period-2 messages of 2 MiB in place of Login: {spent:?}");
+    assert_eq!(rig.game.sessions(), 0);
+    for id in &ids {
+        assert!(rig.seen.get(id).is_some_and(|s| s.struck));
+    }
+    Ok(())
+}
+
+#[test]
+fn inflating_is_budgeted_while_verifying() -> TestResult {
+    let gate = Gate::new();
+    let (mut rig, _) = Rig::new(LoginLimits::default(), Some(Arc::clone(&gate)))?;
+    let now = Instant::now();
+    let id = rig.connect(1, ip(1), now)?;
+    rig.login(id, request(XUID_BASE + 1, 0), now)?;
+    let message = period_two_message(codec::PLAY_LIMIT)?;
+    let mut sent = 0;
+    while rig.game.sessions.contains_key(&id) && sent < 100 {
+        rig.send(id, message.clone(), now);
+        sent += 1;
+    }
+    rig.collect()?;
+    assert!(sent <= 3, "{sent} messages of 1 MiB inflated at once");
+    assert!(rig.seen.get(&id).is_some_and(|s| s.struck));
+    gate.release();
+    rig.settle(Duration::from_secs(10))?;
+    assert!(!rig.logged_in(id));
+    Ok(())
+}
+
+#[test]
+fn kicks_block_the_account_not_the_address() -> TestResult {
+    let (mut rig, _) = Rig::new(LoginLimits::default(), None)?;
+    let now = Instant::now();
+    let account = XUID_BASE + 7;
+    let kick = |rig: &mut Rig, n: u64, address: Ipv4Addr, reason: Reason| -> TestResult {
+        let id = rig.connect_as(n, IpAddr::V4(address), account, now)?;
+        let s = rig.game.sessions.remove(&id).ok_or("session missing")?;
+        rig.game
+            .end(id, s, End::Verdict(Verdict::Kick(reason)), now);
+        rig.collect()
+    };
+    for n in 1..=10 {
+        kick(&mut rig, n, ip(n), Reason::LatencySpikes)?;
+    }
+    for n in 11..=13 {
+        kick(&mut rig, n, ip(n), Reason::PacketRate)?;
+    }
+    let blocked = rig.connect_as(20, IpAddr::V4(ip(99)), account, now)?;
+    let neighbour = rig.connect_as(21, IpAddr::V4(ip(13)), XUID_BASE + 8, now)?;
+    rig.collect()?;
+    assert!(!rig.game.sessions.contains_key(&blocked));
+    assert!(rig.game.sessions.contains_key(&neighbour));
+    assert!(rig.seen.values().all(|s| !s.struck));
+    Ok(())
+}
+
+#[test]
+fn audit_pas04_a_login_counts_for_its_address_until_it_finishes() -> TestResult {
+    let gate = Gate::new();
+    let limits = LoginLimits {
+        workers: 1,
+        queue: 8,
+        per_ip: 1,
+        ..LoginLimits::default()
+    };
+    let (mut rig, _) = Rig::new(limits, Some(Arc::clone(&gate)))?;
+    let now = Instant::now();
+    let first = rig.connect_as(1, v6(1), XUID_BASE + 1, now)?;
+    rig.login(first, request(XUID_BASE + 1, 0), now)?;
+    rig.game.handle_event(
+        NetEvent::Disconnected {
+            session: first,
+            reason: lesslands_net::session::DisconnectReason::Closed,
+        },
+        Rig::clock(now),
+    );
+    let neighbour = rig.connect_as(2, v6(2), XUID_BASE + 2, now)?;
+    rig.login(neighbour, request(XUID_BASE + 2, 0), now)?;
+    rig.collect()?;
+    assert!(rig.farewell(neighbour).is_some_and(is_busy));
+    gate.release();
+    rig.settle(Duration::from_secs(10))?;
+    let later = rig.connect_as(3, v6(3), XUID_BASE + 3, now)?;
+    rig.login(later, request(XUID_BASE + 3, 0), now)?;
+    rig.settle(Duration::from_secs(10))?;
+    assert!(rig.logged_in(later));
+    Ok(())
+}
+
+#[test]
+fn audit_pas04_logins_of_dead_sessions_are_not_verified() -> TestResult {
+    let gate = Gate::new();
+    let limits = LoginLimits {
+        workers: 1,
+        queue: 8,
+        ..LoginLimits::default()
+    };
+    let (mut rig, calls) = Rig::new(limits, Some(Arc::clone(&gate)))?;
+    let now = Instant::now();
+    let running = rig.connect(1, ip(1), now)?;
+    rig.login(running, request(XUID_BASE + 1, 0), now)?;
+    std::thread::sleep(Duration::from_millis(50));
+    let queued = rig.connect(2, ip(2), now)?;
+    rig.login(queued, request(XUID_BASE + 2, 0), now)?;
+    rig.game.handle_event(
+        NetEvent::Disconnected {
+            session: queued,
+            reason: lesslands_net::session::DisconnectReason::Closed,
+        },
+        Rig::clock(now),
+    );
+    gate.release();
+    rig.settle(Duration::from_secs(10))?;
+    assert!(rig.logged_in(running));
+    assert_eq!(calls.lock().map_err(|_| "poisoned")?.len(), 1);
     Ok(())
 }

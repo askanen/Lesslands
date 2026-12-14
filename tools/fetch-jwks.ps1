@@ -22,18 +22,49 @@ function Test-Trusted([string]$Url) {
         [string]::IsNullOrEmpty($uri.Query) -and [string]::IsNullOrEmpty($uri.UserInfo)
 }
 
+Add-Type -AssemblyName System.Net.Http
+
 function Get-Bounded([string]$Url, [int]$Max) {
+    $handler = New-Object System.Net.Http.HttpClientHandler
+    $handler.AllowAutoRedirect = $false
+    $handler.AutomaticDecompression = [Net.DecompressionMethods]::None
+    $client = New-Object System.Net.Http.HttpClient($handler)
+    $client.Timeout = [TimeSpan]::FromSeconds(15)
+    $client.DefaultRequestHeaders.UserAgent.ParseAdd("lesslands-fetch-jwks")
+    $client.DefaultRequestHeaders.AcceptEncoding.ParseAdd("identity")
+    $deadline = New-Object System.Threading.CancellationTokenSource ([TimeSpan]::FromSeconds(30))
+    $response = $null
+    $stream = $null
     try {
-        $response = Invoke-WebRequest -Uri $Url -UseBasicParsing -MaximumRedirection 0 `
-            -TimeoutSec 15 -UserAgent "lesslands-fetch-jwks" -Headers @{ "Accept-Encoding" = "identity" }
-    } catch {
-        Fail "cannot fetch ${Url}: $($_.Exception.Message)"
+        try {
+            $response = $client.GetAsync($Url, [Net.Http.HttpCompletionOption]::ResponseHeadersRead, $deadline.Token).GetAwaiter().GetResult()
+        } catch {
+            Fail "cannot fetch ${Url}: $($_.Exception.Message)"
+        }
+        $status = [int]$response.StatusCode
+        if ($status -ne 200) { Fail "$Url answered $status" }
+        $declared = $response.Content.Headers.ContentLength
+        if ($null -ne $declared -and $declared -gt $Max) { Fail "$Url answered more than $Max bytes" }
+        $buffer = New-Object byte[] ($Max + 1)
+        $total = 0
+        try {
+            $stream = $response.Content.ReadAsStreamAsync().GetAwaiter().GetResult()
+            while ($total -le $Max) {
+                $read = $stream.ReadAsync($buffer, $total, $buffer.Length - $total, $deadline.Token).GetAwaiter().GetResult()
+                if ($read -le 0) { break }
+                $total += $read
+            }
+        } catch {
+            Fail "cannot read ${Url}: $($_.Exception.Message)"
+        }
+        if ($total -gt $Max) { Fail "$Url answered more than $Max bytes" }
+        return [Text.Encoding]::UTF8.GetString($buffer, 0, $total)
+    } finally {
+        if ($null -ne $stream) { $stream.Dispose() }
+        if ($null -ne $response) { $response.Dispose() }
+        $client.Dispose()
+        $deadline.Dispose()
     }
-    if ($response.StatusCode -ne 200) { Fail "$Url answered $($response.StatusCode)" }
-    $content = $response.Content
-    if ($content -is [byte[]]) { $body = [Text.Encoding]::UTF8.GetString($content) } else { $body = [string]$content }
-    if ([Text.Encoding]::UTF8.GetByteCount($body) -gt $Max) { Fail "$Url answered more than $Max bytes" }
-    return $body
 }
 
 if ($Version -notmatch '^[0-9]+(\.[0-9]+)*$') { Fail "bad game version '$Version'" }

@@ -60,6 +60,8 @@ Type `tps` in the server console as soon as the tool prints `flood finished`, an
 | `game-unknown` | batches of unknown packet ids | 2000, `--clients 8 --sources 8` |
 | `game-oversized` | packets and batches on both sides of the size and count limits | 100, `--clients 4 --sources 4` |
 | `game-bomb` | 1 KiB messages that inflate to 1 MiB, then a 64 MiB bomb after 10 s | 2000, `--clients 8 --sources 8` |
+| `game-inflate` | messages of a few KiB holding a period-2 byte pattern, slow to inflate, up to 1 MiB each | 1000, `--clients 8 --sources 8` |
+| `game-login-inflate` | the same pattern up to 2 MiB, sent instead of `Login` right after `RequestNetworkSettings` | 1000, `--clients 8 --sources 8` |
 | `game-input` | `PlayerAuthInput` with teleports, ticks far ahead, out-of-range values, NaN | 2000, `--clients 8 --sources 8` |
 | `game-clients` | as many joined clients as the limits allow | `--clients 30 --sources 8` |
 | `udp`, `http`, `game` | the scenarios of the group mixed (`game` gives one kind per client) | |
@@ -69,8 +71,8 @@ For joined-client scenarios `--rate` is the total over all clients. Attacking cl
 
 ## Reading the output
 
-The tool prints what the attack saw: HTTP status codes, connections closed without a reply, how long the server held slow connections, how each game session ended (`kicked`, `disconnected (Invalid data)`, `refused`, `silenced`, closed), and join failures. It then asks `GET /v1/join` from each attacking address: `blocked` means the network layer ignores that address (strikes, D10). A player-level block (repeated kicks, D12) shows as later joins being silenced. The legitimate client's section must show `still connected`, no unanswered chunk radius request and no failed status request.
+The tool prints what the attack saw: HTTP status codes, connections closed without a reply, how long the server held slow connections, how each game session ended (`kicked`, `refused`, `silenced`, closed without a Disconnect packet), and join failures. It then asks `GET /v1/join` from each attacking address: `blocked` means the network layer ignores that address (strikes, D10). A protocol error before login, or a message the inflate budget cannot cover, ends the session without a reply and strikes its address, so it shows as closed. A block after repeated kicks targets the Xbox account (D32): later joins of that account are closed without a Disconnect packet while its address can still join. In `[guard] movement = "log"` mode (the default, D34) `game-input` sees corrections instead of movement kicks. The legitimate client's section must show `still connected`, no unanswered chunk radius request and no failed status request.
 
-In the server log, look for `blocked for`, `kicked` and `malformed packet` lines, and for the `tick` line.
+In the server log, look for `blocked for`, `kicked`, `dropped`, `malformed packet` and `would be kicked` lines, and for the `tick` line.
 
 Numbers depend on the machine: note its core count and load next to any result.

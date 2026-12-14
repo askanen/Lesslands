@@ -7,7 +7,7 @@
 
 use std::time::Duration;
 
-use lesslands_guard::{GuardConfig, MoveContext, PlayerGuard, Verdict};
+use lesslands_guard::{GuardConfig, MoveContext, PlayerGuard, Reason, Verdict};
 use lesslands_proto::packets::common::Vec3;
 use lesslands_proto::packets::movement::CorrectPlayerMovePrediction;
 use lesslands_proto::packets::player_auth_input::{InputFlag, PlayerAuthInput};
@@ -60,6 +60,23 @@ impl InputOutcome {
     }
 }
 
+#[must_use]
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TickOutcome {
+    pub verdict: Verdict,
+    pub teleport: Option<Vec3>,
+    pub simulated: u64,
+}
+
+pub const UNMEASURED_ROUND_TRIP: Duration = Duration::from_millis(500);
+pub const MAX_SETTLING_ROUND_TRIP: Duration = Duration::from_millis(1500);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct PendingTeleport {
+    since: Option<Duration>,
+    sent: Option<Duration>,
+}
+
 #[derive(Debug, Clone)]
 pub struct Player {
     body: Body,
@@ -71,7 +88,9 @@ pub struct Player {
     may_fly: bool,
     flying: bool,
     pending_teleport: Option<Vec3>,
+    teleport_clock: PendingTeleport,
     last_correction: Option<u64>,
+    episode: Option<u64>,
     force_correction: bool,
 }
 
@@ -87,7 +106,12 @@ impl Player {
             may_fly: false,
             flying: false,
             pending_teleport: Some(feet),
+            teleport_clock: PendingTeleport {
+                since: None,
+                sent: None,
+            },
             last_correction: None,
+            episode: None,
             force_correction: false,
         }
     }
@@ -145,8 +169,13 @@ impl Player {
         self.body = Body::at_feet(feet);
         self.flying = false;
         self.pending_teleport = Some(feet);
+        self.teleport_clock = PendingTeleport {
+            since: None,
+            sent: None,
+        };
         self.history.clear();
         self.force_correction = false;
+        self.episode = None;
     }
 
     pub fn rollback(&mut self) {
@@ -164,31 +193,88 @@ impl Player {
         }
     }
 
+    pub fn on_server_tick<W: BlockQuery + ?Sized>(
+        &mut self,
+        ctx: InputContext,
+        world: &W,
+    ) -> TickOutcome {
+        let mut outcome = TickOutcome {
+            verdict: Verdict::Accept,
+            teleport: None,
+            simulated: 0,
+        };
+        if self.pending_teleport.is_some() {
+            self.watch_teleport(ctx.now, &mut outcome);
+            return outcome;
+        }
+        if self.flying {
+            self.guard.movement.forgive_lag(ctx.now);
+            return outcome;
+        }
+        if let Some((first, count)) = self.guard.movement.autonomous_steps(ctx.now) {
+            let controls = Controls {
+                yaw: self.rotation.yaw,
+                ..Controls::default()
+            };
+            for tick in first..first.saturating_add(count) {
+                let _ = physics::step(&mut self.body, &controls, world);
+                self.remember(tick, ctx.server_tick);
+            }
+            outcome.simulated = count;
+        }
+        outcome
+    }
+
+    fn watch_teleport(&mut self, now: Duration, outcome: &mut TickOutcome) {
+        let config = *self.guard.movement.config();
+        let since = *self.teleport_clock.since.get_or_insert(now);
+        let sent = *self.teleport_clock.sent.get_or_insert(now);
+        if now.saturating_sub(since) >= config.teleport_timeout {
+            outcome.verdict = self.guard.movement.teleport_expired();
+            self.pending_teleport = None;
+            self.guard.movement.forgive_lag(now);
+            self.force_correction = true;
+            return;
+        }
+        if now.saturating_sub(sent) >= config.teleport_resend {
+            self.teleport_clock.sent = Some(now);
+            outcome.teleport = Some(self.body.eye());
+        }
+    }
+
     pub fn handle_input<W: BlockQuery + ?Sized>(
         &mut self,
         input: &PlayerAuthInput,
         ctx: InputContext,
         world: &W,
     ) -> InputOutcome {
+        let settling = self.settling(input.tick);
         let move_ctx = MoveContext {
             now: ctx.now,
             server_position: self.body.eye(),
             may_fly: self.may_fly,
             teleport_pending: self.pending_teleport.is_some(),
+            settling,
         };
         let mut verdict = self.guard.movement.check(input, &move_ctx);
         let actions = action_count(input);
         if verdict.is_accept() && actions > 0 {
-            verdict = self
-                .guard
-                .budgets
-                .on_actions(ctx.now, ctx.server_tick, actions);
+            verdict = self.guard.budgets.on_actions(ctx.now, input.tick, actions);
         }
         match verdict {
-            Verdict::Accept => self.accept(input, ctx, world),
-            Verdict::Rollback(_) => {
+            Verdict::Accept => self.accept(input, ctx, world, None),
+            Verdict::Rollback(Reason::OutOfRange | Reason::Flight) => {
+                self.guard.movement.record_step(input.tick);
                 self.force_correction = true;
                 self.remember(input.tick, ctx.server_tick);
+                let (correction, _) = self.correct(input.tick, ctx, false);
+                InputOutcome {
+                    verdict,
+                    correction,
+                }
+            }
+            Verdict::Rollback(_) => self.accept(input, ctx, world, Some(verdict)),
+            Verdict::Drop(Reason::TickReplayed) if self.guard.movement.take_resync() => {
                 let (correction, _) = self.correct(input.tick, ctx, false);
                 InputOutcome {
                     verdict,
@@ -199,12 +285,29 @@ impl Player {
         }
     }
 
+    fn settling(&self, tick: u64) -> bool {
+        let Some(label) = self.episode else {
+            return false;
+        };
+        let round_trip = self
+            .guard
+            .latency
+            .median()
+            .unwrap_or(UNMEASURED_ROUND_TRIP)
+            .min(MAX_SETTLING_ROUND_TRIP);
+        let rtt_ticks = u64::try_from(round_trip.as_millis() / 50).unwrap_or(u64::MAX);
+        let grace = rtt_ticks.saturating_add(self.guard.movement.config().correction_grace_ticks);
+        tick <= label.saturating_add(grace)
+    }
+
     fn accept<W: BlockQuery + ?Sized>(
         &mut self,
         input: &PlayerAuthInput,
         ctx: InputContext,
         world: &W,
+        refused: Option<Verdict>,
     ) -> InputOutcome {
+        self.guard.movement.record_step(input.tick);
         self.rotation = Rotation {
             pitch: input.pitch,
             yaw: input.yaw,
@@ -215,15 +318,17 @@ impl Player {
             tick: input.tick,
             controls,
         });
+        let verdict = refused.unwrap_or(Verdict::Accept);
         let flags = input.input_flags;
         if self.pending_teleport.is_some() {
             let close = length(sub(input.position, self.body.eye()))
                 <= self.config.teleport_accept_distance;
             if close || flags.contains(InputFlag::HandledTeleport) {
                 self.pending_teleport = None;
+                self.guard.movement.forgive_lag(ctx.now);
             }
             self.remember(input.tick, ctx.server_tick);
-            return InputOutcome::of(Verdict::Accept);
+            return InputOutcome::of(verdict);
         }
         if flags.contains(InputFlag::StopFlying) || !self.may_fly {
             self.flying = false;
@@ -233,18 +338,27 @@ impl Player {
         if self.flying {
             self.follow_client(input);
             self.remember(input.tick, ctx.server_tick);
-            return InputOutcome::of(Verdict::Accept);
+            return InputOutcome::of(verdict);
         }
         let outcome = physics::step(&mut self.body, &controls, world);
         self.remember(input.tick, ctx.server_tick);
         let divergence = Divergence::measure(&self.body, input.position, input.delta);
-        if !self.force_correction && !divergence.exceeds(&self.config) {
-            return InputOutcome::of(Verdict::Accept);
+        let settling = self.settling(input.tick);
+        if !divergence.exceeds(&self.config) {
+            if self.episode.is_some_and(|label| input.tick > label) {
+                self.episode = None;
+            }
+            if !self.force_correction {
+                return InputOutcome::of(verdict);
+            }
         }
-        let strike = outcome == StepOutcome::Moved && !self.force_correction;
-        let (correction, verdict) = self.correct(input.tick, ctx, strike);
+        if settling && !self.force_correction {
+            return InputOutcome::of(verdict);
+        }
+        let strike = refused.is_none() && outcome == StepOutcome::Moved && !self.force_correction;
+        let (correction, struck) = self.correct(input.tick, ctx, strike);
         InputOutcome {
-            verdict,
+            verdict: verdict.worst(struck),
             correction,
         }
     }
@@ -285,6 +399,7 @@ impl Player {
         }
         self.last_correction = Some(ctx.server_tick);
         self.force_correction = false;
+        self.episode = Some(tick);
         let verdict = if strike {
             self.guard.movement.on_correction(ctx.now)
         } else {
@@ -325,8 +440,31 @@ mod tests {
         }
     }
 
+    pub(crate) fn enforcing() -> PlayerConfig {
+        let mut config = PlayerConfig::default();
+        config.guard.movement.enforce = true;
+        config
+    }
+
+    fn measured(player: &mut Player, round_trip: Duration) {
+        for i in 0..3u64 {
+            let _ = player
+                .guard_mut()
+                .latency
+                .on_sample(Duration::from_secs(i), round_trip);
+        }
+    }
+
     fn joined<W: BlockQuery + ?Sized>(world: &W, feet: Vec3) -> (Player, ClientModel) {
-        let mut player = Player::new(feet, &PlayerConfig::default(), Duration::ZERO);
+        joined_with(world, feet, &enforcing())
+    }
+
+    fn joined_with<W: BlockQuery + ?Sized>(
+        world: &W,
+        feet: Vec3,
+        config: &PlayerConfig,
+    ) -> (Player, ClientModel) {
+        let mut player = Player::new(feet, config, Duration::ZERO);
         let mut client = ClientModel::new(feet, FIRST_TICK);
         let ack = client.acknowledge_spawn();
         assert_eq!(
@@ -407,6 +545,7 @@ mod tests {
         let flat = flat()?;
         let view = WorldView::new(&flat.region, &flat.solids);
         let (mut player, mut client) = joined(&view, SPAWN);
+        measured(&mut player, Duration::from_millis(40));
         let mut corrections = 0;
         let mut last = Verdict::Accept;
         for t in 1..600u64 {
@@ -446,7 +585,9 @@ mod tests {
         let correction = out.correction.ok_or("no correction")?;
         assert_eq!(correction.tick, input.tick);
         assert_eq!(correction.position, player.eye());
-        assert_eq!(player.feet(), before);
+        let moved = length(sub(player.feet(), before));
+        assert!(moved > 0.0 && moved < 0.5, "moved {moved}");
+        assert_eq!(player.guard().movement.steps(), 2);
         Ok(())
     }
 
@@ -455,6 +596,7 @@ mod tests {
         let flat = flat()?;
         let view = WorldView::new(&flat.region, &flat.solids);
         let (mut player, mut client) = joined(&view, SPAWN);
+        measured(&mut player, Duration::from_millis(40));
         let hover = add(client.body.eye(), vec3(0.0, 1.2, 0.0));
         let mut corrections = 0;
         let mut last = Verdict::Accept;
@@ -537,10 +679,32 @@ mod tests {
     }
 
     #[test]
+    fn corrections_wait_for_the_client_to_settle() -> TestResult {
+        let flat = flat()?;
+        let view = WorldView::new(&flat.region, &flat.solids);
+        let (mut player, mut client) = joined(&view, SPAWN);
+        let mut sent = Vec::new();
+        for t in 1..=20u64 {
+            let mut input = client.next(&Controls::default(), &view);
+            input.position.y += 0.5;
+            if player
+                .handle_input(&input, ctx(t), &view)
+                .correction
+                .is_some()
+            {
+                sent.push(t);
+            }
+        }
+        assert_eq!(sent, vec![1, 16]);
+        Ok(())
+    }
+
+    #[test]
     fn corrections_are_rate_limited() -> TestResult {
         let flat = flat()?;
         let view = WorldView::new(&flat.region, &flat.solids);
         let (mut player, mut client) = joined(&view, SPAWN);
+        measured(&mut player, Duration::from_millis(40));
         let mut sent = Vec::new();
         for t in 1..=20u64 {
             let mut input = client.next(&Controls::default(), &view);
@@ -636,7 +800,57 @@ mod tests {
         input.block_actions = Some(vec![action; 40]);
         let out = player.handle_input(&input, ctx(1), &view);
         assert_eq!(out.verdict, Verdict::Rollback(Reason::ActionsPerTick));
-        assert!(out.correction.is_some());
+        assert!(out.correction.is_none());
+        assert_eq!(player.last_input().map(|i| i.tick), Some(input.tick));
+        Ok(())
+    }
+
+    #[test]
+    fn actions_are_counted_per_client_tick() -> TestResult {
+        let flat = flat()?;
+        let view = WorldView::new(&flat.region, &flat.solids);
+        let (mut player, mut client) = joined(&view, SPAWN);
+        let action = PlayerBlockAction {
+            action: PlayerAction::CONTINUE_DESTROY_BLOCK,
+            position: WireBlockPos { x: 0, y: -61, z: 0 },
+            face: 1,
+        };
+        let backlog: Vec<PlayerAuthInput> = (0..60)
+            .map(|_| {
+                let mut input = client.next(&Controls::default(), &view);
+                input.block_actions = Some(vec![action]);
+                input
+            })
+            .collect();
+        for input in &backlog {
+            let out = player.handle_input(input, ctx(60), &view);
+            assert_eq!(out.verdict, Verdict::Accept, "tick {}", input.tick);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn log_mode_reports_instead_of_kicking() -> TestResult {
+        let flat = flat()?;
+        let view = WorldView::new(&flat.region, &flat.solids);
+        let (mut player, mut client) = joined_with(&view, SPAWN, &PlayerConfig::default());
+        measured(&mut player, Duration::from_millis(40));
+        let hover = add(client.body.eye(), vec3(0.0, 1.2, 0.0));
+        let mut corrections = 0;
+        let mut reports = 0;
+        for t in 1..600u64 {
+            client.tick += 1;
+            let input = base_input(hover, client.tick);
+            let out = player.handle_input(&input, ctx(t), &view);
+            assert!(!matches!(out.verdict, Verdict::Kick(_)), "tick {t}");
+            corrections += usize::from(out.correction.is_some());
+            if player.guard_mut().movement.take_suppressed().is_some() {
+                reports += 1;
+            }
+        }
+        assert!(corrections >= 100);
+        assert!(reports >= 1);
+        assert_eq!(player.feet().y, SURFACE);
         Ok(())
     }
 

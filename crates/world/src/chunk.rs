@@ -19,14 +19,20 @@ pub const PLAINS: BiomeId = BiomeId(1);
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ChunkError {
     OutOfRange(i32),
+    ColumnOutOfRange { x: u8, z: u8 },
 }
 
 impl fmt::Display for ChunkError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::OutOfRange(y) => write!(f, "y {y} outside {MIN_Y}..={MAX_Y}"),
+            Self::ColumnOutOfRange { x, z } => write!(f, "column {x} {z} outside 0..=15"),
         }
     }
+}
+
+fn local(x: u8, y: i32, z: u8) -> Option<LocalPos> {
+    (x < 16 && z < 16).then(|| LocalPos::new(x, (y & 15) as u8, z))
 }
 
 impl std::error::Error for ChunkError {}
@@ -138,34 +144,37 @@ impl Chunk {
     }
 
     pub fn block(&self, x: u8, y: i32, z: u8) -> Option<StateId> {
+        let pos = local(x, y, z)?;
         let section = self.sections.get(section_of(y)?)?;
-        Some(section.blocks.get(LocalPos::new(x, (y & 15) as u8, z)))
+        Some(section.blocks.get(pos))
     }
 
     pub fn set_block(&mut self, x: u8, y: i32, z: u8, state: StateId) -> Result<(), ChunkError> {
+        let pos = local(x, y, z).ok_or(ChunkError::ColumnOutOfRange { x, z })?;
         let section = section_of(y)
             .and_then(|s| self.sections.get_mut(s))
             .ok_or(ChunkError::OutOfRange(y))?;
-        section
-            .blocks
-            .set(LocalPos::new(x, (y & 15) as u8, z), state);
+        section.blocks.set(pos, state);
         Ok(())
     }
 
     pub fn biome(&self, x: u8, y: i32, z: u8) -> Option<BiomeId> {
+        let pos = local(x, y, z)?;
         let storage = self.biomes.get(section_of(y)?)?;
-        Some(storage.get(LocalPos::new(x, (y & 15) as u8, z)))
+        Some(storage.get(pos))
     }
 
     pub fn set_biome(&mut self, x: u8, y: i32, z: u8, biome: BiomeId) -> Result<(), ChunkError> {
+        let pos = local(x, y, z).ok_or(ChunkError::ColumnOutOfRange { x, z })?;
         let storage = section_of(y)
             .and_then(|s| self.biomes.get_mut(s))
             .ok_or(ChunkError::OutOfRange(y))?;
-        storage.set(LocalPos::new(x, (y & 15) as u8, z), biome);
+        storage.set(pos, biome);
         Ok(())
     }
 
     pub fn highest_block(&self, x: u8, z: u8) -> Option<i32> {
+        local(x, 0, z)?;
         self.sections
             .iter()
             .enumerate()
@@ -186,6 +195,26 @@ mod tests {
 
     const AIR: StateId = StateId(0);
     const STONE: StateId = StateId(1);
+
+    #[test]
+    fn audit_wsg13_columns_past_15_are_refused_instead_of_wrapping() {
+        let mut chunk = Chunk::new(ChunkPos::new(0, 0), AIR, BiomeId(0));
+        assert_eq!(
+            chunk.set_block(16, 0, 0, STONE),
+            Err(ChunkError::ColumnOutOfRange { x: 16, z: 0 })
+        );
+        assert_eq!(
+            chunk.set_biome(0, 0, 255, BiomeId(3)),
+            Err(ChunkError::ColumnOutOfRange { x: 0, z: 255 })
+        );
+        assert_eq!(chunk.block(0, 0, 0), Some(AIR));
+        assert_eq!(chunk.block(16, 0, 0), None);
+        assert_eq!(chunk.biome(0, 0, 16), None);
+        assert_eq!(chunk.highest_block(17, 0), None);
+        assert_eq!(chunk.set_block(15, 0, 15, STONE), Ok(()));
+        assert_eq!(chunk.block(15, 0, 15), Some(STONE));
+        assert_eq!(chunk.block(31, 0, 15), None);
+    }
 
     #[test]
     fn section_math() {

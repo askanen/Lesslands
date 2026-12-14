@@ -7,7 +7,7 @@ use std::time::Instant;
 
 use lesslands_net::nethernet::endpoint::EndpointConfig;
 use lesslands_net::nethernet::http::{GameType, Motd};
-use lesslands_net::nethernet::identity::{DEFAULT_DOMAIN, IdentityKey, ServerIdentity};
+use lesslands_net::nethernet::identity::{DEFAULT_DOMAIN, ServerIdentity};
 use lesslands_net::runtime::{self, Channels, RuntimeConfig, Sockets};
 use lesslands_proto::packets::{GAME_VERSION, PROTOCOL_VERSION};
 use lesslands_world::chunk::PLAINS;
@@ -18,8 +18,8 @@ use crate::config::{self, Config};
 use crate::console::{self, Control};
 use crate::game::logins::LoginLimits;
 use crate::game::{Game, GameSetup, TICK, World};
-use crate::jwks;
 use crate::pump::{self, Exit, Link};
+use crate::{jwks, key_file};
 
 pub const EVENT_QUEUE: usize = 4096;
 pub const COMMAND_QUEUE: usize = 4096;
@@ -52,8 +52,18 @@ pub fn run(config_path: &Path) -> Result<(), String> {
         .unwrap_or_default();
 
     let key_path = config.resolve(&base, &config.paths.identity_key);
-    let key = IdentityKey::load_or_create(&key_path)
+    let loaded = key_file::load_or_create(&key_path)
         .map_err(|e| format!("identity key {}: {e}", key_path.display()))?;
+    if loaded.created {
+        crate::info!("wrote a new identity key to {}", key_path.display());
+    }
+    if loaded.exposed {
+        crate::warn!(
+            "{} can be read or written by other users; run chmod 600 on it",
+            key_path.display()
+        );
+    }
+    let key = loaded.key;
     let identity =
         ServerIdentity::new(key, DEFAULT_DOMAIN).map_err(|e| format!("server identity: {e}"))?;
 
@@ -108,6 +118,8 @@ pub fn run(config_path: &Path) -> Result<(), String> {
             workers: usize::try_from(config.login.workers).unwrap_or(0),
             queue: usize::try_from(config.login.queue).unwrap_or(1),
             per_ip: usize::try_from(config.login.per_ip).unwrap_or(1),
+            pending_per_address: usize::try_from(config.login.pending_per_address).unwrap_or(1),
+            pending_per_account: usize::try_from(config.login.pending_per_account).unwrap_or(1),
         },
     };
     let world = World { states, generator };

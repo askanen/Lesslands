@@ -34,6 +34,8 @@ pub enum Game {
     Unknown,
     Oversized,
     Bomb,
+    Inflate,
+    LoginInflate,
     Input,
     Clients,
     Mix,
@@ -115,6 +117,16 @@ pub const SCENARIOS: &[(&str, Scenario, &str)] = &[
         "game-bomb",
         Scenario::Game(Game::Bomb),
         "decompression bombs",
+    ),
+    (
+        "game-inflate",
+        Scenario::Game(Game::Inflate),
+        "small messages that are slow to inflate, after joining",
+    ),
+    (
+        "game-login-inflate",
+        Scenario::Game(Game::LoginInflate),
+        "small messages that are slow to inflate, in place of Login",
     ),
     (
         "game-input",

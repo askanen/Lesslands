@@ -246,6 +246,9 @@ impl<T: Copy + Eq> PalettedStorage<T> {
         let index = match self.palette.iter().position(|&v| v == value) {
             Some(i) => i,
             None => {
+                if self.palette.len() >= VOLUME {
+                    self.compact_without(Some(pos));
+                }
                 self.palette.push(value);
                 let len = self.palette.len();
                 if len > self.bits.capacity() {
@@ -255,9 +258,6 @@ impl<T: Copy + Eq> PalettedStorage<T> {
             }
         };
         self.set_palette_index(pos, index as u32);
-        if self.palette.len() > VOLUME {
-            self.compact();
-        }
     }
 
     fn grow(&mut self, len: usize) {
@@ -286,32 +286,48 @@ impl<T: Copy + Eq> PalettedStorage<T> {
     }
 
     pub fn compact(&mut self) {
+        self.compact_without(None);
+    }
+
+    fn compact_without(&mut self, skip: Option<LocalPos>) {
+        const UNUSED: u32 = u32::MAX;
+        let indices: Vec<u32> = LocalPos::all().map(|p| self.palette_index(p)).collect();
         let mut used = vec![false; self.palette.len()];
-        for pos in LocalPos::all() {
-            if let Some(u) = used.get_mut(self.palette_index(pos) as usize) {
+        for (pos, &old) in LocalPos::all().zip(&indices) {
+            if Some(pos) != skip
+                && let Some(u) = used.get_mut(old as usize)
+            {
                 *u = true;
             }
         }
-        let values: Vec<T> = LocalPos::all().map(|p| self.get(p)).collect();
-        let palette: Vec<T> = self
-            .palette
-            .iter()
-            .zip(&used)
-            .filter(|(_, u)| **u)
-            .map(|(v, _)| *v)
-            .collect();
+        let mut remap = vec![UNUSED; self.palette.len()];
+        let mut palette = Vec::new();
+        for ((slot, &value), &u) in remap.iter_mut().zip(&self.palette).zip(&used) {
+            if u {
+                *slot = u32::try_from(palette.len()).unwrap_or(0);
+                palette.push(value);
+            }
+        }
         let Some(&first) = palette.first() else {
             return;
         };
-        let mut out = Self::uniform(first);
-        if palette.len() > 1 {
-            let bits = Bits::for_palette_len(palette.len()).unwrap_or(Bits::B16);
-            out.bits = bits;
-            out.words = vec![0; bits.word_count()];
-            out.palette = palette;
-            for (pos, value) in LocalPos::all().zip(values) {
-                out.set(pos, value);
-            }
+        let bits = match palette.len() {
+            1 => Bits::B0,
+            len => Bits::for_palette_len(len).unwrap_or(Bits::B16),
+        };
+        let mut out = Self {
+            bits,
+            words: vec![0; bits.word_count()],
+            palette,
+            fill: first,
+        };
+        for (pos, &old) in LocalPos::all().zip(&indices) {
+            let new = remap
+                .get(old as usize)
+                .copied()
+                .filter(|&n| n != UNUSED)
+                .unwrap_or(0);
+            out.set_palette_index(pos, new);
         }
         *self = out;
     }
@@ -320,6 +336,69 @@ impl<T: Copy + Eq> PalettedStorage<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn audit_wld01_the_palette_never_exceeds_the_volume() {
+        let mut s = PalettedStorage::uniform(0u32);
+        for (i, pos) in LocalPos::all().enumerate() {
+            s.set(pos, i as u32);
+        }
+        assert_eq!(s.palette().len(), VOLUME);
+        s.set(LocalPos::from_index(0), 99_999);
+        assert_eq!(s.palette().len(), VOLUME);
+        assert_eq!(s.get(LocalPos::from_index(0)), 99_999);
+        for (i, pos) in LocalPos::all().enumerate().skip(1) {
+            assert_eq!(s.get(pos), i as u32);
+        }
+        for k in 0..5000u32 {
+            let pos = LocalPos::from_index((k * 37 % 4096) as u16);
+            s.set(pos, 1_000_000 + k);
+            assert!(s.palette().len() <= VOLUME);
+            assert_eq!(s.get(pos), 1_000_000 + k);
+        }
+    }
+
+    #[test]
+    fn audit_wld02_a_new_value_in_a_full_palette_is_cheap() {
+        let mut s = PalettedStorage::uniform(0u32);
+        for (i, pos) in LocalPos::all().enumerate() {
+            s.set(pos, i as u32 + 1);
+        }
+        let start = std::time::Instant::now();
+        let n = 200u32;
+        for k in 0..n {
+            s.set(LocalPos::from_index((k * 37 % 4096) as u16), 1_000_000 + k);
+        }
+        let each = start.elapsed() / n;
+        eprintln!("new value into a full palette: {each:?} per set");
+        assert!(each < std::time::Duration::from_millis(2), "{each:?}");
+    }
+
+    #[test]
+    fn compaction_keeps_every_value_and_shrinks_the_index() {
+        let mut s = PalettedStorage::uniform(0u32);
+        for (i, pos) in LocalPos::all().enumerate() {
+            s.set(pos, (i % 300) as u32);
+        }
+        for pos in LocalPos::all() {
+            s.set(pos, pos.index() as u32 % 3);
+        }
+        assert_eq!(s.bits(), Bits::B16);
+        let before: Vec<u32> = LocalPos::all().map(|p| s.get(p)).collect();
+        s.compact();
+        assert_eq!(s.palette().len(), 3);
+        assert_eq!(s.bits(), Bits::B2);
+        assert_eq!(
+            LocalPos::all().map(|p| s.get(p)).collect::<Vec<_>>(),
+            before
+        );
+        for pos in LocalPos::all() {
+            s.set(pos, 9);
+        }
+        s.compact();
+        assert_eq!(s.bits(), Bits::B0);
+        assert!(s.is_uniform(9));
+    }
 
     #[test]
     fn word_counts_match_protocol() {

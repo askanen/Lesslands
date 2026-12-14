@@ -5,7 +5,6 @@
     clippy::panic
 )]
 
-use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use std::time::Duration;
 
 use lesslands_proto::packets::common::{Vec2, Vec3};
@@ -17,7 +16,7 @@ use proptest::test_runner::Config;
 
 use crate::budget::Budgets;
 use crate::config::{
-    BudgetConfig, CLIENT_TICK, GuardConfig, LatencyConfig, MAX_TRACKED_IPS, MovementConfig,
+    BudgetConfig, CLIENT_TICK, GuardConfig, LatencyConfig, MAX_TRACKED_ACCOUNTS, MovementConfig,
     RecidivismConfig,
 };
 use crate::latency::{LatencyTracker, Recidivism};
@@ -61,6 +60,8 @@ fn reason() -> impl Strategy<Value = Reason> {
         Reason::TickReplayed,
         Reason::TickAhead,
         Reason::Corrections,
+        Reason::Malformed,
+        Reason::InflatedBytes,
     ])
 }
 
@@ -74,14 +75,8 @@ fn verdict() -> impl Strategy<Value = Verdict> {
     ]
 }
 
-fn ip() -> impl Strategy<Value = IpAddr> {
-    prop_oneof![
-        any::<u32>().prop_map(|v| IpAddr::V4(Ipv4Addr::from(v))),
-        any::<u128>().prop_map(|v| IpAddr::V6(Ipv6Addr::from(v))),
-        (0u8..6, any::<u8>()).prop_map(|(a, b)| IpAddr::V4(Ipv4Addr::new(10, 0, a, b))),
-        (0u128..4, 0u128..4).prop_map(|(hi, lo)| IpAddr::V6(Ipv6Addr::from((hi << 64) | lo))),
-        any::<u32>().prop_map(|v| IpAddr::V6(Ipv4Addr::from(v).to_ipv6_mapped())),
-    ]
+fn xuid() -> impl Strategy<Value = u64> {
+    prop_oneof![any::<u64>(), 0u64..8]
 }
 
 proptest! {
@@ -228,13 +223,16 @@ fn budget_config() -> impl Strategy<Value = BudgetConfig> {
         prop_oneof![0u32..300, any::<u32>()],
         prop_oneof![0u32..80, any::<u32>()],
         (duration(), duration(), prop_oneof![0u32..12, any::<u32>()]),
+        (any::<u32>(), any::<u32>()),
     )
-        .prop_map(|(a, b, c, d, e, (f, g, h))| BudgetConfig {
+        .prop_map(|(a, b, c, d, e, (f, g, h), (i, j))| BudgetConfig {
             packets_per_second: a,
             packet_burst: b,
             chunk_requests_per_second: c,
             chunk_request_burst: d,
             actions_per_tick: e,
+            inflate_bytes_per_second: i,
+            inflate_burst_bytes: j,
             strike_interval: f,
             strike_window: g,
             strikes_to_kick: h,
@@ -246,6 +244,8 @@ enum BudgetOp {
     Packet,
     Chunks(u32),
     Actions(u64, u32),
+    Inflate(u64),
+    Malformed,
 }
 
 fn budget_op() -> impl Strategy<Value = BudgetOp> {
@@ -253,6 +253,8 @@ fn budget_op() -> impl Strategy<Value = BudgetOp> {
         Just(BudgetOp::Packet),
         prop_oneof![0u32..80, any::<u32>()].prop_map(BudgetOp::Chunks),
         (0u64..4, prop_oneof![0u32..40, any::<u32>()]).prop_map(|(t, c)| BudgetOp::Actions(t, c)),
+        prop_oneof![0u64..4_000_000, any::<u64>()].prop_map(BudgetOp::Inflate),
+        Just(BudgetOp::Malformed),
     ]
 }
 
@@ -289,6 +291,19 @@ proptest! {
                     }
                     v
                 }
+                BudgetOp::Inflate(n) => {
+                    let v = budgets.on_inflate(now, n);
+                    if v.is_accept() {
+                        prop_assert!(n <= u64::from(sane.inflate_burst_bytes));
+                        budgets.spend_inflate(now, n);
+                    }
+                    v
+                }
+                BudgetOp::Malformed => {
+                    let v = budgets.on_malformed(now);
+                    prop_assert!(!v.is_accept());
+                    v
+                }
             };
             if let Some(k) = kicked {
                 prop_assert_eq!(v, k);
@@ -301,6 +316,8 @@ proptest! {
                         BudgetOp::Packet => Reason::PacketRate,
                         BudgetOp::Chunks(_) => Reason::ChunkRequests,
                         BudgetOp::Actions(..) => Reason::ActionsPerTick,
+                        BudgetOp::Inflate(_) => Reason::InflatedBytes,
+                        BudgetOp::Malformed => Reason::Malformed,
                     };
                     if kicked.is_none() {
                         prop_assert_eq!(r, expected);
@@ -374,13 +391,18 @@ proptest! {
 }
 
 fn latency_config() -> impl Strategy<Value = LatencyConfig> {
-    (duration(), duration(), prop_oneof![0u32..14, any::<u32>()]).prop_map(
-        |(spike, window, spikes_to_kick)| LatencyConfig {
+    (
+        duration(),
+        duration(),
+        duration(),
+        prop_oneof![0u32..14, any::<u32>()],
+    )
+        .prop_map(|(spike, ceiling, window, spikes_to_kick)| LatencyConfig {
             spike,
+            ceiling,
             window,
             spikes_to_kick,
-        },
-    )
+        })
 }
 
 fn recidivism_config() -> impl Strategy<Value = RecidivismConfig> {
@@ -391,11 +413,11 @@ fn recidivism_config() -> impl Strategy<Value = RecidivismConfig> {
         prop_oneof![0usize..10, any::<usize>()],
     )
         .prop_map(
-            |(kicks_to_block, memory, block_duration, tracked_ips)| RecidivismConfig {
+            |(kicks_to_block, memory, block_duration, tracked_accounts)| RecidivismConfig {
                 kicks_to_block,
                 memory,
                 block_duration,
-                tracked_ips,
+                tracked_accounts,
             },
         )
 }
@@ -413,21 +435,28 @@ fn movement_config() -> impl Strategy<Value = MovementConfig> {
         (any::<u64>(), any::<u64>(), any::<u64>()),
         (duration(), prop_oneof![0u32..14, any::<u32>()]),
         (duration(), prop_oneof![0u32..30, any::<u32>()]),
+        (any::<bool>(), any::<u64>(), duration(), duration()),
     )
         .prop_map(
-            |(fl, (ahead, lag, gap), (sw, sk), (cw, ck))| MovementConfig {
-                max_horizontal_speed: fl[0],
-                max_teleport_distance: fl[1],
-                max_abs_coordinate: fl[2],
-                move_vector_limit: fl[3],
-                pitch_limit: fl[4],
-                max_ticks_ahead: ahead,
-                max_tick_lag: lag,
-                max_tick_gap: gap,
-                strike_window: sw,
-                strikes_to_kick: sk,
-                correction_window: cw,
-                corrections_to_kick: ck,
+            |(fl, (ahead, lag, gap), (sw, sk), (cw, ck), (enforce, grace, resend, timeout))| {
+                MovementConfig {
+                    enforce,
+                    max_horizontal_speed: fl[0],
+                    max_teleport_distance: fl[1],
+                    max_abs_coordinate: fl[2],
+                    move_vector_limit: fl[3],
+                    pitch_limit: fl[4],
+                    max_ticks_ahead: ahead,
+                    max_tick_lag: lag,
+                    max_tick_gap: gap,
+                    strike_window: sw,
+                    strikes_to_kick: sk,
+                    correction_window: cw,
+                    corrections_to_kick: ck,
+                    correction_grace_ticks: grace,
+                    teleport_resend: resend,
+                    teleport_timeout: timeout,
+                }
             },
         )
 }
@@ -458,7 +487,9 @@ proptest! {
         prop_assert!((1..=WINDOW_CAPACITY as u32).contains(&m.strikes_to_kick));
         prop_assert!((1..=WINDOW_CAPACITY as u32).contains(&m.corrections_to_kick));
         prop_assert!((5..=10).contains(&once.latency.spikes_to_kick));
-        prop_assert!((1..=MAX_TRACKED_IPS).contains(&once.recidivism.tracked_ips));
+        prop_assert!((1..=MAX_TRACKED_ACCOUNTS).contains(&once.recidivism.tracked_accounts));
+        prop_assert!(m.teleport_timeout >= m.teleport_resend);
+        prop_assert!(once.budgets.inflate_burst_bytes >= crate::config::MIN_INFLATE_BYTES);
         prop_assert!(once.recidivism.kicks_to_block >= 1);
     }
 
@@ -478,7 +509,7 @@ proptest! {
                 prop_assert_eq!(v, Verdict::Kick(Reason::LatencySpikes));
                 continue;
             }
-            if rtt <= sane.spike {
+            if rtt <= sane.spike && rtt <= sane.ceiling {
                 prop_assert_eq!(v, Verdict::Accept);
             } else {
                 spikes += 1;
@@ -509,13 +540,13 @@ proptest! {
     #[test]
     fn recidivism_never_panics_and_blocks_are_consistent(
         cfg in recidivism_config(),
-        events in prop::collection::vec((ip(), duration(), verdict()), 0..120),
+        events in prop::collection::vec((xuid(), duration(), verdict()), 0..120),
     ) {
         let sane = cfg.sanitized();
         let mut r = Recidivism::new(&cfg);
         for (addr, now, v) in events {
             let out = r.on_kick(addr, now, v);
-            prop_assert!(r.tracked() <= sane.tracked_ips);
+            prop_assert!(r.tracked() <= sane.tracked_accounts);
             match v {
                 Verdict::Kick(reason) => match out {
                     Verdict::Kick(again) => prop_assert_eq!(again, reason),
@@ -534,22 +565,17 @@ proptest! {
     }
 
     #[test]
-    fn repeated_kicks_from_one_network_block_it_and_the_block_expires(
+    fn repeated_kicks_on_one_account_block_it_and_the_block_expires(
         kicks_to_block in 1u32..6,
-        low in any::<u64>(),
-        other_low in any::<u64>(),
+        account in any::<u64>(),
         start in small_duration(),
     ) {
         let cfg = RecidivismConfig { kicks_to_block, ..RecidivismConfig::default() };
         let mut r = Recidivism::new(&cfg);
-        let base = 0x2001_0db8_0000_0001u128 << 64;
-        let first = IpAddr::V6(Ipv6Addr::from(base | u128::from(low)));
-        let second = IpAddr::V6(Ipv6Addr::from(base | u128::from(other_low)));
         let kick = Verdict::Kick(Reason::Speed);
         let mut now = start;
         for i in 0..kicks_to_block {
-            let who = if i % 2 == 0 { first } else { second };
-            let out = r.on_kick(who, now, kick);
+            let out = r.on_kick(account, now, kick);
             if i + 1 == kicks_to_block {
                 prop_assert_eq!(out, Verdict::Block(Reason::Speed, cfg.block_duration));
             } else {
@@ -557,12 +583,25 @@ proptest! {
             }
             now += Duration::from_secs(1);
         }
-        prop_assert!(r.blocked_for(first, now).is_some());
-        prop_assert!(r.blocked_for(second, now).is_some());
+        prop_assert!(r.blocked_for(account, now).is_some());
         let later = now + cfg.block_duration;
-        prop_assert!(r.blocked_for(first, later).is_none());
-        let stranger = IpAddr::V6(Ipv6Addr::from((base ^ (1u128 << 64)) | u128::from(low)));
-        prop_assert!(r.blocked_for(stranger, now).is_none());
+        prop_assert!(r.blocked_for(account, later).is_none());
+        prop_assert!(r.blocked_for(account ^ 1, now).is_none());
+    }
+
+    #[test]
+    fn self_inflicted_kicks_never_block(
+        account in any::<u64>(),
+        reasons in prop::collection::vec(prop::sample::select(vec![
+            Reason::LatencySpikes, Reason::Corrections, Reason::TickAhead, Reason::TickReplayed,
+        ]), 0..60),
+    ) {
+        let mut r = Recidivism::new(&RecidivismConfig { kicks_to_block: 1, ..RecidivismConfig::default() });
+        for (i, reason) in reasons.into_iter().enumerate() {
+            let now = Duration::from_secs(i as u64);
+            prop_assert_eq!(r.on_kick(account, now, Verdict::Kick(reason)), Verdict::Kick(reason));
+            prop_assert!(r.blocked_for(account, now).is_none());
+        }
     }
 }
 
@@ -733,6 +772,7 @@ fn run_movement(cfg: &MovementConfig, steps: &[Step]) -> Result<(), TestCaseErro
             server_position: s.server,
             may_fly: s.may_fly,
             teleport_pending: s.teleport_pending,
+            settling: s.tick % 3 == 0,
         };
         let v = guard.check(&packet, &ctx);
         if let Some(k) = kicked {
@@ -754,7 +794,7 @@ fn run_movement(cfg: &MovementConfig, steps: &[Step]) -> Result<(), TestCaseErro
                 prop_assert!(packet.pitch.abs() <= sane.pitch_limit);
                 prop_assert!(packet.move_vector.x.abs() <= sane.move_vector_limit);
                 prop_assert!(packet.move_vector.y.abs() <= sane.move_vector_limit);
-                if !s.teleport_pending {
+                if !s.teleport_pending && !s.may_fly {
                     let (dx, dy, dz) = (p.x - s.server.x, p.y - s.server.y, p.z - s.server.z);
                     prop_assert!(
                         (dx * dx + dy * dy + dz * dz).sqrt() <= sane.max_teleport_distance
@@ -766,6 +806,8 @@ fn run_movement(cfg: &MovementConfig, steps: &[Step]) -> Result<(), TestCaseErro
                 prop_assert!(last_tick.is_none_or(|l| s.tick > l));
                 last_tick = Some(s.tick);
                 prop_assert_eq!(guard.last_tick(), Some(s.tick));
+                guard.record_step(s.tick);
+                let _ = guard.autonomous_steps(s.now);
             }
             Verdict::Drop(Reason::TickReplayed | Reason::TickAhead)
             | Verdict::Rollback(
@@ -814,7 +856,7 @@ proptest! {
             let now = offset + CLIENT_TICK * i as u32;
             let pos = Vec3 { x: server.x + dx, y: 1.62, z: server.z + dz };
             let packet = input(start_tick + i as u64, pos, 0.0, Vec2::default(), false);
-            let ctx = MoveContext { now, server_position: server, may_fly: false, teleport_pending: false };
+            let ctx = MoveContext { now, server_position: server, may_fly: false, teleport_pending: false, settling: false };
             prop_assert_eq!(player.movement.check(&packet, &ctx), Verdict::Accept);
             prop_assert_eq!(player.budgets.on_packet(now), Verdict::Accept);
             prop_assert_eq!(player.latency.on_sample(now, Duration::from_millis(40)), Verdict::Accept);

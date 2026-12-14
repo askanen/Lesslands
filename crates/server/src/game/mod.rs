@@ -9,10 +9,12 @@ use std::time::{Duration, Instant};
 
 use lesslands_auth::{Jwks, VerifiedIdentity};
 use lesslands_guard::{Budgets, GuardConfig, Reason, Recidivism, Verdict};
+use lesslands_net::nethernet::limits::AddressKey;
 use lesslands_net::session::{NetCommand, NetEvent, SessionId};
 use lesslands_proto::DecodeError;
 use lesslands_proto::packets::common::{BlockPos as WireBlockPos, Vec3};
 use lesslands_proto::packets::login::{DisconnectReason, PlayStatusKind};
+use lesslands_proto::packets::movement::{MoveMode, MovePlayer, TeleportData};
 use lesslands_proto::packets::resource_packs::PackResponse;
 use lesslands_proto::packets::{
     AvailableActorIdentifiers, BiomeDefinitionList, ChunkRadiusUpdated, ClientPacket,
@@ -22,7 +24,7 @@ use lesslands_proto::packets::{
 };
 use lesslands_sim::chunk_encode::{self, ChunkEncoding, ChunkMode};
 use lesslands_sim::movement::{SolidBlocks, WorldView};
-use lesslands_sim::player::{InputContext, Player, PlayerConfig};
+use lesslands_sim::player::{InputContext, Player, PlayerConfig, TickOutcome};
 use lesslands_types::ChunkPos;
 use lesslands_world::{BlockIdMode, BlockStates, FlatGenerator, Region};
 use tokio::sync::watch;
@@ -30,7 +32,7 @@ use tokio::sync::watch;
 use crate::log::printable;
 use crate::outbox::Outbox;
 use codec::Compression;
-use logins::{Done, Job, LoginLimits, Outcome, Pool, Verifier};
+use logins::{Cancel, Done, Job, LoginLimits, Outcome, Pool, Verifier};
 
 pub const TICK: Duration = Duration::from_millis(50);
 pub const LOGIN_TIMEOUT: Duration = Duration::from_secs(10);
@@ -40,7 +42,7 @@ pub const PROBE_INTERVAL: Duration = Duration::from_secs(2);
 pub const PROBE_TIMEOUT: Duration = Duration::from_secs(10);
 pub const CHUNKS_PER_TICK: usize = 16;
 pub const SPAWN_CHUNKS: usize = 25;
-pub const MAX_MALFORMED: u32 = 64;
+pub const MOVEMENT_REPORT_INTERVAL: Duration = Duration::from_secs(10);
 pub const UNLOAD_INTERVAL: u64 = 100;
 pub const UNLOAD_MARGIN: i64 = 2;
 pub const MIN_CHUNK_RADIUS: u32 = 2;
@@ -81,6 +83,7 @@ enum End {
     Disconnect(DisconnectReason, &'static str),
     Refuse(PlayStatusKind),
     Verdict(Verdict),
+    Strike(&'static str),
     Quiet,
 }
 
@@ -93,10 +96,11 @@ struct View {
     queue: VecDeque<ChunkPos>,
     probe: Option<(i64, Instant)>,
     next_probe: Instant,
+    reported: Option<Instant>,
 }
 
 struct Session {
-    address: SocketAddr,
+    address_key: AddressKey,
     identity: Box<VerifiedIdentity>,
     stage: Stage,
     compression: Compression,
@@ -106,6 +110,20 @@ struct Session {
     name: Option<String>,
     pending: Vec<Vec<u8>>,
     view: Option<View>,
+    login: Option<Cancel>,
+}
+
+impl Session {
+    fn before_login(&self) -> bool {
+        matches!(
+            self.stage,
+            Stage::NetworkSettings | Stage::Login | Stage::Verifying { .. }
+        )
+    }
+
+    fn strict(&self) -> bool {
+        matches!(self.stage, Stage::NetworkSettings | Stage::Login)
+    }
 }
 
 pub struct World {
@@ -154,6 +172,8 @@ impl Game {
         setup.login = setup.login.sanitized();
         let logins = Pool::new(setup.login, verifier)?;
         setup.guard = setup.guard.sanitized();
+        let burst = &mut setup.guard.budgets.inflate_burst_bytes;
+        *burst = (*burst).max(u32::try_from(codec::MIN_INFLATE_BURST).unwrap_or(u32::MAX));
         setup.max_players = setup.max_players.max(1);
         setup.view_distance = setup.view_distance.max(MIN_CHUNK_RADIUS);
         let side = u64::from(setup.view_distance) * 2 + 1 + 2 * UNLOAD_MARGIN as u64;
@@ -281,14 +301,35 @@ impl Game {
         now: Instant,
     ) {
         let elapsed = self.elapsed(now);
-        if self.recidivism.blocked_for(address.ip(), elapsed).is_some() {
-            self.outbox.silence(id);
+        if self
+            .recidivism
+            .blocked_for(identity.xuid, elapsed)
+            .is_some()
+        {
+            self.outbox.disconnect(id, None);
+            return;
+        }
+        let address_key = AddressKey::from(address.ip());
+        let (same_address, same_account) = self
+            .sessions
+            .values()
+            .filter(|o| o.stage != Stage::Playing)
+            .fold((0usize, 0usize), |(a, x), o| {
+                (
+                    a + usize::from(o.address_key == address_key),
+                    x + usize::from(o.identity.xuid == identity.xuid),
+                )
+            });
+        if same_address >= self.setup.login.pending_per_address
+            || same_account >= self.setup.login.pending_per_account
+        {
+            self.outbox.disconnect(id, None);
             return;
         }
         self.sessions.insert(
             id,
             Session {
-                address,
+                address_key,
                 identity,
                 stage: Stage::NetworkSettings,
                 compression: Compression::Off,
@@ -298,6 +339,7 @@ impl Game {
                 name: None,
                 pending: Vec::new(),
                 view: None,
+                login: None,
             },
         );
     }
@@ -328,17 +370,33 @@ impl Game {
         message: &[u8],
         clock: Clock,
     ) -> Result<(), End> {
+        let elapsed = self.elapsed(clock.now);
         let limit = match s.stage {
             Stage::NetworkSettings => codec::PRE_LOGIN_LIMIT,
             Stage::Login => codec::LOGIN_LIMIT,
             _ => codec::PLAY_LIMIT,
         };
-        let payload = codec::decode_batch(message, s.compression, limit)
-            .map_err(|_| End::Disconnect(DisconnectReason::BROKEN_DATA, "Invalid data"))?;
-        let packets = codec::split(&payload, limit)
-            .map_err(|_| End::Disconnect(DisconnectReason::BROKEN_DATA, "Invalid data"))?;
+        let reserve = codec::inflate_reserve(message, s.compression, limit);
+        let verdict = s
+            .budgets
+            .on_inflate(elapsed, u64::try_from(reserve).unwrap_or(u64::MAX));
+        if !verdict.is_accept() {
+            if s.before_login() {
+                return Err(End::Strike("too much data to inflate"));
+            }
+            self.allow(s, verdict)?;
+            return Ok(());
+        }
+        let Ok(payload) = codec::decode_batch(message, s.compression, reserve) else {
+            return self.invalid_batch(s, elapsed);
+        };
+        s.budgets
+            .spend_inflate(elapsed, u64::try_from(payload.len()).unwrap_or(u64::MAX));
+        let Ok(packets) = codec::split(&payload, limit) else {
+            return self.invalid_batch(s, elapsed);
+        };
         for raw in packets {
-            let verdict = s.budgets.on_packet(self.elapsed(clock.now));
+            let verdict = s.budgets.on_packet(elapsed);
             if !self.allow(s, verdict)? {
                 continue;
             }
@@ -346,7 +404,12 @@ impl Game {
                 Ok((header, packet)) => {
                     if header.sender_sub_client == 0 && header.target_sub_client == 0 {
                         self.packet(s, id, packet, clock)?;
+                    } else if s.strict() {
+                        return Err(End::Strike("sub-client packet before login"));
                     }
+                }
+                Err(DecodeError::UnknownPacket(_)) if s.strict() => {
+                    return Err(End::Strike("unexpected packet before login"));
                 }
                 Err(DecodeError::UnknownPacket(_)) => {}
                 Err(e) => {
@@ -358,15 +421,23 @@ impl Game {
                             packet_id(raw)
                         );
                     }
-                    if s.malformed > MAX_MALFORMED {
-                        return Err(End::Disconnect(
-                            DisconnectReason::BROKEN_DATA,
-                            "Invalid data",
-                        ));
+                    if s.before_login() {
+                        return Err(End::Strike("malformed packet before login"));
                     }
+                    let verdict = s.budgets.on_malformed(elapsed);
+                    self.allow(s, verdict)?;
                 }
             }
         }
+        Ok(())
+    }
+
+    fn invalid_batch(&mut self, s: &mut Session, elapsed: Duration) -> Result<(), End> {
+        if s.before_login() {
+            return Err(End::Strike("invalid batch before login"));
+        }
+        let verdict = s.budgets.on_malformed(elapsed);
+        self.allow(s, verdict)?;
         Ok(())
     }
 
@@ -431,6 +502,9 @@ impl Game {
             (Stage::Playing, ClientPacket::NetworkStackLatency(p)) => {
                 self.latency(s, &p, clock.now)
             }
+            (Stage::NetworkSettings | Stage::Login, _) => {
+                Err(End::Strike("unexpected packet before login"))
+            }
             _ => Ok(()),
         }
     }
@@ -468,30 +542,27 @@ impl Game {
                 "Authentication is unavailable",
             ));
         };
-        let ip = s.address.ip();
-        let same_ip = self
-            .sessions
-            .values()
-            .filter(|o| matches!(o.stage, Stage::Verifying { .. }) && o.address.ip() == ip)
-            .count();
         let ticket = self.next_ticket;
-        let queued = same_ip < self.setup.login.per_ip
-            && self
-                .logins
-                .submit(Job {
-                    session: id,
-                    ticket,
-                    request: p.connection_request,
-                    jwks,
-                    unix: clock.unix,
-                })
-                .is_ok();
+        let (cancel, cancelled) = Cancel::new();
+        let queued = self
+            .logins
+            .submit(Job {
+                session: id,
+                ticket,
+                address: s.address_key,
+                request: p.connection_request,
+                jwks,
+                unix: clock.unix,
+                cancelled,
+            })
+            .is_ok();
         if !queued {
             crate::info!("session {}: login refused, verification busy", id.get());
             return Err(End::Disconnect(DisconnectReason::NO_REASON, BUSY));
         }
         self.next_ticket = self.next_ticket.wrapping_add(1);
         s.stage = Stage::Verifying { ticket };
+        s.login = Some(cancel);
         Ok(())
     }
 
@@ -514,6 +585,7 @@ impl Game {
             self.sessions.insert(id, s);
             return;
         }
+        s.login = None;
         let result = self
             .admit(&mut s, id, done.outcome, clock)
             .and_then(|()| self.flush(id, &mut s));
@@ -540,6 +612,7 @@ impl Game {
                 crate::error!("session {}: login verification crashed", id.get());
                 return Err(End::Disconnect(DisconnectReason::UNKNOWN, "Server error"));
             }
+            Outcome::Cancelled => return Err(End::Quiet),
         };
         if identity.xuid != s.identity.xuid || identity.client_key != s.identity.client_key {
             crate::info!(
@@ -649,6 +722,7 @@ impl Game {
             queue: VecDeque::new(),
             probe: None,
             next_probe: now + PROBE_INTERVAL,
+            reported: None,
         });
         s.stage = Stage::ChunkRadius;
         s.deadline = now + SPAWN_TIMEOUT;
@@ -714,6 +788,7 @@ impl Game {
         if matches!(outcome.verdict, Verdict::Kick(_) | Verdict::Block(..)) {
             return Err(End::Verdict(outcome.verdict));
         }
+        report_movement(view, s.name.as_deref(), now);
         let center = chunk_of(view.player.feet());
         if center != view.center && view.radius > 0 {
             view.center = center;
@@ -755,6 +830,21 @@ impl Game {
             return Ok(());
         };
         if s.stage == Stage::Playing {
+            let world = WorldView::new(&self.region, &self.solids);
+            let outcome = view.player.on_server_tick(
+                InputContext {
+                    now: self.elapsed(now),
+                    server_tick: self.tick,
+                },
+                &world,
+            );
+            if let Some(packet) = resent_teleport(view, &outcome, self.tick) {
+                push(&mut s.pending, packet);
+            }
+            if matches!(outcome.verdict, Verdict::Kick(_) | Verdict::Block(..)) {
+                return Err(End::Verdict(outcome.verdict));
+            }
+            report_movement(view, s.name.as_deref(), now);
             if let Some((_, sent)) = view.probe
                 && now.saturating_duration_since(sent) >= PROBE_TIMEOUT
             {
@@ -827,23 +917,27 @@ impl Game {
     }
 
     fn unload_far_chunks(&mut self) {
-        let views: Vec<(ChunkPos, i64)> = self
+        let views: HashSet<(ChunkPos, i64)> = self
             .sessions
             .values()
             .filter_map(|s| s.view.as_ref())
             .map(|v| (v.center, i64::from(v.radius) + UNLOAD_MARGIN))
             .collect();
+        let keep = kept_chunks(&self.loaded, &views);
+        if keep.len() == self.loaded.len() {
+            return;
+        }
         let far: Vec<ChunkPos> = self
             .loaded
             .iter()
             .copied()
-            .filter(|pos| !views.iter().any(|(c, r)| within(*pos, *c, *r)))
+            .filter(|pos| !keep.contains(pos))
             .collect();
         for pos in far {
             self.region.unload(pos);
-            self.loaded.remove(&pos);
             self.region_full = false;
         }
+        self.loaded = keep;
     }
 
     fn flush(&mut self, id: SessionId, s: &mut Session) -> Result<(), End> {
@@ -891,14 +985,12 @@ impl Game {
                 crate::info!("{label} refused: {status:?}");
             }
             End::Verdict(verdict) => {
-                let ip = s.address.ip();
-                match self.recidivism.on_kick(ip, self.elapsed(now), verdict) {
+                let xuid = s.identity.xuid;
+                match self.recidivism.on_kick(xuid, self.elapsed(now), verdict) {
                     Verdict::Block(reason, duration) => {
-                        self.outbox.silence(id);
-                        crate::warn!(
-                            "{label} blocked for {}s from {ip}: {reason:?}",
-                            duration.as_secs()
-                        );
+                        self.outbox.forget(id);
+                        self.outbox.disconnect(id, None);
+                        crate::warn!("{label} blocked for {}s: {reason:?}", duration.as_secs());
                     }
                     other => {
                         let reason = other.reason().unwrap_or(Reason::PacketRate);
@@ -913,12 +1005,53 @@ impl Game {
                     }
                 }
             }
+            End::Strike(why) => {
+                self.outbox.strike(id);
+                crate::info!("{label} dropped: {why}");
+            }
             End::Quiet => {
                 self.outbox.forget(id);
                 self.outbox.disconnect(id, None);
             }
         }
     }
+}
+
+fn report_movement(view: &mut View, name: Option<&str>, now: Instant) {
+    let Some(reason) = view.player.guard_mut().movement.take_suppressed() else {
+        return;
+    };
+    if view
+        .reported
+        .is_some_and(|last| now.saturating_duration_since(last) < MOVEMENT_REPORT_INTERVAL)
+    {
+        return;
+    }
+    view.reported = Some(now);
+    crate::info!(
+        "{} would be kicked for {reason:?} (guard movement = \"log\")",
+        name.unwrap_or("a player")
+    );
+}
+
+fn resent_teleport(view: &View, outcome: &TickOutcome, tick: u64) -> Option<MovePlayer> {
+    let position = outcome.teleport?;
+    let rotation = view.player.rotation();
+    Some(MovePlayer {
+        entity_runtime_id: view.runtime_id,
+        position,
+        pitch: rotation.pitch,
+        yaw: rotation.yaw,
+        head_yaw: rotation.head_yaw,
+        mode: MoveMode::Teleport,
+        on_ground: view.player.on_ground(),
+        ridden_entity_runtime_id: 0,
+        teleport: Some(TeleportData {
+            cause: 0,
+            source_entity_type: 0,
+        }),
+        tick,
+    })
 }
 
 fn push<P: Into<ServerPacket>>(pending: &mut Vec<Vec<u8>>, packet: P) {
@@ -955,6 +1088,22 @@ fn within(pos: ChunkPos, center: ChunkPos, radius: i64) -> bool {
     let dx = i64::from(pos.x) - i64::from(center.x);
     let dz = i64::from(pos.z) - i64::from(center.z);
     dx.saturating_mul(dx).saturating_add(dz.saturating_mul(dz)) <= radius.saturating_mul(radius)
+}
+
+fn kept_chunks(loaded: &HashSet<ChunkPos>, views: &HashSet<(ChunkPos, i64)>) -> HashSet<ChunkPos> {
+    let mut keep = HashSet::with_capacity(loaded.len());
+    for &(center, radius) in views {
+        let r = i32::try_from(radius).unwrap_or(0);
+        for dx in -r..=r {
+            for dz in -r..=r {
+                let pos = ChunkPos::new(center.x.saturating_add(dx), center.z.saturating_add(dz));
+                if loaded.contains(&pos) && within(pos, center, radius) {
+                    keep.insert(pos);
+                }
+            }
+        }
+    }
+    keep
 }
 
 fn refresh_view(view: &mut View, pending: &mut Vec<Vec<u8>>) {
@@ -1002,6 +1151,28 @@ mod tests {
         assert!(probe_matches(7, 7));
         assert!(!probe_matches(7, 8_000_000));
         assert!(!probe_matches(i64::MAX, -1));
+    }
+
+    #[test]
+    fn kept_chunks_match_a_scan_of_every_view() {
+        let loaded: HashSet<ChunkPos> = (-40..40)
+            .flat_map(|x| (-40..40).map(move |z| ChunkPos::new(x, z)))
+            .collect();
+        let views: HashSet<(ChunkPos, i64)> = [
+            (ChunkPos::new(0, 0), 4),
+            (ChunkPos::new(3, 1), 4),
+            (ChunkPos::new(-30, 25), 10),
+            (ChunkPos::new(60, 60), 4),
+        ]
+        .into_iter()
+        .collect();
+        let naive: HashSet<ChunkPos> = loaded
+            .iter()
+            .copied()
+            .filter(|p| views.iter().any(|(c, r)| within(*p, *c, *r)))
+            .collect();
+        assert_eq!(kept_chunks(&loaded, &views), naive);
+        assert!(kept_chunks(&loaded, &HashSet::new()).is_empty());
     }
 
     #[test]
