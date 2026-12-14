@@ -301,6 +301,7 @@ impl Game {
             return;
         }
         self.items.wake(pos);
+        self.block_broken(s);
         let ids = self.setup.ids;
         let old = self.states.network_id(breaking.state, ids).unwrap_or(0);
         if let Some(name) = self.states.state(breaking.state).map(|b| b.name.clone()) {

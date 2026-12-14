@@ -1,6 +1,7 @@
 mod blocks;
 mod chunks;
 pub mod codec;
+mod health;
 mod inventory;
 pub mod logins;
 pub mod packets;
@@ -130,6 +131,7 @@ struct View {
     resync: bool,
     drops: TokenBucket,
     refused_stacks: u32,
+    health: health::Health,
 }
 
 struct Session {
@@ -215,6 +217,7 @@ pub struct Game {
     next_ticket: u64,
     logins: Pool,
     outbox: Outbox,
+    difficulty: lesslands_sim::survival::Difficulty,
 }
 
 impl Game {
@@ -288,6 +291,7 @@ impl Game {
             next_ticket: 1,
             logins,
             outbox: Outbox::default(),
+            difficulty: lesslands_sim::survival::Difficulty::default(),
             setup,
         })
     }
@@ -625,6 +629,10 @@ impl Game {
             (Stage::Playing, ClientPacket::InventoryTransaction(p)) => {
                 self.transaction(s, &p, clock.now)
             }
+            (Stage::Playing, ClientPacket::Respawn(p)) => self.respawn_request(s, &p, clock.now),
+            (Stage::Playing, ClientPacket::PlayerActionPacket(p)) => {
+                self.player_action(s, &p, clock.now)
+            }
             (Stage::NetworkSettings | Stage::Login, _) => {
                 Err(End::Strike("unexpected packet before login"))
             }
@@ -809,6 +817,7 @@ impl Game {
                 z: spawn.z,
             },
             hashed_ids: self.setup.ids == BlockIdMode::Hashes,
+            difficulty: self.difficulty,
         };
         let unique_id = i64::try_from(runtime_id).unwrap_or(i64::MAX);
         s.pending
@@ -864,6 +873,7 @@ impl Game {
                 self.elapsed(now),
             ),
             refused_stacks: 0,
+            health: health::Health::new(self.setup.game_mode),
         });
         self.send_inventory(s);
         s.stage = Stage::ChunkRadius;
@@ -912,6 +922,9 @@ impl Game {
     }
 
     fn input(&mut self, s: &mut Session, p: &PlayerAuthInput, now: Instant) -> Result<(), End> {
+        if self.dead_input(s, p, now)? {
+            return Ok(());
+        }
         let elapsed = self.elapsed(now);
         let Some(view) = s.view.as_mut() else {
             return Ok(());
@@ -1022,6 +1035,7 @@ impl Game {
                 );
             }
         }
+        self.tick_health(s);
         if s.view.as_ref().is_some_and(|v| v.radius > 0) {
             self.stream_chunks(s, CHUNKS_PER_TICK)?;
             self.finish_spawn(s);

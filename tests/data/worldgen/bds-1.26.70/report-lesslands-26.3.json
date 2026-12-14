@@ -1,0 +1,1077 @@
+{
+ "reference": "deepslate",
+ "candidate": "bds",
+ "chunks": 1200,
+ "chunks_missing_in_reference": 0,
+ "biomes": {
+  "overall_levels": {
+   "total": 57600,
+   "agree": 55015,
+   "percent": 95.51,
+   "confusions": [
+    {
+     "pair": "frozen_ocean -> ice_caves",
+     "count": 110
+    },
+    {
+     "pair": "plains -> river",
+     "count": 104
+    },
+    {
+     "pair": "river -> plains",
+     "count": 96
+    },
+    {
+     "pair": "deep_frozen_ocean -> ice_caves",
+     "count": 90
+    },
+    {
+     "pair": "river -> forest",
+     "count": 65
+    },
+    {
+     "pair": "savanna -> river",
+     "count": 60
+    },
+    {
+     "pair": "forest -> river",
+     "count": 52
+    },
+    {
+     "pair": "deep_lukewarm_ocean -> lukewarm_ocean",
+     "count": 44
+    },
+    {
+     "pair": "deep_cold_ocean -> ice_caves",
+     "count": 38
+    },
+    {
+     "pair": "lukewarm_ocean -> beach",
+     "count": 36
+    },
+    {
+     "pair": "plains -> savanna",
+     "count": 36
+    },
+    {
+     "pair": "lukewarm_ocean -> deep_lukewarm_ocean",
+     "count": 29
+    },
+    {
+     "pair": "river -> savanna",
+     "count": 29
+    },
+    {
+     "pair": "frozen_river -> snowy_plains",
+     "count": 28
+    },
+    {
+     "pair": "snowy_plains -> frozen_river",
+     "count": 28
+    }
+   ]
+  },
+  "levels": {
+   "15": {
+    "total": 19200,
+    "agree": 18373,
+    "percent": 95.69,
+    "confusions": [
+     {
+      "pair": "plains -> river",
+      "count": 37
+     },
+     {
+      "pair": "river -> plains",
+      "count": 36
+     },
+     {
+      "pair": "river -> forest",
+      "count": 22
+     },
+     {
+      "pair": "old_growth_pine_taiga -> lush_caves",
+      "count": 21
+     },
+     {
+      "pair": "savanna -> river",
+      "count": 21
+     },
+     {
+      "pair": "forest -> river",
+      "count": 20
+     },
+     {
+      "pair": "dripstone_caves -> forest",
+      "count": 16
+     },
+     {
+      "pair": "forest -> dripstone_caves",
+      "count": 15
+     },
+     {
+      "pair": "lukewarm_ocean -> beach",
+      "count": 14
+     },
+     {
+      "pair": "river -> savanna",
+      "count": 13
+     },
+     {
+      "pair": "taiga -> ice_caves",
+      "count": 13
+     },
+     {
+      "pair": "deep_lukewarm_ocean -> lukewarm_ocean",
+      "count": 12
+     },
+     {
+      "pair": "lukewarm_ocean -> deep_lukewarm_ocean",
+      "count": 12
+     },
+     {
+      "pair": "beach -> ocean",
+      "count": 11
+     },
+     {
+      "pair": "forest -> plains",
+      "count": 11
+     }
+    ]
+   },
+   "40": {
+    "total": 19200,
+    "agree": 18528,
+    "percent": 96.5,
+    "confusions": [
+     {
+      "pair": "plains -> river",
+      "count": 36
+     },
+     {
+      "pair": "river -> plains",
+      "count": 31
+     },
+     {
+      "pair": "savanna -> river",
+      "count": 24
+     },
+     {
+      "pair": "river -> forest",
+      "count": 22
+     },
+     {
+      "pair": "deep_lukewarm_ocean -> lukewarm_ocean",
+      "count": 20
+     },
+     {
+      "pair": "forest -> river",
+      "count": 15
+     },
+     {
+      "pair": "plains -> savanna",
+      "count": 12
+     },
+     {
+      "pair": "frozen_river -> snowy_plains",
+      "count": 11
+     },
+     {
+      "pair": "lukewarm_ocean -> deep_lukewarm_ocean",
+      "count": 11
+     },
+     {
+      "pair": "snowy_taiga -> frozen_river",
+      "count": 11
+     },
+     {
+      "pair": "snowy_plains -> frozen_river",
+      "count": 10
+     },
+     {
+      "pair": "beach -> ocean",
+      "count": 9
+     },
+     {
+      "pair": "jungle -> forest",
+      "count": 9
+     },
+     {
+      "pair": "plains -> forest",
+      "count": 9
+     },
+     {
+      "pair": "deep_cold_ocean -> cold_ocean",
+      "count": 8
+     }
+    ]
+   },
+   "-8": {
+    "total": 19200,
+    "agree": 18114,
+    "percent": 94.34,
+    "confusions": [
+     {
+      "pair": "frozen_ocean -> ice_caves",
+      "count": 110
+     },
+     {
+      "pair": "deep_frozen_ocean -> ice_caves",
+      "count": 90
+     },
+     {
+      "pair": "deep_cold_ocean -> ice_caves",
+      "count": 38
+     },
+     {
+      "pair": "plains -> river",
+      "count": 31
+     },
+     {
+      "pair": "river -> plains",
+      "count": 29
+     },
+     {
+      "pair": "river -> forest",
+      "count": 21
+     },
+     {
+      "pair": "forest -> river",
+      "count": 17
+     },
+     {
+      "pair": "snowy_plains -> ice_caves",
+      "count": 17
+     },
+     {
+      "pair": "snowy_taiga -> ice_caves",
+      "count": 17
+     },
+     {
+      "pair": "ice_spikes -> ice_caves",
+      "count": 16
+     },
+     {
+      "pair": "lush_caves -> ice_caves",
+      "count": 16
+     },
+     {
+      "pair": "savanna -> river",
+      "count": 15
+     },
+     {
+      "pair": "lukewarm_ocean -> beach",
+      "count": 14
+     },
+     {
+      "pair": "plains -> savanna",
+      "count": 13
+     },
+     {
+      "pair": "deep_lukewarm_ocean -> lukewarm_ocean",
+      "count": 12
+     }
+    ]
+   }
+  },
+  "surface_own_heights": {
+   "total": 19200,
+   "agree": 18484,
+   "percent": 96.27,
+   "confusions": [
+    {
+     "pair": "plains -> river",
+     "count": 45
+    },
+    {
+     "pair": "river -> forest",
+     "count": 30
+    },
+    {
+     "pair": "river -> plains",
+     "count": 26
+    },
+    {
+     "pair": "savanna -> river",
+     "count": 23
+    },
+    {
+     "pair": "forest -> river",
+     "count": 17
+    },
+    {
+     "pair": "deep_lukewarm_ocean -> lukewarm_ocean",
+     "count": 16
+    },
+    {
+     "pair": "plains -> savanna",
+     "count": 16
+    },
+    {
+     "pair": "lukewarm_ocean -> deep_lukewarm_ocean",
+     "count": 14
+    },
+    {
+     "pair": "plains -> forest",
+     "count": 10
+    },
+    {
+     "pair": "river -> savanna",
+     "count": 10
+    },
+    {
+     "pair": "snowy_taiga -> frozen_river",
+     "count": 10
+    },
+    {
+     "pair": "sparse_jungle -> river",
+     "count": 10
+    },
+    {
+     "pair": "frozen_river -> snowy_plains",
+     "count": 9
+    },
+    {
+     "pair": "snowy_plains -> frozen_river",
+     "count": 9
+    },
+    {
+     "pair": "cold_ocean -> deep_cold_ocean",
+     "count": 8
+    }
+   ]
+  },
+  "surface_at_reference_height": {
+   "total": 19200,
+   "agree": 18491,
+   "percent": 96.31,
+   "confusions": [
+    {
+     "pair": "plains -> river",
+     "count": 45
+    },
+    {
+     "pair": "river -> forest",
+     "count": 30
+    },
+    {
+     "pair": "river -> plains",
+     "count": 26
+    },
+    {
+     "pair": "savanna -> river",
+     "count": 23
+    },
+    {
+     "pair": "forest -> river",
+     "count": 17
+    },
+    {
+     "pair": "deep_lukewarm_ocean -> lukewarm_ocean",
+     "count": 16
+    },
+    {
+     "pair": "plains -> savanna",
+     "count": 15
+    },
+    {
+     "pair": "lukewarm_ocean -> deep_lukewarm_ocean",
+     "count": 14
+    },
+    {
+     "pair": "plains -> forest",
+     "count": 10
+    },
+    {
+     "pair": "snowy_taiga -> frozen_river",
+     "count": 10
+    },
+    {
+     "pair": "sparse_jungle -> river",
+     "count": 10
+    },
+    {
+     "pair": "cold_ocean -> deep_cold_ocean",
+     "count": 9
+    },
+    {
+     "pair": "frozen_river -> snowy_plains",
+     "count": 9
+    },
+    {
+     "pair": "river -> savanna",
+     "count": 9
+    },
+    {
+     "pair": "snowy_plains -> frozen_river",
+     "count": 9
+    }
+   ]
+  }
+ },
+ "heights": {
+  "null_columns_skipped": 0,
+  "all": {
+   "columns": 19200,
+   "exact_percent": 96.21,
+   "within_1_percent": 97.21,
+   "within_2_percent": 97.57,
+   "within_4_percent": 98.02,
+   "within_8_percent": 98.44,
+   "mean": 0.231,
+   "median": 0,
+   "p1": -2,
+   "p5": 0,
+   "p95": 0,
+   "p99": 16,
+   "histogram": [
+    [
+     "< -32",
+     7
+    ],
+    [
+     "-32..-17",
+     37
+    ],
+    [
+     "-16..-9",
+     21
+    ],
+    [
+     "-8",
+     6
+    ],
+    [
+     "-7",
+     7
+    ],
+    [
+     "-6",
+     11
+    ],
+    [
+     "-5",
+     12
+    ],
+    [
+     "-4",
+     23
+    ],
+    [
+     "-3",
+     36
+    ],
+    [
+     "-2",
+     43
+    ],
+    [
+     "-1",
+     127
+    ],
+    [
+     "0",
+     18472
+    ],
+    [
+     "1",
+     66
+    ],
+    [
+     "2",
+     26
+    ],
+    [
+     "3",
+     17
+    ],
+    [
+     "4",
+     10
+    ],
+    [
+     "5",
+     19
+    ],
+    [
+     "6",
+     16
+    ],
+    [
+     "7",
+     6
+    ],
+    [
+     "8",
+     4
+    ],
+    [
+     "9..16",
+     49
+    ],
+    [
+     "17..32",
+     141
+    ],
+    [
+     "> 32",
+     44
+    ]
+   ]
+  },
+  "dry": {
+   "columns": 10082,
+   "exact_percent": 95.79,
+   "within_1_percent": 96.98,
+   "within_2_percent": 97.32,
+   "within_4_percent": 97.67,
+   "within_8_percent": 97.91,
+   "mean": 0.51,
+   "median": 0,
+   "p1": -1,
+   "p5": 0,
+   "p95": 0,
+   "p99": 27,
+   "histogram": [
+    [
+     "< -32",
+     0
+    ],
+    [
+     "-32..-17",
+     2
+    ],
+    [
+     "-16..-9",
+     5
+    ],
+    [
+     "-8",
+     3
+    ],
+    [
+     "-7",
+     1
+    ],
+    [
+     "-6",
+     1
+    ],
+    [
+     "-5",
+     3
+    ],
+    [
+     "-4",
+     6
+    ],
+    [
+     "-3",
+     18
+    ],
+    [
+     "-2",
+     21
+    ],
+    [
+     "-1",
+     73
+    ],
+    [
+     "0",
+     9658
+    ],
+    [
+     "1",
+     47
+    ],
+    [
+     "2",
+     13
+    ],
+    [
+     "3",
+     8
+    ],
+    [
+     "4",
+     3
+    ],
+    [
+     "5",
+     6
+    ],
+    [
+     "6",
+     7
+    ],
+    [
+     "7",
+     3
+    ],
+    [
+     "8",
+     0
+    ],
+    [
+     "9..16",
+     32
+    ],
+    [
+     "17..32",
+     132
+    ],
+    [
+     "> 32",
+     40
+    ]
+   ]
+  },
+  "wet": {
+   "columns": 9118,
+   "exact_percent": 96.67,
+   "within_1_percent": 97.47,
+   "within_2_percent": 97.85,
+   "within_4_percent": 98.41,
+   "within_8_percent": 99.03,
+   "mean": -0.076,
+   "median": 0,
+   "p1": -4,
+   "p5": 0,
+   "p95": 0,
+   "p99": 1,
+   "histogram": [
+    [
+     "< -32",
+     7
+    ],
+    [
+     "-32..-17",
+     35
+    ],
+    [
+     "-16..-9",
+     16
+    ],
+    [
+     "-8",
+     3
+    ],
+    [
+     "-7",
+     6
+    ],
+    [
+     "-6",
+     10
+    ],
+    [
+     "-5",
+     9
+    ],
+    [
+     "-4",
+     17
+    ],
+    [
+     "-3",
+     18
+    ],
+    [
+     "-2",
+     22
+    ],
+    [
+     "-1",
+     54
+    ],
+    [
+     "0",
+     8814
+    ],
+    [
+     "1",
+     19
+    ],
+    [
+     "2",
+     13
+    ],
+    [
+     "3",
+     9
+    ],
+    [
+     "4",
+     7
+    ],
+    [
+     "5",
+     13
+    ],
+    [
+     "6",
+     9
+    ],
+    [
+     "7",
+     3
+    ],
+    [
+     "8",
+     4
+    ],
+    [
+     "9..16",
+     17
+    ],
+    [
+     "17..32",
+     9
+    ],
+    [
+     "> 32",
+     4
+    ]
+   ]
+  },
+  "dry_same_surface_biome": {
+   "columns": 9762,
+   "exact_percent": 95.81,
+   "within_1_percent": 96.98,
+   "within_2_percent": 97.31,
+   "within_4_percent": 97.66,
+   "within_8_percent": 97.9,
+   "mean": 0.515,
+   "median": 0,
+   "p1": -1,
+   "p5": 0,
+   "p95": 0,
+   "p99": 27,
+   "histogram": [
+    [
+     "< -32",
+     0
+    ],
+    [
+     "-32..-17",
+     2
+    ],
+    [
+     "-16..-9",
+     4
+    ],
+    [
+     "-8",
+     3
+    ],
+    [
+     "-7",
+     1
+    ],
+    [
+     "-6",
+     1
+    ],
+    [
+     "-5",
+     3
+    ],
+    [
+     "-4",
+     6
+    ],
+    [
+     "-3",
+     18
+    ],
+    [
+     "-2",
+     21
+    ],
+    [
+     "-1",
+     69
+    ],
+    [
+     "0",
+     9353
+    ],
+    [
+     "1",
+     45
+    ],
+    [
+     "2",
+     11
+    ],
+    [
+     "3",
+     8
+    ],
+    [
+     "4",
+     3
+    ],
+    [
+     "5",
+     5
+    ],
+    [
+     "6",
+     7
+    ],
+    [
+     "7",
+     3
+    ],
+    [
+     "8",
+     0
+    ],
+    [
+     "9..16",
+     31
+    ],
+    [
+     "17..32",
+     129
+    ],
+    [
+     "> 32",
+     39
+    ]
+   ]
+  },
+  "outside_frozen_oceans": {
+   "columns": 18522,
+   "exact_percent": 97.31,
+   "within_1_percent": 98.32,
+   "within_2_percent": 98.65,
+   "within_4_percent": 99.09,
+   "within_8_percent": 99.5,
+   "mean": -0.033,
+   "median": 0,
+   "p1": -2,
+   "p5": 0,
+   "p95": 0,
+   "p99": 0,
+   "histogram": [
+    [
+     "< -32",
+     7
+    ],
+    [
+     "-32..-17",
+     32
+    ],
+    [
+     "-16..-9",
+     19
+    ],
+    [
+     "-8",
+     5
+    ],
+    [
+     "-7",
+     7
+    ],
+    [
+     "-6",
+     10
+    ],
+    [
+     "-5",
+     12
+    ],
+    [
+     "-4",
+     23
+    ],
+    [
+     "-3",
+     34
+    ],
+    [
+     "-2",
+     41
+    ],
+    [
+     "-1",
+     124
+    ],
+    [
+     "0",
+     18023
+    ],
+    [
+     "1",
+     63
+    ],
+    [
+     "2",
+     21
+    ],
+    [
+     "3",
+     16
+    ],
+    [
+     "4",
+     9
+    ],
+    [
+     "5",
+     17
+    ],
+    [
+     "6",
+     15
+    ],
+    [
+     "7",
+     5
+    ],
+    [
+     "8",
+     4
+    ],
+    [
+     "9..16",
+     20
+    ],
+    [
+     "17..32",
+     9
+    ],
+    [
+     "> 32",
+     6
+    ]
+   ]
+  },
+  "outliers_over_8": [
+   {
+    "what": "above packed_ice",
+    "count": 158
+   },
+   {
+    "what": "below stone under water",
+    "count": 32
+   },
+   {
+    "what": "above packed_ice under snow_layer",
+    "count": 32
+   },
+   {
+    "what": "above stone under water",
+    "count": 11
+   },
+   {
+    "what": "below diorite under water",
+    "count": 11
+   },
+   {
+    "what": "above gravel under water",
+    "count": 11
+   },
+   {
+    "what": "above snow",
+    "count": 6
+   },
+   {
+    "what": "below andesite under water",
+    "count": 3
+   },
+   {
+    "what": "above sand under water",
+    "count": 3
+   },
+   {
+    "what": "below granite under water",
+    "count": 3
+   },
+   {
+    "what": "below stone",
+    "count": 2
+   },
+   {
+    "what": "below stone under spruce_leaves",
+    "count": 2
+   },
+   {
+    "what": "below stone under ice",
+    "count": 2
+   },
+   {
+    "what": "above packed_ice under water",
+    "count": 2
+   },
+   {
+    "what": "below andesite under ice",
+    "count": 2
+   }
+  ]
+ },
+ "meta": {
+  "generator": "tools/oracles/bds-golden/compare.mjs",
+  "label": "Lesslands VanillaGenerator (single), Java 26.3 definitions",
+  "deepslate": {
+   "height_definition": null
+  },
+  "bds": {
+   "12345": {
+    "timing": {
+     "batch": 50,
+     "bds_version": "1.26.70.3",
+     "console_log_lines": 4035,
+     "copy_and_boot_s": 1,
+     "gamerules": "randomtickspeed 0, domobspawning false, doweathercycle false, dofiretick false, weather clear",
+     "generation_s": 256.8,
+     "stop_s": 0.5
+    },
+    "not_finalized": 0,
+    "quarts": {
+     "quarts": 614400,
+     "uniform": 542094,
+     "corner_differs_from_centre": 28097
+    }
+   },
+   "8675309": {
+    "timing": {
+     "batch": 50,
+     "bds_version": "1.26.70.3",
+     "console_log_lines": 3988,
+     "copy_and_boot_s": 1,
+     "gamerules": "randomtickspeed 0, domobspawning false, doweathercycle false, dofiretick false, weather clear",
+     "generation_s": 250.7,
+     "stop_s": 0.4
+    },
+    "not_finalized": 0,
+    "quarts": {
+     "quarts": 614400,
+     "uniform": 549488,
+     "corner_differs_from_centre": 25647
+    }
+   },
+   "-4172144997902289642": {
+    "timing": {
+     "batch": 50,
+     "bds_version": "1.26.70.3",
+     "console_log_lines": 3971,
+     "copy_and_boot_s": 0.9,
+     "gamerules": "randomtickspeed 0, domobspawning false, doweathercycle false, dofiretick false, weather clear",
+     "generation_s": 247.9,
+     "stop_s": 0.5
+    },
+    "not_finalized": 0,
+    "quarts": {
+     "quarts": 614400,
+     "uniform": 555405,
+     "corner_differs_from_centre": 22511
+    }
+   }
+  }
+ }
+}

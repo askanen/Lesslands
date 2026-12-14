@@ -155,3 +155,7 @@ Binding for humans and agents. A decision is amended by a new entry, never rewri
 
 ## Order of the next work (D38) — approved on 14/12/2026
 - **Decision**: world generation before mobs. Mobs need real terrain for spawning and navigation.
+
+## Vanilla terrain definitions written from generated data (D39) — approved on 14/12/2026
+- **Decision**: the vanilla density graph, noise parameters, noise settings and biome parameter lists are written as Rust code by reading the worldgen data that the official Java server.jar data generator exports on a developer's machine. The generated files are never committed or redistributed; each Rust definition records the Java version it was read from. Decompiled code stays forbidden. Amends D36 ("never Mojang files" now means never Mojang files in the repository).
+- **Why**: Mojang publishes the overworld terrain only as this data; the MIT tables we already use (cubiomes) are numbers from the same source. Reading it keeps the parity option of D36 open.

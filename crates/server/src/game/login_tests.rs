@@ -186,7 +186,6 @@ impl Rig {
                 ids: BlockIdMode::Hashes,
                 guard: GuardConfig::default(),
                 login: limits,
-
                 entities: lesslands_entity::Caps::default(),
                 max_entities: 4096,
             },

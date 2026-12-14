@@ -1,6 +1,6 @@
 use std::fmt;
 
-use crate::noise::{BlendedParams, NoiseParams};
+use crate::noise::{BlendedParams, NoiseConfig};
 
 pub const MAX_NODES: usize = 16_384;
 pub const MAX_NOISES: usize = 1024;
@@ -8,6 +8,9 @@ pub const MAX_SPLINES: usize = 4096;
 pub const MAX_SPLINE_POINTS: usize = 64;
 pub const MAX_SPLINE_DEPTH: u32 = 16;
 pub const MAX_NAME_LEN: usize = 256;
+pub const MAX_SELECTS: usize = 1024;
+pub const MAX_SELECT_ARMS: usize = 16;
+pub const MAX_INTERPOLATION_CELL: i32 = 64;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct NodeId(u32);
@@ -17,6 +20,9 @@ pub struct NoiseId(u32);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SplineId(u32);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct SelectId(u32);
 
 impl NodeId {
     pub fn index(self) -> usize {
@@ -48,10 +54,22 @@ impl SplineId {
     }
 }
 
+impl SelectId {
+    pub fn index(self) -> usize {
+        self.0 as usize
+    }
+
+    pub fn from_index(index: usize) -> Self {
+        Self(u32::try_from(index).unwrap_or(u32::MAX))
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BinaryOp {
     Add,
+    Sub,
     Mul,
+    Div,
     Min,
     Max,
 }
@@ -64,12 +82,27 @@ pub enum UnaryOp {
     HalfNegative,
     QuarterNegative,
     Squeeze,
+    Negate,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Rarity {
     Type1,
     Type2,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Axis {
+    X,
+    Y,
+    Z,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Tiling {
+    ClampToEdge,
+    Repeat,
+    MirroredRepeat,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -101,9 +134,18 @@ pub enum Node {
     ShiftB(NoiseId),
     Shift(NoiseId),
     OldBlendedNoise(BlendedParams),
+    LayeredBlendedNoise(BlendedParams),
     YClampedGradient {
         from_y: i32,
         to_y: i32,
+        from_value: f64,
+        to_value: f64,
+    },
+    Gradient {
+        axis: Axis,
+        tiling: Tiling,
+        from: i32,
+        to: i32,
         from_value: f64,
         to_value: f64,
     },
@@ -111,6 +153,17 @@ pub enum Node {
         op: BinaryOp,
         a: NodeId,
         b: NodeId,
+    },
+    Lerp {
+        alpha: NodeId,
+        first: NodeId,
+        second: NodeId,
+    },
+    Select(SelectId),
+    Interpolate {
+        input: NodeId,
+        cell_width: i32,
+        cell_height: i32,
     },
     Unary {
         op: UnaryOp,
@@ -164,9 +217,16 @@ pub struct Spline {
 }
 
 #[derive(Debug, Clone, PartialEq)]
+pub struct Select {
+    pub input: NodeId,
+    pub thresholds: Vec<f64>,
+    pub functions: Vec<NodeId>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub struct NoiseDef {
     pub name: String,
-    pub params: NoiseParams,
+    pub params: NoiseConfig,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -184,6 +244,9 @@ pub enum GraphError {
     TooManySplinePoints,
     SplineTooDeep,
     InvalidBlendedNoise,
+    TooManySelects,
+    BadSelect,
+    BadCellSize,
 }
 
 impl fmt::Display for GraphError {
@@ -202,6 +265,11 @@ impl fmt::Display for GraphError {
             Self::TooManySplinePoints => "too many spline points",
             Self::SplineTooDeep => "splines nested too deep",
             Self::InvalidBlendedNoise => "invalid old_blended_noise parameters",
+            Self::TooManySelects => "too many interval selections",
+            Self::BadSelect => {
+                "an interval selection needs one more function than thresholds, at most 16"
+            }
+            Self::BadCellSize => "interpolation cell size out of range",
         })
     }
 }
@@ -214,6 +282,7 @@ pub struct Graph {
     noises: Vec<NoiseDef>,
     splines: Vec<Spline>,
     spline_depth: Vec<u32>,
+    selects: Vec<Select>,
 }
 
 fn finite(values: &[f64]) -> Result<(), GraphError> {
@@ -253,7 +322,45 @@ impl Graph {
         self.splines.get(id.index())
     }
 
-    pub fn add_noise(&mut self, name: &str, params: NoiseParams) -> Result<NoiseId, GraphError> {
+    pub fn selects(&self) -> &[Select] {
+        &self.selects
+    }
+
+    pub fn select(&self, id: SelectId) -> Option<&Select> {
+        self.selects.get(id.index())
+    }
+
+    pub fn add_select(
+        &mut self,
+        input: NodeId,
+        thresholds: Vec<f64>,
+        functions: Vec<NodeId>,
+    ) -> Result<SelectId, GraphError> {
+        self.check_node(input)?;
+        if functions.len() != thresholds.len() + 1 || functions.len() > MAX_SELECT_ARMS {
+            return Err(GraphError::BadSelect);
+        }
+        for function in &functions {
+            self.check_node(*function)?;
+        }
+        finite(&thresholds)?;
+        if self.selects.len() >= MAX_SELECTS {
+            return Err(GraphError::TooManySelects);
+        }
+        self.selects.push(Select {
+            input,
+            thresholds,
+            functions,
+        });
+        Ok(SelectId(self.selects.len() as u32 - 1))
+    }
+
+    pub fn add_noise(
+        &mut self,
+        name: &str,
+        params: impl Into<NoiseConfig>,
+    ) -> Result<NoiseId, GraphError> {
+        let params = params.into();
         if name.len() > MAX_NAME_LEN {
             return Err(GraphError::NameTooLong);
         }
@@ -375,11 +482,46 @@ impl Graph {
             Node::ShiftA(noise) | Node::ShiftB(noise) | Node::Shift(noise) => {
                 self.check_noise(noise)
             }
-            Node::OldBlendedNoise(params) => {
+            Node::OldBlendedNoise(params) | Node::LayeredBlendedNoise(params) => {
                 if params.is_valid() {
                     Ok(())
                 } else {
                     Err(GraphError::InvalidBlendedNoise)
+                }
+            }
+            Node::Gradient {
+                from_value,
+                to_value,
+                ..
+            } => finite(&[from_value, to_value]),
+            Node::Lerp {
+                alpha,
+                first,
+                second,
+            } => {
+                self.check_node(alpha)?;
+                self.check_node(first)?;
+                self.check_node(second)
+            }
+            Node::Select(id) => {
+                if id.index() < self.selects.len() {
+                    Ok(())
+                } else {
+                    Err(GraphError::BadSelect)
+                }
+            }
+            Node::Interpolate {
+                input,
+                cell_width,
+                cell_height,
+            } => {
+                self.check_node(input)?;
+                if (1..=MAX_INTERPOLATION_CELL).contains(&cell_width)
+                    && (1..=MAX_INTERPOLATION_CELL).contains(&cell_height)
+                {
+                    Ok(())
+                } else {
+                    Err(GraphError::BadCellSize)
                 }
             }
             Node::YClampedGradient {

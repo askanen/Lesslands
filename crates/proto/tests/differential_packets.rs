@@ -1448,3 +1448,63 @@ fn item_stack_packets_match_gophertunnel() {
             .collect(),
     });
 }
+
+#[test]
+fn survival_packets_match_gophertunnel() {
+    use lesslands_proto::packets::survival::{
+        ActorEvent, PlayerActionPacket, RESPAWN_ACTION, Respawn, RespawnState, Text, TextKind,
+        actor_event,
+    };
+    assert_eq!(
+        run("Respawn", |f| Respawn {
+            position: f.get("position").vec3(),
+            state: RespawnState::from_raw(f.get("state").u8()).expect("state"),
+            entity_runtime_id: f.get("entity_runtime_id").u(),
+        })
+        .cases,
+        20
+    );
+    run("ActorEvent", |f| ActorEvent {
+        entity_runtime_id: f.get("entity_runtime_id").u(),
+        event: f.get("event").u8(),
+        data: f.get("data").i32(),
+        fire_at_position: f.get("fire_at_position").opt().map(F::vec3),
+    });
+    run("PlayerAction", |f| PlayerActionPacket {
+        entity_runtime_id: f.get("entity_runtime_id").u(),
+        action: PlayerAction::from_raw(f.get("action").i32()).expect("action"),
+        block_position: f.get("block_position").block_pos(),
+        result_position: f.get("result_position").block_pos(),
+        face: f.get("face").i32(),
+    });
+    let report = run("Text", |f| Text {
+        kind: TextKind::from_raw(f.get("kind").u8()).expect("kind"),
+        needs_translation: f.get("needs_translation").b(),
+        source_name: f.get("source_name").s(),
+        message: f.get("message").s(),
+        parameters: f.get("parameters").strings(),
+        queue: f.get("queue").b(),
+        xuid: f.get("xuid").s(),
+        platform_chat_id: f.get("platform_chat_id").s(),
+        filtered_message: f.get("filtered_message").opt().map(F::s),
+    });
+    assert_eq!(report.cases, 36);
+    let first = load("PlayerAction");
+    let action = F(&first)
+        .get("cases")
+        .at(0)
+        .get("fields")
+        .get("action")
+        .i32();
+    assert_eq!(action, RESPAWN_ACTION);
+    let events = load("ActorEvent");
+    let cases = F(&events).get("cases");
+    assert_eq!(
+        cases.at(0).get("fields").get("event").u8(),
+        actor_event::HURT
+    );
+    assert_eq!(
+        cases.at(1).get("fields").get("event").u8(),
+        actor_event::DEATH
+    );
+}

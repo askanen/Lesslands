@@ -352,6 +352,7 @@ struct Harness {
     session: Option<SessionId>,
     closed: Option<NetReason>,
     max_tick: Duration,
+    lift: i32,
 }
 
 fn flat_source(generator: FlatGenerator) -> AnyResult<Box<dyn ChunkSource>> {
@@ -377,12 +378,21 @@ impl Harness {
         game_mode: Mode,
         source: impl FnOnce(FlatGenerator) -> AnyResult<Box<dyn ChunkSource>>,
     ) -> AnyResult<Self> {
-        Self::connect_full(game_mode, Ground::Grass, source)
+        Self::connect_full(game_mode, Ground::Grass, 0, source)
+    }
+
+    fn connect_lifted(
+        game_mode: Mode,
+        lift: i32,
+        source: impl FnOnce(FlatGenerator) -> AnyResult<Box<dyn ChunkSource>>,
+    ) -> AnyResult<Self> {
+        Self::connect_full(game_mode, Ground::Grass, lift, source)
     }
 
     fn connect_full(
         game_mode: Mode,
         ground: Ground,
+        lift: i32,
         source: impl FnOnce(FlatGenerator) -> AnyResult<Box<dyn ChunkSource>>,
     ) -> AnyResult<Self> {
         let now = Instant::now();
@@ -418,13 +428,15 @@ impl Harness {
                 ids: BlockIdMode::Hashes,
                 guard: GuardConfig::default(),
                 login: LoginLimits::default(),
-
                 entities: lesslands_entity::Caps::default(),
                 max_entities: 4096,
             },
             World {
                 states,
-                spawn: generator.spawn(),
+                spawn: {
+                    let spawn = generator.spawn();
+                    BlockPos::new(spawn.x, spawn.y + lift, spawn.z)
+                },
                 source: source(generator)?,
                 vanilla: Vanilla::load()?,
             },
@@ -469,6 +481,7 @@ impl Harness {
             session: None,
             closed: None,
             max_tick: Duration::ZERO,
+            lift,
         };
         h.drain_client()?;
         h.collect_server()?;
@@ -742,9 +755,9 @@ impl Harness {
                 _ => None,
             })
             .ok_or("no StartGame")?;
-        assert_eq!(start.world_seed, 7);
+        assert_eq!(start.world_seed, 0);
         assert!(start.block_network_ids_are_hashes);
-        assert!((start.player_position.y - (-60.0 + 1.62)).abs() < 0.01);
+        assert!((start.player_position.y - (-60.0 + self.lift as f32 + 1.62)).abs() < 0.01);
         let stack = self
             .received
             .iter()
@@ -961,7 +974,7 @@ fn joined(mode: Mode) -> AnyResult<(Harness, ClientModel)> {
 }
 
 fn joined_on(mode: Mode, ground: Ground) -> AnyResult<(Harness, ClientModel)> {
-    let mut h = Harness::connect_full(mode, ground, flat_source)?;
+    let mut h = Harness::connect_full(mode, ground, 0, flat_source)?;
     h.spawn()?;
     let mut model = ClientModel::on(ground)?;
     h.send(&[model.acknowledge().into()])?;
@@ -1855,5 +1868,291 @@ fn chunks_left_behind_are_cancelled_and_a_leaving_player_releases_the_rest() -> 
     let held = held.lock().map_err(|_| "poisoned")?;
     assert_eq!(held.released, vec![RequesterId(session.get())]);
     assert!(held.tickets.is_empty());
+    Ok(())
+}
+
+struct VoidWest {
+    flat: FlatGenerator,
+    air: lesslands_world::StateId,
+}
+
+impl VoidWest {
+    fn new(states: &BlockStates, flat: FlatGenerator) -> Self {
+        Self {
+            flat,
+            air: states.air(),
+        }
+    }
+
+    fn chunk(&self, pos: ChunkPos) -> lesslands_world::Chunk {
+        if pos.x < 0 {
+            lesslands_world::Chunk::new(pos, self.air, lesslands_world::chunk::PLAINS)
+        } else {
+            self.flat.generate(pos)
+        }
+    }
+}
+
+impl lesslands_worldgen::Generator for VoidWest {
+    fn generate(
+        &self,
+        pos: ChunkPos,
+    ) -> Result<lesslands_world::Chunk, lesslands_worldgen::GenerateError> {
+        Ok(self.chunk(pos))
+    }
+}
+
+fn void_west_model() -> AnyResult<ClientModel> {
+    let (states, generator) = flat_world()?;
+    let spawn = generator.spawn();
+    let void = VoidWest::new(&states, generator);
+    let mut region = Region::whole_world(256);
+    for x in -3..=3 {
+        for z in -3..=3 {
+            region.adopt(void.chunk(ChunkPos::new(x, z)))?;
+        }
+    }
+    Ok(ClientModel {
+        body: Body::at_feet(Vec3 {
+            x: spawn.x as f32 + 0.5,
+            y: spawn.y as f32,
+            z: spawn.z as f32 + 0.5,
+        }),
+        tick: 0,
+        region,
+        solids: SolidBlocks::from_states(&states),
+    })
+}
+
+fn void_west_harness() -> AnyResult<Harness> {
+    Harness::connect_with(Mode::Survival, |generator| {
+        let states = BlockStates::vanilla()?;
+        Ok(Box::new(Service::start(
+            Settings {
+                threads: 2,
+                ..Settings::default()
+            },
+            Arc::new(VoidWest::new(&states, generator)),
+        )?))
+    })
+}
+
+fn health_updates(h: &Harness) -> Vec<f32> {
+    h.received
+        .iter()
+        .filter_map(|p| match p {
+            ServerPacket::UpdateAttributes(u) => u
+                .attributes
+                .iter()
+                .find(|a| a.name == "minecraft:health")
+                .map(|a| a.value),
+            _ => None,
+        })
+        .collect()
+}
+
+fn actor_events(h: &Harness, event: u8) -> usize {
+    h.count(|p| matches!(p, ServerPacket::ActorEvent(e) if e.event == event))
+}
+
+fn fall_into_the_void(h: &mut Harness, model: &mut ClientModel) -> TestResult {
+    let session = h.session()?;
+    h.send(&[model.acknowledge().into()])?;
+    h.wait(TICK)?;
+    for _ in 0..400 {
+        if h.game.player_alive(session) == Some(false) {
+            return Ok(());
+        }
+        let input = if model.body.feet().x > -1.0 {
+            model.walk(90.0)
+        } else {
+            model.stand(&[])
+        };
+        h.send(&[input.into()])?;
+        h.wait(TICK)?;
+    }
+    Err("the player never died".into())
+}
+
+#[test]
+fn a_ten_block_fall_costs_seven_health() -> TestResult {
+    use lesslands_proto::packets::survival::actor_event;
+    let mut h = Harness::connect_lifted(Mode::Survival, 10, flat_source)?;
+    h.spawn()?;
+    let session = h.session()?;
+    let mut model = ClientModel::new()?;
+    model.body = Body::at_feet(Vec3 {
+        x: 0.5,
+        y: -50.0,
+        z: 0.5,
+    });
+    h.send(&[model.acknowledge().into()])?;
+    h.wait(TICK)?;
+    let before = health_updates(&h).len();
+    let mut landed = None;
+    for t in 0..60 {
+        stand(&mut h, &mut model, &[])?;
+        if model.body.on_ground && landed.is_none() {
+            landed = Some(t);
+        }
+        if landed.is_some_and(|l| t > l + 1) {
+            break;
+        }
+    }
+    assert!(landed.is_some(), "the client model never landed");
+    let feet = h.game.player_feet(session).ok_or("no player")?;
+    assert_eq!(feet.y, -60.0);
+    let updates = health_updates(&h);
+    assert_eq!(updates.get(before), Some(&13.0), "{updates:?}");
+    let stats = h.game.player_stats(session).ok_or("no stats")?;
+    assert!((13.0..=14.0).contains(&stats.health), "{stats:?}");
+    assert_eq!(actor_events(&h, actor_event::HURT), 1);
+    assert_eq!(actor_events(&h, actor_event::DEATH), 0);
+    assert_eq!(corrections(&h), 0);
+    assert_eq!(h.game.player_alive(session), Some(true));
+    assert_eq!(h.closed, None);
+    Ok(())
+}
+
+#[test]
+fn falling_into_the_void_kills_then_respawns_at_spawn_without_corrections() -> TestResult {
+    use lesslands_proto::packets::survival::{
+        PlayerActionPacket, RESPAWN_ACTION, Respawn, RespawnState, actor_event,
+    };
+    let mut h = void_west_harness()?;
+    let runtime_id = h.spawn()?;
+    let session = h.session()?;
+    let mut model = void_west_model()?;
+    let spawn = model.body.feet();
+    fall_into_the_void(&mut h, &mut model)?;
+    h.wait(TICK)?;
+    assert_eq!(h.game.player_alive(session), Some(false));
+    assert_eq!(health_updates(&h).last(), Some(&0.0));
+    assert_eq!(actor_events(&h, actor_event::DEATH), 1);
+    assert!(actor_events(&h, actor_event::HURT) >= 5);
+    let message = h.received.iter().find_map(|p| match p {
+        ServerPacket::Text(t) => Some(t.message.clone()),
+        _ => None,
+    });
+    assert!(
+        message
+            .as_deref()
+            .is_some_and(|m| m.ends_with("fell out of the world")),
+        "{message:?}"
+    );
+    assert!(h.received.iter().any(|p| matches!(
+        p,
+        ServerPacket::Respawn(r) if r.state == RespawnState::SearchingForSpawn
+    )));
+
+    for _ in 0..5 {
+        h.send(&[model.stand(&[]).into()])?;
+        h.wait(TICK)?;
+    }
+    assert_eq!(h.game.player_alive(session), Some(false));
+
+    let corrections_before = corrections(&h);
+    let request = Respawn {
+        position: Vec3::default(),
+        state: RespawnState::ClientReadyToSpawn,
+        entity_runtime_id: runtime_id,
+    };
+    let action = PlayerActionPacket {
+        entity_runtime_id: runtime_id,
+        action: PlayerAction::from_raw(RESPAWN_ACTION)?,
+        block_position: WireBlockPos::default(),
+        result_position: WireBlockPos::default(),
+        face: -1,
+    };
+    h.send(&[request.into(), action.into()])?;
+    h.wait(TICK)?;
+    assert_eq!(h.game.player_alive(session), Some(true));
+    let ready = h
+        .received
+        .iter()
+        .find_map(|p| match p {
+            ServerPacket::Respawn(r) if r.state == RespawnState::ReadyToSpawn => Some(*r),
+            _ => None,
+        })
+        .ok_or("no ReadyToSpawn")?;
+    assert_eq!(ready.entity_runtime_id, runtime_id);
+    assert_eq!(ready.position, Body::at_feet(spawn).network_position());
+    assert_eq!(health_updates(&h).last(), Some(&20.0));
+
+    model.body = Body::at_feet(spawn);
+    h.send(&[model.acknowledge().into()])?;
+    h.wait(TICK)?;
+    for _ in 0..30 {
+        stand(&mut h, &mut model, &[])?;
+    }
+    let feet = h.game.player_feet(session).ok_or("no player")?;
+    assert_eq!(feet, spawn);
+    let stats = h.game.player_stats(session).ok_or("no stats")?;
+    assert_eq!(
+        (stats.health, stats.food, stats.saturation, stats.exhaustion),
+        (20.0, 20, 5.0, 0.0)
+    );
+    assert_eq!(corrections(&h), corrections_before);
+    assert_eq!(actor_events(&h, actor_event::DEATH), 1);
+    assert_eq!(h.closed, None);
+    Ok(())
+}
+
+#[test]
+fn actions_while_dead_are_refused_until_the_player_is_kicked() -> TestResult {
+    let mut h = void_west_harness()?;
+    h.spawn()?;
+    let session = h.session()?;
+    let mut model = void_west_model()?;
+    fall_into_the_void(&mut h, &mut model)?;
+    for _ in 0..20 {
+        if h.closed.is_some() {
+            break;
+        }
+        let input = model.stand(&[(PlayerAction::START_BREAK, BELOW)]);
+        h.send(&[input.into()])?;
+        h.wait(Duration::from_millis(300))?;
+    }
+    h.run_until(|h| h.closed.is_some(), 2000)?;
+    assert_eq!(h.game.player_alive(session), None);
+    assert_eq!(block_updates(&h, BELOW), Vec::<u32>::new());
+    Ok(())
+}
+
+#[test]
+fn a_living_player_claiming_a_respawn_is_refused() -> TestResult {
+    use lesslands_proto::packets::survival::{Respawn, RespawnState};
+    let (mut h, mut model) = joined(Mode::Survival)?;
+    let session = h.session()?;
+    let runtime_id = h
+        .received
+        .iter()
+        .find_map(|p| match p {
+            ServerPacket::StartGame(s) => Some(s.entity_runtime_id),
+            _ => None,
+        })
+        .ok_or("no StartGame")?;
+    let before = h.game.player_feet(session).ok_or("no player")?;
+    for _ in 0..20 {
+        if h.closed.is_some() {
+            break;
+        }
+        h.send(&[Respawn {
+            position: Vec3::default(),
+            state: RespawnState::ClientReadyToSpawn,
+            entity_runtime_id: runtime_id,
+        }
+        .into()])?;
+        stand(&mut h, &mut model, &[])?;
+        h.wait(Duration::from_millis(300))?;
+    }
+    h.run_until(|h| h.closed.is_some(), 2000)?;
+    assert!(
+        !h.received
+            .iter()
+            .any(|p| matches!(p, ServerPacket::Respawn(_))),
+        "a living player gets no respawn"
+    );
+    assert!(distance(model.body.feet(), before) < 0.01);
     Ok(())
 }

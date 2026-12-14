@@ -11,6 +11,7 @@ pub mod admission;
 pub mod cache;
 #[cfg(any(test, feature = "fuzzing"))]
 pub mod check;
+pub mod climate;
 pub mod density;
 pub mod generator;
 pub mod math;
@@ -19,6 +20,7 @@ pub mod rng;
 pub mod schedule;
 pub mod service;
 pub mod settings;
+pub mod vanilla;
 
 pub use admission::Admission;
 pub use cache::{Cache, chunk_bytes};

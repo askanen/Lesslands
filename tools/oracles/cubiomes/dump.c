@@ -198,6 +198,12 @@ static int mode_points(int argc, char **argv)
     int dim = atoi(arg_value(argc, argv, "--dim", "0"));
     static int points[3 * MAX_LIST];
     int count = parse_ints(arg_value(argc, argv, "--qpoints", "0:0:0"), points, 3 * MAX_LIST) / 3;
+    int scale = atoi(arg_value(argc, argv, "--scale", "4"));
+    if (scale != 1 && scale != 4)
+    {
+        fprintf(stderr, "--scale must be 1 or 4\n");
+        return 2;
+    }
 
     Generator g;
     setupGenerator(&g, mc, 0);
@@ -205,10 +211,10 @@ static int mode_points(int argc, char **argv)
 
     printf("{");
     print_meta("points", mc_text, mc, seed, dim);
-    printf(",\"layout\":\"one id per quart point qx:qy:qz\",\"ids\":[");
+    printf(",\"scale\":%d,\"layout\":\"one id per point x:y:z at the given scale (4: quarts, 1: blocks through cubiomes' voronoi zoom)\",\"ids\":[", scale);
     for (int p = 0; p < count; p++)
     {
-        int id = getBiomeAt(&g, 4, points[3 * p], points[3 * p + 1], points[3 * p + 2]);
+        int id = getBiomeAt(&g, scale, points[3 * p], points[3 * p + 1], points[3 * p + 2]);
         note_id(id);
         printf("%s%d", p ? "," : "", id);
     }

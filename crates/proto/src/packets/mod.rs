@@ -16,6 +16,7 @@ pub mod resource_packs;
 pub mod spawn;
 pub mod stack_request;
 pub mod start_game;
+pub mod survival;
 
 use crate::io::{DecodeError, EncodeError, Reader, Writer};
 use crate::packet::{Header, Packet, decode_body};
@@ -51,6 +52,7 @@ pub use spawn::{
 };
 pub use stack_request::{ItemStackRequest, ItemStackResponse};
 pub use start_game::StartGame;
+pub use survival::{ActorEvent, PlayerActionPacket, Respawn, Text};
 
 pub const PROTOCOL_VERSION: i32 = 2259;
 pub const GAME_VERSION: &str = "1.26.70";
@@ -126,6 +128,8 @@ packet_enum!(ClientPacket {
     MobEquipment(MobEquipment),
     Interact(Interact),
     ContainerClose(ContainerClose),
+    Respawn(Respawn),
+    PlayerActionPacket(PlayerActionPacket),
 });
 
 packet_enum!(ServerPacket {
@@ -165,6 +169,9 @@ packet_enum!(ServerPacket {
     ItemStackResponse(ItemStackResponse),
     ContainerOpen(ContainerOpen),
     ContainerClose(ContainerClose),
+    Respawn(Respawn),
+    ActorEvent(ActorEvent),
+    Text(Text),
 });
 
 #[cfg(test)]
@@ -252,6 +259,8 @@ mod tests {
             MobEquipment::ID,
             Interact::ID,
             ContainerClose::ID,
+            Respawn::ID,
+            PlayerActionPacket::ID,
         ];
         let server = [
             NetworkSettings::ID,
@@ -290,6 +299,9 @@ mod tests {
             ItemStackResponse::ID,
             ContainerOpen::ID,
             ContainerClose::ID,
+            Respawn::ID,
+            ActorEvent::ID,
+            Text::ID,
         ];
         for ids in [client.as_slice(), server.as_slice()] {
             for (i, a) in ids.iter().enumerate() {

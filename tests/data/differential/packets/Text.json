@@ -1,0 +1,540 @@
+{
+ "packet": "Text",
+ "id": 9,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "000000026d3907596161f09f98800558e282ac5f01255c5f0a630a31300a31302d2f2d6230585c61e282ac5cf09f9880395a2061f09f9880202e2d",
+   "fields": {
+    "filtered_message": "\\_\nc\n10\n10-/-b0X\\a€\\😀9Z a😀 .-",
+    "kind": 0,
+    "message": "m9",
+    "needs_translation": false,
+    "parameters": [],
+    "platform_chat_id": "X€_",
+    "queue": false,
+    "source_name": "",
+    "xuid": "Yaa😀"
+   }
+  },
+  {
+   "body": "0001010362c3a9136de282ac20395c3ac3a92f205c312ef09f9880075f2d5a39c3a92e11c3a958e282ac5930f09f98805c2d0a5f6300",
+   "fields": {
+    "filtered_message": null,
+    "kind": 1,
+    "message": "m€ 9\\:é/ \\1.😀",
+    "needs_translation": false,
+    "parameters": [],
+    "platform_chat_id": "éX€Y0😀\\-\n_c",
+    "queue": false,
+    "source_name": "bé",
+    "xuid": "_-Z9é."
+   }
+  },
+  {
+   "body": "000202156dc3a9392d0922e282ac582fe282acc3a962302d2f0311593a3a3ae282ac5a5c315a305809305a2f13090a6209c3a92f2d5c5f20205c0a2d6359303a065861c3a920610007c3a922392fc3a91e5a312ec3a9305ac3a92e2e622d5f59c3a9595ff09f9880e282ac202f58310103632258",
+   "fields": {
+    "filtered_message": "c\"X",
+    "kind": 2,
+    "message": "mé9-\t\"€X/€éb0-/",
+    "needs_translation": false,
+    "parameters": [
+     "Y:::€Z\\1Z0X\t0Z/",
+     "\t\nb\té/-\\_  \\\n-cY0:",
+     "Xaé a"
+    ],
+    "platform_chat_id": "Z1.é0Zé..b-_YéY_😀€ /X1",
+    "queue": false,
+    "source_name": "",
+    "xuid": "é\"9/é"
+   }
+  },
+  {
+   "body": "010203296d0962633ae282ac5cc3a95c222261096162592d5c095f09095f3961f09f9880315f595a2f300a3a2e030663303a2e5a300f2ec3a92f613a395f09635ff09f98800d2e2f5f2d3020e282ac225c5f5a000722c3a95a39312e1409c3a92d2d300a305c302e2e623a610a3a595f5c01272030e282ac0920c3a9585c3959222ef09f98800af09f98800909612ef09f98803a226120613039",
+   "fields": {
+    "filtered_message": " 0€\t éX\\9Y\".😀\n😀\t\ta.😀:\"a a09",
+    "kind": 3,
+    "message": "m\tbc:€\\é\\\"\"a\tabY-\\\t_\t\t_9a😀1_YZ/0\n:.",
+    "needs_translation": true,
+    "parameters": [
+     "c0:.Z0",
+     ".é/a:9_\tc_😀",
+     "./_-0 €\"\\_Z"
+    ],
+    "platform_chat_id": "\té--0\n0\\0..b:a\n:Y_\\",
+    "queue": false,
+    "source_name": "",
+    "xuid": "\"éZ91."
+   }
+  },
+  {
+   "body": "010204126d3a5a22e282ace282ac31205a2020e282ac020e63222d310961f09f98802e39c3a9090a595839302d09c3a9010209300a392d0a2009f09f98802001193a2df09f9880585cc3a96230632f092e0a6339390a395a5c62",
+   "fields": {
+    "filtered_message": ":-😀X\\éb0c/\t.\nc99\n9Z\\b",
+    "kind": 4,
+    "message": "m:Z\"€€1 Z  €",
+    "needs_translation": true,
+    "parameters": [
+     "c\"-1\ta😀.9é",
+     "\nYX90-\té"
+    ],
+    "platform_chat_id": "9-\n \t😀 ",
+    "queue": true,
+    "source_name": "",
+    "xuid": "\t0"
+   }
+  },
+  {
+   "body": "000005206d303030595c2e2e5f595f5c303a2d5a3a2d3ae282ac202d222d592d5c2e3930053020302f5f13635c22623122202df09f9880c3a9392e2f095800",
+   "fields": {
+    "filtered_message": null,
+    "kind": 5,
+    "message": "m000Y\\.._Y_\\0:-Z:-:€ -\"-Y-\\.90",
+    "needs_translation": false,
+    "parameters": [],
+    "platform_chat_id": "c\\\"b1\" -😀é9./\tX",
+    "queue": false,
+    "source_name": "",
+    "xuid": "0 0/_"
+   }
+  },
+  {
+   "body": "000006246d2f615a2d59305a5a630a592d585c31310920f09f98805a09e282acc3a96109f09f98800d58f09f9880f09f9880c3a9583003e282ac0103620931",
+   "fields": {
+    "filtered_message": "b\t1",
+    "kind": 6,
+    "message": "m/aZ-Y0ZZc\nY-X\\11\t 😀Z\t€éa\t😀",
+    "needs_translation": false,
+    "parameters": [],
+    "platform_chat_id": "€",
+    "queue": false,
+    "source_name": "",
+    "xuid": "X😀😀éX0"
+   }
+  },
+  {
+   "body": "01010705615f5a5c581c6dc3a9625cc3a90a2e595f59f09f9880625fe282ac625f5af09f988009306363312d096358581b223a302f2f09590a2e0ac3a95c0a586262c3a92f3a592f58203a3100",
+   "fields": {
+    "filtered_message": null,
+    "kind": 7,
+    "message": "méb\\é\n.Y_Y😀b_€b_Z😀",
+    "needs_translation": true,
+    "parameters": [],
+    "platform_chat_id": "\":0//\tY\n.\né\\\nXbbé/:Y/X :1",
+    "queue": false,
+    "source_name": "a_Z\\X",
+    "xuid": "0cc1-\tcXX"
+   }
+  },
+  {
+   "body": "010108072063e282acc3a90f6d2d395f3063e282ac09f09f98802f0d6159302d090a5a2d61595a5f3015580ae282ac63c3a9206139e282acf09f9880315c3a01142de282ac0a582d632d62622fc3a931e282ac5c3a",
+   "fields": {
+    "filtered_message": "-€\nX-c-bb/é1€\\:",
+    "kind": 8,
+    "message": "m-9_0c€\t😀/",
+    "needs_translation": true,
+    "parameters": [],
+    "platform_chat_id": "X\n€cé a9€😀1\\:",
+    "queue": false,
+    "source_name": " c€é",
+    "xuid": "aY0-\t\nZ-aYZ_0"
+   }
+  },
+  {
+   "body": "000009236d312d3061f09f98800939f09f988058205a5a315a09596359625a592d095ff09f98800530f09f9880100a31f09f98800a315a2e5c2d0959c3a900",
+   "fields": {
+    "filtered_message": null,
+    "kind": 9,
+    "message": "m1-0a😀\t9😀X ZZ1Z\tYcYbZY-\t_😀",
+    "needs_translation": false,
+    "parameters": [],
+    "platform_chat_id": "\n1😀\n1Z.\\-\tYé",
+    "queue": false,
+    "source_name": "",
+    "xuid": "0😀"
+   }
+  },
+  {
+   "body": "00000a016d14313a5cf09f9880e282ac3161e282ace282ac58300b61095f20c3a931206339620104c3a95a20",
+   "fields": {
+    "filtered_message": "éZ ",
+    "kind": 10,
+    "message": "m",
+    "needs_translation": false,
+    "parameters": [],
+    "platform_chat_id": "a\t_ é1 c9b",
+    "queue": false,
+    "source_name": "",
+    "xuid": "1:\\😀€1a€€X0"
+   }
+  },
+  {
+   "body": "01000b1f6d59f09f988063e282ac305a2f5a61583163635f30592f580a3039200a095f01310b2f5a63583a63622e22586300",
+   "fields": {
+    "filtered_message": null,
+    "kind": 11,
+    "message": "mY😀c€0Z/ZaX1cc_0Y/X\n09 \n\t_",
+    "needs_translation": true,
+    "parameters": [],
+    "platform_chat_id": "/ZcX:cb.\"Xc",
+    "queue": false,
+    "source_name": "",
+    "xuid": "1"
+   }
+  },
+  {
+   "body": "000000246d305c203a6222206330f09f98805c2e2e2e0a0959610a5f0a63305939313a3062303a5904f09f988016202e582de282ac5f5a6263200a6139225f222261092e00",
+   "fields": {
+    "filtered_message": null,
+    "kind": 0,
+    "message": "m0\\ :b\" c0😀\\...\n\tYa\n_\nc0Y91:0b0:Y",
+    "needs_translation": false,
+    "parameters": [],
+    "platform_chat_id": " .X-€_Zbc \na9\"_\"\"a\t.",
+    "queue": false,
+    "source_name": "",
+    "xuid": "😀"
+   }
+  },
+  {
+   "body": "00010113315c395863203a0a0a61e282ac2d2f31202d3a246d5a20e282ac220a0a225a095a5839615a306209c3a958f09f98805c610a0a6130e282ac045a59c3a9145f595f63632de282ac58c3a931e282ac595f612d0105f09f988022",
+   "fields": {
+    "filtered_message": "😀\"",
+    "kind": 1,
+    "message": "mZ €\"\n\n\"Z\tZX9aZ0b\téX😀\\a\n\na0€",
+    "needs_translation": false,
+    "parameters": [],
+    "platform_chat_id": "_Y_cc-€Xé1€Y_a-",
+    "queue": false,
+    "source_name": "1\\9Xc :\n\na€-/1 -:",
+    "xuid": "ZYé"
+   }
+  },
+  {
+   "body": "000202036d2d0a02085c2d63c3a90ac3a913095c59e282ac205ae282ac585909615ce282ac000558395c2f2008223a5a633a09616300",
+   "fields": {
+    "filtered_message": null,
+    "kind": 2,
+    "message": "m-\n",
+    "needs_translation": false,
+    "parameters": [
+     "\\-cé\né",
+     "\t\\Y€ Z€XY\ta\\€"
+    ],
+    "platform_chat_id": "\":Zc:\tac",
+    "queue": false,
+    "source_name": "",
+    "xuid": "X9\\/ "
+   }
+  },
+  {
+   "body": "0102031f6df09f98805a20e282ac2e636261300958c3a9f09f988039202ff09f98806200010a312d6359c3a92e092f58145a2f63203a595f5c625ae282ac20c3a92e63620a011430222258205a5a583109c3a9205939612fc3a92e",
+   "fields": {
+    "filtered_message": "0\"\"X ZZX1\té Y9a/é.",
+    "kind": 3,
+    "message": "m😀Z €.cba0\tXé😀9 /😀b",
+    "needs_translation": true,
+    "parameters": [],
+    "platform_chat_id": "Z/c :Y_\\bZ€ é.cb\n",
+    "queue": true,
+    "source_name": "",
+    "xuid": "1-cYé.\t/X"
+   }
+  },
+  {
+   "body": "010204226d2e623159302d6320632f5a3a593031302fe282ac39622e30615a3ac3a939e282ac00011230e282ac5ae282ac2e395cc3a9e282ac5a3a0730303a2de282ac00",
+   "fields": {
+    "filtered_message": null,
+    "kind": 4,
+    "message": "m.b1Y0-c c/Z:Y010/€9b.0aZ:é9€",
+    "needs_translation": true,
+    "parameters": [],
+    "platform_chat_id": "00:-€",
+    "queue": true,
+    "source_name": "",
+    "xuid": "0€Z€.9\\é€Z:"
+   }
+  },
+  {
+   "body": "000005216d6358225a2e2231c3a95a315c61095c0a2263630a220a583161395fc3a9e282ac112de282ac305ce282ac6131392e2231626305f09f988061010a59306120203930302e62",
+   "fields": {
+    "filtered_message": "Y0a  900.b",
+    "kind": 5,
+    "message": "mcX\"Z.\"1éZ1\\a\t\\\n\"cc\n\"\nX1a9_é€",
+    "needs_translation": false,
+    "parameters": [],
+    "platform_chat_id": "😀a",
+    "queue": false,
+    "source_name": "",
+    "xuid": "-€0\\€a19.\"1bc"
+   }
+  },
+  {
+   "body": "010006086d22096331612d2e040a300a311931305c592f622d5c5ff09f98805830202e305a5ff09f98805800",
+   "fields": {
+    "filtered_message": null,
+    "kind": 6,
+    "message": "m\"\tc1a-.",
+    "needs_translation": true,
+    "parameters": [],
+    "platform_chat_id": "10\\Y/b-\\_😀X0 .0Z_😀X",
+    "queue": false,
+    "source_name": "",
+    "xuid": "\n0\n1"
+   }
+  },
+  {
+   "body": "000107010a076d3a58e282ac090be282ac3a395c2ee282ac5a125a393a5c202fe282ac39f09f9880e282ac20010f59635c583a092e203a312ec3a96262",
+   "fields": {
+    "filtered_message": "Yc\\X:\t. :1.ébb",
+    "kind": 7,
+    "message": "m:X€\t",
+    "needs_translation": false,
+    "parameters": [],
+    "platform_chat_id": "Z9:\\ /€9😀€ ",
+    "queue": false,
+    "source_name": "\n",
+    "xuid": "€:9\\.€Z"
+   }
+  },
+  {
+   "body": "0001080a5f2e2e395f220a2d5a20066d31f09f988012305a5ac3a9f09f9880f09f988059f09f98800a0a2d3162223061e282ac01115c3a63e282ac5c59392d225a63223a5830",
+   "fields": {
+    "filtered_message": "\\:c€\\Y9-\"Zc\":X0",
+    "kind": 8,
+    "message": "m1😀",
+    "needs_translation": false,
+    "parameters": [],
+    "platform_chat_id": "\n-1b\"0a€",
+    "queue": false,
+    "source_name": "_..9_\"\n-Z ",
+    "xuid": "0ZZé😀😀Y😀"
+   }
+  },
+  {
+   "body": "000009086d2e5f59c3a90a310df09f988022633a0a095820096108635c092e5a2fc3a900",
+   "fields": {
+    "filtered_message": null,
+    "kind": 9,
+    "message": "m._Yé\n1",
+    "needs_translation": false,
+    "parameters": [],
+    "platform_chat_id": "c\\\t.Z/é",
+    "queue": false,
+    "source_name": "",
+    "xuid": "😀\"c:\n\tX \ta"
+   }
+  },
+  {
+   "body": "00000a276d5f3a5a2f625fc3a958f09f98803a0a2230c3a90a20625ce282ac5f625f3a392d0a2e3a2e3a611031095f313a615ae282ac6130c3a96231125f390a2d5c5f31313930205c0a22305c595800",
+   "fields": {
+    "filtered_message": null,
+    "kind": 10,
+    "message": "m_:Z/b_éX😀:\n\"0é\n b\\€_b_:9-\n.:.:a",
+    "needs_translation": false,
+    "parameters": [],
+    "platform_chat_id": "_9\n-\\_1190 \\\n\"0\\YX",
+    "queue": false,
+    "source_name": "",
+    "xuid": "1\t_1:aZ€a0éb1"
+   }
+  },
+  {
+   "body": "01000b016d072d5a202259625a0a312ff09f988031e282ac012163e282ace282ac2e6163095962f09f98802e2e582f20f09f988061396339220a2d",
+   "fields": {
+    "filtered_message": "c€€.ac\tYb😀..X/ 😀a9c9\"\n-",
+    "kind": 11,
+    "message": "m",
+    "needs_translation": true,
+    "parameters": [],
+    "platform_chat_id": "1/😀1€",
+    "queue": false,
+    "source_name": "",
+    "xuid": "-Z \"YbZ"
+   }
+  },
+  {
+   "body": "000000186df09f98802d2f2d0a6258e282acc3a939e282acf09f988007c3a959313963091e5f2dc3a93920625f3af09f9880595a2d305cc3a9c3a9205f31612f2dc3a9010f0a3a585a09305f6109315c30e282ac",
+   "fields": {
+    "filtered_message": "\n:XZ\t0_a\t1\\0€",
+    "kind": 0,
+    "message": "m😀-/-\nbX€é9€😀",
+    "needs_translation": false,
+    "parameters": [],
+    "platform_chat_id": "_-é9 b_:😀YZ-0\\éé _1a/-é",
+    "queue": false,
+    "source_name": "",
+    "xuid": "éY19c\t"
+   }
+  },
+  {
+   "body": "0001010c203161585c595c58623a6362276d220a5a2e3a595c2f62e282ac6361302d613a5ae282ac63e282ac202d5f5831c3a92ef09f988004590a3a581158390922092d2f2d3a2d205f222d20c3a900",
+   "fields": {
+    "filtered_message": null,
+    "kind": 1,
+    "message": "m\"\nZ.:Y\\/b€ca0-a:Z€c€ -_X1é.😀",
+    "needs_translation": false,
+    "parameters": [],
+    "platform_chat_id": "X9\t\"\t-/-:- _\"- é",
+    "queue": false,
+    "source_name": " 1aX\\Y\\Xb:cb",
+    "xuid": "Y\n:X"
+   }
+  },
+  {
+   "body": "010202026d5f040ec3a92222c3a95f585c3a5f0a0959050af09f988006395cf09f9880043ac3a90a0105203ae282ac152e5a635ac3a92e58f09f98802d590962302d203a3100",
+   "fields": {
+    "filtered_message": null,
+    "kind": 2,
+    "message": "m_",
+    "needs_translation": true,
+    "parameters": [
+     "é\"\"é_X\\:_\n\tY",
+     "\n😀",
+     "9\\😀",
+     ":é\n"
+    ],
+    "platform_chat_id": ".ZcZé.X😀-Y\tb0- :1",
+    "queue": true,
+    "source_name": "",
+    "xuid": " :€"
+   }
+  },
+  {
+   "body": "000203056d635a396104030a312d102f632f5a5c396359612d3a62f09f98800d3a5f59305c31f09f98805a393a06395a30632f58010a592f0a303a205fc3a963165c3a310a0a5c30595f3a225861395ac3a962f09f988000",
+   "fields": {
+    "filtered_message": null,
+    "kind": 3,
+    "message": "mcZ9a",
+    "needs_translation": false,
+    "parameters": [
+     "\n1-",
+     "/c/Z\\9cYa-:b😀",
+     ":_Y0\\1😀Z9:",
+     "9Z0c/X"
+    ],
+    "platform_chat_id": "\\:1\n\n\\0Y_:\"Xa9Zéb😀",
+    "queue": true,
+    "source_name": "",
+    "xuid": "Y/\n0: _éc"
+   }
+  },
+  {
+   "body": "0102041d6d223161623162c3a95c2f2d2d302d2e61592f622d2d30300a582022610406612222305a0a040961c3a9053a2f615f220458095f3a000d205962615fe282ac225922c3a9150a2e5f5f3930e282ac5ae282ac5c2d2d63f09f988000",
+   "fields": {
+    "filtered_message": null,
+    "kind": 4,
+    "message": "m\"1ab1bé\\/--0-.aY/b--00\nX \"a",
+    "needs_translation": true,
+    "parameters": [
+     "a\"\"0Z\n",
+     "\taé",
+     ":/a_\"",
+     "X\t_:"
+    ],
+    "platform_chat_id": "\n.__90€Z€\\--c😀",
+    "queue": false,
+    "source_name": "",
+    "xuid": " Yba_€\"Y\"é"
+   }
+  },
+  {
+   "body": "010005176d615a5a583009c3a92dc3a962c3a9635f2f5f595ac3a9123af09f988030630ac3a93a2e5c626261092d0161012662625f2ee282ac2df09f9880392dc3a90a5a592d0ac3a93a2d312ef09f98802063305f0a2e30",
+   "fields": {
+    "filtered_message": "bb_.€-😀9-é\nZY-\né:-1.😀 c0_\n.0",
+    "kind": 5,
+    "message": "maZZX0\té-ébéc_/_YZé",
+    "needs_translation": true,
+    "parameters": [],
+    "platform_chat_id": "a",
+    "queue": false,
+    "source_name": "",
+    "xuid": ":😀0c\né:.\\bba\t-"
+   }
+  },
+  {
+   "body": "0000061b6d626109592231e282ac312e635c2e5c5a59092f5839625f22612d0658205c30592d073a585af09f988000",
+   "fields": {
+    "filtered_message": null,
+    "kind": 6,
+    "message": "mba\tY\"1€1.c\\.\\ZY\t/X9b_\"a-",
+    "needs_translation": false,
+    "parameters": [],
+    "platform_chat_id": ":XZ😀",
+    "queue": false,
+    "source_name": "",
+    "xuid": "X \\0Y-"
+   }
+  },
+  {
+   "body": "00010700126d2ec3a92f2f63e282ace282ac20202f5f2212f09f98800a395f2259625931222d3a622d5906625f5c5fc3a90121e282ac2e0a2f5f6320090a20e282acf09f9880f09f98802f200ae282ac2d393931",
+   "fields": {
+    "filtered_message": "€.\n/_c \t\n €😀😀/ \n€-991",
+    "kind": 7,
+    "message": "m.é//c€€  /_\"",
+    "needs_translation": false,
+    "parameters": [],
+    "platform_chat_id": "b_\\_é",
+    "queue": false,
+    "source_name": "",
+    "xuid": "😀\n9_\"YbY1\"-:b-Y"
+   }
+  },
+  {
+   "body": "00010800216d58f09f9880f09f98802f595f61622d590a5c226130e282acc3a90959315a3a631420c3a922305c2d2d615c0ae282ac625c31633a591df09f9880c3a95a5830f09f98800a6158c3a95a3a59615a2fe282ac225c0111c3a95a3a22595f6122c3a92222e282ac5c",
+   "fields": {
+    "filtered_message": "éZ:\"Y_a\"é\"\"€\\",
+    "kind": 8,
+    "message": "mX😀😀/Y_ab-Y\n\\\"a0€é\tY1Z:c",
+    "needs_translation": false,
+    "parameters": [],
+    "platform_chat_id": "😀éZX0😀\naXéZ:YaZ/€\"\\",
+    "queue": false,
+    "source_name": "",
+    "xuid": " é\"0\\--a\\\n€b\\1c:Y"
+   }
+  },
+  {
+   "body": "000009046de282ac0c3a2e2d5cf09f9880f09f98800e0a63225cf09f9880635c2d5fc3a900",
+   "fields": {
+    "filtered_message": null,
+    "kind": 9,
+    "message": "m€",
+    "needs_translation": false,
+    "parameters": [],
+    "platform_chat_id": "\nc\"\\😀c\\-_é",
+    "queue": false,
+    "source_name": "",
+    "xuid": ":.-\\😀😀"
+   }
+  },
+  {
+   "body": "01000a136d5c2e5cc3a95a205c09623a63203a58e282ac032e613a1c2022095c58c3a962200a5c3a313a2dc3a9623a2e222f2f3a3962225f00",
+   "fields": {
+    "filtered_message": null,
+    "kind": 10,
+    "message": "m\\.\\éZ \\\tb:c :X€",
+    "needs_translation": true,
+    "parameters": [],
+    "platform_chat_id": " \"\t\\Xéb \n\\:1:-éb:.\"//:9b\"_",
+    "queue": false,
+    "source_name": "",
+    "xuid": ".a:"
+   }
+  },
+  {
+   "body": "00000b236d5a5f090959095922315f5a2d2039205f22f09f9880c3a930583022583a626163315f0ec3a9e282ac2fc3a9e282ac580930122d5f622d63e282ac2fe282ac312230595f2000",
+   "fields": {
+    "filtered_message": null,
+    "kind": 11,
+    "message": "mZ_\t\tY\tY\"1_Z- 9 _\"😀é0X0\"X:bac1_",
+    "needs_translation": false,
+    "parameters": [],
+    "platform_chat_id": "-_b-c€/€1\"0Y_ ",
+    "queue": false,
+    "source_name": "",
+    "xuid": "é€/é€X\t0"
+   }
+  }
+ ]
+}
