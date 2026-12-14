@@ -16,6 +16,7 @@ use super::limits::{
     JoinLimits, RateLimit, StrikeLimits, Strikes,
 };
 use super::peer::{Datagram, Peer, PeerEvent, PeerLimits, PeerSetup, SendError};
+use super::proxy::TrustedProxies;
 use super::sdp::{Answer, Fingerprint, IceCredentials, MAX_ANSWER_CANDIDATES, Offer, SdpLimits};
 use crate::session::{DisconnectReason, NetCommand, NetEvent, SessionId};
 
@@ -55,6 +56,7 @@ pub struct EndpointConfig {
     pub max_sessions: usize,
     pub certificate_rotation: Duration,
     pub work_budget: Option<WorkBudget>,
+    pub trusted_proxies: TrustedProxies,
 }
 
 impl EndpointConfig {
@@ -72,6 +74,7 @@ impl EndpointConfig {
             max_sessions: DEFAULT_MAX_SESSIONS,
             certificate_rotation: DEFAULT_ROTATION,
             work_budget: Some(WorkBudget::default()),
+            trusted_proxies: TrustedProxies::default(),
         }
     }
 }
@@ -278,8 +281,15 @@ impl Endpoint {
         self.strikes.is_blocked(ip.to_canonical(), now)
     }
 
+    pub fn trusted_proxies(&self) -> &TrustedProxies {
+        &self.config.trusted_proxies
+    }
+
     pub fn strike(&mut self, ip: IpAddr, now: Instant) {
         let ip = ip.to_canonical();
+        if self.config.trusted_proxies.contains(ip) {
+            return;
+        }
         if self.strikes.strike(ip, now) {
             let key = AddressKey::from(ip);
             let blocked: Vec<SessionId> = self
@@ -306,16 +316,25 @@ impl Endpoint {
             return Reply::Silent;
         }
         match request {
-            Request::Status => {
-                let mut motd = self.config.motd.clone();
-                motd.players = u32::try_from(self.connected).unwrap_or(u32::MAX);
-                Reply::Respond(http::status_response(&motd))
-            }
+            Request::Status => Reply::Respond(http::status_response(&self.status())),
             Request::Join { offer, .. } => match self.join(client, &offer, now, now_unix) {
                 Ok(answer) => Reply::Respond(http::answer_response(&answer)),
                 Err(status) => Reply::Respond(http::error_response(status)),
             },
         }
+    }
+
+    pub fn handle_unattributed_request(&mut self, request: Request) -> Reply {
+        match request {
+            Request::Status => Reply::Respond(http::status_response(&self.status())),
+            Request::Join { .. } => Reply::Respond(http::error_response(StatusCode::BadRequest)),
+        }
+    }
+
+    fn status(&self) -> Motd {
+        let mut motd = self.config.motd.clone();
+        motd.players = u32::try_from(self.connected).unwrap_or(u32::MAX);
+        motd
     }
 
     fn join(

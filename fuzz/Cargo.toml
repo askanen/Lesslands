@@ -76,6 +76,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "net_proxy"
+path = "fuzz_targets/net_proxy.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "world_subchunk"
 path = "fuzz_targets/world_subchunk.rs"
 test = false

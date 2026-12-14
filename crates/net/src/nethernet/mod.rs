@@ -6,6 +6,7 @@ pub mod http;
 pub mod identity;
 pub mod limits;
 pub mod peer;
+pub mod proxy;
 pub mod sdp;
 pub mod stun;
 

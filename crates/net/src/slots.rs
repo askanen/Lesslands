@@ -123,6 +123,24 @@ impl<H> Slots<H> {
         }
     }
 
+    pub fn assign(&mut self, id: SlotId, address: IpAddr) -> bool {
+        let owner = Owner::of(address);
+        let Some(entry) = self.entries.get(&id) else {
+            return false;
+        };
+        if entry.owner.is_some() {
+            return true;
+        }
+        if !self.has_room(owner) {
+            return false;
+        }
+        self.count(owner);
+        if let Some(entry) = self.entries.get_mut(&id) {
+            entry.owner = Some(owner);
+        }
+        true
+    }
+
     pub fn headers_read(&mut self, id: SlotId) {
         if let Some(entry) = self.entries.get_mut(&id)
             && entry.reading
@@ -274,6 +292,25 @@ mod tests {
         slots.release(a.id);
         assert!(slots.admit(Some(v6(1, 2, 1)), now).is_some());
         assert_eq!((slots.per_address.len(), slots.per_prefix.len()), (1, 1));
+        Ok(())
+    }
+
+    #[test]
+    fn proxied_slots_are_assigned_once_the_client_is_known() -> TestResult {
+        let now = Instant::now();
+        let mut slots: Slots<()> = Slots::new(SlotLimits {
+            total: 10,
+            per_address: 1,
+            per_prefix48: 4,
+        });
+        let first = slots.admit(None, now).ok_or("refused")?.id;
+        let second = slots.admit(None, now).ok_or("refused")?.id;
+        assert!(slots.assign(first, v4(2, 2)));
+        assert!(slots.assign(first, v4(2, 2)));
+        assert!(!slots.assign(second, v4(2, 2)));
+        slots.release(first);
+        assert!(slots.assign(second, v4(2, 2)));
+        assert_eq!(slots.per_address.len(), 1);
         Ok(())
     }
 

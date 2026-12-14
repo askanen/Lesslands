@@ -4,18 +4,21 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use lesslands_auth::Jwks;
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::net::{TcpListener, TcpStream, UdpSocket};
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
+use tokio::net::{TcpListener, UdpSocket};
 use tokio::sync::{mpsc, oneshot, watch};
 use tokio::task::{AbortHandle, JoinHandle};
 use tokio::time::timeout_at;
 
 use crate::nethernet::endpoint::{Endpoint, EndpointConfig, Reply};
 use crate::nethernet::http::{
-    FIRST_BYTE_TIMEOUT, HEADER_TIMEOUT, HttpLimits, Progress, REQUEST_TIMEOUT, Request,
+    FIRST_BYTE_TIMEOUT, Forwarded, HEADER_TIMEOUT, HttpLimits, Progress, REQUEST_TIMEOUT, Request,
     RequestParser,
 };
 use crate::nethernet::identity::ServerIdentity;
+use crate::nethernet::proxy::{
+    ForwardingHeader, ProxyProgress, ProxySource, TrustedProxies, parse_proxy_v2,
+};
 use crate::session::{NetCommand, NetEvent};
 use crate::slots::{Admitted, SlotId, SlotLimits, Slots};
 
@@ -85,7 +88,7 @@ enum Inbox {
         data: Vec<u8>,
     },
     Request {
-        client: IpAddr,
+        client: Option<IpAddr>,
         request: Request,
         reply: oneshot::Sender<Reply>,
     },
@@ -111,8 +114,8 @@ pub async fn run(
     identity: ServerIdentity,
     channels: Channels,
 ) -> io::Result<()> {
-    let mut endpoint =
-        Endpoint::new(config.endpoint, identity, Instant::now()).map_err(io::Error::other)?;
+    let mut endpoint = Endpoint::new(config.endpoint.clone(), identity, Instant::now())
+        .map_err(io::Error::other)?;
     let Channels {
         commands,
         events,
@@ -127,6 +130,7 @@ pub async fn run(
         tokio::spawn(accept_signaling(
             sockets.signaling,
             config.http,
+            config.endpoint.trusted_proxies.clone(),
             SlotLimits {
                 total: config.max_signaling_connections,
                 per_address: config.max_signaling_per_address,
@@ -170,7 +174,10 @@ pub async fn run(
                 request,
                 reply,
             } => {
-                let answer = endpoint.handle_request(client, request, now, unix_now());
+                let answer = match client {
+                    Some(client) => endpoint.handle_request(client, request, now, unix_now()),
+                    None => endpoint.handle_unattributed_request(request),
+                };
                 let _ = reply.send(answer);
             }
             Inbox::Strike(ip) => endpoint.strike(ip, now),
@@ -256,6 +263,10 @@ impl SlotGuard {
     fn headers_read(&self) {
         lock(&self.slots).headers_read(self.id);
     }
+
+    fn assign(&self, client: IpAddr) -> bool {
+        lock(&self.slots).assign(self.id, client)
+    }
 }
 
 impl Drop for SlotGuard {
@@ -264,9 +275,16 @@ impl Drop for SlotGuard {
     }
 }
 
+#[derive(Debug, Clone, Copy)]
+struct Origin {
+    peer: IpAddr,
+    proxy: Option<ForwardingHeader>,
+}
+
 async fn accept_signaling(
     listener: TcpListener,
     limits: HttpLimits,
+    proxies: TrustedProxies,
     slot_limits: SlotLimits,
     inbox: mpsc::Sender<Inbox>,
 ) {
@@ -276,7 +294,13 @@ async fn accept_signaling(
             tokio::task::yield_now().await;
             continue;
         };
-        let admitted = lock(&slots).admit(Some(peer.ip()), Instant::now());
+        let peer = peer.ip().to_canonical();
+        let origin = Origin {
+            peer,
+            proxy: proxies.contains(peer).then(|| proxies.header()),
+        };
+        let owner = origin.proxy.is_none().then_some(peer);
+        let admitted = lock(&slots).admit(owner, Instant::now());
         let Some(Admitted { id, evicted }) = admitted else {
             continue;
         };
@@ -287,18 +311,20 @@ async fn accept_signaling(
             id,
             slots: Arc::clone(&slots),
         };
-        let task = tokio::spawn(serve(stream, peer.ip(), limits, inbox.clone(), guard));
+        let task = tokio::spawn(serve(stream, origin, limits, inbox.clone(), guard));
         lock(&slots).set_handle(id, task.abort_handle());
     }
 }
 
-async fn serve(
-    mut stream: TcpStream,
-    client: IpAddr,
+async fn serve<S>(
+    mut stream: S,
+    origin: Origin,
     limits: HttpLimits,
     inbox: mpsc::Sender<Inbox>,
     slot: SlotGuard,
-) {
+) where
+    S: AsyncRead + AsyncWrite + Unpin,
+{
     let opened = tokio::time::Instant::now();
     let first_byte = opened + FIRST_BYTE_TIMEOUT;
     let headers = opened + HEADER_TIMEOUT;
@@ -306,6 +332,8 @@ async fn serve(
     let mut parser = RequestParser::new(limits);
     let mut buf = [0u8; READ_CHUNK];
     let mut received = false;
+    let mut client = origin.proxy.is_none().then_some(origin.peer);
+    let mut prelude = (origin.proxy == Some(ForwardingHeader::ProxyV2)).then(Vec::new);
     let request = loop {
         let wait = if !received {
             first_byte
@@ -319,15 +347,49 @@ async fn serve(
             _ => return,
         };
         received = true;
-        let progress = parser.feed(buf.get(..len).unwrap_or_default());
+        let chunk = buf.get(..len).unwrap_or_default();
+        let held;
+        let input = match prelude.as_mut() {
+            None => chunk,
+            Some(pending) => {
+                pending.extend_from_slice(chunk);
+                let start = match parse_proxy_v2(pending) {
+                    Ok(ProxyProgress::NeedMore) => continue,
+                    Ok(ProxyProgress::Absent) => 0,
+                    Ok(ProxyProgress::Complete { source, len }) => {
+                        if let ProxySource::Client(ip) = source {
+                            if !slot.assign(ip) {
+                                return;
+                            }
+                            client = Some(ip);
+                        }
+                        len
+                    }
+                    Err(_) => return,
+                };
+                held = prelude.take().unwrap_or_default();
+                held.get(start..).unwrap_or_default()
+            }
+        };
+        let progress = parser.feed(input);
         if parser.headers_complete() {
             slot.headers_read();
+            if origin.proxy == Some(ForwardingHeader::XForwardedFor)
+                && client.is_none()
+                && let Forwarded::Client(ip) = parser.forwarded_for()
+            {
+                if !slot.assign(ip) {
+                    return;
+                }
+                client = Some(ip);
+            }
         }
         match progress {
             Ok(Progress::NeedMore) => {}
             Ok(Progress::Complete(request)) => break request,
             Err(error) => {
                 if error.is_strike()
+                    && let Some(client) = client
                     && !matches!(
                         timeout_at(deadline, inbox.send(Inbox::Strike(client))).await,
                         Ok(Ok(()))
@@ -355,5 +417,192 @@ async fn serve(
     if let Ok(Ok(Reply::Respond(response))) = timeout_at(deadline, reply_rx).await {
         let _ = timeout_at(deadline, stream.write_all(&response)).await;
         let _ = timeout_at(deadline, stream.shutdown()).await;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::nethernet::proxy::PROXY_V2_SIGNATURE;
+    use std::net::Ipv4Addr;
+
+    type TestResult = Result<(), Box<dyn std::error::Error>>;
+
+    #[derive(Debug, PartialEq, Eq)]
+    enum Seen {
+        Strike(IpAddr),
+        Request(Option<IpAddr>),
+    }
+
+    fn ip(a: u8, b: u8, c: u8, d: u8) -> IpAddr {
+        IpAddr::V4(Ipv4Addr::new(a, b, c, d))
+    }
+
+    fn proxy() -> IpAddr {
+        ip(127, 0, 0, 1)
+    }
+
+    fn proxy_v2(source: Ipv4Addr, command: u8) -> Vec<u8> {
+        let mut out = PROXY_V2_SIGNATURE.to_vec();
+        out.extend_from_slice(&[0x20 | command, 0x11, 0, 12]);
+        out.extend_from_slice(&source.octets());
+        out.extend_from_slice(&[192, 0, 2, 1, 0x30, 0x39, 0x4A, 0xBC]);
+        out
+    }
+
+    fn exchange(
+        origin: Origin,
+        input: Vec<u8>,
+    ) -> Result<(Vec<Seen>, Vec<u8>), Box<dyn std::error::Error>> {
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()?;
+        rt.block_on(async move {
+            let (inbox_tx, mut inbox_rx) = mpsc::channel(16);
+            let slots: SharedSlots = Arc::new(Mutex::new(Slots::new(SlotLimits {
+                total: 8,
+                per_address: 4,
+                per_prefix48: 16,
+            })));
+            let owner = origin.proxy.is_none().then_some(origin.peer);
+            let id = lock(&slots)
+                .admit(owner, Instant::now())
+                .ok_or("refused")?
+                .id;
+            let guard = SlotGuard {
+                id,
+                slots: Arc::clone(&slots),
+            };
+            let (mut client, server) = tokio::io::duplex(16 * 1024);
+            client.write_all(&input).await?;
+            client.shutdown().await?;
+            let task = tokio::spawn(serve(
+                server,
+                origin,
+                HttpLimits::default(),
+                inbox_tx,
+                guard,
+            ));
+            let mut seen = Vec::new();
+            while let Some(message) = inbox_rx.recv().await {
+                match message {
+                    Inbox::Strike(ip) => seen.push(Seen::Strike(ip)),
+                    Inbox::Request { client, reply, .. } => {
+                        seen.push(Seen::Request(client));
+                        let _ = reply.send(Reply::Respond(b"HTTP/1.1 200 OK\r\n\r\n".to_vec()));
+                    }
+                    _ => {}
+                }
+            }
+            task.await?;
+            let mut response = Vec::new();
+            client.read_to_end(&mut response).await?;
+            assert!(lock(&slots).release(id).is_none());
+            Ok((seen, response))
+        })
+    }
+
+    fn get(extra: &str) -> Vec<u8> {
+        format!("GET /v1/join HTTP/1.1\r\nHost: x\r\n{extra}\r\n").into_bytes()
+    }
+
+    #[test]
+    fn untrusted_peers_are_their_own_client_whatever_they_forward() -> TestResult {
+        let peer = ip(203, 0, 113, 5);
+        let origin = Origin { peer, proxy: None };
+        let (seen, _) = exchange(origin, get("X-Forwarded-For: 198.51.100.1\r\n"))?;
+        assert_eq!(seen, vec![Seen::Request(Some(peer))]);
+        let mut forged = proxy_v2(Ipv4Addr::new(198, 51, 100, 1), 1);
+        forged.extend_from_slice(&get(""));
+        let (seen, _) = exchange(origin, forged)?;
+        assert_eq!(seen, vec![Seen::Strike(peer)]);
+        Ok(())
+    }
+
+    #[test]
+    fn forwarded_for_from_a_trusted_proxy_names_the_client() -> TestResult {
+        let origin = Origin {
+            peer: proxy(),
+            proxy: Some(ForwardingHeader::XForwardedFor),
+        };
+        let (seen, response) = exchange(
+            origin,
+            get("X-Forwarded-For: 10.0.0.1\r\nX-Forwarded-For: 10.0.0.2, 198.51.100.2\r\n"),
+        )?;
+        assert_eq!(seen, vec![Seen::Request(Some(ip(198, 51, 100, 2)))]);
+        assert!(response.starts_with(b"HTTP/1.1 200"));
+
+        let (seen, _) = exchange(origin, get(""))?;
+        assert_eq!(seen, vec![Seen::Request(None)]);
+        let (seen, _) = exchange(origin, get("X-Forwarded-For: unknown\r\n"))?;
+        assert_eq!(seen, vec![Seen::Request(None)]);
+
+        let empty_join = b"POST /v1/join/1 HTTP/1.1\r\nX-Forwarded-For: 198.51.100.3\r\nContent-Length: 0\r\n\r\n";
+        let (seen, response) = exchange(origin, empty_join.to_vec())?;
+        assert_eq!(seen, vec![Seen::Strike(ip(198, 51, 100, 3))]);
+        assert!(response.starts_with(b"HTTP/1.1 400"));
+        Ok(())
+    }
+
+    #[test]
+    fn a_trusted_proxy_is_never_struck_for_its_clients() -> TestResult {
+        let xff = Origin {
+            peer: proxy(),
+            proxy: Some(ForwardingHeader::XForwardedFor),
+        };
+        let (seen, _) = exchange(xff, b"GET /v1/join?x HTTP/1.1\r\n\r\n".to_vec())?;
+        assert!(seen.is_empty());
+        let (seen, _) = exchange(
+            xff,
+            b"GET /v1/join HTTP/1.1\r\nX-Forwarded-For: 198.51.100.9\r\nbad header\r\n\r\n"
+                .to_vec(),
+        )?;
+        assert!(seen.is_empty());
+        let mut v2_in_xff_mode = proxy_v2(Ipv4Addr::new(198, 51, 100, 1), 1);
+        v2_in_xff_mode.extend_from_slice(&get(""));
+        let (seen, _) = exchange(xff, v2_in_xff_mode)?;
+        assert!(seen.is_empty());
+
+        let v2 = Origin {
+            peer: proxy(),
+            proxy: Some(ForwardingHeader::ProxyV2),
+        };
+        let (seen, _) = exchange(v2, b"GET /v1/join?x HTTP/1.1\r\n\r\n".to_vec())?;
+        assert!(seen.is_empty());
+        let mut bad_version = proxy_v2(Ipv4Addr::new(198, 51, 100, 1), 1);
+        if let Some(byte) = bad_version.get_mut(12) {
+            *byte = 0x11;
+        }
+        bad_version.extend_from_slice(&get(""));
+        let (seen, response) = exchange(v2, bad_version)?;
+        assert!(seen.is_empty() && response.is_empty());
+        Ok(())
+    }
+
+    #[test]
+    fn proxy_v2_header_names_the_client() -> TestResult {
+        let origin = Origin {
+            peer: proxy(),
+            proxy: Some(ForwardingHeader::ProxyV2),
+        };
+        let client = Ipv4Addr::new(198, 51, 100, 7);
+        let mut bad = proxy_v2(client, 1);
+        bad.extend_from_slice(b"GET /v1/join?x HTTP/1.1\r\n\r\n");
+        let (seen, _) = exchange(origin, bad)?;
+        assert_eq!(seen, vec![Seen::Strike(IpAddr::V4(client))]);
+
+        let mut good = proxy_v2(client, 1);
+        good.extend_from_slice(&get("X-Forwarded-For: 192.0.2.99\r\n"));
+        let (seen, _) = exchange(origin, good)?;
+        assert_eq!(seen, vec![Seen::Request(Some(IpAddr::V4(client)))]);
+
+        let mut local = proxy_v2(client, 0);
+        local.extend_from_slice(&get(""));
+        let (seen, _) = exchange(origin, local)?;
+        assert_eq!(seen, vec![Seen::Request(None)]);
+
+        let (seen, _) = exchange(origin, get(""))?;
+        assert_eq!(seen, vec![Seen::Request(None)]);
+        Ok(())
     }
 }
