@@ -7,6 +7,7 @@ pub const MAX_LINE: usize = 256;
 pub enum Control {
     Stop,
     List,
+    Tps,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -24,6 +25,7 @@ pub fn parse(line: &str) -> Option<Command> {
     Some(match word {
         "stop" => Command::Control(Control::Stop),
         "list" => Command::Control(Control::List),
+        "tps" => Command::Control(Control::Tps),
         "help" | "?" => Command::Help,
         other => Command::Unknown(crate::log::printable(other, 32)),
     })
@@ -71,9 +73,9 @@ pub fn spawn(controls: Sender<Control>) -> std::io::Result<()> {
                 let mut stop = false;
                 lines.feed(buf.get(..n).unwrap_or_default(), |line| match parse(line) {
                     Some(Command::Control(c)) => stop |= controls.send(c).is_err(),
-                    Some(Command::Help) => crate::info!("commands: stop, list"),
+                    Some(Command::Help) => crate::info!("commands: stop, list, tps"),
                     Some(Command::Unknown(word)) => {
-                        crate::info!("unknown command `{word}`; commands: stop, list");
+                        crate::info!("unknown command `{word}`; commands: stop, list, tps");
                     }
                     None => {}
                 });
@@ -93,6 +95,7 @@ mod tests {
     fn parses_commands() {
         assert_eq!(parse(" stop \r"), Some(Command::Control(Control::Stop)));
         assert_eq!(parse("list"), Some(Command::Control(Control::List)));
+        assert_eq!(parse("tps"), Some(Command::Control(Control::Tps)));
         assert_eq!(parse("help"), Some(Command::Help));
         assert_eq!(parse(""), None);
         assert_eq!(parse("op me\x1b"), Some(Command::Unknown("op me?".into())));
