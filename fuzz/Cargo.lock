@@ -610,6 +610,7 @@ dependencies = [
  "lesslands-proto",
  "lesslands-types",
  "p384",
+ "socket2",
  "str0m",
  "tokio",
 ]
