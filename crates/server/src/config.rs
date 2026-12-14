@@ -9,6 +9,7 @@ use std::time::Duration;
 use lesslands_guard::GuardConfig;
 use lesslands_world::BlockIdMode;
 
+use crate::game::Mode;
 use crate::game::logins::{self, LoginLimits};
 use crate::toml::{self, Entry, ParseError, Value};
 
@@ -37,6 +38,7 @@ pub struct ServerSection {
     pub name: String,
     pub max_players: u32,
     pub view_distance: u32,
+    pub game_mode: Mode,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -85,6 +87,7 @@ impl Default for Config {
                 name: "Lesslands".into(),
                 max_players: 20,
                 view_distance: 8,
+                game_mode: Mode::Survival,
             },
             network: NetworkSection {
                 bind: IpAddr::V4(Ipv4Addr::UNSPECIFIED),
@@ -268,6 +271,8 @@ impl Config {
              max_players = {}\n\
              # Chunks, {MIN_VIEW_DISTANCE} to {MAX_VIEW_DISTANCE}.\n\
              view_distance = {}\n\
+             # \"survival\" or \"creative\".\n\
+             game_mode = {}\n\
              \n\
              [network]\n\
              bind = {}\n\
@@ -294,6 +299,10 @@ impl Config {
             quote(&s.name),
             s.max_players,
             s.view_distance,
+            quote(match s.game_mode {
+                Mode::Survival => "survival",
+                Mode::Creative => "creative",
+            }),
             quote(&n.bind.to_string()),
             n.udp_port,
             n.signaling_port,
@@ -435,6 +444,16 @@ impl Config {
             m.teleport_resend.as_millis(),
             m.teleport_timeout.as_millis(),
         );
+        let k = &g.blocks;
+        let _ = write!(
+            out,
+            "\n[guard.blocks]\n\
+             # Farthest block a player may break, from the eyes to the block centre.\n\
+             reach = {}\n\
+             creative_reach = {}\n",
+            float(k.reach),
+            float(k.creative_reach),
+        );
         out
     }
 }
@@ -499,6 +518,13 @@ fn apply(config: &mut Config, entry: &Entry) -> Result<(), String> {
         ("server", "max_players") => c.server.max_players = uint(v, 1, MAX_PLAYERS)?,
         ("server", "view_distance") => {
             c.server.view_distance = uint(v, MIN_VIEW_DISTANCE, MAX_VIEW_DISTANCE)?;
+        }
+        ("server", "game_mode") => {
+            c.server.game_mode = match string(v)? {
+                "survival" => Mode::Survival,
+                "creative" => Mode::Creative,
+                _ => return Err("expected \"survival\" or \"creative\"".into()),
+            };
         }
         ("network", "bind") => {
             c.network.bind = string(v)?
@@ -604,6 +630,14 @@ fn apply(config: &mut Config, entry: &Entry) -> Result<(), String> {
                 }
                 "teleport_resend_ms" => m.teleport_resend = millis(v)?,
                 "teleport_timeout_ms" => m.teleport_timeout = millis(v)?,
+                _ => return Err("unknown key".into()),
+            }
+        }
+        ("guard.blocks", key) => {
+            let k = &mut g.blocks;
+            match key {
+                "reach" => k.reach = positive(v)?,
+                "creative_reach" => k.creative_reach = positive(v)?,
                 _ => return Err("unknown key".into()),
             }
         }
@@ -799,6 +833,9 @@ mod tests {
         config.guard.latency.ceiling = Duration::from_millis(2500);
         config.guard.budgets.inflate_bytes_per_second = 4 << 20;
         config.guard.recidivism.tracked_accounts = 5000;
+        config.guard.blocks.reach = 6.5;
+        config.guard.blocks.creative_reach = 12.0;
+        config.server.game_mode = Mode::Creative;
         config.login = LoginSection {
             workers: 3,
             queue: 4096,
@@ -872,6 +909,11 @@ mod tests {
             "[guard.movement_limits]\nmax_teleport_distance = 0",
             "[guard.movement]\nmax_teleport_distance = 1.0",
             "[guard]\nmovement = \"strict\"",
+            "[server]\ngame_mode = \"adventure\"",
+            "[server]\ngame_mode = 1",
+            "[guard.blocks]\nreach = 0",
+            "[guard.blocks]\nreach = -3.0",
+            "[guard.blocks]\nfar = 3.0",
             "[guard]\nmovement = true",
             "[guard]\nother = 1",
             "[guard.budgets]\ninflate_burst_bytes = 1024",

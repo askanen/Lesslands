@@ -1,3 +1,6 @@
+use lesslands_proto::packets::actor::{
+    EntityMetadata, EntityProperties, MetadataValue, SetActorData, actor_flag, metadata_key,
+};
 use lesslands_proto::packets::common::{BlockPos, Uuid, Vec3};
 use lesslands_proto::packets::login::{DisconnectMessage, DisconnectReason};
 use lesslands_proto::packets::movement::{
@@ -14,12 +17,22 @@ use lesslands_proto::packets::{
     Disconnect, GAME_VERSION, NetworkSettings, ResourcePacksInfo, UpdateAbilities, UpdateAttributes,
 };
 
+use super::Mode;
+
 pub const EMPTY_COMPOUND: &[u8] = &[0x0A, 0x00, 0x00];
 pub const ACTOR_IDENTIFIERS: &[u8] = &[
     0x0A, 0x00, 0x09, 0x06, b'i', b'd', b'l', b'i', b's', b't', 0x0A, 0x00, 0x00,
 ];
 pub const ABILITY_COUNT: u32 = 20;
 pub const DEFAULT_ABILITIES: u32 = 0x3F;
+pub const ABILITY_INVULNERABLE: u32 = 1 << 8;
+pub const ABILITY_MAY_FLY: u32 = 1 << 10;
+pub const ABILITY_INSTANT_BUILD: u32 = 1 << 11;
+pub const CREATIVE_ABILITIES: u32 =
+    DEFAULT_ABILITIES | ABILITY_INVULNERABLE | ABILITY_MAY_FLY | ABILITY_INSTANT_BUILD;
+pub const AIR_SUPPLY_TICKS: i16 = 300;
+pub const PLAYER_WIDTH: f32 = 0.6;
+pub const PLAYER_HEIGHT: f32 = 1.8;
 pub const FLY_SPEED: f32 = 0.05;
 pub const VERTICAL_FLY_SPEED: f32 = 1.0;
 pub const WALK_SPEED: f32 = 0.1;
@@ -77,11 +90,18 @@ pub fn resource_pack_stack() -> ResourcePackStack {
     }
 }
 
-pub fn start_game(world: &WorldInfo<'_>, runtime_id: u64, eye: Vec3) -> StartGame {
+fn game_mode(mode: Mode) -> GameMode {
+    match mode {
+        Mode::Survival => GameMode::Survival,
+        Mode::Creative => GameMode::Creative,
+    }
+}
+
+pub fn start_game(world: &WorldInfo<'_>, runtime_id: u64, eye: Vec3, mode: Mode) -> StartGame {
     StartGame {
         entity_unique_id: i64::try_from(runtime_id).unwrap_or(i64::MAX),
         entity_runtime_id: runtime_id,
-        player_game_mode: GameMode::Survival,
+        player_game_mode: game_mode(mode),
         player_position: eye,
         pitch: 0.0,
         yaw: 0.0,
@@ -90,7 +110,7 @@ pub fn start_game(world: &WorldInfo<'_>, runtime_id: u64, eye: Vec3) -> StartGam
         user_defined_biome_name: "plains".into(),
         dimension: Dimension::Overworld,
         generator: Generator::Overworld,
-        world_game_mode: GameMode::Survival,
+        world_game_mode: game_mode(mode),
         hardcore: false,
         difficulty: Difficulty::Normal,
         world_spawn: world.spawn,
@@ -203,7 +223,7 @@ pub fn attributes(runtime_id: u64, tick: u64) -> UpdateAttributes {
     }
 }
 
-pub fn abilities(unique_id: i64) -> UpdateAbilities {
+pub fn abilities(unique_id: i64, mode: Mode) -> UpdateAbilities {
     UpdateAbilities {
         entity_unique_id: unique_id,
         player_permissions: PlayerPermissions::Member,
@@ -211,10 +231,91 @@ pub fn abilities(unique_id: i64) -> UpdateAbilities {
         layers: vec![AbilityLayer {
             layer_type: AbilityLayerType::Base,
             abilities: (1 << ABILITY_COUNT) - 1,
-            values: DEFAULT_ABILITIES,
+            values: match mode {
+                Mode::Survival => DEFAULT_ABILITIES,
+                Mode::Creative => CREATIVE_ABILITIES,
+            },
             fly_speed: FLY_SPEED,
             vertical_fly_speed: VERTICAL_FLY_SPEED,
             walk_speed: WALK_SPEED,
         }],
+    }
+}
+
+pub fn player_metadata(runtime_id: u64, name: &str, tick: u64) -> SetActorData {
+    let mut m = EntityMetadata::new();
+    for flag in [
+        actor_flag::HAS_GRAVITY,
+        actor_flag::CLIMB,
+        actor_flag::BREATHING,
+        actor_flag::HAS_COLLISION,
+        actor_flag::SHOW_NAME,
+        actor_flag::ALWAYS_SHOW_NAME,
+    ] {
+        m.set_flag(flag, true);
+    }
+    m.set(metadata_key::FLAGS_TWO, MetadataValue::Long(0));
+    m.set(metadata_key::COLOR_INDEX, MetadataValue::Byte(0));
+    m.set(metadata_key::NAME, MetadataValue::String(name.to_owned()));
+    m.set(
+        metadata_key::AIR_SUPPLY,
+        MetadataValue::Short(AIR_SUPPLY_TICKS),
+    );
+    m.set(metadata_key::EFFECT_COLOR, MetadataValue::Int(0));
+    m.set(metadata_key::EFFECT_AMBIENCE, MetadataValue::Byte(0));
+    m.set(metadata_key::PLAYER_FLAGS, MetadataValue::Byte(0));
+    m.set(metadata_key::SCALE, MetadataValue::Float(1.0));
+    m.set(
+        metadata_key::AIR_SUPPLY_MAX,
+        MetadataValue::Short(AIR_SUPPLY_TICKS),
+    );
+    m.set(metadata_key::WIDTH, MetadataValue::Float(PLAYER_WIDTH));
+    m.set(metadata_key::HEIGHT, MetadataValue::Float(PLAYER_HEIGHT));
+    m.set(metadata_key::ALWAYS_SHOW_NAME_TAG, MetadataValue::Byte(1));
+    m.set(metadata_key::PLAYER_HAS_DIED, MetadataValue::Byte(0));
+    m.set(metadata_key::VISIBLE_MOB_EFFECTS, MetadataValue::Long(0));
+    SetActorData {
+        entity_runtime_id: runtime_id,
+        metadata: m,
+        properties: EntityProperties::default(),
+        tick,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use lesslands_proto::Writer;
+    use lesslands_proto::packet::Packet;
+
+    const VECTORS: &str =
+        include_str!("../../../../tests/data/differential/packets/SetActorData.json");
+
+    fn first_body() -> Option<Vec<u8>> {
+        let start = VECTORS.find("\"body\": \"")? + 9;
+        let hex = VECTORS.get(start..)?.split('"').next()?;
+        (0..hex.len())
+            .step_by(2)
+            .map(|i| u8::from_str_radix(hex.get(i..i + 2)?, 16).ok())
+            .collect()
+    }
+
+    #[test]
+    fn fresh_player_metadata_matches_dragonfly_through_gophertunnel() -> Result<(), String> {
+        let mut w = Writer::new();
+        player_metadata(1, "Steve", 0)
+            .encode(&mut w)
+            .map_err(|e| e.to_string())?;
+        assert_eq!(Some(w.into_inner()), first_body());
+        Ok(())
+    }
+
+    #[test]
+    fn creative_abilities_allow_flight_and_instant_build() {
+        let survival = abilities(1, Mode::Survival);
+        let creative = abilities(1, Mode::Creative);
+        let values = |a: &UpdateAbilities| a.layers.first().map_or(0, |l| l.values);
+        assert_eq!(values(&survival) & ABILITY_MAY_FLY, 0);
+        assert_eq!(values(&creative), 0x3F | 1 << 8 | 1 << 10 | 1 << 11);
     }
 }

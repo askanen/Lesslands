@@ -49,9 +49,17 @@ pub const MIN_CHUNK_RADIUS: u32 = 2;
 pub const MAX_NAME_CHARS: usize = 32;
 pub const BUSY: &str = "The server is busy, try again";
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Mode {
+    #[default]
+    Survival,
+    Creative,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct GameSetup {
     pub name: String,
+    pub game_mode: Mode,
     pub max_players: usize,
     pub view_distance: u32,
     pub compression_threshold: u16,
@@ -488,7 +496,15 @@ impl Game {
                 ClientPacket::RequestChunkRadius(p),
             ) => self.chunk_radius(s, &p, clock.now),
             (Stage::Initialise, ClientPacket::SetLocalPlayerAsInitialised(p)) => {
-                if s.view.as_ref().map(|v| v.runtime_id) == Some(p.entity_runtime_id) {
+                if let Some(view) = s.view.as_ref()
+                    && view.runtime_id == p.entity_runtime_id
+                {
+                    let tick = view.player.last_input().map_or(0, |i| i.tick);
+                    let name = s.name.as_deref().unwrap_or("");
+                    push(
+                        &mut s.pending,
+                        packets::player_metadata(view.runtime_id, name, tick),
+                    );
                     s.stage = Stage::Playing;
                     if let Some(name) = &s.name {
                         crate::info!("{name} joined");
@@ -671,7 +687,8 @@ impl Game {
 
     fn start_game(&mut self, s: &mut Session, now: Instant) {
         let feet = self.spawn_feet();
-        let player = Player::new(feet, &self.player_config, self.elapsed(now));
+        let mut player = Player::new(feet, &self.player_config, self.elapsed(now));
+        player.set_may_fly(self.setup.game_mode == Mode::Creative);
         let runtime_id = self.next_runtime_id;
         self.next_runtime_id = self.next_runtime_id.wrapping_add(1).max(1);
         let spawn = self.generator.spawn();
@@ -688,7 +705,7 @@ impl Game {
         let unique_id = i64::try_from(runtime_id).unwrap_or(i64::MAX);
         push(
             &mut s.pending,
-            packets::start_game(&world, runtime_id, player.eye()),
+            packets::start_game(&world, runtime_id, player.eye(), self.setup.game_mode),
         );
         push(&mut s.pending, ItemRegistry { items: Vec::new() });
         push(
@@ -712,7 +729,10 @@ impl Game {
             },
         );
         push(&mut s.pending, packets::attributes(runtime_id, self.tick));
-        push(&mut s.pending, packets::abilities(unique_id));
+        push(
+            &mut s.pending,
+            packets::abilities(unique_id, self.setup.game_mode),
+        );
         s.view = Some(View {
             runtime_id,
             center: chunk_of(player.feet()),

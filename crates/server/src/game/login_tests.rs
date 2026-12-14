@@ -18,7 +18,7 @@ use tokio::sync::watch;
 
 use super::codec::{self, Compression};
 use super::logins::{LoginLimits, Verifier};
-use super::{BUSY, Clock, End, Game, GameSetup, LOGIN_TIMEOUT, Stage, TICK, World};
+use super::{BUSY, Clock, End, Game, GameSetup, LOGIN_TIMEOUT, Mode, Stage, TICK, World};
 use crate::test_keys::{self, NOW_UNIX};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -178,6 +178,7 @@ impl Rig {
         let game = Game::with_verifier(
             GameSetup {
                 name: "test".into(),
+                game_mode: Mode::Survival,
                 max_players: 256,
                 view_distance: 2,
                 compression_threshold: THRESHOLD,

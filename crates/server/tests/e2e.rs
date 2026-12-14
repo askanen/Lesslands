@@ -29,7 +29,7 @@ use lesslands_proto::packets::{
     RequestNetworkSettings, ResourcePackClientResponse, ServerPacket, SetLocalPlayerAsInitialised,
 };
 use lesslands_server::game::logins::LoginLimits;
-use lesslands_server::game::{Clock, Game, GameSetup, TICK, World};
+use lesslands_server::game::{Clock, Game, GameSetup, Mode, TICK, World};
 use lesslands_sim::movement::physics::{Body, Controls};
 use lesslands_sim::movement::{SolidBlocks, WorldView, step};
 use lesslands_types::ChunkPos;
@@ -325,6 +325,7 @@ impl Harness {
         let game = Game::new(
             GameSetup {
                 name: "Lesslands test".into(),
+                game_mode: Mode::Survival,
                 max_players: 4,
                 view_distance: 4,
                 compression_threshold: 256,
