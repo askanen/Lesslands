@@ -16,6 +16,14 @@ A phase is closed when its exit criteria are met, `tools/verify.sh full` is gree
 - Region scheduler with a single region per world, profiled.
 - **Exit**: a minigame (for example a PvP arena) runs with 50 players under the tick budget.
 
+### Block breaking today (early phase 1)
+- Breaking is server-authoritative (StartGame sets `server_authoritative_block_breaking`). The client reports start, continue, abort, stop and predicted-destroy actions inside PlayerAuthInput; the server times the break itself and drives the crack animation with LevelEvent 3600/3601/3602.
+- Break time follows vanilla for a bare hand: hardness × 30 ticks (× 100 when the hand cannot harvest the block), five times slower off the ground or with the head in water. Only a short hardness table exists (`world/src/breaking.rs`); any other block, bedrock included, is unbreakable in survival. One tick of slack is allowed.
+- A break is refused, and the real block resent to the breaker, when the block is out of reach (8 blocks from the eyes to the block centre, 14 in creative, `[guard.blocks]`), finished too fast, unbreakable, changed meanwhile, or sent in an input that the guard dropped or that exceeded the action budget.
+- `[server] game_mode = "creative"` breaks blocks at once.
+- **Not done yet**: no drops, items, tools, enchantments, haste or mining fatigue, inventory or block placing. Breaking only turns the block into air.
+- **Edits live in memory only**: edited chunks are kept when they leave every view, up to 16 384 edited chunks per world, then edits in untouched chunks are refused. Everything is lost at restart until world storage exists (phase 2).
+
 ## Phase 2 — survival
 - Bedrock world import and export (`leveldb`), own storage format.
 - Vanilla generation (terrain and biomes first), lighting, mobs and AI, redstone with update budgets, per-chunk entity limits.

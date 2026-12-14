@@ -1,3 +1,4 @@
+mod blocks;
 pub mod codec;
 pub mod logins;
 pub mod packets;
@@ -48,6 +49,7 @@ pub const UNLOAD_MARGIN: i64 = 2;
 pub const MIN_CHUNK_RADIUS: u32 = 2;
 pub const MAX_NAME_CHARS: usize = 32;
 pub const BUSY: &str = "The server is busy, try again";
+pub const MAX_EDITED_CHUNKS: usize = 16_384;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Mode {
@@ -105,6 +107,9 @@ struct View {
     probe: Option<(i64, Instant)>,
     next_probe: Instant,
     reported: Option<Instant>,
+    breaking: Option<blocks::Breaking>,
+    refused_breaks: u32,
+    break_reported: Option<Instant>,
 }
 
 struct Session {
@@ -197,7 +202,12 @@ impl Game {
             solids: SolidBlocks::from_states(&world.states),
             states: world.states,
             generator: world.generator,
-            region: Region::whole_world(usize::try_from(max_chunks).unwrap_or(1 << 20)),
+            region: {
+                let mut region =
+                    Region::whole_world(usize::try_from(max_chunks).unwrap_or(1 << 20));
+                region.set_max_edited(MAX_EDITED_CHUNKS);
+                region
+            },
             loaded: HashSet::new(),
             region_full: false,
             jwks,
@@ -240,6 +250,16 @@ impl Game {
     pub fn player_feet(&self, session: SessionId) -> Option<Vec3> {
         let view = self.sessions.get(&session)?.view.as_ref()?;
         Some(view.player.feet())
+    }
+
+    pub fn block_name(&self, pos: lesslands_types::BlockPos) -> Option<&str> {
+        let id = self.region.block(pos)?;
+        self.states.state(id).map(|s| &*s.name)
+    }
+
+    pub fn network_block_id(&self, name: &str) -> Option<u32> {
+        let id = self.states.default_state(name)?;
+        self.states.network_id(id, self.setup.ids)
     }
 
     fn elapsed(&self, now: Instant) -> Duration {
@@ -743,6 +763,9 @@ impl Game {
             probe: None,
             next_probe: now + PROBE_INTERVAL,
             reported: None,
+            breaking: None,
+            refused_breaks: 0,
+            break_reported: None,
         });
         s.stage = Stage::ChunkRadius;
         s.deadline = now + SPAWN_TIMEOUT;
@@ -814,6 +837,7 @@ impl Game {
             view.center = center;
             refresh_view(view, &mut s.pending);
         }
+        self.block_actions(s, p, outcome.verdict, now);
         Ok(())
     }
 
@@ -954,7 +978,7 @@ impl Game {
             .filter(|pos| !keep.contains(pos))
             .collect();
         for pos in far {
-            self.region.unload(pos);
+            self.region.evict(pos);
             self.region_full = false;
         }
         self.loaded = keep;
