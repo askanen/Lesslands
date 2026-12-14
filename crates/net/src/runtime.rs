@@ -1,11 +1,12 @@
 use std::io;
 use std::net::{IpAddr, SocketAddr};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::time::{Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use lesslands_auth::Jwks;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::net::{TcpListener, UdpSocket};
+use tokio::sync::mpsc::error::TrySendError;
 use tokio::sync::{mpsc, oneshot, watch};
 use tokio::task::{AbortHandle, JoinHandle};
 use tokio::time::timeout_at;
@@ -28,6 +29,7 @@ pub const DEFAULT_MAX_SIGNALING_PER_PREFIX48: usize = 16;
 pub const DEFAULT_INBOX: usize = 4096;
 pub const RECEIVE_BUFFER: usize = 2048;
 const READ_CHUNK: usize = 4096;
+const EVENT_RETRY: Duration = Duration::from_millis(5);
 
 #[derive(Debug, Clone)]
 pub struct RuntimeConfig {
@@ -147,17 +149,33 @@ pub async fn run(
             let target = socket_target(datagram.destination, dual_stack);
             let _ = udp.send_to(&datagram.contents, target).await;
         }
+        let mut backlog = false;
         let mut receiver_gone = false;
-        while let Some(event) = endpoint.poll_event() {
-            if events.send(event).await.is_err() {
-                receiver_gone = true;
-                break;
+        while endpoint.has_events() {
+            match events.try_reserve() {
+                Ok(permit) => {
+                    if let Some(event) = endpoint.poll_event() {
+                        permit.send(event);
+                    }
+                }
+                Err(TrySendError::Full(())) => {
+                    backlog = true;
+                    break;
+                }
+                Err(TrySendError::Closed(())) => {
+                    receiver_gone = true;
+                    break;
+                }
             }
         }
         if receiver_gone {
             break;
         }
-        let deadline = tokio::time::Instant::from_std(endpoint.poll_timeout());
+        let mut wake = endpoint.poll_timeout();
+        if backlog {
+            wake = wake.min(Instant::now() + EVENT_RETRY);
+        }
+        let deadline = tokio::time::Instant::from_std(wake);
         let input = match timeout_at(deadline, inbox.recv()).await {
             Err(_) => {
                 endpoint.handle_timeout(Instant::now());

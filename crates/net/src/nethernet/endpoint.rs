@@ -26,6 +26,10 @@ pub const DEFAULT_WORK_PER_SEC: Duration = Duration::from_millis(100);
 pub const DEFAULT_WORK_BURST: Duration = Duration::from_secs(1);
 pub const ENDED_SESSION_MEMORY: usize = 4096;
 pub const ENDED_SESSION_TTL: Duration = Duration::from_secs(60);
+pub const DEFAULT_MAX_QUEUED_EVENTS: usize = 16_384;
+pub const DEFAULT_MAX_QUEUED_EVENT_BYTES: usize = 64 * 1024 * 1024;
+pub const DEFAULT_MAX_TOTAL_SEND_QUEUE: usize = 256 * 1024 * 1024;
+pub const EVENT_OVERHEAD: usize = 64;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct WorkBudget {
@@ -57,6 +61,9 @@ pub struct EndpointConfig {
     pub certificate_rotation: Duration,
     pub work_budget: Option<WorkBudget>,
     pub trusted_proxies: TrustedProxies,
+    pub max_queued_events: usize,
+    pub max_queued_event_bytes: usize,
+    pub max_total_send_queue: usize,
 }
 
 impl EndpointConfig {
@@ -75,6 +82,9 @@ impl EndpointConfig {
             certificate_rotation: DEFAULT_ROTATION,
             work_budget: Some(WorkBudget::default()),
             trusted_proxies: TrustedProxies::default(),
+            max_queued_events: DEFAULT_MAX_QUEUED_EVENTS,
+            max_queued_event_bytes: DEFAULT_MAX_QUEUED_EVENT_BYTES,
+            max_total_send_queue: DEFAULT_MAX_TOTAL_SEND_QUEUE,
         }
     }
 }
@@ -159,6 +169,7 @@ struct Session {
     connected: bool,
     timer: Option<Instant>,
     work: Option<WorkMeter>,
+    queued_send: usize,
 }
 
 impl Session {
@@ -236,6 +247,9 @@ pub struct Endpoint {
     half_open: HashMap<HalfOpenId, SessionId>,
     timers: BinaryHeap<Reverse<(Instant, SessionId)>>,
     events: VecDeque<NetEvent>,
+    event_bytes: usize,
+    event_backlog: HashMap<SessionId, usize>,
+    send_queued: usize,
     transmits: VecDeque<Datagram>,
     next_session: u64,
     connected: usize,
@@ -270,6 +284,9 @@ impl Endpoint {
             half_open: HashMap::new(),
             timers: BinaryHeap::new(),
             events: VecDeque::new(),
+            event_bytes: 0,
+            event_backlog: HashMap::new(),
+            send_queued: 0,
             transmits: VecDeque::new(),
             next_session: 1,
             connected: 0,
@@ -470,6 +487,7 @@ impl Endpoint {
                 connected: false,
                 timer: None,
                 work,
+                queued_send: 0,
             },
         );
         self.service(session, now);
@@ -539,7 +557,10 @@ impl Endpoint {
                     return;
                 }
                 match s.peer.send(&message, now) {
-                    Ok(()) | Err(SendError::NotOpen) => self.service(session, now),
+                    Ok(()) | Err(SendError::NotOpen) => {
+                        self.service(session, now);
+                        self.enforce_send_limit(now);
+                    }
                     Err(SendError::QueueFull | SendError::Invalid) => {
                         self.close_session(session, None, DisconnectReason::Overloaded, now);
                     }
@@ -628,7 +649,65 @@ impl Endpoint {
     }
 
     pub fn poll_event(&mut self) -> Option<NetEvent> {
-        self.events.pop_front()
+        let event = self.events.pop_front()?;
+        if let NetEvent::Message { session, message } = &event {
+            let size = message.len().saturating_add(EVENT_OVERHEAD);
+            self.event_bytes = self.event_bytes.saturating_sub(size);
+            if let Some(backlog) = self.event_backlog.get_mut(session) {
+                *backlog = backlog.saturating_sub(size);
+                if *backlog == 0 {
+                    self.event_backlog.remove(session);
+                }
+            }
+        }
+        Some(event)
+    }
+
+    pub fn has_events(&self) -> bool {
+        !self.events.is_empty()
+    }
+
+    pub fn queued_events(&self) -> usize {
+        self.events.len()
+    }
+
+    pub fn queued_send_bytes(&self) -> usize {
+        self.send_queued
+    }
+
+    fn enforce_event_limits(&mut self, now: Instant) {
+        while self.events.len() > self.config.max_queued_events
+            || self.event_bytes > self.config.max_queued_event_bytes
+        {
+            let Some(victim) = self
+                .event_backlog
+                .iter()
+                .max_by_key(|(_, bytes)| **bytes)
+                .map(|(id, _)| *id)
+            else {
+                break;
+            };
+            self.events
+                .retain(|e| !matches!(e, NetEvent::Message { session, .. } if *session == victim));
+            let freed = self.event_backlog.remove(&victim).unwrap_or(0);
+            self.event_bytes = self.event_bytes.saturating_sub(freed);
+            self.drop_session(victim, DisconnectReason::Overloaded, now);
+        }
+    }
+
+    fn enforce_send_limit(&mut self, now: Instant) {
+        while self.send_queued > self.config.max_total_send_queue {
+            let Some(victim) = self
+                .sessions
+                .iter()
+                .filter(|(_, s)| s.queued_send > 0)
+                .max_by_key(|(_, s)| s.queued_send)
+                .map(|(id, _)| *id)
+            else {
+                break;
+            };
+            self.drop_session(victim, DisconnectReason::Overloaded, now);
+        }
     }
 
     fn close_session(
@@ -670,6 +749,7 @@ impl Endpoint {
             return;
         };
         self.ended.remember(session, s.proven_address(), now);
+        self.send_queued = self.send_queued.saturating_sub(s.queued_send);
         if let Some(id) = s.half_open {
             self.limiter.release(id);
             self.half_open.remove(&id);
@@ -719,6 +799,10 @@ impl Endpoint {
                     }
                     PeerEvent::Message(message) => {
                         if s.connected {
+                            let size = message.len().saturating_add(EVENT_OVERHEAD);
+                            self.event_bytes = self.event_bytes.saturating_add(size);
+                            let backlog = self.event_backlog.entry(session).or_insert(0);
+                            *backlog = backlog.saturating_add(size);
                             self.events
                                 .push_back(NetEvent::Message { session, message });
                         }
@@ -736,6 +820,12 @@ impl Endpoint {
                     }
                 }
             }
+            let queued = s.peer.queued_bytes();
+            self.send_queued = self
+                .send_queued
+                .saturating_sub(s.queued_send)
+                .saturating_add(queued);
+            s.queued_send = queued;
             if !s.peer.is_finished() {
                 let next = s.peer.poll_timeout();
                 if next != s.timer {
@@ -756,5 +846,6 @@ impl Endpoint {
         if let Some(ip) = protocol_error {
             self.strike(ip, now);
         }
+        self.enforce_event_limits(now);
     }
 }

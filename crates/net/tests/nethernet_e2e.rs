@@ -941,6 +941,7 @@ fn runtime_over_local_sockets() -> TestResult {
 
 struct TestClient {
     rtc: Rtc,
+    reliable: ChannelId,
     address: SocketAddr,
     timeout: Instant,
     opened: usize,
@@ -953,6 +954,8 @@ struct Network {
     clients: Vec<TestClient>,
     to_server: VecDeque<(SocketAddr, Vec<u8>)>,
     events: Vec<NetEvent>,
+    hold_events: bool,
+    mute_server: bool,
 }
 
 impl Network {
@@ -969,6 +972,8 @@ impl Network {
             clients: Vec::new(),
             to_server: VecDeque::new(),
             events: Vec::new(),
+            hold_events: false,
+            mute_server: false,
         })
     }
 
@@ -1024,9 +1029,10 @@ impl Network {
             return Err("silent reply".into());
         };
         let answer = parse_answer(&answer)?;
-        let ClientRtc { rtc, .. } = client_rtc(&answer, &dtls, udp, self.now)?;
+        let ClientRtc { rtc, reliable, .. } = client_rtc(&answer, &dtls, udp, self.now)?;
         self.clients.push(TestClient {
             rtc,
+            reliable,
             address: udp,
             timeout: self.now,
             opened: 0,
@@ -1083,8 +1089,13 @@ impl Network {
         while let Some(d) = self.endpoint.poll_transmit() {
             datagrams.push(d);
         }
-        while let Some(event) = self.endpoint.poll_event() {
+        while !self.hold_events
+            && let Some(event) = self.endpoint.poll_event()
+        {
             self.events.push(event);
+        }
+        if self.mute_server {
+            return Ok(());
         }
         for d in datagrams {
             let Some(index) = self.clients.iter().position(|c| c.address == d.destination) else {
@@ -1109,6 +1120,18 @@ impl Network {
             self.step()?;
         }
         Err("condition not reached".into())
+    }
+
+    fn client_sends(&mut self, index: usize, message: &[u8]) -> TestResult {
+        let limits = FramingLimits::new(65_536, 4 * 1024 * 1024)?;
+        let client = self.clients.get_mut(index).ok_or("client")?;
+        for fragment in framing::fragments(message, &limits)? {
+            let mut channel = client.rtc.channel(client.reliable).ok_or("channel")?;
+            if !channel.write(true, &fragment.to_frame())? {
+                return Err("client send buffer full".into());
+            }
+        }
+        self.drain(index)
     }
 
     fn session_of(&self, index: usize) -> Option<SessionId> {
@@ -1317,8 +1340,85 @@ fn hostile_candidates_receive_no_connectivity_checks() -> TestResult {
     Ok(())
 }
 
+#[test]
+fn a_stalled_consumer_costs_the_heaviest_sender_its_session() -> TestResult {
+    let mut config = endpoint_config();
+    config.max_queued_events = 64;
+    let mut net = Network::new(config)?;
+    let quiet = net.connect([203, 0, 113, 1].into(), client_address(), 1, 1)?;
+    let noisy = net.connect(
+        [203, 0, 113, 2].into(),
+        SocketAddr::from(([203, 0, 113, 2], 50000)),
+        2,
+        2,
+    )?;
+    net.hold_events = true;
+    net.client_sends(0, b"hello")?;
+    net.run_until(|n| n.endpoint.queued_events() > 0, 200)?;
+    let mut most = 0;
+    for _ in 0..300 {
+        net.client_sends(1, &[7u8; 200])?;
+        net.step()?;
+        most = most.max(net.endpoint.queued_events());
+        if net.endpoint.sessions() < 2 {
+            break;
+        }
+    }
+    assert!(most <= 65, "{most}");
+    net.hold_events = false;
+    net.deliver()?;
+    assert_eq!(net.ended(noisy), Some(DisconnectReason::Overloaded));
+    assert_eq!(net.ended(quiet), None);
+    assert!(net.events.iter().any(
+        |e| matches!(e, NetEvent::Message { session, message } if *session == quiet && message == b"hello")
+    ));
+    assert_eq!(net.endpoint.connected(), 1);
+    Ok(())
+}
+
+#[test]
+fn unread_send_queues_share_one_global_cap() -> TestResult {
+    let mut config = endpoint_config();
+    config.max_total_send_queue = 1024 * 1024;
+    let mut net = Network::new(config)?;
+    let small = net.connect([203, 0, 113, 1].into(), client_address(), 1, 1)?;
+    let big = net.connect(
+        [203, 0, 113, 2].into(),
+        SocketAddr::from(([203, 0, 113, 2], 50000)),
+        2,
+        2,
+    )?;
+    net.mute_server = true;
+    let chunk = vec![1u8; 60_000];
+    for _ in 0..6 {
+        net.endpoint.handle_command(
+            NetCommand::Send {
+                session: small,
+                message: chunk.clone(),
+            },
+            net.now,
+        );
+    }
+    for _ in 0..40 {
+        net.endpoint.handle_command(
+            NetCommand::Send {
+                session: big,
+                message: chunk.clone(),
+            },
+            net.now,
+        );
+        assert!(net.endpoint.queued_send_bytes() <= 1024 * 1024);
+    }
+    net.deliver()?;
+    assert_eq!(net.ended(big), Some(DisconnectReason::Overloaded));
+    assert_eq!(net.ended(small), None);
+    assert!(net.endpoint.queued_send_bytes() > 0);
+    Ok(())
+}
+
 struct LocalRuntime {
     signaling: SocketAddr,
+    held: Option<tokio::sync::mpsc::Receiver<NetEvent>>,
     commands: Option<tokio::sync::mpsc::Sender<NetCommand>>,
     server: Option<std::thread::JoinHandle<std::io::Result<()>>>,
     drain: Option<std::thread::JoinHandle<()>>,
@@ -1328,13 +1428,20 @@ impl LocalRuntime {
     fn start(
         configure: impl FnOnce(&mut lesslands_net::runtime::RuntimeConfig) + Send + 'static,
     ) -> Result<Self, Box<dyn std::error::Error>> {
+        Self::start_with(None, configure)
+    }
+
+    fn start_with(
+        held_events: Option<usize>,
+        configure: impl FnOnce(&mut lesslands_net::runtime::RuntimeConfig) + Send + 'static,
+    ) -> Result<Self, Box<dyn std::error::Error>> {
         use lesslands_net::runtime::{self, Channels, RuntimeConfig, Sockets};
         use tokio::sync::{mpsc, watch};
 
         let authority = Authority::new()?;
         let (address_tx, address_rx) = std::sync::mpsc::channel();
         let (command_tx, command_rx) = mpsc::channel(64);
-        let (event_tx, mut event_rx) = mpsc::channel(4096);
+        let (event_tx, mut event_rx) = mpsc::channel(held_events.unwrap_or(4096));
         let jwks = Some(Arc::clone(&authority.jwks));
         let server = std::thread::spawn(move || -> std::io::Result<()> {
             let rt = tokio::runtime::Builder::new_current_thread()
@@ -1361,13 +1468,19 @@ impl LocalRuntime {
                 runtime::run(config, sockets, identity, channels).await
             })
         });
-        let drain = std::thread::spawn(move || while event_rx.blocking_recv().is_some() {});
+        let (held, drain) = if held_events.is_some() {
+            (Some(event_rx), None)
+        } else {
+            let drain = std::thread::spawn(move || while event_rx.blocking_recv().is_some() {});
+            (None, Some(drain))
+        };
         let signaling = address_rx.recv_timeout(Duration::from_secs(10))?;
         Ok(Self {
             signaling,
+            held,
             commands: Some(command_tx),
             server: Some(server),
-            drain: Some(drain),
+            drain,
         })
     }
 }
@@ -1475,5 +1588,155 @@ fn idle_and_slow_signaling_connections_cannot_hold_the_slots() -> TestResult {
         Ok::<(), Box<dyn std::error::Error>>(())
     })?;
     drop(server);
+    Ok(())
+}
+
+struct UdpClient {
+    rtc: Rtc,
+    reliable: ChannelId,
+    socket: std::net::UdpSocket,
+    local: SocketAddr,
+    opened: usize,
+}
+
+impl UdpClient {
+    fn join(signaling: SocketAddr, player: u8) -> Result<Self, Box<dyn std::error::Error>> {
+        use std::io::{Read, Write};
+        use std::time::{SystemTime, UNIX_EPOCH};
+
+        let authority = Authority::new()?;
+        let socket = std::net::UdpSocket::bind("127.0.0.1:0")?;
+        let local = socket.local_addr()?;
+        let dtls = DtlsIdentity::generate(Instant::now())?;
+        let unix = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
+        let identity =
+            authority.assertion_as(&player_key(player)?, &dtls, unix, u64::from(player))?;
+        let mut http = std::net::TcpStream::connect(signaling)?;
+        http.write_all(&post(&offer_from(local, &dtls, &identity)))?;
+        let mut raw = Vec::new();
+        http.read_to_end(&mut raw)?;
+        let answer = parse_answer(&raw)?;
+        let ClientRtc { rtc, reliable, .. } = client_rtc(&answer, &dtls, local, Instant::now())?;
+        Ok(Self {
+            rtc,
+            reliable,
+            socket,
+            local,
+            opened: 0,
+        })
+    }
+
+    fn pump(&mut self, budget: Duration) -> TestResult {
+        use std::io::ErrorKind;
+        let until = Instant::now() + budget;
+        let mut buf = vec![0u8; 2048];
+        loop {
+            let timeout = loop {
+                match self.rtc.poll_output()? {
+                    Output::Timeout(t) => break t,
+                    Output::Transmit(t) => {
+                        self.socket.send_to(&t.contents, t.destination)?;
+                    }
+                    Output::Event(Event::ChannelOpen(..)) => self.opened += 1,
+                    Output::Event(_) => {}
+                }
+            };
+            let now = Instant::now();
+            if now >= until {
+                return Ok(());
+            }
+            let wait = timeout
+                .min(until)
+                .saturating_duration_since(now)
+                .clamp(Duration::from_millis(1), Duration::from_millis(20));
+            self.socket.set_read_timeout(Some(wait))?;
+            match self.socket.recv_from(&mut buf) {
+                Ok((len, from)) => {
+                    let data = buf.get(..len).ok_or("length")?;
+                    let receive = Receive::new(Protocol::Udp, from, self.local, data)?;
+                    self.rtc
+                        .handle_input(Input::Receive(Instant::now(), receive))?;
+                }
+                Err(e) if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut) => {
+                    self.rtc.handle_input(Input::Timeout(Instant::now()))?;
+                }
+                Err(e) => return Err(e.into()),
+            }
+        }
+    }
+
+    fn send(&mut self, message: &[u8]) -> Result<bool, Box<dyn std::error::Error>> {
+        let limits = FramingLimits::new(65_536, 4 * 1024 * 1024)?;
+        for fragment in framing::fragments(message, &limits)? {
+            let mut channel = self.rtc.channel(self.reliable).ok_or("channel")?;
+            if !channel.write(true, &fragment.to_frame())? {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+}
+
+fn blocking_status(source: IpAddr, target: SocketAddr) -> Result<u16, Box<dyn std::error::Error>> {
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?;
+    let raw = rt.block_on(status_from(source, target))?;
+    Ok(split_response(&raw).map_or(0, |(s, _)| s))
+}
+
+#[test]
+#[ignore = "binds sockets on 127.0.0.0/8"]
+fn a_stalled_event_consumer_does_not_stall_the_network() -> TestResult {
+    let mut server = LocalRuntime::start_with(Some(1), |config| {
+        config.endpoint.max_queued_events = 32;
+    })?;
+    let mut client = UdpClient::join(server.signaling, 3)?;
+    let opened = Instant::now();
+    while client.opened < 2 {
+        if opened.elapsed() > Duration::from_secs(10) {
+            return Err("channels never opened".into());
+        }
+        client.pump(Duration::from_millis(20))?;
+    }
+    for _ in 0..200 {
+        client.send(&[5u8; 100])?;
+        client.pump(Duration::from_millis(2))?;
+    }
+    client.pump(Duration::from_millis(300))?;
+    let started = Instant::now();
+    assert_eq!(
+        blocking_status([127, 0, 0, 9].into(), server.signaling)?,
+        200
+    );
+    assert!(
+        started.elapsed() < Duration::from_secs(1),
+        "{:?}",
+        started.elapsed()
+    );
+    let mut events = Vec::new();
+    if let Some(mut held) = server.held.take() {
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while Instant::now() < deadline {
+            match held.try_recv() {
+                Ok(event) => events.push(event),
+                Err(_) => std::thread::sleep(Duration::from_millis(10)),
+            }
+            if events
+                .iter()
+                .any(|e| matches!(e, NetEvent::Disconnected { .. }))
+            {
+                break;
+            }
+        }
+        server.held = Some(held);
+    }
+    assert!(events.iter().any(|e| matches!(
+        e,
+        NetEvent::Disconnected {
+            reason: DisconnectReason::Overloaded,
+            ..
+        }
+    )));
     Ok(())
 }
