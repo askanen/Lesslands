@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::fmt;
 use std::net::IpAddr;
 use std::time::{Duration, Instant};
@@ -42,7 +42,7 @@ impl Default for JoinLimits {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum AddressKey {
     V4([u8; 4]),
     V6Prefix([u8; IPV6_PREFIX_BYTES]),
@@ -341,6 +341,7 @@ struct StrikeEntry {
 pub struct Strikes {
     limits: StrikeLimits,
     entries: HashMap<AddressKey, StrikeEntry>,
+    unblocked: BTreeSet<(Instant, AddressKey)>,
     last_prune: Option<Instant>,
 }
 
@@ -349,6 +350,7 @@ impl Strikes {
         Self {
             limits,
             entries: HashMap::new(),
+            unblocked: BTreeSet::new(),
             last_prune: None,
         }
     }
@@ -366,34 +368,32 @@ impl Strikes {
 
     pub fn strike(&mut self, ip: IpAddr, now: Instant) -> bool {
         let key = AddressKey::from(ip);
-        if !self.entries.contains_key(&key)
-            && self.entries.len() >= self.limits.max_tracked_addresses
-        {
-            let due = self
-                .last_prune
-                .is_none_or(|last| now.saturating_duration_since(last) >= PRUNE_INTERVAL);
-            if due {
-                self.prune(now);
-            }
-            if self.entries.len() >= self.limits.max_tracked_addresses {
-                return false;
-            }
+        if !self.entries.contains_key(&key) && !self.make_room(now) {
+            return false;
         }
         let limits = self.limits;
-        let entry = self.entries.entry(key).or_insert(StrikeEntry {
-            count: 0,
-            window_start: now,
-            blocked_until: None,
+        let entry = self.entries.entry(key).or_insert_with(|| {
+            self.unblocked.insert((now, key));
+            StrikeEntry {
+                count: 0,
+                window_start: now,
+                blocked_until: None,
+            }
         });
         if entry.blocked_until.is_some_and(|until| now < until) {
             return true;
         }
-        if now.saturating_duration_since(entry.window_start) >= limits.window {
+        if entry.blocked_until.take().is_some()
+            || now.saturating_duration_since(entry.window_start) >= limits.window
+        {
+            self.unblocked.remove(&(entry.window_start, key));
             entry.count = 0;
             entry.window_start = now;
+            self.unblocked.insert((now, key));
         }
         entry.count = entry.count.saturating_add(1);
         if entry.count >= limits.threshold {
+            self.unblocked.remove(&(entry.window_start, key));
             entry.blocked_until = Some(now.checked_add(limits.block_for).unwrap_or(now));
             entry.count = 0;
             entry.window_start = now;
@@ -402,11 +402,35 @@ impl Strikes {
         false
     }
 
+    fn make_room(&mut self, now: Instant) -> bool {
+        if self.entries.len() < self.limits.max_tracked_addresses {
+            return true;
+        }
+        let due = self
+            .last_prune
+            .is_none_or(|last| now.saturating_duration_since(last) >= PRUNE_INTERVAL);
+        if due {
+            self.prune(now);
+        }
+        while self.entries.len() >= self.limits.max_tracked_addresses {
+            let Some((_, oldest)) = self.unblocked.pop_first() else {
+                return false;
+            };
+            self.entries.remove(&oldest);
+        }
+        true
+    }
+
     pub fn prune(&mut self, now: Instant) {
         let window = self.limits.window;
-        self.entries.retain(|_, e| {
-            e.blocked_until.is_some_and(|until| now < until)
-                || now.saturating_duration_since(e.window_start) < window
+        let unblocked = &mut self.unblocked;
+        self.entries.retain(|key, e| {
+            let keep = e.blocked_until.is_some_and(|until| now < until)
+                || now.saturating_duration_since(e.window_start) < window;
+            if !keep {
+                unblocked.remove(&(e.window_start, *key));
+            }
+            keep
         });
         self.last_prune = Some(now);
     }
@@ -705,6 +729,57 @@ mod tests {
         assert!(!s.strike(v4(2), t0 + Duration::from_secs(4)));
         assert!(s.strike(v4(2), t0 + Duration::from_secs(4)));
         assert!(!s.strike(v4(1), t0 + Duration::from_secs(4)));
+    }
+
+    #[test]
+    fn a_full_strike_table_evicts_unblocked_entries_only() {
+        let t0 = Instant::now();
+        let limits = StrikeLimits {
+            threshold: 16,
+            window: Duration::from_secs(60),
+            block_for: Duration::from_secs(300),
+            max_tracked_addresses: 4096,
+        };
+        let mut s = Strikes::new(limits);
+        let blocked = v4(1);
+        for _ in 0..16 {
+            s.strike(blocked, t0);
+        }
+        assert!(s.is_blocked(blocked, t0));
+        for i in 0..65_536u32 {
+            let ip = IpAddr::V4(std::net::Ipv4Addr::from(0x0A00_0000 + i));
+            s.strike(ip, t0 + ms(u64::from(i % 1000)));
+        }
+        assert_eq!(s.tracked_addresses(), 4096);
+        assert!(s.is_blocked(blocked, t0 + Duration::from_secs(1)));
+        let newcomer = v4(2);
+        let later = t0 + Duration::from_secs(2);
+        let mut blocked_now = false;
+        for _ in 0..16 {
+            blocked_now = s.strike(newcomer, later);
+        }
+        assert!(blocked_now && s.is_blocked(newcomer, later));
+        assert!(s.is_blocked(blocked, later));
+        assert_eq!(s.unblocked.len() + 2, s.tracked_addresses());
+    }
+
+    #[test]
+    fn a_table_full_of_blocks_keeps_them() {
+        let t0 = Instant::now();
+        let mut s = Strikes::new(StrikeLimits {
+            threshold: 1,
+            window: Duration::from_secs(60),
+            block_for: Duration::from_secs(300),
+            max_tracked_addresses: 2,
+        });
+        assert!(s.strike(v4(1), t0));
+        assert!(s.strike(v4(2), t0));
+        assert!(!s.strike(v4(3), t0));
+        assert!(s.is_blocked(v4(1), t0) && s.is_blocked(v4(2), t0));
+        let after = t0 + Duration::from_secs(301);
+        assert!(s.strike(v4(1), after));
+        assert!(s.strike(v4(3), after));
+        assert!(s.unblocked.is_empty());
     }
 
     #[test]
