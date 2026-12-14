@@ -661,6 +661,7 @@ version = "0.1.0"
 dependencies = [
  "base64ct",
  "lesslands-auth",
+ "lesslands-entity",
  "lesslands-guard",
  "lesslands-net",
  "lesslands-proto",

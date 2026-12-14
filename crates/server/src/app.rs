@@ -136,6 +136,8 @@ pub fn run(config_path: &Path) -> Result<(), String> {
             pending_per_address: usize::try_from(config.login.pending_per_address).unwrap_or(1),
             pending_per_account: usize::try_from(config.login.pending_per_account).unwrap_or(1),
         },
+        entities: config.entities.caps,
+        max_entities: usize::try_from(config.entities.max_entities).unwrap_or(1),
     };
     let vanilla = Vanilla::load().map_err(|e| format!("built-in vanilla data: {e}"))?;
     let world = World {
