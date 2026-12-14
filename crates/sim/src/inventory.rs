@@ -6,6 +6,8 @@ use lesslands_proto::packets::stack_request::{
 };
 use lesslands_world::{ArmorSlot, ItemTable, Stack};
 
+use crate::creative::Catalog;
+
 pub const MAIN_SLOTS: usize = 36;
 pub const HOTBAR_SLOTS: u8 = 9;
 pub const ARMOR_SLOTS: usize = 4;
@@ -34,6 +36,7 @@ pub enum Place {
     Armor(u8),
     Offhand,
     Cursor,
+    Created,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -83,6 +86,7 @@ pub struct Inventory {
     armor: [Option<Slot>; ARMOR_SLOTS],
     offhand: Option<Slot>,
     cursor: Option<Slot>,
+    created: Option<Slot>,
     held: u8,
     next_id: i32,
     history: VecDeque<Recent>,
@@ -119,6 +123,7 @@ fn place_of(slot: &SlotRef) -> Result<Place, Problem> {
                 Err(Problem::Invalid("cursor slot out of range"))
             }
         }
+        container::CREATED_OUTPUT => Ok(Place::Created),
         _ => Err(Problem::Refused("container not open")),
     }
 }
@@ -130,6 +135,7 @@ impl Inventory {
             armor: [None; ARMOR_SLOTS],
             offhand: None,
             cursor: None,
+            created: None,
             held: 0,
             next_id: 1,
             history: VecDeque::new(),
@@ -159,6 +165,7 @@ impl Inventory {
             Place::Armor(i) => self.armor.get(usize::from(i)).copied().flatten(),
             Place::Offhand => self.offhand,
             Place::Cursor => self.cursor,
+            Place::Created => self.created,
         }
     }
 
@@ -168,6 +175,7 @@ impl Inventory {
             Place::Armor(i) => self.armor.get_mut(usize::from(i)),
             Place::Offhand => Some(&mut self.offhand),
             Place::Cursor => Some(&mut self.cursor),
+            Place::Created => Some(&mut self.created),
         }
     }
 
@@ -432,6 +440,7 @@ impl Inventory {
                 }
             }
             Place::Main(_) | Place::Cursor => Ok(()),
+            Place::Created => Err(Problem::Invalid("created output is read only")),
         }
     }
 
@@ -568,11 +577,25 @@ impl Inventory {
         }
     }
 
+    fn create(&mut self, stack: Stack, request: i32, tick: u64) {
+        self.put(Place::Created, Some(stack));
+        let net_id = self.created.map_or(0, |s| s.net_id);
+        if self.history.len() < MAX_HISTORY {
+            self.history.push_back(Recent {
+                request,
+                tick,
+                place: Place::Created,
+                net_id,
+            });
+        }
+    }
+
     fn apply(
         &mut self,
         items: &ItemTable,
         request: &StackRequest,
         ctx: Context,
+        creative: Option<&Catalog>,
         refs: &mut Vec<(SlotRef, Place)>,
         drops: &mut Vec<Stack>,
     ) -> Result<(), Problem> {
@@ -632,13 +655,23 @@ impl Inventory {
                     let place = self.verify(&source, ctx.tick)?;
                     self.note(refs, &source, place, request.request_id, ctx.tick);
                 }
+                StackAction::CraftCreative {
+                    creative_item_network_id,
+                    ..
+                } => {
+                    let stack = creative
+                        .filter(|_| ctx.creative)
+                        .ok_or(Problem::Invalid("creative item outside creative"))?
+                        .stack(items, *creative_item_network_id)
+                        .ok_or(Problem::Invalid("unknown creative item"))?;
+                    self.create(stack, request.request_id, ctx.tick);
+                }
                 StackAction::Consume { .. }
                 | StackAction::Create { .. }
                 | StackAction::LabTableCombine
                 | StackAction::BeaconPayment { .. }
                 | StackAction::CraftRecipe { .. }
                 | StackAction::AutoCraftRecipe { .. }
-                | StackAction::CraftCreative { .. }
                 | StackAction::CraftRecipeOptional { .. }
                 | StackAction::CraftGrindstone { .. }
                 | StackAction::CraftLoom { .. }
@@ -653,10 +686,20 @@ impl Inventory {
     }
 
     pub fn handle(&mut self, items: &ItemTable, request: &StackRequest, ctx: Context) -> Outcome {
+        self.handle_with(items, request, ctx, None)
+    }
+
+    pub fn handle_with(
+        &mut self,
+        items: &ItemTable,
+        request: &StackRequest,
+        ctx: Context,
+        creative: Option<&Catalog>,
+    ) -> Outcome {
         let mut work = self.clone();
         let mut refs = Vec::new();
         let mut drops = Vec::new();
-        if let Err(problem) = work.apply(items, request, ctx, &mut refs, &mut drops) {
+        if let Err(problem) = work.apply(items, request, ctx, creative, &mut refs, &mut drops) {
             return Outcome {
                 response: StackResponse {
                     status: status::ERROR,
@@ -668,6 +711,7 @@ impl Inventory {
                 changed: Vec::new(),
             };
         }
+        work.created = None;
         *self = work;
         let mut containers: Vec<ContainerInfo> = Vec::new();
         let mut changed = Vec::new();

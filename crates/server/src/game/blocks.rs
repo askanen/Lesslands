@@ -198,7 +198,7 @@ impl Game {
         }
     }
 
-    fn reach(&self) -> f32 {
+    pub(super) fn reach(&self) -> f32 {
         match self.setup.game_mode {
             Mode::Survival => self.setup.guard.blocks.reach,
             Mode::Creative => self.setup.guard.blocks.creative_reach,
@@ -384,7 +384,7 @@ impl Game {
         );
     }
 
-    fn broadcast(&mut self, s: &mut Session, chunk: ChunkPos, packet: ServerPacket) {
+    pub(super) fn broadcast(&mut self, s: &mut Session, chunk: ChunkPos, packet: ServerPacket) {
         let bytes = match codec::encode_packet(&packet) {
             Ok(bytes) => bytes,
             Err(e) => {

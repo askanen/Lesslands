@@ -5,6 +5,7 @@ mod health;
 mod inventory;
 pub mod logins;
 pub mod packets;
+mod placing;
 mod saving;
 
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
@@ -25,9 +26,9 @@ use lesslands_proto::packets::movement::{MoveMode, MovePlayer, TeleportData};
 use lesslands_proto::packets::resource_packs::PackResponse;
 use lesslands_proto::packets::start_game::BlockEntry;
 use lesslands_proto::packets::{
-    ChunkRadiusUpdated, ClientPacket, CreativeContent, Login, NetworkChunkPublisherUpdate,
-    NetworkStackLatency, PROTOCOL_VERSION, PlayStatus, PlayerAuthInput, RequestChunkRadius,
-    RequestNetworkSettings, ServerPacket,
+    ChunkRadiusUpdated, ClientPacket, Login, NetworkChunkPublisherUpdate, NetworkStackLatency,
+    PROTOCOL_VERSION, PlayStatus, PlayerAuthInput, RequestChunkRadius, RequestNetworkSettings,
+    ServerPacket,
 };
 use lesslands_sim::inventory::{Inventory, Place};
 use lesslands_sim::items::Items;
@@ -133,6 +134,7 @@ struct View {
     drops: TokenBucket,
     refused_stacks: u32,
     health: health::Health,
+    placing: placing::Placing,
 }
 
 struct Session {
@@ -221,6 +223,7 @@ pub struct Game {
     persistence: Option<saving::Persistence>,
     difficulty: lesslands_sim::survival::Difficulty,
     keep_inventory: bool,
+    placing: placing::Shared,
 }
 
 impl Game {
@@ -254,6 +257,7 @@ impl Game {
         let spawn_packets = SpawnPackets::new(&world.vanilla)?;
         let item_table = ItemTable::new(&world.vanilla.items, &world.states)
             .map_err(|e| std::io::Error::other(format!("item table: {e:?}")))?;
+        let placing = placing::Shared::new(&item_table, &world.states, setup.ids)?;
         if setup.entities.validate().is_err() {
             setup.entities = Caps::default();
         }
@@ -297,6 +301,7 @@ impl Game {
             persistence: None,
             difficulty: lesslands_sim::survival::Difficulty::default(),
             keep_inventory: false,
+            placing,
             setup,
         })
     }
@@ -841,13 +846,7 @@ impl Game {
         );
         s.pending
             .extend(self.spawn_packets.after_start.iter().cloned());
-        push(
-            &mut s.pending,
-            CreativeContent {
-                groups: Vec::new(),
-                items: Vec::new(),
-            },
-        );
+        s.pending.push(self.placing.content().to_vec());
         push(&mut s.pending, packets::attributes(runtime_id, self.tick));
         push(
             &mut s.pending,
@@ -881,6 +880,7 @@ impl Game {
             ),
             refused_stacks: 0,
             health: health::Health::new(self.setup.game_mode),
+            placing: placing::Placing::new(self.elapsed(now)),
         });
         self.send_inventory(s);
         s.stage = Stage::ChunkRadius;
@@ -935,6 +935,7 @@ impl Game {
             }
             return Ok(());
         }
+        self.auth_item_interaction(s, p, now)?;
         let elapsed = self.elapsed(now);
         let Some(view) = s.view.as_mut() else {
             return Ok(());

@@ -8,6 +8,7 @@ mod http;
 mod items;
 mod joined;
 mod legit;
+mod placing;
 mod signaling;
 mod udp;
 mod util;

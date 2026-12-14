@@ -40,6 +40,7 @@ pub enum Game {
     Clients,
     Elytra,
     Items,
+    Place,
     Mix,
 }
 
@@ -149,6 +150,11 @@ pub const SCENARIOS: &[(&str, Scenario, &str)] = &[
         "game-items",
         Scenario::Game(Game::Items),
         "item drops by digging and throwing, plus stack request floods (survival)",
+    ),
+    (
+        "game-place",
+        Scenario::Game(Game::Place),
+        "block placement floods, legit and hostile (game_mode = \"creative\")",
     ),
     (
         "game",

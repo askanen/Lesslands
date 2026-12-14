@@ -22,22 +22,24 @@ use lesslands_proto::packet::Packet;
 use lesslands_proto::packets::actor::{AddItemActor, MetadataValue, actor_flag, metadata_key};
 use lesslands_proto::packets::block::level_event;
 use lesslands_proto::packets::common::{BlockPos as WireBlockPos, Vec2, Vec3};
-use lesslands_proto::packets::inventory::{FullContainerName, container};
+use lesslands_proto::packets::inventory::{FullContainerName, TransactionData, container};
 use lesslands_proto::packets::item::ItemInstance;
 use lesslands_proto::packets::login::{DisconnectReason, PlayStatusKind};
 use lesslands_proto::packets::player_auth_input::{
     InputFlag, InputFlags, InputMode, InteractionModel, PlayMode, PlayerAction, PlayerBlockAction,
+    PredictedResult, TriggerType, UseItemAction, UseItemTransaction,
 };
 use lesslands_proto::packets::resource_packs::PackResponse;
+use lesslands_proto::packets::sound::sound_event;
 use lesslands_proto::packets::stack_request::{
     SlotRef, StackAction, StackRequest, StackResponse, status,
 };
 use lesslands_proto::packets::{
     AvailableActorIdentifiers, BiomeDefinitionList, ClientCacheStatus, ClientPacket,
-    CreativeContent, InventoryContent, ItemRegistry, ItemStackRequest, JigsawStructureData, Login,
-    PROTOCOL_VERSION, PlayerAuthInput, RequestChunkRadius, RequestNetworkSettings,
-    ResourcePackClientResponse, ServerPacket, SetLocalPlayerAsInitialised, StartGame,
-    UpdateAbilities, UpdateAttributes, VoxelShapes,
+    CreativeContent, InventoryContent, InventoryTransaction, ItemRegistry, ItemStackRequest,
+    JigsawStructureData, Login, PROTOCOL_VERSION, PlayerAuthInput, RequestChunkRadius,
+    RequestNetworkSettings, ResourcePackClientResponse, ServerPacket, SetLocalPlayerAsInitialised,
+    StartGame, UpdateAbilities, UpdateAttributes, VoxelShapes,
 };
 use lesslands_server::game::logins::LoginLimits;
 use lesslands_server::game::{Clock, Game, GameSetup, Mode, TICK, World};
@@ -2531,5 +2533,325 @@ fn autosave_and_save_all_write_edits_while_the_server_runs() -> TestResult {
     drop(h);
     let stats = storage.close();
     assert_eq!(stats.failed, 0);
+    Ok(())
+}
+
+fn click_block(clicked: BlockPos, face: u8, held_network_id: i16, position: Vec3) -> ClientPacket {
+    InventoryTransaction {
+        legacy_request_id: 0,
+        legacy_set_item_slots: None,
+        actions: Vec::new(),
+        data: TransactionData::UseItem(Box::new(UseItemTransaction {
+            legacy_request_id: 0,
+            legacy_set_item_slots: None,
+            actions: Vec::new(),
+            action_type: UseItemAction::ClickBlock,
+            trigger_type: TriggerType::PlayerInput,
+            block_position: WireBlockPos {
+                x: clicked.x,
+                y: clicked.y,
+                z: clicked.z,
+            },
+            block_face: face,
+            hotbar_slot: 0,
+            hand: 0,
+            held_item: ItemInstance {
+                network_id: held_network_id,
+                count: 1,
+                ..ItemInstance::default()
+            },
+            position,
+            clicked_position: Vec3 {
+                x: 0.5,
+                y: 1.0,
+                z: 0.5,
+            },
+            block_runtime_id: 0,
+            client_prediction: PredictedResult::Success,
+            client_cooldown_state: 0,
+        })),
+    }
+    .into()
+}
+
+const FACE_UP: u8 = 1;
+
+fn place_on(h: &mut Harness, model: &ClientModel, ground: BlockPos, item: i16) -> TestResult {
+    h.send(&[click_block(
+        ground,
+        FACE_UP,
+        item,
+        model.body.network_position(),
+    )])?;
+    h.wait(TICK)
+}
+
+fn place_sounds(h: &Harness) -> usize {
+    h.count(|p| matches!(p, ServerPacket::LevelSoundEvent(e) if e.sound == sound_event::PLACE))
+}
+
+fn held_count(h: &Harness) -> Option<u16> {
+    slot_updates(h, 0, 0).last().map(|i| i.count)
+}
+
+#[test]
+fn placed_stone_costs_one_item_and_stays_after_a_restart() -> TestResult {
+    let dir =
+        TempWorld(std::env::temp_dir().join(format!("lesslands-e2e-place-{}", std::process::id())));
+    let _ = std::fs::remove_dir_all(&dir.0);
+    let east = BlockPos::new(1, -61, 0);
+    let above = BlockPos::new(1, -60, 0);
+
+    let mut storage = None;
+    let (mut h, model) = joined_with(Mode::Survival, stored_source(&dir.0, &mut storage))?;
+    let first = storage.ok_or("no storage")?;
+    h.game.attach_storage(first.saver(), None, h.now);
+    let name = h.game.players().first().cloned().ok_or("no player")?;
+    h.game.give(&name, "stone", 5)?;
+    h.wait(TICK)?;
+    assert_eq!(held_count(&h), Some(5));
+    let stone = item_id(&h, "minecraft:stone")?;
+    place_on(&mut h, &model, east, stone)?;
+    assert_eq!(h.game.block_name(above), Some("minecraft:stone"));
+    assert_eq!(
+        block_updates(&h, above).last().copied(),
+        Some(network_id(&h, "minecraft:stone")?)
+    );
+    assert_eq!(held_count(&h), Some(4));
+    assert_eq!(place_sounds(&h), 1);
+    assert_eq!(h.game.dirty_chunks(), 1);
+    h.game.shutdown(h.now);
+    drop(h);
+    let stats = first.close();
+    assert_eq!(stats.failed, 0);
+
+    let mut storage = None;
+    let (h, _) = joined_with(Mode::Survival, stored_source(&dir.0, &mut storage))?;
+    let second = storage.ok_or("no storage")?;
+    assert_eq!(h.game.block_name(above), Some("minecraft:stone"));
+    drop(h);
+    second.close();
+    Ok(())
+}
+
+#[test]
+fn placing_inside_oneself_or_out_of_reach_is_refused_and_rolled_back() -> TestResult {
+    let (mut h, model) = joined(Mode::Survival)?;
+    let name = h.game.players().first().cloned().ok_or("no player")?;
+    h.game.give(&name, "stone", 5)?;
+    h.wait(TICK)?;
+    let stone = item_id(&h, "minecraft:stone")?;
+    let air = network_id(&h, "minecraft:air")?;
+    let feet = BlockPos::new(0, -60, 0);
+    place_on(&mut h, &model, BELOW, stone)?;
+    assert_eq!(h.game.block_name(feet), Some("minecraft:air"));
+    assert_eq!(block_updates(&h, feet).last().copied(), Some(air));
+
+    let far = BlockPos::new(10, -61, 0);
+    let above_far = BlockPos::new(10, -60, 0);
+    place_on(&mut h, &model, far, stone)?;
+    assert_eq!(h.game.block_name(above_far), Some("minecraft:air"));
+    assert_eq!(block_updates(&h, above_far).last().copied(), Some(air));
+
+    let pickaxe_like = item_id(&h, "minecraft:dirt")?;
+    let east = BlockPos::new(1, -61, 0);
+    place_on(&mut h, &model, east, pickaxe_like)?;
+    assert_eq!(
+        h.game.block_name(BlockPos::new(1, -60, 0)),
+        Some("minecraft:air")
+    );
+
+    assert_eq!(held_count(&h), Some(5));
+    assert_eq!(place_sounds(&h), 0);
+    assert_eq!(h.closed, None);
+    Ok(())
+}
+
+fn take_stone_from_the_menu(h: &mut Harness) -> AnyResult<i16> {
+    let stone = item_id(h, "minecraft:stone")?;
+    let creative_id = h
+        .received
+        .iter()
+        .find_map(|p| match p {
+            ServerPacket::CreativeContent(c) => c
+                .items
+                .iter()
+                .find(|i| i.item.network_id == i32::from(stone))
+                .map(|i| i.creative_network_id),
+            _ => None,
+        })
+        .ok_or("stone is not in the creative menu")?;
+    h.send(&[ItemStackRequest {
+        requests: vec![StackRequest {
+            request_id: -1,
+            actions: vec![
+                StackAction::CraftCreative {
+                    creative_item_network_id: creative_id,
+                    crafts: 1,
+                },
+                StackAction::Take {
+                    count: 64,
+                    source: SlotRef {
+                        container: FullContainerName::of(container::CREATED_OUTPUT),
+                        slot: 50,
+                        stack_network_id: -1,
+                    },
+                    destination: SlotRef {
+                        container: FullContainerName::of(container::HOTBAR),
+                        slot: 0,
+                        stack_network_id: 0,
+                    },
+                },
+            ],
+            filter_strings: Vec::new(),
+            filter_cause: 0,
+        }],
+    }
+    .into()])?;
+    h.wait(TICK)?;
+    assert_eq!(
+        responses(h).last().map(|r| r.status),
+        Some(status::OK),
+        "{:?}",
+        responses(h)
+    );
+    Ok(stone)
+}
+
+#[test]
+fn creative_players_take_blocks_from_the_menu_and_place_them_for_free() -> TestResult {
+    let (mut h, model) = joined(Mode::Creative)?;
+    let stone = take_stone_from_the_menu(&mut h)?;
+    let updates_before = slot_updates(&h, 0, 0).len();
+    for x in 1..=3 {
+        place_on(&mut h, &model, BlockPos::new(x, -61, 0), stone)?;
+        assert_eq!(
+            h.game.block_name(BlockPos::new(x, -60, 0)),
+            Some("minecraft:stone")
+        );
+    }
+    assert_eq!(slot_updates(&h, 0, 0).len(), updates_before);
+    assert_eq!(place_sounds(&h), 3);
+    Ok(())
+}
+
+impl ClientModel {
+    fn sprint(&mut self, yaw: f32, start: bool) -> PlayerAuthInput {
+        let controls = Controls {
+            raw_move: Vec2 { x: 0.0, y: 1.0 },
+            yaw,
+            sprint_start: start,
+            ..Controls::default()
+        };
+        let world = WorldView::new(&self.region, &self.solids);
+        step(&mut self.body, &controls, &world);
+        self.tick += 1;
+        let mut input = self.input(&controls);
+        if start {
+            input.input_flags.insert(InputFlag::StartSprinting);
+        }
+        if self.body.sprinting {
+            input.input_flags.insert(InputFlag::Sprinting);
+        }
+        if self.body.horizontal_collision {
+            input.input_flags.insert(InputFlag::HorizontalCollision);
+        }
+        input
+    }
+}
+
+#[test]
+fn sprinting_into_a_block_placed_on_the_way_needs_no_correction() -> TestResult {
+    sprint_and_place(false)
+}
+
+#[test]
+fn a_block_placed_through_the_auth_input_is_there_before_the_movement() -> TestResult {
+    sprint_and_place(true)
+}
+
+fn sprint_and_place(through_input: bool) -> TestResult {
+    let (mut h, mut model) = joined(Mode::Survival)?;
+    let name = h.game.players().first().cloned().ok_or("no player")?;
+    h.game.give(&name, "stone", 64)?;
+    h.wait(TICK)?;
+    let stone = item_id(&h, "minecraft:stone")?;
+    let (states, _) = flat_world()?;
+    let block = states
+        .default_state("minecraft:stone")
+        .ok_or("no stone state")?;
+    for n in 0..6 {
+        let input = model.sprint(90.0, n == 0);
+        h.send(&[input.into()])?;
+        h.wait(TICK)?;
+    }
+    assert!(model.body.sprinting);
+    let ahead = model.body.network_position().x.floor() as i32 - 2;
+    let ground = BlockPos::new(ahead, -61, 0);
+    let wall = BlockPos::new(ahead, -60, 0);
+    let position = model.body.network_position();
+    model.region.set_block(wall, block)?;
+    let mut input = model.sprint(90.0, false);
+    let click = click_block(ground, FACE_UP, stone, position);
+    if through_input {
+        let ClientPacket::InventoryTransaction(t) = click else {
+            return Err("not a transaction".into());
+        };
+        let TransactionData::UseItem(item) = t.data else {
+            return Err("not a use item transaction".into());
+        };
+        input.input_flags.insert(InputFlag::PerformItemInteraction);
+        input.item_interaction = Some(item);
+        h.send(&[input.into()])?;
+    } else {
+        h.send(&[click, input.into()])?;
+    }
+    h.wait(TICK)?;
+    assert_eq!(h.game.block_name(wall), Some("minecraft:stone"));
+    for _ in 0..20 {
+        let input = model.sprint(90.0, false);
+        h.send(&[input.into()])?;
+        h.wait(TICK)?;
+    }
+    assert!(model.body.network_position().x >= wall.x as f32 + 1.0 + 0.29);
+    assert!(model.body.horizontal_collision || model.body.velocity.x.abs() < 1e-3);
+    assert_eq!(corrections(&h), 0);
+    let session = h.session()?;
+    let feet = h.game.player_feet(session).ok_or("no player")?;
+    assert!((feet.x - model.body.network_position().x).abs() < 1e-3);
+    Ok(())
+}
+
+#[test]
+fn a_placement_flood_is_rate_limited_then_kicked_within_the_tick_budget() -> TestResult {
+    let (mut h, model) = joined(Mode::Creative)?;
+    let stone = take_stone_from_the_menu(&mut h)?;
+    let position = model.body.network_position();
+    let mut sent = 0;
+    for round in 0..40 {
+        if h.closed.is_some() {
+            break;
+        }
+        let clicks: Vec<ClientPacket> = (0..200)
+            .map(|n| {
+                let x = (round * 200 + n) % 13 - 6;
+                let y = -61 + (round * 200 + n) / 13 % 10;
+                let face = if n % 10 == 0 { 9 } else { FACE_UP };
+                click_block(BlockPos::new(x, y, 3), face, stone, position)
+            })
+            .collect();
+        sent += clicks.len();
+        h.send(&clicks)?;
+        h.wait(TICK)?;
+    }
+    h.run_until(|h| h.closed.is_some(), 4000)?;
+    let placed = (-6..=6)
+        .flat_map(|x| (-60..-50).map(move |y| BlockPos::new(x, y, 3)))
+        .filter(|&pos| h.game.block_name(pos) == Some("minecraft:stone"))
+        .count();
+    assert!(sent >= 1000, "{sent}");
+    assert!((10..=80).contains(&placed), "{placed} placed");
+    assert!(h.closed.is_some());
+    assert!(h.max_tick < Duration::from_millis(35), "{:?}", h.max_tick);
     Ok(())
 }

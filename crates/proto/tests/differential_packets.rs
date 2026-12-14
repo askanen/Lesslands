@@ -46,6 +46,7 @@ use lesslands_proto::packets::resource_packs::{
     ClientCacheStatus, Experiment, PackResponse, ResourcePackClientResponse, ResourcePackStack,
     ResourcePacksInfo, ResourcePacksReadyForValidation, StackResourcePack, TexturePackInfo,
 };
+use lesslands_proto::packets::sound::{LevelSoundEvent, sound_event};
 use lesslands_proto::packets::spawn::{
     ChunkRadiusUpdated, LoadingScreenType, RequestChunkRadius, ServerboundLoadingScreen,
     SetLocalPlayerAsInitialised, SetTime,
@@ -1463,6 +1464,22 @@ fn survival_packets_match_gophertunnel() {
         })
         .cases,
         20
+    );
+    let sounds = run("LevelSoundEvent", |f| LevelSoundEvent {
+        sound: f.get("sound").s(),
+        position: f.get("position").vec3(),
+        extra_data: f.get("extra_data").i32(),
+        entity_type: f.get("entity_type").s(),
+        baby_mob: f.get("baby_mob").b(),
+        disable_relative_volume: f.get("disable_relative_volume").b(),
+        entity_unique_id: f.get("entity_unique_id").i(),
+        fire_at_position: f.get("fire_at_position").opt().map(F::vec3),
+    });
+    assert_eq!(sounds.cases, 24);
+    let file = load("LevelSoundEvent");
+    assert_eq!(
+        F(&file).get("cases").at(0).get("fields").get("sound").s(),
+        sound_event::PLACE
     );
     run("ActorEvent", |f| ActorEvent {
         entity_runtime_id: f.get("entity_runtime_id").u(),

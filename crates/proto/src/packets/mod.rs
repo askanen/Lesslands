@@ -13,6 +13,7 @@ pub mod network_settings;
 pub mod player_auth_input;
 pub mod registries;
 pub mod resource_packs;
+pub mod sound;
 pub mod spawn;
 pub mod stack_request;
 pub mod start_game;
@@ -46,6 +47,7 @@ pub use resource_packs::{
     ClientCacheStatus, ResourcePackClientResponse, ResourcePackStack, ResourcePacksInfo,
     ResourcePacksReadyForValidation,
 };
+pub use sound::LevelSoundEvent;
 pub use spawn::{
     ChunkRadiusUpdated, RequestChunkRadius, ServerboundLoadingScreen, SetLocalPlayerAsInitialised,
     SetTime,
@@ -158,6 +160,7 @@ packet_enum!(ServerPacket {
     SetActorData(SetActorData),
     UpdateBlock(UpdateBlock),
     LevelEvent(LevelEvent),
+    LevelSoundEvent(LevelSoundEvent),
     AddItemActor(AddItemActor),
     RemoveActor(RemoveActor),
     TakeItemActor(TakeItemActor),
@@ -288,6 +291,7 @@ mod tests {
             SetActorData::ID,
             UpdateBlock::ID,
             LevelEvent::ID,
+            LevelSoundEvent::ID,
             AddItemActor::ID,
             RemoveActor::ID,
             TakeItemActor::ID,
