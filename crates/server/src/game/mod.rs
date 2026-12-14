@@ -719,7 +719,7 @@ impl Game {
             packets::start_game(
                 &world,
                 runtime_id,
-                player.eye(),
+                player.network_position(),
                 self.spawn_packets.blocks.clone(),
             ),
         );

@@ -13,7 +13,7 @@ use lesslands_proto::packets::movement::CorrectPlayerMovePrediction;
 use lesslands_proto::packets::player_auth_input::{InputFlag, PlayerAuthInput};
 
 use crate::movement::aabb::{length, sub, vec3};
-use crate::movement::constants::{MAX_AXIS_VELOCITY, STANDING_EYE_HEIGHT};
+use crate::movement::constants::{MAX_AXIS_VELOCITY, PLAYER_HEIGHT_OFFSET};
 use crate::movement::correction::{self, CorrectionConfig, Divergence};
 use crate::movement::history::{RewindHistory, Snapshot};
 use crate::movement::physics::{self, Body, Controls, StepOutcome};
@@ -124,8 +124,8 @@ impl Player {
         self.body.feet()
     }
 
-    pub fn eye(&self) -> Vec3 {
-        self.body.eye()
+    pub fn network_position(&self) -> Vec3 {
+        self.body.network_position()
     }
 
     pub fn on_ground(&self) -> bool {
@@ -238,7 +238,7 @@ impl Player {
         }
         if now.saturating_sub(sent) >= config.teleport_resend {
             self.teleport_clock.sent = Some(now);
-            outcome.teleport = Some(self.body.eye());
+            outcome.teleport = Some(self.body.network_position());
         }
     }
 
@@ -251,7 +251,7 @@ impl Player {
         let settling = self.settling(input.tick);
         let move_ctx = MoveContext {
             now: ctx.now,
-            server_position: self.body.eye(),
+            server_position: self.body.network_position(),
             may_fly: self.may_fly,
             teleport_pending: self.pending_teleport.is_some(),
             settling,
@@ -321,7 +321,7 @@ impl Player {
         let verdict = refused.unwrap_or(Verdict::Accept);
         let flags = input.input_flags;
         if self.pending_teleport.is_some() {
-            let close = length(sub(input.position, self.body.eye()))
+            let close = length(sub(input.position, self.body.network_position()))
                 <= self.config.teleport_accept_distance;
             if close || flags.contains(InputFlag::HandledTeleport) {
                 self.pending_teleport = None;
@@ -364,7 +364,7 @@ impl Player {
     }
 
     fn follow_client(&mut self, input: &PlayerAuthInput) {
-        let feet = sub(input.position, vec3(0.0, STANDING_EYE_HEIGHT, 0.0));
+        let feet = sub(input.position, vec3(0.0, PLAYER_HEIGHT_OFFSET, 0.0));
         let clamp = |v: f32| v.clamp(-MAX_AXIS_VELOCITY, MAX_AXIS_VELOCITY);
         self.body = Body {
             velocity: vec3(
@@ -559,7 +559,7 @@ mod tests {
                 client.body = Body {
                     velocity: c.delta,
                     on_ground: c.on_ground,
-                    ..Body::at_feet(sub(c.position, vec3(0.0, STANDING_EYE_HEIGHT, 0.0)))
+                    ..Body::at_feet(sub(c.position, vec3(0.0, PLAYER_HEIGHT_OFFSET, 0.0)))
                 };
             }
             last = out.verdict;
@@ -584,7 +584,7 @@ mod tests {
         assert_eq!(out.verdict, Verdict::Rollback(Reason::Speed));
         let correction = out.correction.ok_or("no correction")?;
         assert_eq!(correction.tick, input.tick);
-        assert_eq!(correction.position, player.eye());
+        assert_eq!(correction.position, player.network_position());
         let moved = length(sub(player.feet(), before));
         assert!(moved > 0.0 && moved < 0.5, "moved {moved}");
         assert_eq!(player.guard().movement.steps(), 2);
@@ -597,7 +597,7 @@ mod tests {
         let view = WorldView::new(&flat.region, &flat.solids);
         let (mut player, mut client) = joined(&view, SPAWN);
         measured(&mut player, Duration::from_millis(40));
-        let hover = add(client.body.eye(), vec3(0.0, 1.2, 0.0));
+        let hover = add(client.body.network_position(), vec3(0.0, 1.2, 0.0));
         let mut corrections = 0;
         let mut last = Verdict::Accept;
         for t in 1..600u64 {
@@ -637,7 +637,7 @@ mod tests {
         input.position.y += 0.5;
         let out = player.handle_input(&input, ctx(10), &view);
         assert_eq!(out, InputOutcome::of(Verdict::Accept));
-        assert_eq!(player.eye(), input.position);
+        assert_eq!(player.network_position(), input.position);
         Ok(())
     }
 
@@ -835,7 +835,7 @@ mod tests {
         let view = WorldView::new(&flat.region, &flat.solids);
         let (mut player, mut client) = joined_with(&view, SPAWN, &PlayerConfig::default());
         measured(&mut player, Duration::from_millis(40));
-        let hover = add(client.body.eye(), vec3(0.0, 1.2, 0.0));
+        let hover = add(client.body.network_position(), vec3(0.0, 1.2, 0.0));
         let mut corrections = 0;
         let mut reports = 0;
         for t in 1..600u64 {
@@ -861,7 +861,7 @@ mod tests {
         world.loaded = 2;
         world.set(0, -61, 0, Shape::Full);
         let mut player = Player::new(SPAWN, &PlayerConfig::default(), Duration::ZERO);
-        let mut input = base_input(add(SPAWN, vec3(0.0, STANDING_EYE_HEIGHT, 0.0)), 1);
+        let mut input = base_input(add(SPAWN, vec3(0.0, PLAYER_HEIGHT_OFFSET, 0.0)), 1);
         input.input_flags.insert(InputFlag::HandledTeleport);
         assert!(
             player
@@ -871,7 +871,10 @@ mod tests {
         );
         player.teleport(vec3(2.5, SURFACE, 0.5));
         let mut input = base_input(
-            add(vec3(2.5, SURFACE, 0.5), vec3(0.0, STANDING_EYE_HEIGHT, 0.0)),
+            add(
+                vec3(2.5, SURFACE, 0.5),
+                vec3(0.0, PLAYER_HEIGHT_OFFSET, 0.0),
+            ),
             2,
         );
         input.input_flags.insert(InputFlag::HandledTeleport);

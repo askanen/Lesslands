@@ -230,7 +230,7 @@ fn sneaking_keeps_the_player_on_a_ledge() {
         b.feet().x
     );
     assert!(b.feet().x > 1.0);
-    assert_eq!(b.eye().y, 10.0 + SNEAKING_EYE_HEIGHT);
+    assert_eq!(b.network_position().y, 10.0 + PLAYER_HEIGHT_OFFSET);
 
     let mut b = settle(&world, vec3(0.5, 10.0, 0.5));
     run(&mut b, &walk(-90.0), &world, 30);

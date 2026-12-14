@@ -16,7 +16,7 @@ use lesslands_proto::packets::player_auth_input::{InputFlag, InputFlags, PlayerA
 use lesslands_types::ChunkPos;
 use lesslands_world::{BlockStates, FlatGenerator, Region};
 
-use crate::movement::constants::STANDING_EYE_HEIGHT;
+use crate::movement::constants::PLAYER_HEIGHT_OFFSET;
 use crate::movement::physics::{Body, Controls, step};
 use crate::movement::testkit::input_for;
 use crate::movement::world::{SolidBlocks, WorldView};
@@ -86,7 +86,7 @@ impl Client {
         let (_, mut body, _) = self.past[i];
         let feet = Vec3 {
             x: c.position.x,
-            y: c.position.y - STANDING_EYE_HEIGHT,
+            y: c.position.y - PLAYER_HEIGHT_OFFSET,
             z: c.position.z,
         };
         body.bounds = Body::at_feet(feet).bounds;
