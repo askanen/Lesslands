@@ -76,7 +76,7 @@ The fuzz harness under `fuzz/` is not part of the server and is exempt: `libfuzz
 | `itoa` 1.0.19 | Dev-dependency only: integer formatting in `serde_json` | Writes digits into `MaybeUninit` buffers | Same as `serde_json` |
 | `zmij` 1.0.23 | Dev-dependency only: float formatting in `serde_json` | SIMD digit generation, `MaybeUninit` buffers | Same as `serde_json` |
 | `httparse` 1.10.1 | Dev-dependency only: HTTP request oracle in the `net` differential tests; never in a server build | SSE4.2/AVX2/NEON scanning, unchecked buffer cursor | Tests only; review on each bump |
-| `proptest` 1.12.0 | Dev-only: property tests of every decoder (`dev-dependencies` of `proto`, `net`, `auth`, `world`, `sim`, `guard`); never in the server binary | Test-runner RNG state and scoped panic hook (raw pointer to the previous hook) | Review on each bump; dev-only |
+| `proptest` 1.12.0 | Dev-only: property tests of every decoder (`dev-dependencies` of `proto`, `net`, `auth`, `world`, `sim`, `guard`, `storage`); never in the server binary | Test-runner RNG state and scoped panic hook (raw pointer to the previous hook) | Review on each bump; dev-only |
 | `bitflags` 2.13.2 | Dev-only: flag types in `proptest` | `unsafe impl` of the optional `bytemuck` traits, never enabled here | Same as `proptest` |
 | `core_detect` 1.0.0 | Dev-only: CPU feature detection for `proptest` hardware RNG paths | `cpuid` and `xgetbv` intrinsics | Same as `proptest` |
 | `unarray` 0.1.4 | Dev-only: fixed-size array strategies in `proptest` | `MaybeUninit` initialisation of arrays | Same as `proptest` |
