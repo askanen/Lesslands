@@ -1,9 +1,10 @@
 mod blocks;
+mod chunks;
 pub mod codec;
 pub mod logins;
 pub mod packets;
 
-use std::collections::{BTreeMap, HashSet, VecDeque};
+use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -23,11 +24,10 @@ use lesslands_proto::packets::{
     NetworkStackLatency, PROTOCOL_VERSION, PlayStatus, PlayerAuthInput, RequestChunkRadius,
     RequestNetworkSettings, ServerPacket,
 };
-use lesslands_sim::chunk_encode::{self, ChunkEncoding, ChunkMode};
 use lesslands_sim::movement::{SolidBlocks, WorldView};
 use lesslands_sim::player::{InputContext, Player, PlayerConfig, TickOutcome};
-use lesslands_types::ChunkPos;
-use lesslands_world::{BlockIdMode, BlockStates, FlatGenerator, Region, Vanilla};
+use lesslands_types::{BlockPos, ChunkPos};
+use lesslands_world::{BlockIdMode, BlockStates, ChunkReady, ChunkSource, Region, Ticket, Vanilla};
 use tokio::sync::watch;
 
 use crate::log::printable;
@@ -84,6 +84,7 @@ enum Stage {
     Verifying { ticket: u64 },
     Packs { stack_sent: bool },
     ChunkRadius,
+    Spawning,
     Initialise,
     Playing,
 }
@@ -98,12 +99,16 @@ enum End {
 }
 
 struct View {
+    session: SessionId,
     runtime_id: u64,
     player: Player,
     radius: u32,
     center: ChunkPos,
     sent: HashSet<ChunkPos>,
     queue: VecDeque<ChunkPos>,
+    waiting: HashMap<ChunkPos, Ticket>,
+    arrived: Vec<ChunkPos>,
+    spawn: Vec<ChunkPos>,
     probe: Option<(i64, Instant)>,
     next_probe: Instant,
     reported: Option<Instant>,
@@ -141,7 +146,8 @@ impl Session {
 
 pub struct World {
     pub states: BlockStates,
-    pub generator: FlatGenerator,
+    pub spawn: BlockPos,
+    pub source: Box<dyn ChunkSource>,
     pub vanilla: Vanilla,
 }
 
@@ -171,7 +177,11 @@ pub struct Game {
     setup: GameSetup,
     player_config: PlayerConfig,
     states: BlockStates,
-    generator: FlatGenerator,
+    spawn: BlockPos,
+    source: Box<dyn ChunkSource>,
+    waiters: HashMap<ChunkPos, Vec<SessionId>>,
+    ready: Vec<ChunkReady>,
+    refused: u64,
     solids: SolidBlocks,
     spawn_packets: SpawnPackets,
     region: Region,
@@ -227,7 +237,11 @@ impl Game {
             recidivism: Recidivism::new(&setup.guard.recidivism),
             solids: SolidBlocks::from_states(&world.states),
             states: world.states,
-            generator: world.generator,
+            spawn: world.spawn,
+            source: world.source,
+            waiters: HashMap::new(),
+            ready: Vec::new(),
+            refused: 0,
             region: {
                 let mut region =
                     Region::whole_world(usize::try_from(max_chunks).unwrap_or(1 << 20));
@@ -302,10 +316,11 @@ impl Game {
             NetEvent::Message { session, message } => self.message(session, &message, clock),
             NetEvent::Disconnected { session, reason } => {
                 self.outbox.forget(session);
-                if let Some(s) = self.sessions.remove(&session)
-                    && let Some(name) = &s.name
-                {
-                    crate::info!("{name} left ({reason})");
+                if let Some(s) = self.sessions.remove(&session) {
+                    self.forget_chunks(&s);
+                    if let Some(name) = &s.name {
+                        crate::info!("{name} left ({reason})");
+                    }
                 }
             }
         }
@@ -313,6 +328,7 @@ impl Game {
 
     pub fn tick(&mut self, clock: Clock) {
         self.poll_logins(clock);
+        self.drain_world();
         self.tick = self.tick.wrapping_add(1);
         let ids: Vec<SessionId> = self.sessions.keys().copied().collect();
         for id in ids {
@@ -527,7 +543,7 @@ impl Game {
                         if !stack_sent {
                             push(&mut s.pending, packets::resource_pack_stack());
                         }
-                        self.start_game(s, clock.now);
+                        self.start_game(s, id, clock.now);
                     }
                     _ if !stack_sent => {
                         push(&mut s.pending, packets::resource_pack_stack());
@@ -538,7 +554,7 @@ impl Game {
                 Ok(())
             }
             (
-                Stage::ChunkRadius | Stage::Initialise | Stage::Playing,
+                Stage::ChunkRadius | Stage::Spawning | Stage::Initialise | Stage::Playing,
                 ClientPacket::RequestChunkRadius(p),
             ) => self.chunk_radius(s, &p, clock.now),
             (Stage::Initialise, ClientPacket::SetLocalPlayerAsInitialised(p)) => {
@@ -723,7 +739,7 @@ impl Game {
     }
 
     fn spawn_feet(&self) -> Vec3 {
-        let spawn = self.generator.spawn();
+        let spawn = self.spawn;
         Vec3 {
             x: spawn.x as f32 + 0.5,
             y: spawn.y as f32,
@@ -731,13 +747,13 @@ impl Game {
         }
     }
 
-    fn start_game(&mut self, s: &mut Session, now: Instant) {
+    fn start_game(&mut self, s: &mut Session, id: SessionId, now: Instant) {
         let feet = self.spawn_feet();
         let mut player = Player::new(feet, &self.player_config, self.elapsed(now));
         player.set_may_fly(self.setup.game_mode == Mode::Creative);
         let runtime_id = self.next_runtime_id;
         self.next_runtime_id = self.next_runtime_id.wrapping_add(1).max(1);
-        let spawn = self.generator.spawn();
+        let spawn = self.spawn;
         let world = packets::WorldInfo {
             name: &self.setup.name,
             seed: self.setup.seed,
@@ -776,12 +792,16 @@ impl Game {
             packets::abilities(unique_id, self.setup.game_mode),
         );
         s.view = Some(View {
+            session: id,
             runtime_id,
             center: chunk_of(player.feet()),
             player,
             radius: 0,
             sent: HashSet::new(),
             queue: VecDeque::new(),
+            waiting: HashMap::new(),
+            arrived: Vec::new(),
+            spawn: Vec::new(),
             probe: None,
             next_probe: now + PROBE_INTERVAL,
             reported: None,
@@ -803,7 +823,7 @@ impl Game {
         if !self.allow(s, verdict)? {
             return Ok(());
         }
-        let Some(view) = s.view.as_mut() else {
+        let Some(mut view) = s.view.take() else {
             return Ok(());
         };
         let mut radius = u32::try_from(p.chunk_radius.max(0))
@@ -819,16 +839,16 @@ impl Game {
                 chunk_radius: i32::try_from(radius).unwrap_or(i32::MAX),
             },
         );
-        refresh_view(view, &mut s.pending);
-        if s.stage == Stage::ChunkRadius {
+        self.refresh(&mut view, &mut s.pending, None);
+        let spawning = s.stage == Stage::ChunkRadius;
+        if spawning {
+            view.spawn = view.queue.iter().take(SPAWN_CHUNKS).copied().collect();
+            s.stage = Stage::Spawning;
+        }
+        s.view = Some(view);
+        if spawning {
             self.stream_chunks(s, SPAWN_CHUNKS)?;
-            push(
-                &mut s.pending,
-                PlayStatus {
-                    status: PlayStatusKind::PlayerSpawn,
-                },
-            );
-            s.stage = Stage::Initialise;
+            self.finish_spawn(s);
         }
         Ok(())
     }
@@ -856,8 +876,12 @@ impl Game {
         report_movement(view, s.name.as_deref(), now);
         let center = chunk_of(view.player.feet());
         if center != view.center && view.radius > 0 {
+            let previous = view.center;
             view.center = center;
-            refresh_view(view, &mut s.pending);
+            if let Some(mut view) = s.view.take() {
+                self.refresh(&mut view, &mut s.pending, Some(previous));
+                s.view = Some(view);
+            }
         }
         self.block_actions(s, p, outcome.verdict, now);
         Ok(())
@@ -937,47 +961,7 @@ impl Game {
         }
         if s.view.as_ref().is_some_and(|v| v.radius > 0) {
             self.stream_chunks(s, CHUNKS_PER_TICK)?;
-        }
-        Ok(())
-    }
-
-    fn stream_chunks(&mut self, s: &mut Session, budget: usize) -> Result<(), End> {
-        let Some(view) = s.view.as_mut() else {
-            return Ok(());
-        };
-        let encoding = ChunkEncoding {
-            ids: self.setup.ids,
-            mode: ChunkMode::Full,
-        };
-        let mut sent = 0;
-        while sent < budget {
-            let Some(pos) = view.queue.pop_front() else {
-                break;
-            };
-            if !within(pos, view.center, i64::from(view.radius)) || view.sent.contains(&pos) {
-                continue;
-            }
-            let chunk = match self.region.load_or_generate(pos, &self.generator) {
-                Ok(chunk) => chunk,
-                Err(e) => {
-                    if !self.region_full {
-                        self.region_full = true;
-                        crate::warn!("cannot load chunk {} {}: {e}", pos.x, pos.z);
-                    }
-                    view.queue.push_front(pos);
-                    break;
-                }
-            };
-            self.loaded.insert(pos);
-            match chunk_encode::level_chunk(chunk, &self.states, encoding) {
-                Ok(packet) => push(&mut s.pending, packet),
-                Err(e) => {
-                    crate::error!("cannot encode chunk {} {}: {e}", pos.x, pos.z);
-                    return Err(End::Disconnect(DisconnectReason::UNKNOWN, "Server error"));
-                }
-            }
-            view.sent.insert(pos);
-            sent += 1;
+            self.finish_spawn(s);
         }
         Ok(())
     }
@@ -1033,6 +1017,7 @@ impl Game {
     }
 
     fn end(&mut self, id: SessionId, mut s: Session, end: End, now: Instant) {
+        self.forget_chunks(&s);
         let label = s
             .name
             .clone()
@@ -1181,7 +1166,10 @@ fn refresh_view(view: &mut View, pending: &mut Vec<Vec<u8>>) {
     for dx in -ri..=ri {
         for dz in -ri..=ri {
             let pos = ChunkPos::new(center.x.saturating_add(dx), center.z.saturating_add(dz));
-            if within(pos, center, r) && !view.sent.contains(&pos) {
+            if within(pos, center, r)
+                && !view.sent.contains(&pos)
+                && !view.waiting.contains_key(&pos)
+            {
                 wanted.push((dx * dx + dz * dz, pos));
             }
         }

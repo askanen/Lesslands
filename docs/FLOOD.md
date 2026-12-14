@@ -64,6 +64,7 @@ Type `tps` in the server console as soon as the tool prints `flood finished`, an
 | `game-login-inflate` | the same pattern up to 2 MiB, sent instead of `Login` right after `RequestNetworkSettings` | 1000, `--clients 8 --sources 8` |
 | `game-input` | `PlayerAuthInput` with teleports, ticks far ahead, out-of-range values, NaN | 2000, `--clients 8 --sources 8` |
 | `game-clients` | as many joined clients as the limits allow | `--clients 30 --sources 8` |
+| `game-elytra` | joined clients flying at 60 blocks/s, each in its own direction, chunk radius 12; needs `game_mode = "creative"` and `view_distance = 12` on the server | `--clients 8 --sources 8`, then `--clients 32 --sources 32` (`max_players` ≥ 33) |
 | `udp`, `http`, `game` | the scenarios of the group mixed (`game` gives one kind per client) | |
 | `legit` | only the legitimate client, as a baseline | |
 
@@ -72,6 +73,8 @@ For joined-client scenarios `--rate` is the total over all clients. Attacking cl
 ## Reading the output
 
 The tool prints what the attack saw: HTTP status codes, connections closed without a reply, how long the server held slow connections, how each game session ended (`kicked`, `refused`, `silenced`, closed without a Disconnect packet), and join failures. It then asks `GET /v1/join` from each attacking address: `blocked` means the network layer ignores that address (strikes, D10). A protocol error before login, or a message the inflate budget cannot cover, ends the session without a reply and strikes its address, so it shows as closed. A block after repeated kicks targets the Xbox account (D32): later joins of that account are closed without a Disconnect packet while its address can still join. In `[guard] movement = "log"` mode (the default, D34) `game-input` sees corrections instead of movement kicks. The legitimate client's section must show `still connected`, no unanswered chunk radius request and no failed status request.
+
+`game-elytra` prints one line per client: distance flown, chunks received and their rate, and the distance (in chunks) to the nearest chunk of its radius it still lacks, sampled every second. Generation is capped per player (`[worldgen] per_player_rate`, 32 chunks/s by default), so a flier outruns its radius: the nearest missing chunk should stay a few chunks away (nearest first), never at 0 or 1. A client can receive more than the cap when another player already generated the chunks it needs.
 
 In the server log, look for `blocked for`, `kicked`, `dropped`, `malformed packet` and `would be kicked` lines, and for the `tick` line.
 

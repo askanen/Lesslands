@@ -2,6 +2,7 @@ use std::fs::File;
 use std::io::{self, Read};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, UdpSocket};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::sync::mpsc::Sender;
 use std::time::Instant;
 
@@ -12,6 +13,7 @@ use lesslands_net::runtime::{self, Channels, RuntimeConfig, Sockets};
 use lesslands_proto::packets::{GAME_VERSION, PROTOCOL_VERSION};
 use lesslands_world::chunk::PLAINS;
 use lesslands_world::{BlockStates, FlatGenerator, Layer, Vanilla};
+use lesslands_worldgen::Service;
 use tokio::sync::{mpsc, watch};
 
 use crate::config::{self, Config};
@@ -69,6 +71,18 @@ pub fn run(config_path: &Path) -> Result<(), String> {
 
     let states = load_block_states(&config.resolve(&base, &config.paths.block_states))?;
     let generator = flat_world(&config, &states)?;
+    let spawn = generator.spawn();
+    let settings = config.worldgen_settings();
+    let source = Service::start(settings, Arc::new(generator))
+        .map_err(|e| format!("world generation: {e}"))?;
+    crate::info!(
+        "flat world, {} generation thread(s), {} chunks/s per player (burst {}, {} in flight), queue {}",
+        source.threads(),
+        settings.per_player_rate,
+        settings.per_player_burst,
+        settings.per_player_in_flight,
+        settings.queue
+    );
 
     let (jwks_tx, jwks_rx) = watch::channel(None);
     let jwks_path = config.resolve(&base, &config.paths.jwks);
@@ -126,7 +140,8 @@ pub fn run(config_path: &Path) -> Result<(), String> {
     let vanilla = Vanilla::load().map_err(|e| format!("built-in vanilla data: {e}"))?;
     let world = World {
         states,
-        generator,
+        spawn,
+        source: Box::new(source),
         vanilla,
     };
     let mut game = Game::new(setup, world, jwks_rx.clone(), Instant::now())

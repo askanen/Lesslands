@@ -17,6 +17,7 @@ For humans and agents. Code rules are in [CONTRIBUTING.md](../CONTRIBUTING.md); 
 ## Tests
 - Unit tests next to the code. Decoders: property tests (no panic on arbitrary input, round trip), plus a fuzz target under `fuzz/` (D31).
 - Captured client sessions used as test data are anonymized (no XUID, no name, no IP).
+- Work spread over threads whose result must not depend on scheduling (chunk generation, D36) has a property test comparing 1 thread with N threads and shuffled request orders.
 
 ## Builds and machine
 - `CARGO_BUILD_JOBS=12` by default on the maintainer's machine (24 threads).

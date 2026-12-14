@@ -21,6 +21,7 @@ lesslands-proto = { path = "../proto" }
 lesslands-net = { path = "../net" }
 lesslands-auth = { path = "../auth" }
 lesslands-world = { path = "../world" }
+lesslands-worldgen = { path = "../worldgen" }
 lesslands-sim = { path = "../sim" }
 lesslands-guard = { path = "../guard" }
 tokio = { version = "1", default-features = false, features = ["rt", "sync", "time", "signal"] }

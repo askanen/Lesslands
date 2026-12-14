@@ -38,6 +38,7 @@ pub enum Game {
     LoginInflate,
     Input,
     Clients,
+    Elytra,
     Mix,
 }
 
@@ -137,6 +138,11 @@ pub const SCENARIOS: &[(&str, Scenario, &str)] = &[
         "game-clients",
         Scenario::Game(Game::Clients),
         "many joined clients up to the limits",
+    ),
+    (
+        "game-elytra",
+        Scenario::Game(Game::Elytra),
+        "joined clients flying at 60 blocks/s, each its own way (game_mode = \"creative\")",
     ),
     (
         "game",

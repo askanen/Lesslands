@@ -1,0 +1,22 @@
+[package]
+name = "lesslands-worldgen"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+fuzzing = []
+
+[dependencies]
+lesslands-types = { path = "../types" }
+lesslands-world = { path = "../world" }
+rayon-core = "1.13.0"
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

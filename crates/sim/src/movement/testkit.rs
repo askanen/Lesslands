@@ -70,7 +70,7 @@ fn build_flat() -> Result<Flat, Box<dyn std::error::Error>> {
     let mut region = Region::whole_world(1024);
     for x in -FLAT_CHUNKS..=FLAT_CHUNKS {
         for z in -FLAT_CHUNKS..=FLAT_CHUNKS {
-            region.load_or_generate(ChunkPos::new(x, z), &generator)?;
+            region.adopt(generator.generate(ChunkPos::new(x, z)))?;
         }
     }
     let stone = states.default_state("minecraft:stone").ok_or("stone")?;

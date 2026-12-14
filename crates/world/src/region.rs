@@ -1,4 +1,3 @@
-use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
 use std::fmt;
 
@@ -6,7 +5,6 @@ use lesslands_types::{BlockPos, ChunkPos};
 
 use crate::block_states::StateId;
 use crate::chunk::{Chunk, ChunkError};
-use crate::flat::FlatGenerator;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct RegionId(pub u32);
@@ -198,27 +196,29 @@ impl Region {
         Ok(self.chunks.insert(pos, chunk))
     }
 
-    pub fn load_or_generate(
-        &mut self,
-        pos: ChunkPos,
-        generator: &FlatGenerator,
-    ) -> Result<&mut Chunk, RegionError> {
+    pub fn restore(&mut self, pos: ChunkPos) -> Result<Option<&mut Chunk>, RegionError> {
         self.check(pos)?;
-        let full = self.chunks.len() >= self.max_chunks;
-        match self.chunks.entry(pos) {
-            Entry::Occupied(e) => Ok(e.into_mut()),
-            Entry::Vacant(_) if full => Err(RegionError::Full {
-                region: self.id,
-                max: self.max_chunks,
-            }),
-            Entry::Vacant(e) => {
-                let chunk = self
-                    .parked
-                    .remove(&pos)
-                    .unwrap_or_else(|| generator.generate(pos));
-                Ok(e.insert(chunk))
+        if !self.chunks.contains_key(&pos) {
+            if !self.parked.contains_key(&pos) {
+                return Ok(None);
+            }
+            self.check_room()?;
+            if let Some(chunk) = self.parked.remove(&pos) {
+                self.chunks.insert(pos, chunk);
             }
         }
+        Ok(self.chunks.get_mut(&pos))
+    }
+
+    pub fn adopt(&mut self, chunk: Chunk) -> Result<&mut Chunk, RegionError> {
+        let pos = chunk.pos();
+        self.check(pos)?;
+        if !self.chunks.contains_key(&pos) {
+            self.check_room()?;
+            let kept = self.parked.remove(&pos).unwrap_or(chunk);
+            self.chunks.insert(pos, kept);
+        }
+        self.chunks.get_mut(&pos).ok_or(RegionError::NotLoaded(pos))
     }
 
     pub fn unload(&mut self, pos: ChunkPos) -> Option<Chunk> {
@@ -232,6 +232,7 @@ impl Region {
 mod tests {
     use super::*;
     use crate::block_states::BlockStates;
+    use crate::flat::FlatGenerator;
 
     type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -246,7 +247,7 @@ mod tests {
         let mut region = Region::new(RegionId(3), bounds, 2);
         let outside = ChunkPos::new(2, 0);
         assert_eq!(
-            region.load_or_generate(outside, &generator).map(|_| ()),
+            region.adopt(generator.generate(outside)).map(|_| ()),
             Err(RegionError::NotOwned {
                 region: RegionId(3),
                 pos: outside
@@ -259,12 +260,12 @@ mod tests {
                 pos: outside
             })
         );
-        region.load_or_generate(ChunkPos::new(0, 0), &generator)?;
-        region.load_or_generate(ChunkPos::new(-1, 1), &generator)?;
-        region.load_or_generate(ChunkPos::new(0, 0), &generator)?;
+        region.adopt(generator.generate(ChunkPos::new(0, 0)))?;
+        region.adopt(generator.generate(ChunkPos::new(-1, 1)))?;
+        region.adopt(generator.generate(ChunkPos::new(0, 0)))?;
         assert_eq!(region.len(), 2);
         assert!(matches!(
-            region.load_or_generate(ChunkPos::new(1, 1), &generator),
+            region.adopt(generator.generate(ChunkPos::new(1, 1))),
             Err(RegionError::Full { max: 2, .. })
         ));
         assert!(
@@ -290,7 +291,7 @@ mod tests {
             region.set_block(grass, air),
             Err(RegionError::NotLoaded(grass.chunk()))
         );
-        region.load_or_generate(grass.chunk(), &generator)?;
+        region.adopt(generator.generate(grass.chunk()))?;
         let before = region.block(grass);
         assert_eq!(region.set_block(grass, air)?, before.ok_or("no block")?);
         assert_eq!(region.block(grass), Some(air));
@@ -301,7 +302,7 @@ mod tests {
         ));
 
         let other = BlockPos::new(40, -61, 0);
-        region.load_or_generate(other.chunk(), &generator)?;
+        region.adopt(generator.generate(other.chunk()))?;
         assert!(matches!(
             region.set_block(other, air),
             Err(RegionError::EditLimit { max: 1, .. })
@@ -313,15 +314,40 @@ mod tests {
         assert!(!region.evict(other.chunk()));
         assert_eq!(region.block(grass), None);
         assert_eq!(region.len(), 0);
-        region.load_or_generate(grass.chunk(), &generator)?;
+        region.adopt(generator.generate(grass.chunk()))?;
         assert_eq!(region.block(grass), Some(air));
-        region.load_or_generate(other.chunk(), &generator)?;
+        region.adopt(generator.generate(other.chunk()))?;
         assert_eq!(region.block(other), before);
 
         assert!(region.unload(grass.chunk()).is_some());
         assert_eq!(region.edited(), 0);
-        region.load_or_generate(grass.chunk(), &generator)?;
+        region.adopt(generator.generate(grass.chunk()))?;
         assert_eq!(region.block(grass), before);
+        Ok(())
+    }
+
+    #[test]
+    fn restore_brings_back_parked_chunks_only() -> TestResult {
+        let states = BlockStates::vanilla()?;
+        let generator = FlatGenerator::vanilla(&states)?;
+        let mut region = Region::whole_world(1);
+        let grass = BlockPos::new(2, -61, 2);
+        let air = states.air();
+        assert!(region.restore(grass.chunk())?.is_none());
+        region.adopt(generator.generate(grass.chunk()))?;
+        assert!(region.restore(grass.chunk())?.is_some());
+        region.set_block(grass, air)?;
+        assert!(region.evict(grass.chunk()));
+        let far = ChunkPos::new(9, 9);
+        region.adopt(generator.generate(far))?;
+        assert!(matches!(
+            region.restore(grass.chunk()),
+            Err(RegionError::Full { max: 1, .. })
+        ));
+        assert!(region.evict(far));
+        assert!(region.restore(far)?.is_none());
+        assert!(region.restore(grass.chunk())?.is_some());
+        assert_eq!(region.block(grass), Some(air));
         Ok(())
     }
 

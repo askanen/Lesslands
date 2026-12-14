@@ -8,6 +8,10 @@ use std::time::Duration;
 
 use lesslands_guard::GuardConfig;
 use lesslands_world::BlockIdMode;
+use lesslands_worldgen::settings::{
+    self as worldgen, MAX_CACHE_MIB, MAX_IN_FLIGHT, MAX_QUEUE, MAX_RADIUS_LIMIT, MAX_RATE,
+    MAX_THREADS,
+};
 
 use crate::game::Mode;
 use crate::game::logins::{self, LoginLimits};
@@ -28,6 +32,7 @@ pub struct Config {
     pub server: ServerSection,
     pub network: NetworkSection,
     pub world: WorldSection,
+    pub worldgen: WorldgenSection,
     pub paths: PathsSection,
     pub login: LoginSection,
     pub guard: GuardConfig,
@@ -57,11 +62,60 @@ pub struct FlatLayer {
     pub thickness: u16,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum GeneratorKind {
+    #[default]
+    Flat,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WorldSection {
+    pub generator: GeneratorKind,
     pub seed: i64,
+    pub radius_limit: u32,
     pub flat_layers: Vec<FlatLayer>,
     pub block_network_ids: BlockIdMode,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WorldgenSection {
+    pub threads: u32,
+    pub cache_mib: u32,
+    pub per_player_rate: u32,
+    pub per_player_burst: u32,
+    pub per_player_in_flight: u32,
+    pub queue: u32,
+}
+
+impl Default for WorldgenSection {
+    fn default() -> Self {
+        Self {
+            threads: 0,
+            cache_mib: worldgen::DEFAULT_CACHE_MIB,
+            per_player_rate: worldgen::DEFAULT_RATE,
+            per_player_burst: worldgen::DEFAULT_BURST,
+            per_player_in_flight: worldgen::DEFAULT_IN_FLIGHT,
+            queue: bound(worldgen::DEFAULT_QUEUE),
+        }
+    }
+}
+
+impl Config {
+    pub fn worldgen_settings(&self) -> worldgen::Settings {
+        let g = &self.worldgen;
+        let size = |n: u32| usize::try_from(n).unwrap_or(usize::MAX);
+        worldgen::Settings {
+            threads: size(g.threads),
+            cache_bytes: size(g.cache_mib).saturating_mul(worldgen::MIB),
+            per_player_rate: g.per_player_rate,
+            per_player_burst: g.per_player_burst,
+            per_player_in_flight: g.per_player_in_flight,
+            queue: size(g.queue),
+            radius_limit: self.world.radius_limit,
+            ..worldgen::Settings::default()
+        }
+        .sanitized()
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -98,7 +152,9 @@ impl Default for Config {
                 compression_threshold: 256,
             },
             world: WorldSection {
+                generator: GeneratorKind::Flat,
                 seed: 0,
+                radius_limit: worldgen::DEFAULT_RADIUS_LIMIT,
                 flat_layers: vec![
                     FlatLayer {
                         block: "minecraft:bedrock".into(),
@@ -115,6 +171,7 @@ impl Default for Config {
                 ],
                 block_network_ids: BlockIdMode::Hashes,
             },
+            worldgen: WorldgenSection::default(),
             paths: PathsSection {
                 identity_key: "identity.key".into(),
                 jwks: "jwks.json".into(),
@@ -285,7 +342,11 @@ impl Config {
              compression_threshold = {}\n\
              \n\
              [world]\n\
+             # \"flat\" only for now.\n\
+             generator = {}\n\
              seed = {}\n\
+             # Chunks from 0,0 along x or z past which nothing is generated, 1 to {MAX_RADIUS_LIMIT}.\n\
+             radius_limit = {}\n\
              # Bottom to top, `count*block` repeats a layer.\n\
              flat_layers = {}\n\
              # \"hashes\" or \"sequential\".\n\
@@ -309,7 +370,11 @@ impl Config {
             quote(&join_addresses(&n.advertise)),
             n.allow_loopback,
             n.compression_threshold,
+            quote(match w.generator {
+                GeneratorKind::Flat => "flat",
+            }),
             w.seed,
+            w.radius_limit,
             quote(&join_layers(&w.flat_layers)),
             quote(match w.block_network_ids {
                 BlockIdMode::Hashes => "hashes",
@@ -318,6 +383,28 @@ impl Config {
             quote(&p.identity_key.to_string_lossy()),
             quote(&p.jwks.to_string_lossy()),
             quote(&p.block_states.to_string_lossy()),
+        );
+        let wg = &self.worldgen;
+        let _ = write!(
+            out,
+            "\n[worldgen]\n\
+             # Generation threads, 0 to {MAX_THREADS}. 0: a quarter of the cores, at least 1.\n\
+             threads = {}\n\
+             # Memory for recently generated chunks, in MiB, 0 to {MAX_CACHE_MIB}.\n\
+             cache_mib = {}\n\
+             # Chunks one player may have generated per second, and at once, 1 to {MAX_RATE}.\n\
+             per_player_rate = {}\n\
+             per_player_burst = {}\n\
+             # Chunks one player may wait for at the same time, 1 to {MAX_IN_FLIGHT}.\n\
+             per_player_in_flight = {}\n\
+             # Chunks waiting for generation on the whole server, 1 to {MAX_QUEUE}. Past it, requests wait.\n\
+             queue = {}\n",
+            wg.threads,
+            wg.cache_mib,
+            wg.per_player_rate,
+            wg.per_player_burst,
+            wg.per_player_in_flight,
+            wg.queue,
         );
         let l = &self.login;
         let _ = write!(
@@ -539,7 +626,20 @@ fn apply(config: &mut Config, entry: &Entry) -> Result<(), String> {
             c.network.compression_threshold = u16::try_from(uint(v, 0, u32::from(u16::MAX))?)
                 .map_err(|_| "out of range".to_owned())?;
         }
+        ("world", "generator") => {
+            c.world.generator = match string(v)? {
+                "flat" => GeneratorKind::Flat,
+                "vanilla" => {
+                    return Err(
+                        "\"vanilla\" terrain is not available yet; only \"flat\" is supported"
+                            .into(),
+                    );
+                }
+                _ => return Err("expected \"flat\"".into()),
+            };
+        }
         ("world", "seed") => c.world.seed = integer(v)?,
+        ("world", "radius_limit") => c.world.radius_limit = uint(v, 1, MAX_RADIUS_LIMIT)?,
         ("world", "flat_layers") => c.world.flat_layers = layers(string(v)?)?,
         ("world", "block_network_ids") => {
             c.world.block_network_ids = match string(v)? {
@@ -547,6 +647,18 @@ fn apply(config: &mut Config, entry: &Entry) -> Result<(), String> {
                 "sequential" => BlockIdMode::Sequential,
                 _ => return Err("expected \"hashes\" or \"sequential\"".into()),
             };
+        }
+        ("worldgen", key) => {
+            let wg = &mut c.worldgen;
+            match key {
+                "threads" => wg.threads = uint(v, 0, bound(MAX_THREADS))?,
+                "cache_mib" => wg.cache_mib = uint(v, 0, MAX_CACHE_MIB)?,
+                "per_player_rate" => wg.per_player_rate = uint(v, 1, MAX_RATE)?,
+                "per_player_burst" => wg.per_player_burst = uint(v, 1, MAX_RATE)?,
+                "per_player_in_flight" => wg.per_player_in_flight = uint(v, 1, MAX_IN_FLIGHT)?,
+                "queue" => wg.queue = uint(v, 1, bound(MAX_QUEUE))?,
+                _ => return Err("unknown key".into()),
+            }
         }
         ("paths", "identity_key") => c.paths.identity_key = path(v)?,
         ("paths", "jwks") => c.paths.jwks = path(v)?,
@@ -826,6 +938,15 @@ mod tests {
             thickness: 60,
         }];
         config.world.block_network_ids = BlockIdMode::Sequential;
+        config.world.radius_limit = 4096;
+        config.worldgen = WorldgenSection {
+            threads: 3,
+            cache_mib: 0,
+            per_player_rate: 100,
+            per_player_burst: 7,
+            per_player_in_flight: 1,
+            queue: 99,
+        };
         config.guard.movement.max_teleport_distance = 12.5;
         config.guard.movement.enforce = true;
         config.guard.movement.teleport_timeout = Duration::from_secs(20);
@@ -897,6 +1018,18 @@ mod tests {
             "[world]\nflat_layers = \"400*minecraft:stone\"",
             "[world]\nflat_layers = \"\"",
             "[world]\nblock_network_ids = \"runtime\"",
+            "[world]\ngenerator = \"amplified\"",
+            "[world]\ngenerator = 1",
+            "[world]\nradius_limit = 0",
+            "[world]\nradius_limit = 1875001",
+            "[worldgen]\nthreads = 257",
+            "[worldgen]\ncache_mib = 65537",
+            "[worldgen]\nper_player_rate = 0",
+            "[worldgen]\nper_player_burst = 10001",
+            "[worldgen]\nper_player_in_flight = 0",
+            "[worldgen]\nqueue = 0",
+            "[worldgen]\nqueue = 1048577",
+            "[worldgen]\nseed = 1",
             "[paths]\njwks = \"\"",
             "[login]\nworkers = 65",
             "[login]\nworkers = -1",
@@ -932,6 +1065,38 @@ mod tests {
             problem("[server]\nmax_players = 0").as_deref(),
             Some("must be between 1 and 1024")
         );
+    }
+
+    #[test]
+    fn vanilla_terrain_is_refused_with_a_reason() {
+        assert_eq!(
+            problem("[world]\ngenerator = \"vanilla\"").as_deref(),
+            Some("\"vanilla\" terrain is not available yet; only \"flat\" is supported")
+        );
+    }
+
+    #[test]
+    fn worldgen_settings_follow_the_file() -> Result<(), Invalid> {
+        let defaults = Config::default().worldgen_settings();
+        assert_eq!(defaults, worldgen::Settings::default());
+        let config = Config::parse(
+            b"[world]\nradius_limit = 300\n\n[worldgen]\nthreads = 2\ncache_mib = 1\nper_player_rate = 8\nper_player_burst = 9\nper_player_in_flight = 3\nqueue = 50\n",
+        )?;
+        let s = config.worldgen_settings();
+        assert_eq!(
+            (
+                s.threads,
+                s.cache_bytes,
+                s.per_player_rate,
+                s.per_player_burst
+            ),
+            (2, worldgen::MIB, 8, 9)
+        );
+        assert_eq!(
+            (s.per_player_in_flight, s.queue, s.radius_limit),
+            (3, 50, 300)
+        );
+        Ok(())
     }
 
     #[test]

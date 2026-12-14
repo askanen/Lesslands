@@ -152,7 +152,7 @@ mod tests {
         let solids = SolidBlocks::from_states(&states);
         let generator = FlatGenerator::vanilla(&states)?;
         let mut region = Region::whole_world(16);
-        region.load_or_generate(ChunkPos::new(0, 0), &generator)?;
+        region.adopt(generator.generate(ChunkPos::new(0, 0)))?;
         let view = WorldView::new(&region, &solids);
         assert_eq!(view.shape(BlockPos::new(3, -61, 3)), Some(Shape::Full));
         assert_eq!(view.shape(BlockPos::new(3, -60, 3)), Some(Shape::Empty));

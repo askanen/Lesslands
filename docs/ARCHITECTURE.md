@@ -14,8 +14,8 @@ Read [DECISIONS.md](DECISIONS.md) first. This document says how the decisions ar
    └──────▶ proto ◀────────┤                       plugin-api (MIT OR Apache-2.0)
                            │
                          world ──▶ leveldb
-                           │
-                          gen
+                           ▲
+                        worldgen (behind world::ChunkSource)
                  all ──▶ types
 ```
 
@@ -30,7 +30,7 @@ Read [DECISIONS.md](DECISIONS.md) first. This document says how the decisions ar
 | `guard` | Movement and combat validation, per-player budgets, latency tracking, rollback decisions | 0 |
 | `server` | Binary: config, startup, shutdown, logs | 0 |
 | `leveldb` | Safe reader and writer for Mojang's LevelDB world format | 2 |
-| `gen` | Vanilla world generation | 2 |
+| `worldgen` | Chunk source behind `world::ChunkSource`: scheduler, per-player limits, dedicated generation pool, generators (flat now, vanilla-like terrain under D36) | 0 (flat), W1+ (terrain) |
 | `plugin-api` | WIT interface and guest SDK (MIT OR Apache-2.0, D15) | 3 |
 | `plugin-host` | wasmtime host, limits, event batching | 3 |
 | `panel` | Built-in web panel | 4 |
@@ -45,6 +45,7 @@ Read [DECISIONS.md](DECISIONS.md) first. This document says how the decisions ar
 | Game packet | Decrypted, decompressed batch | `net` then `proto` | Decompressed size cap, packets per batch, string and list lengths, NBT depth |
 | Login | Tokens, client data | `auth` | Signature, issuer, audience, expiry; proxy IP and secret in proxy mode |
 | Player actions | Inputs, item requests, block actions | `guard` then `sim` | Per-player budgets, reach, speed, rewind window |
+| Chunk requests | Positions a player's view asks to generate | `worldgen` admission | Per player 32 chunks/s, burst 64, 16 in flight; 4096 queued in total; 16,384 requesters; radius limit (1,875,000 chunks by default); bounded outbox per region. Over a limit the request is refused, never queued (D36) |
 | World files | LevelDB, level.dat, NBT | `leveldb`, `world` | Same rules as network input |
 | Plugins | WASM calls into host functions | `plugin-host` | Memory limit, epoch deadline per call, host functions only |
 | Panel | HTTP requests, uploads | `panel` | Auth on every route, upload size, path confinement to the server directory |
@@ -61,7 +62,8 @@ Read [DECISIONS.md](DECISIONS.md) first. This document says how the decisions ar
 
 - **Tokio runtime**: sockets, RakNet, login, disk I/O, panel.
 - **Region threads**: a fixed pool of OS threads ticks regions, earliest deadline first. A region owns its chunks and entities; nothing else mutates them.
-- **Rayon pool**: chunk generation, lighting, pathfinding batches. Never shares threads with region ticks.
+- **Generation pool**: `worldgen` owns a dedicated `rayon-core` pool (`[worldgen] threads`, default a quarter of the cores, at least 1) and one scheduler thread that owns deduplication, priorities and cancellation. At most 2 × threads generation tasks run at once. Never the global rayon pool, never a region thread. The tick only drains finished chunks (`drain_ready`, 256 per tick at most).
+- **Rayon pool** (later): lighting, pathfinding batches. Never shares threads with region ticks.
 - **Global region**: time, weather, console commands, world border.
 - Cross-region effects (entity crossing, teleport, explosion at a border) are messages handled at the start of the next tick of the target region.
 
@@ -76,7 +78,8 @@ Changed only by the integrator, on a written request (what, why, consumers affec
 | Packet structs and the client/server packet enums | `proto/src/packets/` | net, sim, guard, server |
 | Session events and commands | `net/src/session.rs` | server |
 | Shared ids and config | `types` | all |
-| Region and chunk ownership API | `world/src/region.rs` | sim, gen, leveldb |
+| Region and chunk ownership API | `world/src/region.rs` | sim, worldgen, leveldb, server |
+| Chunk source: `ChunkSource`, `ChunkRequest`, `ChunkReady`, `Ticket`, `SourceBusy`, `RefuseReason`, `RequesterId` | `world/src/source.rs` | worldgen, server |
 | Guard verdicts | `guard/src/verdict.rs` | sim, net |
 | Plugin interface | `plugin-api/wit/` | plugin-host, plugin authors, translate |
 
@@ -85,10 +88,11 @@ Changed only by the integrator, on a written request (what, why, consumers affec
 - `types` depends on no other workspace crate.
 - `proto` depends only on `types`. It knows nothing about sockets or the world.
 - `world` does not depend on `net`, `proto` or `sim`.
+- `worldgen` depends only on `types`, `world` and `rayon-core`. `world` and `sim` never depend on `worldgen`: generation is reached only through `world::ChunkSource`, and a chunk enters a region only through `Region::adopt`.
 - Only `server` depends on everything.
 - `plugin-api` has no dependency on the AGPL crates.
 
-Checked by `tools/check-deps.sh` in `tools/verify.sh`.
+Checked by `tools/check-deps.py` in `tools/verify.sh`.
 
 ## Invariants
 
