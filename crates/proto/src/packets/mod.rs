@@ -3,6 +3,7 @@ pub mod block;
 pub mod chunk;
 pub mod common;
 pub mod diagnostics;
+pub mod inventory;
 pub mod item;
 pub mod limits;
 pub mod login;
@@ -13,15 +14,22 @@ pub mod player_auth_input;
 pub mod registries;
 pub mod resource_packs;
 pub mod spawn;
+pub mod stack_request;
 pub mod start_game;
 
 use crate::io::{DecodeError, EncodeError, Reader, Writer};
 use crate::packet::{Header, Packet, decode_body};
 
-pub use actor::SetActorData;
+pub use actor::{
+    AddItemActor, MoveActorAbsolute, RemoveActor, SetActorData, SetActorMotion, TakeItemActor,
+};
 pub use block::{LevelEvent, UpdateBlock};
 pub use chunk::{LevelChunk, NetworkChunkPublisherUpdate};
 pub use diagnostics::{NetworkStackLatency, PacketViolationWarning};
+pub use inventory::{
+    ContainerClose, ContainerOpen, Interact, InventoryContent, InventorySlot, InventoryTransaction,
+    MobEquipment,
+};
 pub use login::{ClientToServerHandshake, Disconnect, Login, PlayStatus, ServerToClientHandshake};
 pub use movement::{
     ClientMovementPredictionSync, CorrectPlayerMovePrediction, MovePlayer, UpdateAbilities,
@@ -41,6 +49,7 @@ pub use spawn::{
     ChunkRadiusUpdated, RequestChunkRadius, ServerboundLoadingScreen, SetLocalPlayerAsInitialised,
     SetTime,
 };
+pub use stack_request::{ItemStackRequest, ItemStackResponse};
 pub use start_game::StartGame;
 
 pub const PROTOCOL_VERSION: i32 = 2259;
@@ -112,6 +121,11 @@ packet_enum!(ClientPacket {
     ClientMovementPredictionSync(ClientMovementPredictionSync),
     NetworkStackLatency(NetworkStackLatency),
     PacketViolationWarning(PacketViolationWarning),
+    ItemStackRequest(ItemStackRequest),
+    InventoryTransaction(InventoryTransaction),
+    MobEquipment(MobEquipment),
+    Interact(Interact),
+    ContainerClose(ContainerClose),
 });
 
 packet_enum!(ServerPacket {
@@ -140,6 +154,17 @@ packet_enum!(ServerPacket {
     SetActorData(SetActorData),
     UpdateBlock(UpdateBlock),
     LevelEvent(LevelEvent),
+    AddItemActor(AddItemActor),
+    RemoveActor(RemoveActor),
+    TakeItemActor(TakeItemActor),
+    MoveActorAbsolute(MoveActorAbsolute),
+    SetActorMotion(SetActorMotion),
+    InventoryContent(InventoryContent),
+    InventorySlot(InventorySlot),
+    MobEquipment(MobEquipment),
+    ItemStackResponse(ItemStackResponse),
+    ContainerOpen(ContainerOpen),
+    ContainerClose(ContainerClose),
 });
 
 #[cfg(test)]
@@ -222,6 +247,11 @@ mod tests {
             ClientMovementPredictionSync::ID,
             NetworkStackLatency::ID,
             PacketViolationWarning::ID,
+            ItemStackRequest::ID,
+            InventoryTransaction::ID,
+            MobEquipment::ID,
+            Interact::ID,
+            ContainerClose::ID,
         ];
         let server = [
             NetworkSettings::ID,
@@ -249,6 +279,17 @@ mod tests {
             SetActorData::ID,
             UpdateBlock::ID,
             LevelEvent::ID,
+            AddItemActor::ID,
+            RemoveActor::ID,
+            TakeItemActor::ID,
+            MoveActorAbsolute::ID,
+            SetActorMotion::ID,
+            InventoryContent::ID,
+            InventorySlot::ID,
+            MobEquipment::ID,
+            ItemStackResponse::ID,
+            ContainerOpen::ID,
+            ContainerClose::ID,
         ];
         for ids in [client.as_slice(), server.as_slice()] {
             for (i, a) in ids.iter().enumerate() {

@@ -835,6 +835,7 @@ impl ClientModel {
             tick: self.tick,
             delta: self.body.velocity,
             item_interaction: None,
+            item_stack_request: None,
             block_actions: None,
             vehicle_rotation: None,
             client_predicted_vehicle: None,

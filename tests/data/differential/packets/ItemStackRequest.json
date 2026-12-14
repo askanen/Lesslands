@@ -1,0 +1,2353 @@
+{
+ "packet": "ItemStackRequest",
+ "id": 147,
+ "direction": "client",
+ "cases": [
+  {
+   "body": "0109020000031c0002070000003b0000000000000303011c0002070000000001017801000000",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "count": 3,
+        "destination": {
+         "container": {
+          "container_id": 59,
+          "dynamic_id": null
+         },
+         "slot": 0,
+         "stack_network_id": 0
+        },
+        "source": {
+         "container": {
+          "container_id": 28,
+          "dynamic_id": null
+         },
+         "slot": 2,
+         "stack_network_id": 7
+        },
+        "variant": 0
+       },
+       {
+        "count": 1,
+        "randomly": false,
+        "source": {
+         "container": {
+          "container_id": 28,
+          "dynamic_id": null
+         },
+         "slot": 2,
+         "stack_network_id": 7
+        },
+        "variant": 3
+       }
+      ],
+      "filter_cause": 1,
+      "filter_strings": [
+       "x"
+      ],
+      "request_id": -5
+     }
+    ]
+   }
+  },
+  {
+   "body": "02b297e06502121400500f1109595822f09f9880c3a96f020a5a39e282acf09f9880620b395f58612e2061225c5a224e4a7f75de8aec850d020c0eaec539d20f110a315a09630a31092f5c6149020662f09f98802f045962585c91000000",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "times": 80,
+        "variant": 18
+       },
+       {
+        "pattern": "YX\"😀é",
+        "times": 111,
+        "variant": 15
+       }
+      ],
+      "filter_cause": 1971276366,
+      "filter_strings": [
+       "Z9€😀b",
+       "9_Xa. a\"\\Z\""
+      ],
+      "request_id": 106694105
+     },
+     {
+      "actions": [
+       {
+        "crafts": 210,
+        "creative_item_network_id": 942766,
+        "variant": 12
+       },
+       {
+        "pattern": "1Z\tc\n1\t/\\a",
+        "times": 73,
+        "variant": 15
+       }
+      ],
+      "filter_cause": 145,
+      "filter_strings": [
+       "b😀/",
+       "YbX\\"
+      ],
+      "request_id": 1750958767
+     }
+    ]
+   }
+  },
+  {
+   "body": "03faedacb702030e10990000000e9084330c0e8a02e203037e5501dd4e00004ad900000001010422623a62cc750000aac7c523020606b3030331f10083bef4000000020d09615f5c62f09f9880e282ac6104e282ac39e4b70200fc03040202e501000000002aff3f000024010d780000e9270000000e100c0000006280c9e834090bd201ecfeae7987000000080ab0a2a9f4010e010b2f3a2d5a2f20e282acc3a930b98100",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "cost": 418056,
+        "crafts": 14,
+        "recipe_network_id": 153,
+        "variant": 14
+       },
+       {
+        "crafts": 226,
+        "creative_item_network_id": 266,
+        "variant": 12
+       },
+       {
+        "count": 126,
+        "randomly": true,
+        "source": {
+         "container": {
+          "container_id": 85,
+          "dynamic_id": 20189
+         },
+         "slot": 74,
+         "stack_network_id": 217
+        },
+        "variant": 3
+       }
+      ],
+      "filter_cause": 30156,
+      "filter_strings": [
+       "\"b:b"
+      ],
+      "request_id": 326474621
+     },
+     {
+      "actions": [
+       {
+        "results_slot": 179,
+        "variant": 6
+       },
+       {
+        "count": 49,
+        "randomly": false,
+        "source": {
+         "container": {
+          "container_id": 241,
+          "dynamic_id": null
+         },
+         "slot": 131,
+         "stack_network_id": 62654
+        },
+        "variant": 3
+       }
+      ],
+      "filter_cause": 178148,
+      "filter_strings": [
+       "\ta_\\b😀€a",
+       "€9"
+      ],
+      "request_id": 37269973
+     },
+     {
+      "actions": [
+       {
+        "destination": {
+         "container": {
+          "container_id": 36,
+          "dynamic_id": 30733
+         },
+         "slot": 233,
+         "stack_network_id": 39
+        },
+        "source": {
+         "container": {
+          "container_id": 229,
+          "dynamic_id": 0
+         },
+         "slot": 42,
+         "stack_network_id": 16383
+        },
+        "variant": 2
+       },
+       {
+        "cost": 55382592,
+        "crafts": 98,
+        "recipe_network_id": 12,
+        "variant": 14
+       },
+       {
+        "hotbar_slot": 105,
+        "predicted_durability": 127262646,
+        "stack_network_id": 135,
+        "variant": 9
+       },
+       {
+        "primary": 256190616,
+        "secondary": 7,
+        "variant": 8
+       }
+      ],
+      "filter_cause": 8501552,
+      "filter_strings": [
+       "/:-Z/ €é"
+      ],
+      "request_id": 254
+     }
+    ]
+   }
+  },
+  {
+   "body": "00",
+   "fields": {
+    "requests": []
+   }
+  },
+  {
+   "body": "00",
+   "fields": {
+    "requests": []
+   }
+  },
+  {
+   "body": "03ce07030a0cf507d30303b8130154000000ba1c610000010a0c013c0034cf180001040e10030000009780bdf4d20f10120c0a6239595a0a2e0909e282ac6a0d0fad1f9537ce000a0ca4ede803e3007f000000ca3b020a0ce120cd01018f0701c5590300fd000000008a001c010000000001000000",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "crafts": 211,
+        "recipe_network_id": 1013,
+        "variant": 10
+       },
+       {
+        "count": 184,
+        "randomly": true,
+        "source": {
+         "container": {
+          "container_id": 19,
+          "dynamic_id": 84
+         },
+         "slot": 186,
+         "stack_network_id": 24860
+        },
+        "variant": 3
+       },
+       {
+        "crafts": 60,
+        "recipe_network_id": 1,
+        "variant": 10
+       }
+      ],
+      "filter_cause": 1625908,
+      "filter_strings": [],
+      "request_id": 487
+     },
+     {
+      "actions": [
+       {
+        "cost": 2100203328,
+        "crafts": 151,
+        "recipe_network_id": 3,
+        "variant": 14
+       },
+       {
+        "crafts": 106,
+        "track": "\nb9YZ\n.\t\t€",
+        "variant": 16
+       },
+       {
+        "filter_string_index": 13514645,
+        "recipe_network_id": 4013,
+        "variant": 13
+       },
+       {
+        "crafts": 227,
+        "recipe_network_id": 8009380,
+        "variant": 10
+       }
+      ],
+      "filter_cause": 127,
+      "filter_strings": [],
+      "request_id": -1
+     },
+     {
+      "actions": [
+       {
+        "crafts": 205,
+        "recipe_network_id": 4193,
+        "variant": 10
+       },
+       {
+        "count": 143,
+        "destination": {
+         "container": {
+          "container_id": 138,
+          "dynamic_id": null
+         },
+         "slot": 28,
+         "stack_network_id": 1
+        },
+        "source": {
+         "container": {
+          "container_id": 7,
+          "dynamic_id": 219589
+         },
+         "slot": 253,
+         "stack_network_id": 0
+        },
+        "variant": 1
+       }
+      ],
+      "filter_cause": 1,
+      "filter_strings": [],
+      "request_id": 3813
+     }
+    ]
+   }
+  },
+  {
+   "body": "00",
+   "fields": {
+    "requests": []
+   }
+  },
+  {
+   "body": "018a8a0d0205052d88004fb40000000505fa36007394b54b01010661093131632e26c70100",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "count": 45,
+        "source": {
+         "container": {
+          "container_id": 136,
+          "dynamic_id": null
+         },
+         "slot": 79,
+         "stack_network_id": 180
+        },
+        "variant": 5
+       },
+       {
+        "count": 250,
+        "source": {
+         "container": {
+          "container_id": 54,
+          "dynamic_id": null
+         },
+         "slot": 115,
+         "stack_network_id": 21738900
+        },
+        "variant": 5
+       }
+      ],
+      "filter_cause": 116518,
+      "filter_strings": [
+       "a\t11c."
+      ],
+      "request_id": 107141
+     }
+    ]
+   }
+  },
+  {
+   "body": "00",
+   "fields": {
+    "requests": []
+   }
+  },
+  {
+   "body": "03c48a070103035272006ce31e0000000005000000d20401070901015f56090000a29edb08000213f09f98803920e282ac2f3031220a2e0a612f2e132058202e615f585920312d5c31580a22e282ac80000000",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "count": 82,
+        "randomly": false,
+        "source": {
+         "container": {
+          "container_id": 114,
+          "dynamic_id": null
+         },
+         "slot": 108,
+         "stack_network_id": 7907
+        },
+        "variant": 3
+       }
+      ],
+      "filter_cause": 5,
+      "filter_strings": [],
+      "request_id": 58018
+     },
+     {
+      "actions": [
+       {
+        "variant": 7
+       }
+      ],
+      "filter_cause": 2390,
+      "filter_strings": [
+       "_"
+      ],
+      "request_id": 297
+     },
+     {
+      "actions": [],
+      "filter_cause": 128,
+      "filter_strings": [
+       "😀9 €/01\"\n.\na/.",
+       " X .a_XY 1-\\1X\n\"€"
+      ],
+      "request_id": 9136017
+     }
+    ]
+   }
+  },
+  {
+   "body": "01ded4040410120d63225c30202e583af09f98805810090ba69c24da91321800000006063c03039af001070000008c5ca37307000209625c612230e282ac2d0b5a3a2e3a58302d585f315f07000000",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "crafts": 16,
+        "track": "c\"\\0 .X:😀X",
+        "variant": 16
+       },
+       {
+        "hotbar_slot": 296723,
+        "predicted_durability": 410733,
+        "stack_network_id": 24,
+        "variant": 9
+       },
+       {
+        "results_slot": 60,
+        "variant": 6
+       },
+       {
+        "count": 154,
+        "randomly": false,
+        "source": {
+         "container": {
+          "container_id": 240,
+          "dynamic_id": 7
+         },
+         "slot": 140,
+         "stack_network_id": 125018972
+        },
+        "variant": 3
+       }
+      ],
+      "filter_cause": 7,
+      "filter_strings": [
+       "b\\a\"0€-",
+       "Z:.:X0-X_1_"
+      ],
+      "request_id": 38191
+     }
+    ]
+   }
+  },
+  {
+   "body": "03a6af0102090b0294168400000010120631093a622f30c10201631061395931625ae282ac5a3939633a2e5fbc580800da23040a0ca41f6d10120c595a2d2231615a2e22305a5fbd1012005f0f110122e801122f5fe282acc3a92f0a585909c3a9f09f9880a1d5150080020205052c5a0132a16103cf01000000080a8c0cd801010ae282ac0a2e616122633a1fde0000",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "hotbar_slot": 1,
+        "predicted_durability": 1418,
+        "stack_network_id": 132,
+        "variant": 9
+       },
+       {
+        "crafts": 193,
+        "track": "1\t:b/0",
+        "variant": 16
+       }
+      ],
+      "filter_cause": 547004,
+      "filter_strings": [
+       "c",
+       "a9Y1bZ€Z99c:._"
+      ],
+      "request_id": 11219
+     },
+     {
+      "actions": [
+       {
+        "crafts": 109,
+        "recipe_network_id": 4004,
+        "variant": 10
+       },
+       {
+        "crafts": 189,
+        "track": "YZ-\"1aZ.\"0Z_",
+        "variant": 16
+       },
+       {
+        "crafts": 95,
+        "track": "",
+        "variant": 16
+       },
+       {
+        "pattern": "\"",
+        "times": 232,
+        "variant": 15
+       }
+      ],
+      "filter_cause": 1430945,
+      "filter_strings": [
+       "/_€é/\nXY\té😀"
+      ],
+      "request_id": 2285
+     },
+     {
+      "actions": [
+       {
+        "count": 44,
+        "source": {
+         "container": {
+          "container_id": 90,
+          "dynamic_id": 56729906
+         },
+         "slot": 207,
+         "stack_network_id": 1
+        },
+        "variant": 5
+       },
+       {
+        "primary": 774,
+        "secondary": 108,
+        "variant": 8
+       }
+      ],
+      "filter_cause": 56863,
+      "filter_strings": [
+       "€\n.aa\"c:"
+      ],
+      "request_id": 128
+     }
+    ]
+   }
+  },
+  {
+   "body": "01ce24030b0d9d776301030313e282ac202d2f61093ac3a930585f583a3a580910c30000ee97007301000000fe00cb010000000b0d134a00020b303022095a622e5a0a092f096222c3a9623a395a6111000000",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "crafts": 99,
+        "ingredients": [
+         {
+          "count": 49936,
+          "kind": "tag",
+          "tag": "€ -/a\t:é0X_X::X\t"
+         }
+        ],
+        "recipe_network_id": 15261,
+        "variant": 11
+       },
+       {
+        "count": 238,
+        "destination": {
+         "container": {
+          "container_id": 254,
+          "dynamic_id": null
+         },
+         "slot": 203,
+         "stack_network_id": 1
+        },
+        "source": {
+         "container": {
+          "container_id": 151,
+          "dynamic_id": null
+         },
+         "slot": 115,
+         "stack_network_id": 1
+        },
+        "variant": 0
+       },
+       {
+        "crafts": 74,
+        "ingredients": [],
+        "recipe_network_id": 19,
+        "variant": 11
+       }
+      ],
+      "filter_cause": 17,
+      "filter_strings": [
+       "00\"\tZb.Z\n\t/",
+       "b\"éb:9Za"
+      ],
+      "request_id": 2343
+     }
+    ]
+   }
+  },
+  {
+   "body": "02e2d4b926030303f3e301fa040000d1ed00000000040433c0002c8c0500000b0de20cd20202020bc3a95a2e59f09f9880393a7d12573d02021059302e205f5a3a202d5f20092f2061391506601702135a205cc3a9593a2222c3a909580958583a632e135c2ee282acc3a9303a5cc3a92f0a625c5f095f01000000b001011012063158e282ac300102095ff09f9880583162590c2e0a3a39f09f9880622e5f63253d0000",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "count": 243,
+        "randomly": false,
+        "source": {
+         "container": {
+          "container_id": 227,
+          "dynamic_id": 1274
+         },
+         "slot": 209,
+         "stack_network_id": 237
+        },
+        "variant": 3
+       },
+       {
+        "count": 51,
+        "source": {
+         "container": {
+          "container_id": 192,
+          "dynamic_id": null
+         },
+         "slot": 44,
+         "stack_network_id": 1420
+        },
+        "variant": 4
+       },
+       {
+        "crafts": 210,
+        "ingredients": [
+         {
+          "count": 15703,
+          "expression": "éZ.Y😀9:",
+          "kind": "molang",
+          "version": 4733
+         },
+         {
+          "count": 5984,
+          "expression": "Y0. _Z: -_ \t/ a9",
+          "kind": "molang",
+          "version": 1557
+         }
+        ],
+        "recipe_network_id": 1634,
+        "variant": 11
+       }
+      ],
+      "filter_cause": 1,
+      "filter_strings": [
+       "Z \\éY:\"\"é\tX\tXX:c.",
+       "\\.€é0:\\é/\nb\\_\t_"
+      ],
+      "request_id": 40318257
+     },
+     {
+      "actions": [
+       {
+        "crafts": 1,
+        "track": "1X€0",
+        "variant": 16
+       }
+      ],
+      "filter_cause": 15653,
+      "filter_strings": [
+       "_😀X1bY",
+       ".\n:9😀b._c"
+      ],
+      "request_id": 88
+     }
+    ]
+   }
+  },
+  {
+   "body": "032e00010b312f5f20f09f988031395a8a0000000200010fe282ac2e632e59392039395c61305851040000460407090000e2fa010f000000d32c0000005f01de0100001cb2a50000111306065a00a1271f00",
+   "fields": {
+    "requests": [
+     {
+      "actions": [],
+      "filter_cause": 138,
+      "filter_strings": [
+       "1/_ 😀19Z"
+      ],
+      "request_id": 23
+     },
+     {
+      "actions": [],
+      "filter_cause": 1105,
+      "filter_strings": [
+       "€.c.Y9 99\\a0X"
+      ],
+      "request_id": 1
+     },
+     {
+      "actions": [
+       {
+        "variant": 7
+       },
+       {
+        "count": 226,
+        "destination": {
+         "container": {
+          "container_id": 95,
+          "dynamic_id": 478
+         },
+         "slot": 28,
+         "stack_network_id": 42418
+        },
+        "source": {
+         "container": {
+          "container_id": 250,
+          "dynamic_id": 15
+         },
+         "slot": 211,
+         "stack_network_id": 44
+        },
+        "variant": 0
+       },
+       {
+        "variant": 17
+       },
+       {
+        "results_slot": 90,
+        "variant": 6
+       }
+      ],
+      "filter_cause": 2041761,
+      "filter_strings": [],
+      "request_id": 35
+     }
+    ]
+   }
+  },
+  {
+   "body": "02888ed07e011214003e004200000080020407091012070a5ff09f98803ae50f1103592e63fa1113010f5af09f988039610a316159c3a95861bf010000",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "times": 62,
+        "variant": 18
+       }
+      ],
+      "filter_cause": 66,
+      "filter_strings": [],
+      "request_id": 132776836
+     },
+     {
+      "actions": [
+       {
+        "variant": 7
+       },
+       {
+        "crafts": 229,
+        "track": "\n_😀:",
+        "variant": 16
+       },
+       {
+        "pattern": "Y.c",
+        "times": 250,
+        "variant": 15
+       },
+       {
+        "variant": 17
+       }
+      ],
+      "filter_cause": 447,
+      "filter_strings": [
+       "Z😀9a\n1aYéXa"
+      ],
+      "request_id": 128
+     }
+    ]
+   }
+  },
+  {
+   "body": "03988aff25040606631012053a225f5f582d05052c7000b68b01000012140070004782ef0001000211c3a96162625ac3a9205a58635ff09f98800e62092f3062222239e282ac2f0a5a000000009eae38020a0cc1ad80592f0e1003000000d57a0104096262096d000000",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "results_slot": 99,
+        "variant": 6
+       },
+       {
+        "crafts": 45,
+        "track": ":\"__X",
+        "variant": 16
+       },
+       {
+        "count": 44,
+        "source": {
+         "container": {
+          "container_id": 112,
+          "dynamic_id": null
+         },
+         "slot": 182,
+         "stack_network_id": 395
+        },
+        "variant": 5
+       },
+       {
+        "times": 112,
+        "variant": 18
+       }
+      ],
+      "filter_cause": 15696455,
+      "filter_strings": [],
+      "request_id": 39838348
+     },
+     {
+      "actions": [],
+      "filter_cause": 0,
+      "filter_strings": [
+       "éabbZé ZXc_😀",
+       "b\t/0b\"\"9€/\nZ"
+      ],
+      "request_id": -1
+     },
+     {
+      "actions": [
+       {
+        "crafts": 47,
+        "recipe_network_id": 186652353,
+        "variant": 10
+       },
+       {
+        "cost": 61,
+        "crafts": 213,
+        "recipe_network_id": 3,
+        "variant": 14
+       }
+      ],
+      "filter_cause": 109,
+      "filter_strings": [
+       "\tbb\t"
+      ],
+      "request_id": 461711
+     }
+    ]
+   }
+  },
+  {
+   "body": "035200020c5963e282ac5f62f09f988030013189330000f2160307090b0da84344010101125c09312e223a2e593a582e6261203163c3a9ccc515383b060677020b395fc3a90a5f0a09e282ac0c5c59315f5a2d5ff09f98802e03000000d201040e1066000000100210120dc3a958635f3a3120622f2d5f0a3e05056a8501d2efc20904ab400a00080a8002ec3c0006000000",
+   "fields": {
+    "requests": [
+     {
+      "actions": [],
+      "filter_cause": 13193,
+      "filter_strings": [
+       "Yc€_b😀0",
+       "1"
+      ],
+      "request_id": 41
+     },
+     {
+      "actions": [
+       {
+        "variant": 7
+       },
+       {
+        "crafts": 68,
+        "ingredients": [
+         {
+          "count": 15160,
+          "kind": "default",
+          "metadata": 176486,
+          "name": "\\\t1.\":.Y:X.ba 1cé"
+         }
+        ],
+        "recipe_network_id": 8616,
+        "variant": 11
+       },
+       {
+        "results_slot": 119,
+        "variant": 6
+       }
+      ],
+      "filter_cause": 3,
+      "filter_strings": [
+       "9_é\n_\n\t€",
+       "\\Y1_Z-_😀."
+      ],
+      "request_id": 1465
+     },
+     {
+      "actions": [
+       {
+        "cost": 1,
+        "crafts": 16,
+        "recipe_network_id": 102,
+        "variant": 14
+       },
+       {
+        "crafts": 62,
+        "track": "éXc_:1 b/-_\n",
+        "variant": 16
+       },
+       {
+        "count": 106,
+        "source": {
+         "container": {
+          "container_id": 133,
+          "dynamic_id": 163770322
+         },
+         "slot": 4,
+         "stack_network_id": 671915
+        },
+        "variant": 5
+       },
+       {
+        "primary": 128,
+        "secondary": 3894,
+        "variant": 8
+       }
+      ],
+      "filter_cause": 6,
+      "filter_strings": [],
+      "request_id": 105
+     }
+    ]
+   }
+  },
+  {
+   "body": "00",
+   "fields": {
+    "requests": []
+   }
+  },
+  {
+   "body": "03feff01040505e36a011a000000c9b93c7d131012140930315c20093a5c583a39620a0a0a63f09f9880dd1113070902085f305f22e282ac220c6139f09f98805a31c3a963618c381a00120002060a31610a63390b39305c2e585c205a305922000000800103080aa6bb018080020202f1011b1400002cc3858200d2004fa4824a00080a9c3afc81ed2802082f39c3a9f09f9880102d5c633a222e5ff09f9880313030622280000000",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "count": 227,
+        "source": {
+         "container": {
+          "container_id": 106,
+          "dynamic_id": 26
+         },
+         "slot": 201,
+         "stack_network_id": 326974649
+        },
+        "variant": 5
+       },
+       {
+        "crafts": 221,
+        "track": "\t01\\ \t:\\X:9b\n\n\nc😀",
+        "variant": 16
+       },
+       {
+        "variant": 17
+       },
+       {
+        "variant": 7
+       }
+      ],
+      "filter_cause": 1718412,
+      "filter_strings": [
+       "_0_\"€\"",
+       "a9😀Z1éca"
+      ],
+      "request_id": 16383
+     },
+     {
+      "actions": [],
+      "filter_cause": -2147483648,
+      "filter_strings": [
+       "\n1a\nc9",
+       "90\\.X\\ Z0Y\""
+      ],
+      "request_id": 9
+     },
+     {
+      "actions": [
+       {
+        "primary": 11987,
+        "secondary": 16384,
+        "variant": 8
+       },
+       {
+        "destination": {
+         "container": {
+          "container_id": 210,
+          "dynamic_id": null
+         },
+         "slot": 79,
+         "stack_network_id": 4883108
+        },
+        "source": {
+         "container": {
+          "container_id": 241,
+          "dynamic_id": 5147
+         },
+         "slot": 44,
+         "stack_network_id": 8553923
+        },
+        "variant": 2
+       },
+       {
+        "primary": 3726,
+        "secondary": 42836094,
+        "variant": 8
+       }
+      ],
+      "filter_cause": 128,
+      "filter_strings": [
+       "/9é😀",
+       "-\\c:\"._😀100b\""
+      ],
+      "request_id": -1
+     }
+    ]
+   }
+  },
+  {
+   "body": "03d60100020422e282ac0a625c2d225820305c582f33000000bc0304121400be080a90b905928c09090bb001b4a386038ebbdf1b0b0dc80dda0201010931c3a9202ef09f9880c8ac948304e95f010105c3a9c3a961fab631838e01052f2f3a31313e010000e6cbf32f03090bfea026ffffffff0f040000000b0d8001980303030122d7d9020203625f5a8ee53a2c03030331622d5b9b0303b0ae01c86400005d282ba81201008a000000",
+   "fields": {
+    "requests": [
+     {
+      "actions": [],
+      "filter_cause": 51,
+      "filter_strings": [
+       "\"€",
+       "b\\-\"X 0\\X/"
+      ],
+      "request_id": 107
+     },
+     {
+      "actions": [
+       {
+        "times": 190,
+        "variant": 18
+       },
+       {
+        "primary": 44616,
+        "secondary": 74505,
+        "variant": 8
+       },
+       {
+        "hotbar_slot": 88,
+        "predicted_durability": 3197146,
+        "stack_network_id": 467647374,
+        "variant": 9
+       },
+       {
+        "crafts": 218,
+        "ingredients": [
+         {
+          "count": 24553,
+          "kind": "default",
+          "metadata": 540183332,
+          "name": "1é .😀"
+         },
+         {
+          "count": 36483,
+          "kind": "default",
+          "metadata": 404925,
+          "name": "ééa"
+         }
+        ],
+        "recipe_network_id": 1736,
+        "variant": 11
+       }
+      ],
+      "filter_cause": 318,
+      "filter_strings": [
+       "//:11"
+      ],
+      "request_id": 222
+     },
+     {
+      "actions": [
+       {
+        "hotbar_slot": 313407,
+        "predicted_durability": -2147483648,
+        "stack_network_id": 4,
+        "variant": 9
+       },
+       {
+        "crafts": 152,
+        "ingredients": [
+         {
+          "count": 55767,
+          "kind": "tag",
+          "tag": "\""
+         },
+         {
+          "count": 11322,
+          "expression": "b_Z",
+          "kind": "molang",
+          "version": -6770
+         },
+         {
+          "count": 39771,
+          "kind": "tag",
+          "tag": "1b-"
+         }
+        ],
+        "recipe_network_id": 128,
+        "variant": 11
+       },
+       {
+        "count": 176,
+        "randomly": true,
+        "source": {
+         "container": {
+          "container_id": 174,
+          "dynamic_id": 25800
+         },
+         "slot": 93,
+         "stack_network_id": 313010984
+        },
+        "variant": 3
+       }
+      ],
+      "filter_cause": 138,
+      "filter_strings": [],
+      "request_id": 50230003
+     }
+    ]
+   }
+  },
+  {
+   "body": "03e00d0407090e107f010000daa6ea0b06067504044c0c01030000000b25000000010963305f3a30f09f98804b00000001030606ec0000da52012e5b3400839ea86314f30123000000e12b0000000b0d9bc10ee90002012e0df09f9880302e585fc3a9202239fe660600080000bc000000",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "variant": 7
+       },
+       {
+        "cost": 96915,
+        "crafts": 218,
+        "recipe_network_id": 383,
+        "variant": 14
+       },
+       {
+        "results_slot": 117,
+        "variant": 6
+       },
+       {
+        "count": 76,
+        "source": {
+         "container": {
+          "container_id": 12,
+          "dynamic_id": 3
+         },
+         "slot": 11,
+         "stack_network_id": 37
+        },
+        "variant": 4
+       }
+      ],
+      "filter_cause": 75,
+      "filter_strings": [
+       "c0_:0😀"
+      ],
+      "request_id": 880
+     },
+     {
+      "actions": [
+       {
+        "results_slot": 236,
+        "variant": 6
+       },
+       {
+        "count": 218,
+        "destination": {
+         "container": {
+          "container_id": 243,
+          "dynamic_id": 35
+         },
+         "slot": 225,
+         "stack_network_id": 43
+        },
+        "source": {
+         "container": {
+          "container_id": 82,
+          "dynamic_id": 3431214
+         },
+         "slot": 131,
+         "stack_network_id": 342075550
+        },
+        "variant": 0
+       },
+       {
+        "crafts": 233,
+        "ingredients": [],
+        "recipe_network_id": 237723,
+        "variant": 11
+       }
+      ],
+      "filter_cause": 419582,
+      "filter_strings": [
+       ".",
+       "😀0.X_é \"9"
+      ],
+      "request_id": -1
+     },
+     {
+      "actions": [],
+      "filter_cause": 188,
+      "filter_strings": [],
+      "request_id": 4
+     }
+    ]
+   }
+  },
+  {
+   "body": "03be07010b0dea4525010101035c2e58a89cb1b601d98800000000000001080a26bcc0ee56010ac3a958595f222d30302e25000000808002020a0cace4cb01360e102ca509012dd0bed5c808010e30393130592d09582f2d310ac3a99341d21e",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "crafts": 37,
+        "ingredients": [
+         {
+          "count": 35033,
+          "kind": "default",
+          "metadata": 191244052,
+          "name": "\\.X"
+         }
+        ],
+        "recipe_network_id": 8938,
+        "variant": 11
+       }
+      ],
+      "filter_cause": 0,
+      "filter_strings": [],
+      "request_id": 479
+     },
+     {
+      "actions": [
+       {
+        "primary": 19,
+        "secondary": 91082782,
+        "variant": 8
+       }
+      ],
+      "filter_cause": 37,
+      "filter_strings": [
+       "éXY_\"-00."
+      ],
+      "request_id": 0
+     },
+     {
+      "actions": [
+       {
+        "crafts": 54,
+        "recipe_network_id": 3338796,
+        "variant": 10
+       },
+       {
+        "cost": 1149939624,
+        "crafts": 45,
+        "recipe_network_id": 17409324,
+        "variant": 14
+       }
+      ],
+      "filter_cause": 517095827,
+      "filter_strings": [
+       "0910Y-\tX/-1\né"
+      ],
+      "request_id": 16384
+     }
+    ]
+   }
+  },
+  {
+   "body": "00",
+   "fields": {
+    "requests": []
+   }
+  },
+  {
+   "body": "03e89401030e1060aef007b4bc0310120ff09f988020630922222ef09f98800aa7090bcec79007e2c57fdf1b7bb70106203af09f98805a31fc05f80102080a9082f9079e1d02027a010a000000a489000000fc01eb020000597f00000000680000001c0000ffffff7f",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "cost": 222,
+        "crafts": 180,
+        "recipe_network_id": 133213792,
+        "variant": 14
+       },
+       {
+        "crafts": 167,
+        "track": "😀 c\t\"\".😀\n",
+        "variant": 16
+       },
+       {
+        "hotbar_slot": 7475687,
+        "predicted_durability": 1044849,
+        "stack_network_id": -1216668705,
+        "variant": 9
+       }
+      ],
+      "filter_cause": 100413786,
+      "filter_strings": [
+       " :😀"
+      ],
+      "request_id": 9524
+     },
+     {
+      "actions": [
+       {
+        "primary": 8331400,
+        "secondary": 1871,
+        "variant": 8
+       },
+       {
+        "destination": {
+         "container": {
+          "container_id": 252,
+          "dynamic_id": 747
+         },
+         "slot": 89,
+         "stack_network_id": 127
+        },
+        "source": {
+         "container": {
+          "container_id": 122,
+          "dynamic_id": 10
+         },
+         "slot": 164,
+         "stack_network_id": 137
+        },
+        "variant": 2
+       }
+      ],
+      "filter_cause": 104,
+      "filter_strings": [],
+      "request_id": 124
+     },
+     {
+      "actions": [],
+      "filter_cause": 2147483647,
+      "filter_strings": [],
+      "request_id": 14
+     }
+    ]
+   }
+  },
+  {
+   "body": "0318000000000000b2cedd830d01030356b401ef0b000058ed452f03010213c3a95f5f5a0a5c2e2f2f302e59093930e282ac0f2263300962e282ac222f2f5c2f5a3104e46e0080020204047341017f00000052274b000010121459e282acc3a9093ae282ac5f0a2e2dc3a95c3131df0015000000",
+   "fields": {
+    "requests": [
+     {
+      "actions": [],
+      "filter_cause": 0,
+      "filter_strings": [],
+      "request_id": 12
+     },
+     {
+      "actions": [
+       {
+        "count": 86,
+        "randomly": true,
+        "source": {
+         "container": {
+          "container_id": 180,
+          "dynamic_id": 3055
+         },
+         "slot": 88,
+         "stack_network_id": 53429741
+        },
+        "variant": 3
+       }
+      ],
+      "filter_cause": 7267332,
+      "filter_strings": [
+       "é__Z\n\\.//0.Y\t90€",
+       "\"c0\tb€\"//\\/Z1"
+      ],
+      "request_id": 1748743065
+     },
+     {
+      "actions": [
+       {
+        "count": 115,
+        "source": {
+         "container": {
+          "container_id": 65,
+          "dynamic_id": 127
+         },
+         "slot": 82,
+         "stack_network_id": 19239
+        },
+        "variant": 4
+       },
+       {
+        "crafts": 223,
+        "track": "Y€é\t:€_\n.-é\\11",
+        "variant": 16
+       }
+      ],
+      "filter_cause": 21,
+      "filter_strings": [],
+      "request_id": 128
+     }
+    ]
+   }
+  },
+  {
+   "body": "0300030e102e502603b180800205053d6501000000004830cabd0010120f5f3a30593a625859612e610931632ded020e5f635c313a2231595c3a6339582e14635a2f2e59612f586109630a5c0a5a3a2d635f2d98000000e8e96c030a0cb198989404ae03030ef701148a0b0388ca000000000404352a0091220000000110222d6222392f5c392d392e63222f5a0a6d420319aa030302023600eb06ec0000830062660000000f11043a0a0a2f6c05054c9300b78f6d010f010d3a225930585a2d5a3163e282ac58598704",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "cost": 16384,
+        "crafts": 177,
+        "recipe_network_id": 52842542,
+        "variant": 14
+       },
+       {
+        "count": 61,
+        "source": {
+         "container": {
+          "container_id": 101,
+          "dynamic_id": 0
+         },
+         "slot": 72,
+         "stack_network_id": 12438064
+        },
+        "variant": 5
+       },
+       {
+        "crafts": 237,
+        "track": "_:0Y:bXYa.a\t1c-",
+        "variant": 16
+       }
+      ],
+      "filter_cause": 152,
+      "filter_strings": [
+       "_c\\1:\"1Y\\:c9X.",
+       "cZ/.Ya/Xa\tc\n\\\nZ:-c_-"
+      ],
+      "request_id": 0
+     },
+     {
+      "actions": [
+       {
+        "crafts": 174,
+        "recipe_network_id": 1116081201,
+        "variant": 10
+       },
+       {
+        "count": 14,
+        "randomly": false,
+        "source": {
+         "container": {
+          "container_id": 247,
+          "dynamic_id": 51087892
+         },
+         "slot": 136,
+         "stack_network_id": 202
+        },
+        "variant": 3
+       },
+       {
+        "count": 53,
+        "source": {
+         "container": {
+          "container_id": 42,
+          "dynamic_id": null
+         },
+         "slot": 145,
+         "stack_network_id": 34
+        },
+        "variant": 4
+       }
+      ],
+      "filter_cause": 419644013,
+      "filter_strings": [
+       "\"-b\"9/\\9-9.c\"/Z\n"
+      ],
+      "request_id": 891508
+     },
+     {
+      "actions": [
+       {
+        "destination": {
+         "container": {
+          "container_id": 131,
+          "dynamic_id": null
+         },
+         "slot": 98,
+         "stack_network_id": 102
+        },
+        "source": {
+         "container": {
+          "container_id": 54,
+          "dynamic_id": null
+         },
+         "slot": 235,
+         "stack_network_id": 60422
+        },
+        "variant": 2
+       },
+       {
+        "pattern": ":\n\n/",
+        "times": 108,
+        "variant": 15
+       },
+       {
+        "count": 76,
+        "source": {
+         "container": {
+          "container_id": 147,
+          "dynamic_id": null
+         },
+         "slot": 183,
+         "stack_network_id": 251751823
+        },
+        "variant": 5
+       }
+      ],
+      "filter_cause": 75979096,
+      "filter_strings": [
+       ":\"Y0XZ-Z1c€"
+      ],
+      "request_id": 213
+     }
+    ]
+   }
+  },
+  {
+   "body": "03b616040a0c8080808008920c0eef9e0c0b0e10f0f8bb01a98002000050750013bd030000c3017f000000ff004000000031e2c5585e040606161214005f0d0feef8d903f53cb60a0c0ef70b66020e222f3a622d0a22e282ac20302e2e0909620a2239f09f9880583baacef68ca00700010e5f0a30f09f98805c2f39315a3a59417b3a00",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "crafts": 146,
+        "recipe_network_id": 2147483648,
+        "variant": 10
+       },
+       {
+        "crafts": 11,
+        "creative_item_network_id": 200559,
+        "variant": 12
+       },
+       {
+        "cost": 128,
+        "crafts": 169,
+        "recipe_network_id": 29096176,
+        "variant": 14
+       },
+       {
+        "count": 80,
+        "destination": {
+         "container": {
+          "container_id": 195,
+          "dynamic_id": 127
+         },
+         "slot": 255,
+         "stack_network_id": 16384
+        },
+        "source": {
+         "container": {
+          "container_id": 117,
+          "dynamic_id": null
+         },
+         "slot": 19,
+         "stack_network_id": 957
+        },
+        "variant": 0
+       }
+      ],
+      "filter_cause": 1489363505,
+      "filter_strings": [],
+      "request_id": 1435
+     },
+     {
+      "actions": [
+       {
+        "results_slot": 22,
+        "variant": 6
+       },
+       {
+        "times": 95,
+        "variant": 18
+       },
+       {
+        "filter_string_index": 179715317,
+        "recipe_network_id": 7765102,
+        "variant": 13
+       },
+       {
+        "crafts": 102,
+        "creative_item_network_id": 1527,
+        "variant": 12
+       }
+      ],
+      "filter_cause": -827704488,
+      "filter_strings": [
+       "\"/:b-\n\"€ 0..",
+       "\tb\n\"9😀"
+      ],
+      "request_id": 47
+     },
+     {
+      "actions": [],
+      "filter_cause": 3832641,
+      "filter_strings": [
+       "_\n0😀\\/91Z:Y"
+      ],
+      "request_id": 7603003
+     }
+    ]
+   }
+  },
+  {
+   "body": "020102121400600000d2600191851700a0ae0100003a011f190000ef3b0000000102625a01000000d202040101308401b667c7000c271600006400c703000000121400c703037270017f000000252388020001090b9a020e104e0000010e3a0a6363c3a9c3a9593ae282ac2204000000",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "times": 96,
+        "variant": 18
+       },
+       {
+        "count": 210,
+        "destination": {
+         "container": {
+          "container_id": 58,
+          "dynamic_id": 6431
+         },
+         "slot": 239,
+         "stack_network_id": 59
+        },
+        "source": {
+         "container": {
+          "container_id": 96,
+          "dynamic_id": 1541521
+         },
+         "slot": 160,
+         "stack_network_id": 430
+        },
+        "variant": 0
+       }
+      ],
+      "filter_cause": 1,
+      "filter_strings": [
+       "bZ"
+      ],
+      "request_id": -1
+     },
+     {
+      "actions": [
+       {
+        "count": 48,
+        "destination": {
+         "container": {
+          "container_id": 100,
+          "dynamic_id": null
+         },
+         "slot": 199,
+         "stack_network_id": 3
+        },
+        "source": {
+         "container": {
+          "container_id": 132,
+          "dynamic_id": 13068214
+         },
+         "slot": 12,
+         "stack_network_id": 5671
+        },
+        "variant": 1
+       },
+       {
+        "times": 199,
+        "variant": 18
+       },
+       {
+        "count": 114,
+        "randomly": true,
+        "source": {
+         "container": {
+          "container_id": 112,
+          "dynamic_id": 127
+         },
+         "slot": 37,
+         "stack_network_id": 165923
+        },
+        "variant": 3
+       },
+       {
+        "hotbar_slot": 141,
+        "predicted_durability": 7,
+        "stack_network_id": 19984,
+        "variant": 9
+       }
+      ],
+      "filter_cause": 4,
+      "filter_strings": [
+       ":\nccééY:€\""
+      ],
+      "request_id": 169
+     }
+    ]
+   }
+  },
+  {
+   "body": "011801010151ea006400400000c8010e5cb472ca4c00000000aef28800",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "count": 81,
+        "destination": {
+         "container": {
+          "container_id": 200,
+          "dynamic_id": 1924422670
+         },
+         "slot": 202,
+         "stack_network_id": 76
+        },
+        "source": {
+         "container": {
+          "container_id": 234,
+          "dynamic_id": null
+         },
+         "slot": 100,
+         "stack_network_id": 16384
+        },
+        "variant": 1
+       }
+      ],
+      "filter_cause": 8975022,
+      "filter_strings": [],
+      "request_id": 12
+     }
+    ]
+   }
+  },
+  {
+   "body": "03e28b3f00002eb70000b63500009e000000ac01010000899100b63c0bfe1f74012d7300008cef00000001042f0961618d036900",
+   "fields": {
+    "requests": [
+     {
+      "actions": [],
+      "filter_cause": 46894,
+      "filter_strings": [],
+      "request_id": 516849
+     },
+     {
+      "actions": [],
+      "filter_cause": 158,
+      "filter_strings": [],
+      "request_id": 3419
+     },
+     {
+      "actions": [
+       {
+        "count": 137,
+        "destination": {
+         "container": {
+          "container_id": 116,
+          "dynamic_id": 29485
+         },
+         "slot": 140,
+         "stack_network_id": 239
+        },
+        "source": {
+         "container": {
+          "container_id": 145,
+          "dynamic_id": null
+         },
+         "slot": 182,
+         "stack_network_id": 536742716
+        },
+        "variant": 0
+       }
+      ],
+      "filter_cause": 6882189,
+      "filter_strings": [
+       "/\taa"
+      ],
+      "request_id": 86
+     }
+    ]
+   }
+  },
+  {
+   "body": "03d2bf810501080adca002fe08020262580b5f6230e282ac5a59615f225f000000da8e0c0000bd983600ec01040f1105312259315cdb0101aa55010100000029120000008a00630000000011130101b02e01f6000000737a0a02005700d5942500000206e282ac615c59083a0930c3a922586380000000",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "primary": 18478,
+        "secondary": 575,
+        "variant": 8
+       }
+      ],
+      "filter_cause": 95,
+      "filter_strings": [
+       "bX",
+       "_b0€ZYa_\""
+      ],
+      "request_id": 5255145
+     },
+     {
+      "actions": [],
+      "filter_cause": 3578045,
+      "filter_strings": [],
+      "request_id": 99245
+     },
+     {
+      "actions": [
+       {
+        "pattern": "1\"Y1\\",
+        "times": 219,
+        "variant": 15
+       },
+       {
+        "count": 170,
+        "destination": {
+         "container": {
+          "container_id": 138,
+          "dynamic_id": null
+         },
+         "slot": 99,
+         "stack_network_id": 0
+        },
+        "source": {
+         "container": {
+          "container_id": 85,
+          "dynamic_id": 1
+         },
+         "slot": 41,
+         "stack_network_id": 18
+        },
+        "variant": 1
+       },
+       {
+        "variant": 17
+       },
+       {
+        "count": 176,
+        "destination": {
+         "container": {
+          "container_id": 87,
+          "dynamic_id": null
+         },
+         "slot": 213,
+         "stack_network_id": 9620
+        },
+        "source": {
+         "container": {
+          "container_id": 46,
+          "dynamic_id": 246
+         },
+         "slot": 115,
+         "stack_network_id": 133754
+        },
+        "variant": 1
+       }
+      ],
+      "filter_cause": 128,
+      "filter_strings": [
+       "€a\\Y",
+       ":\t0é\"Xc"
+      ],
+      "request_id": 118
+     }
+    ]
+   }
+  },
+  {
+   "body": "02feffffff0f01090b38daacb8940a01000000020c633a62c3a95931585fe282ac11e282ac595c3a59622df09f98805c20583005000000020306068c090bd08bc801c0c8970703000000000085330189bb400053dd86010054003038ac660f004d000000",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "hotbar_slot": 28,
+        "predicted_durability": 1363610413,
+        "stack_network_id": 1,
+        "variant": 9
+       }
+      ],
+      "filter_cause": 5,
+      "filter_strings": [
+       "c:béY1X_€",
+       "€Y\\:Yb-😀\\ X0"
+      ],
+      "request_id": 2147483647
+     },
+     {
+      "actions": [
+       {
+        "results_slot": 140,
+        "variant": 6
+       },
+       {
+        "hotbar_slot": 1639144,
+        "predicted_durability": 7533088,
+        "stack_network_id": 3,
+        "variant": 9
+       },
+       {
+        "count": 133,
+        "destination": {
+         "container": {
+          "container_id": 84,
+          "dynamic_id": null
+         },
+         "slot": 48,
+         "stack_network_id": 258387000
+        },
+        "source": {
+         "container": {
+          "container_id": 51,
+          "dynamic_id": 4242313
+         },
+         "slot": 83,
+         "stack_network_id": 100061
+        },
+        "variant": 0
+       }
+      ],
+      "filter_cause": 77,
+      "filter_strings": [],
+      "request_id": 1
+     }
+    ]
+   }
+  },
+  {
+   "body": "02c4b407040e1044a6040d86da030f11025f313d0505f1fe00dd8d0000000a0c908e06280101635e00000002040505eeff0023ef0e00001214006a07090000643e01630000004594020000f901e027c800b1a61000000107095f092d2e632f01000000",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "cost": 237,
+        "crafts": 134,
+        "recipe_network_id": 218408516,
+        "variant": 14
+       },
+       {
+        "pattern": "_1",
+        "times": 61,
+        "variant": 15
+       },
+       {
+        "count": 241,
+        "source": {
+         "container": {
+          "container_id": 254,
+          "dynamic_id": null
+         },
+         "slot": 221,
+         "stack_network_id": 141
+        },
+        "variant": 5
+       },
+       {
+        "crafts": 40,
+        "recipe_network_id": 100112,
+        "variant": 10
+       }
+      ],
+      "filter_cause": 94,
+      "filter_strings": [
+       "c"
+      ],
+      "request_id": 60706
+     },
+     {
+      "actions": [
+       {
+        "count": 238,
+        "source": {
+         "container": {
+          "container_id": 255,
+          "dynamic_id": null
+         },
+         "slot": 35,
+         "stack_network_id": 3823
+        },
+        "variant": 5
+       },
+       {
+        "times": 106,
+        "variant": 18
+       },
+       {
+        "variant": 7
+       },
+       {
+        "count": 100,
+        "destination": {
+         "container": {
+          "container_id": 249,
+          "dynamic_id": 13117408
+         },
+         "slot": 177,
+         "stack_network_id": 4262
+        },
+        "source": {
+         "container": {
+          "container_id": 62,
+          "dynamic_id": 99
+         },
+         "slot": 69,
+         "stack_network_id": 660
+        },
+        "variant": 0
+       }
+      ],
+      "filter_cause": 1,
+      "filter_strings": [
+       "\t_\t-.c/"
+      ],
+      "request_id": 1
+     }
+    ]
+   }
+  },
+  {
+   "body": "00",
+   "fields": {
+    "requests": []
+   }
+  },
+  {
+   "body": "03a8030002042f61c3a9085a6162e282ac2e61297f760cf402041214004b0e105ffe8806d75e0404885b010d000000b012020000080af0f5d9dc01e89ca85e009f0000008203030a0ccca5b703470202f400066ef34b4a7e004afa8b000000005e66008014f4c01e34016b00000063844d9f6a02112e5f203ae282ace282ac612e63392d3a0a075f582f61e282ac5d6b4018",
+   "fields": {
+    "requests": [
+     {
+      "actions": [],
+      "filter_cause": 209092393,
+      "filter_strings": [
+       "/aé",
+       "Zab€.a"
+      ],
+      "request_id": 212
+     },
+     {
+      "actions": [
+       {
+        "times": 75,
+        "variant": 18
+       },
+       {
+        "cost": 47,
+        "crafts": 215,
+        "recipe_network_id": 109641311,
+        "variant": 14
+       },
+       {
+        "count": 136,
+        "source": {
+         "container": {
+          "container_id": 91,
+          "dynamic_id": 13
+         },
+         "slot": 176,
+         "stack_network_id": 530
+        },
+        "variant": 4
+       },
+       {
+        "primary": 231423352,
+        "secondary": 98895668,
+        "variant": 8
+       }
+      ],
+      "filter_cause": 159,
+      "filter_strings": [],
+      "request_id": 186
+     },
+     {
+      "actions": [
+       {
+        "crafts": 71,
+        "recipe_network_id": 7197388,
+        "variant": 10
+       },
+       {
+        "destination": {
+         "container": {
+          "container_id": 126,
+          "dynamic_id": null
+         },
+         "slot": 74,
+         "stack_network_id": 35834
+        },
+        "source": {
+         "container": {
+          "container_id": 244,
+          "dynamic_id": null
+         },
+         "slot": 6,
+         "stack_network_id": 1246491502
+        },
+        "variant": 2
+       },
+       {
+        "count": 94,
+        "destination": {
+         "container": {
+          "container_id": 52,
+          "dynamic_id": 107
+         },
+         "slot": 99,
+         "stack_network_id": 1788824964
+        },
+        "source": {
+         "container": {
+          "container_id": 102,
+          "dynamic_id": null
+         },
+         "slot": 128,
+         "stack_network_id": 515961876
+        },
+        "variant": 0
+       }
+      ],
+      "filter_cause": 406874973,
+      "filter_strings": [
+       "._ :€€a.c9-:\n",
+       "_X/a€"
+      ],
+      "request_id": 193
+     }
+    ]
+   }
+  },
+  {
+   "body": "02b4f5010105055c7c00931c481100010be282ac2ec3a95ff09f9880051d00000403121400e806064d0303a6fe0075a5fc3c0600010ce282ac5c2030222e390a2e2d47a30100",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "count": 92,
+        "source": {
+         "container": {
+          "container_id": 124,
+          "dynamic_id": null
+         },
+         "slot": 147,
+         "stack_network_id": 1132572
+        },
+        "variant": 5
+       }
+      ],
+      "filter_cause": 7429,
+      "filter_strings": [
+       "€.é_😀"
+      ],
+      "request_id": 15706
+     },
+     {
+      "actions": [
+       {
+        "times": 232,
+        "variant": 18
+       },
+       {
+        "results_slot": 77,
+        "variant": 6
+       },
+       {
+        "count": 166,
+        "randomly": false,
+        "source": {
+         "container": {
+          "container_id": 254,
+          "dynamic_id": null
+         },
+         "slot": 117,
+         "stack_network_id": 104660133
+        },
+        "variant": 3
+       }
+      ],
+      "filter_cause": 107335,
+      "filter_strings": [
+       "€\\ 0\".9\n.-"
+      ],
+      "request_id": 2
+     }
+    ]
+   }
+  },
+  {
+   "body": "020204020207003c52000000e2006b004000000f1105095f305f581a00007fe6000f00400000d600d1110500000d0f8006040000000210f09f9880c3a9e282acf09f988039302e1031f09f98802031e282ac09635f2f3a2f985a0100020000e5000000",
+   "fields": {
+    "requests": [
+     {
+      "actions": [
+       {
+        "destination": {
+         "container": {
+          "container_id": 226,
+          "dynamic_id": null
+         },
+         "slot": 107,
+         "stack_network_id": 16384
+        },
+        "source": {
+         "container": {
+          "container_id": 7,
+          "dynamic_id": null
+         },
+         "slot": 60,
+         "stack_network_id": 82
+        },
+        "variant": 2
+       },
+       {
+        "pattern": "\t_0_X",
+        "times": 26,
+        "variant": 15
+       },
+       {
+        "count": 127,
+        "destination": {
+         "container": {
+          "container_id": 214,
+          "dynamic_id": null
+         },
+         "slot": 209,
+         "stack_network_id": 1297
+        },
+        "source": {
+         "container": {
+          "container_id": 230,
+          "dynamic_id": null
+         },
+         "slot": 15,
+         "stack_network_id": 16384
+        },
+        "variant": 0
+       },
+       {
+        "filter_string_index": 4,
+        "recipe_network_id": 768,
+        "variant": 13
+       }
+      ],
+      "filter_cause": 88728,
+      "filter_strings": [
+       "😀é€😀90.",
+       "1😀 1€\tc_/:/"
+      ],
+      "request_id": 1
+     },
+     {
+      "actions": [],
+      "filter_cause": 229,
+      "filter_strings": [],
+      "request_id": 1
+     }
+    ]
+   }
+  },
+  {
+   "body": "02e2f697a30100000ff7150008020c0eff7f590101e9900101000000592f0000006000a1968d3800008a221e00",
+   "fields": {
+    "requests": [
+     {
+      "actions": [],
+      "filter_cause": 1439503,
+      "filter_strings": [],
+      "request_id": 171113905
+     },
+     {
+      "actions": [
+       {
+        "crafts": 89,
+        "creative_item_network_id": 16383,
+        "variant": 12
+       },
+       {
+        "count": 233,
+        "destination": {
+         "container": {
+          "container_id": 96,
+          "dynamic_id": null
+         },
+         "slot": 161,
+         "stack_network_id": 3706262
+        },
+        "source": {
+         "container": {
+          "container_id": 144,
+          "dynamic_id": 1
+         },
+         "slot": 89,
+         "stack_network_id": 47
+        },
+        "variant": 1
+       }
+      ],
+      "filter_cause": 1974922,
+      "filter_strings": [],
+      "request_id": 4
+     }
+    ]
+   }
+  },
+  {
+   "body": "029e2d000006cc0000dac2340107090212e282ac62096139e282ac5f5a39226162635f08585a2f5cf09f98800f2ff000",
+   "fields": {
+    "requests": [
+     {
+      "actions": [],
+      "filter_cause": 52230,
+      "filter_strings": [],
+      "request_id": 2895
+     },
+     {
+      "actions": [
+       {
+        "variant": 7
+       }
+      ],
+      "filter_cause": 15740687,
+      "filter_strings": [
+       "€b\ta9€_Z9\"abc_",
+       "XZ/\\😀"
+      ],
+      "request_id": 430253
+     }
+    ]
+   }
+  }
+ ]
+}

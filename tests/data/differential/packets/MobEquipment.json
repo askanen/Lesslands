@@ -1,0 +1,347 @@
+{
+ "packet": "MobEquipment",
+ "id": 31,
+ "direction": "both",
+ "cases": [
+  {
+   "body": "92d26e0002ea023400b4c8cf070e000000000000020000000000000060add9",
+   "fields": {
+    "entity_runtime_id": 1812754,
+    "hotbar_slot": 173,
+    "inventory_slot": 96,
+    "new_item": {
+     "block_runtime_id": 15983668,
+     "count": 746,
+     "metadata": 52,
+     "network_id": 512,
+     "stack_network_id": null,
+     "user_data": "0000000000000200000000000000"
+    },
+    "window_id": 217
+   }
+  },
+  {
+   "body": "85fdf78603ec035001fa4300cc2e15000000000000010000000900223961090af09f988035f270",
+   "fields": {
+    "entity_runtime_id": 819854981,
+    "hotbar_slot": 242,
+    "inventory_slot": 53,
+    "new_item": {
+     "block_runtime_id": 5964,
+     "count": 336,
+     "metadata": 8698,
+     "network_id": 1004,
+     "stack_network_id": null,
+     "user_data": "000000000000010000000900223961090af09f9880"
+    },
+    "window_id": 112
+   }
+  },
+  {
+   "body": "ffffffffffffffff7f8f02f7419ca6dd0b0099a9f9100a00000000000000000000a8af65",
+   "fields": {
+    "entity_runtime_id": 9223372036854775807,
+    "hotbar_slot": 175,
+    "inventory_slot": 168,
+    "new_item": {
+     "block_runtime_id": 35542169,
+     "count": 16887,
+     "metadata": 24597276,
+     "network_id": 655,
+     "stack_network_id": null,
+     "user_data": "00000000000000000000"
+    },
+    "window_id": 101
+   }
+  },
+  {
+   "body": "236100c8e6ffffffff0f00ffffffff071b000001000000050061203a5c630100000008000a2e5f635c3a582210c995",
+   "fields": {
+    "entity_runtime_id": 35,
+    "hotbar_slot": 201,
+    "inventory_slot": 16,
+    "new_item": {
+     "block_runtime_id": 2147483647,
+     "count": 59080,
+     "metadata": 4294967295,
+     "network_id": 97,
+     "stack_network_id": null,
+     "user_data": "000001000000050061203a5c630100000008000a2e5f635c3a5822"
+    },
+    "window_id": 149
+   }
+  },
+  {
+   "body": "0100000000000018002a76ee",
+   "fields": {
+    "entity_runtime_id": 1,
+    "hotbar_slot": 118,
+    "inventory_slot": 42,
+    "new_item": {
+     "block_runtime_id": 24,
+     "count": 0,
+     "metadata": 0,
+     "network_id": 0,
+     "stack_network_id": null,
+     "user_data": ""
+    },
+    "window_id": 238
+   }
+  },
+  {
+   "body": "007401f3bdd703007f1b000002000000000002002d300100000009000a633039f09f98803150fa78",
+   "fields": {
+    "entity_runtime_id": 0,
+    "hotbar_slot": 250,
+    "inventory_slot": 80,
+    "new_item": {
+     "block_runtime_id": 127,
+     "count": 48627,
+     "metadata": 471,
+     "network_id": 372,
+     "stack_network_id": null,
+     "user_data": "000002000000000002002d300100000009000a633039f09f988031"
+    },
+    "window_id": 120
+   }
+  },
+  {
+   "body": "e0c68e1183019ed80001021352ffff010a00000a0700646973706c61790804004e616d65070058635a5959622d000002000000030009622e0c003a5c2f2222590a2058e282ac010000000b000961c3a9612f2dc3a9312dc19caba06cdcc00cd7b59e",
+   "fields": {
+    "entity_runtime_id": 35890016,
+    "hotbar_slot": 181,
+    "inventory_slot": 215,
+    "new_item": {
+     "block_runtime_id": 19,
+     "count": 55454,
+     "metadata": 0,
+     "network_id": 387,
+     "stack_network_id": 1,
+     "user_data": "ffff010a00000a0700646973706c61790804004e616d65070058635a5959622d000002000000030009622e0c003a5c2f2222590a2058e282ac010000000b000961c3a9612f2dc3a9312dc19caba06cdcc00c"
+    },
+    "window_id": 158
+   }
+  },
+  {
+   "body": "faba0d6b054794c01300c99d0d2000000200000001003a080020312f59305f59300200000005005c59302d0a00002dfe3c",
+   "fields": {
+    "entity_runtime_id": 220538,
+    "hotbar_slot": 254,
+    "inventory_slot": 45,
+    "new_item": {
+     "block_runtime_id": 216777,
+     "count": 37959,
+     "metadata": 2496,
+     "network_id": 1387,
+     "stack_network_id": null,
+     "user_data": "00000200000001003a080020312f59305f59300200000005005c59302d0a0000"
+    },
+    "window_id": 60
+   }
+  },
+  {
+   "body": "96ed92e6a80179066a66fc1d00c7a4022800000200000009002e5a302d3a5f5c0a580900c3a93963f09f9880090100000006003a5a5c2262311dc513",
+   "fields": {
+    "entity_runtime_id": 45311374998,
+    "hotbar_slot": 197,
+    "inventory_slot": 29,
+    "new_item": {
+     "block_runtime_id": 37447,
+     "count": 26218,
+     "metadata": 3836,
+     "network_id": 1657,
+     "stack_network_id": null,
+     "user_data": "00000200000009002e5a302d3a5f5c0a580900c3a93963f09f9880090100000006003a5a5c226231"
+    },
+    "window_id": 19
+   }
+  },
+  {
+   "body": "ffffffffffffffff7f46037c410100f490d8020a0000000000000000000068cf7b",
+   "fields": {
+    "entity_runtime_id": 9223372036854775807,
+    "hotbar_slot": 207,
+    "inventory_slot": 104,
+    "new_item": {
+     "block_runtime_id": 5638260,
+     "count": 16764,
+     "metadata": 1,
+     "network_id": 838,
+     "stack_network_id": null,
+     "user_data": "00000000000000000000"
+    },
+    "window_id": 123
+   }
+  },
+  {
+   "body": "cd020000000000010c0100f6757a",
+   "fields": {
+    "entity_runtime_id": 333,
+    "hotbar_slot": 117,
+    "inventory_slot": 246,
+    "new_item": {
+     "block_runtime_id": 1,
+     "count": 0,
+     "metadata": 0,
+     "network_id": 0,
+     "stack_network_id": 6,
+     "user_data": ""
+    },
+    "window_id": 122
+   }
+  },
+  {
+   "body": "c7b3cb16fa05a55dd8b0a70701f202ff7f3effff010a00000a0700646973706c61790804004e616d6504002fe282ac000002000000000001003902000000020062630c000a58590a5f2d5fe282ac3061d3a838",
+   "fields": {
+    "entity_runtime_id": 47372743,
+    "hotbar_slot": 168,
+    "inventory_slot": 211,
+    "new_item": {
+     "block_runtime_id": 16383,
+     "count": 23973,
+     "metadata": 15325272,
+     "network_id": 1530,
+     "stack_network_id": 185,
+     "user_data": "ffff010a00000a0700646973706c61790804004e616d6504002fe282ac000002000000000001003902000000020062630c000a58590a5f2d5fe282ac3061"
+    },
+    "window_id": 56
+   }
+  },
+  {
+   "body": "ae9cfcc3b7f8b08901c205c7dab7d3e0f7050000190000010000000200c3a901000000090063205a5f5f39c3a9588e0e67",
+   "fields": {
+    "entity_runtime_id": 77339387926351406,
+    "hotbar_slot": 14,
+    "inventory_slot": 142,
+    "new_item": {
+     "block_runtime_id": 0,
+     "count": 56007,
+     "metadata": 1593321911,
+     "network_id": 1474,
+     "stack_network_id": null,
+     "user_data": "0000010000000200c3a901000000090063205a5f5f39c3a958"
+    },
+    "window_id": 103
+   }
+  },
+  {
+   "body": "45d6030efb5b0102a2c0f7a90611000000000000020000000200225a01002e371509",
+   "fields": {
+    "entity_runtime_id": 69,
+    "hotbar_slot": 21,
+    "inventory_slot": 55,
+    "new_item": {
+     "block_runtime_id": 1698553890,
+     "count": 64270,
+     "metadata": 91,
+     "network_id": 982,
+     "stack_network_id": 1,
+     "user_data": "000000000000020000000200225a01002e"
+    },
+    "window_id": 9
+   }
+  },
+  {
+   "body": "c805ad01c946cc88f31400f0010a0000000000000000000043efa6",
+   "fields": {
+    "entity_runtime_id": 712,
+    "hotbar_slot": 239,
+    "inventory_slot": 67,
+    "new_item": {
+     "block_runtime_id": 240,
+     "count": 18121,
+     "metadata": 43828300,
+     "network_id": 429,
+     "stack_network_id": null,
+     "user_data": "00000000000000000000"
+    },
+    "window_id": 166
+   }
+  },
+  {
+   "body": "e2970ca30091dce6bf2800f1eaafff013affff010a00000a0700646973706c61790804004e616d65060009590a3a0a22000001000000040039e282ac010000000900585f31e282acc3a95f757a22",
+   "fields": {
+    "entity_runtime_id": 199650,
+    "hotbar_slot": 122,
+    "inventory_slot": 117,
+    "new_item": {
+     "block_runtime_id": 535557489,
+     "count": 56465,
+     "metadata": 663526,
+     "network_id": 163,
+     "stack_network_id": null,
+     "user_data": "ffff010a00000a0700646973706c61790804004e616d65060009590a3a0a22000001000000040039e282ac010000000900585f31e282acc3a95f"
+    },
+    "window_id": 34
+   }
+  },
+  {
+   "body": "a4f2f4bafc83beda0b1804c1c11501feff01e8970617000000000000020000000800e282ac225a630922010022d06bd3",
+   "fields": {
+    "entity_runtime_id": 843571845597575460,
+    "hotbar_slot": 107,
+    "inventory_slot": 208,
+    "new_item": {
+     "block_runtime_id": 101352,
+     "count": 49601,
+     "metadata": 21,
+     "network_id": 1048,
+     "stack_network_id": 16383,
+     "user_data": "000000000000020000000800e282ac225a630922010022"
+    },
+    "window_id": 211
+   }
+  },
+  {
+   "body": "d4d9e126e30430c20a010288a3e3d50135ffff010a00000a0700646973706c61790804004e616d650a00f09f98805839612e205a000000000000010000000600392e61220920c1b8a4",
+   "fields": {
+    "entity_runtime_id": 81292500,
+    "hotbar_slot": 184,
+    "inventory_slot": 193,
+    "new_item": {
+     "block_runtime_id": 448319880,
+     "count": 49712,
+     "metadata": 10,
+     "network_id": 1251,
+     "stack_network_id": 1,
+     "user_data": "ffff010a00000a0700646973706c61790804004e616d650a00f09f98805839612e205a000000000000010000000600392e61220920"
+    },
+    "window_id": 164
+   }
+  },
+  {
+   "body": "ffffffffffffffffff01e5016c52a6bc01000235ffff010a00000a0700646973706c61790804004e616d650000000002000000030009c3a908002de282ac625a612f0100000001002f93c55b",
+   "fields": {
+    "entity_runtime_id": 18446744073709551615,
+    "hotbar_slot": 197,
+    "inventory_slot": 147,
+    "new_item": {
+     "block_runtime_id": 2,
+     "count": 21100,
+     "metadata": 24102,
+     "network_id": 485,
+     "stack_network_id": null,
+     "user_data": "ffff010a00000a0700646973706c61790804004e616d650000000002000000030009c3a908002de282ac625a612f0100000001002f"
+    },
+    "window_id": 91
+   }
+  },
+  {
+   "body": "a8bef4a405c603a97d370080800121000001000000090062c3a92d0af09f9880010000000a0039612e0a3a5c585a5c614a2098",
+   "fields": {
+    "entity_runtime_id": 1419583272,
+    "hotbar_slot": 32,
+    "inventory_slot": 74,
+    "new_item": {
+     "block_runtime_id": 16384,
+     "count": 32169,
+     "metadata": 55,
+     "network_id": 966,
+     "stack_network_id": null,
+     "user_data": "000001000000090062c3a92d0af09f9880010000000a0039612e0a3a5c585a5c61"
+    },
+    "window_id": 152
+   }
+  }
+ ]
+}

@@ -34,6 +34,7 @@
     "interact_yaw": 4000791900,
     "interaction_model": 0,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      1082505616,
      949012879
@@ -148,6 +149,7 @@
      ],
      "trigger_type": 2
     },
+    "item_stack_request": null,
     "move_vector": [
      1839153620,
      3249645694
@@ -260,6 +262,7 @@
      ],
      "trigger_type": 1
     },
+    "item_stack_request": null,
     "move_vector": [
      1087750060,
      1142501111
@@ -314,6 +317,7 @@
     "interact_yaw": 3239578017,
     "interaction_model": 1,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      3178155169,
      1016066785
@@ -373,6 +377,7 @@
     "interact_yaw": 985615830,
     "interaction_model": 2,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      1130133630,
      1094388611
@@ -484,6 +489,7 @@
      ],
      "trigger_type": 1
     },
+    "item_stack_request": null,
     "move_vector": [
      2139095039,
      3258007692
@@ -549,6 +555,7 @@
     "interact_yaw": 1027747232,
     "interaction_model": 1,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      1071278513,
      1015967286
@@ -667,6 +674,7 @@
      ],
      "trigger_type": 1
     },
+    "item_stack_request": null,
     "move_vector": [
      3224648482,
      523660875
@@ -776,6 +784,7 @@
      ],
      "trigger_type": 0
     },
+    "item_stack_request": null,
     "move_vector": [
      3223123048,
      3275853565
@@ -924,6 +933,7 @@
      ],
      "trigger_type": 1
     },
+    "item_stack_request": null,
     "move_vector": [
      1093317386,
      3129604817
@@ -978,6 +988,7 @@
     "interact_yaw": 2466339150,
     "interaction_model": 2,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      3123522018,
      3129410043
@@ -1037,6 +1048,7 @@
     "interact_yaw": 1099473624,
     "interaction_model": 2,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      1051281033,
      3242694981
@@ -1154,6 +1166,7 @@
      ],
      "trigger_type": 1
     },
+    "item_stack_request": null,
     "move_vector": [
      3131484958,
      3065726734
@@ -1210,6 +1223,7 @@
     "interact_yaw": 3177118469,
     "interaction_model": 1,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      2143289345,
      2207907584
@@ -1276,6 +1290,7 @@
     "interact_yaw": 3826198768,
     "interaction_model": 2,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      3124521261,
      3242311047
@@ -1347,6 +1362,7 @@
     "interact_yaw": 1043005676,
     "interaction_model": 0,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      3262293580,
      1102490835
@@ -1429,6 +1445,7 @@
     "interact_yaw": 3191368002,
     "interaction_model": 2,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      3173503781,
      3217049136
@@ -1481,6 +1498,7 @@
     "interact_yaw": 0,
     "interaction_model": 2,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      1095519651,
      3131239051
@@ -1627,6 +1645,7 @@
      ],
      "trigger_type": 0
     },
+    "item_stack_request": null,
     "move_vector": [
      992939268,
      3131632609
@@ -1776,6 +1795,7 @@
      ],
      "trigger_type": 1
     },
+    "item_stack_request": null,
     "move_vector": [
      1076161303,
      1070769858
@@ -1869,6 +1889,7 @@
      ],
      "trigger_type": 2
     },
+    "item_stack_request": null,
     "move_vector": [
      3120772108,
      960300816
@@ -1927,6 +1948,7 @@
     "interact_yaw": 1,
     "interaction_model": 2,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      1098575746,
      3215833462
@@ -1978,6 +2000,7 @@
     "interact_yaw": 1066931847,
     "interaction_model": 0,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      990459610,
      3248400099
@@ -2032,6 +2055,7 @@
     "interact_yaw": 0,
     "interaction_model": 1,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      1048982779,
      1103311047
@@ -2086,6 +2110,7 @@
     "interact_yaw": 985899549,
     "interaction_model": 2,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      3230217281,
      3205254418
@@ -2146,6 +2171,7 @@
     "interact_yaw": 1,
     "interaction_model": 2,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      1010706148,
      3114503678
@@ -2288,6 +2314,7 @@
      ],
      "trigger_type": 1
     },
+    "item_stack_request": null,
     "move_vector": [
      3187289339,
      3289403010
@@ -2374,6 +2401,7 @@
     "interact_yaw": 1044757393,
     "interaction_model": 0,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      3240068296,
      3208063256
@@ -2505,6 +2533,7 @@
      ],
      "trigger_type": 2
     },
+    "item_stack_request": null,
     "move_vector": [
      3137831531,
      3180669055
@@ -2558,6 +2587,7 @@
     "interact_yaw": 2139095039,
     "interaction_model": 0,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      1501910422,
      3131835857
@@ -2633,6 +2663,7 @@
     "interact_yaw": 3118119566,
     "interaction_model": 1,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      3161512595,
      3297222992
@@ -2712,6 +2743,7 @@
     "interact_yaw": 980895059,
     "interaction_model": 2,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      1052978818,
      3131074194
@@ -2815,6 +2847,7 @@
      ],
      "trigger_type": 1
     },
+    "item_stack_request": null,
     "move_vector": [
      3194107001,
      755532337
@@ -2891,6 +2924,7 @@
     "interact_yaw": 2139095040,
     "interaction_model": 2,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      1058265798,
      3302637886
@@ -2983,6 +3017,7 @@
      ],
      "trigger_type": 1
     },
+    "item_stack_request": null,
     "move_vector": [
      1031125989,
      3121101949
@@ -3037,6 +3072,7 @@
     "interact_yaw": 3267126680,
     "interaction_model": 2,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      3103232807,
      996131181
@@ -3084,6 +3120,7 @@
     "interact_yaw": 2344388085,
     "interaction_model": 0,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      3289094038,
      1110662181
@@ -3144,6 +3181,7 @@
     "interact_yaw": 1146686481,
     "interaction_model": 2,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      1094508241,
      3156750952
@@ -3201,6 +3239,7 @@
     "interact_yaw": 1008016441,
     "interaction_model": 0,
     "item_interaction": null,
+    "item_stack_request": null,
     "move_vector": [
      1001286067,
      836534737
@@ -3222,7 +3261,7 @@
    }
   },
   {
-   "body": "7db5f5410100000029ced03b501ed43b3b67381eecfd193d4665833f39144f3f067864521e222a0300008b1681c40a346cd0b3a685dc8f87e89701446e733c1ac9b4c2d3e575bf000102000000000000000001f49bd5d7a60a356c4c44a064ae3bbb9bf3c152adc14d0c11d1c2a94e3db93e5975c3",
+   "body": "7db5f5410100000029ced03b501ed43b3b67381eecfd193d4665833f39144f3f067864521e222a0300008b1681c40a346cd0b3a685dc8f87e89701446e733c1ac9b4c2d3e575bf000109020000031c0002070000003b0000000000000303011c0002070000000001017801000000000001f49bd5d7a60a356c4c44a064ae3bbb9bf3c152adc14d0c11d1c2a94e3db93e5975c3",
    "fields": {
     "analogue_move_vector": [
      1145859125,
@@ -3255,6 +3294,48 @@
     "interact_yaw": 3496752138,
     "interaction_model": 0,
     "item_interaction": null,
+    "item_stack_request": {
+     "actions": [
+      {
+       "count": 3,
+       "destination": {
+        "container": {
+         "container_id": 59,
+         "dynamic_id": null
+        },
+        "slot": 0,
+        "stack_network_id": 0
+       },
+       "source": {
+        "container": {
+         "container_id": 28,
+         "dynamic_id": null
+        },
+        "slot": 2,
+        "stack_network_id": 7
+       },
+       "variant": 0
+      },
+      {
+       "count": 1,
+       "randomly": false,
+       "source": {
+        "container": {
+         "container_id": 28,
+         "dynamic_id": null
+        },
+        "slot": 2,
+        "stack_network_id": 7
+       },
+       "variant": 3
+      }
+     ],
+     "filter_cause": 1,
+     "filter_strings": [
+      "x"
+     ],
+     "request_id": -5
+    },
     "move_vector": [
      1025113580,
      1065575750
@@ -3273,8 +3354,7 @@
     "tick": 85463084541498163,
     "vehicle_rotation": null,
     "yaw": 1
-   },
-   "expect": "reject: item stack request unsupported"
+   }
   }
  ]
 }

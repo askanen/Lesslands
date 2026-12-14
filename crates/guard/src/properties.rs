@@ -656,6 +656,7 @@ fn input(tick: u64, position: Vec3, pitch: f32, mv: Vec2, flying: bool) -> Playe
         tick,
         delta: Vec3::default(),
         item_interaction: None,
+        item_stack_request: None,
         block_actions: None,
         vehicle_rotation: None,
         client_predicted_vehicle: None,

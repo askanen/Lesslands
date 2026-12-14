@@ -1,0 +1,1533 @@
+{
+ "packet": "ItemStackResponse",
+ "id": 148,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "00",
+   "fields": {
+    "responses": []
+   }
+  },
+  {
+   "body": "03010a01021f0154000000038f8c0a01fedcf5c301043009590a00c1a30369b36f01a693fa0b02c3a900c16a8b84d501c4b392dd020839f09f98800ac3a9010161f1d303d9017b0000000001060001080101860000",
+   "fields": {
+    "responses": [
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 31,
+         "dynamic_id": 84
+        },
+        "slots": [
+         {
+          "count": 10,
+          "custom_name": "0\tY\n",
+          "durability_correction": -26849,
+          "filtered_custom_name": null,
+          "hotbar_slot": 140,
+          "slot": 143,
+          "stack_network_id": 205436735
+         },
+         {
+          "count": 111,
+          "custom_name": "é",
+          "durability_correction": -6817,
+          "filtered_custom_name": null,
+          "hotbar_slot": 179,
+          "slot": 105,
+          "stack_network_id": 12534995
+         },
+         {
+          "count": 213,
+          "custom_name": "9😀\né",
+          "durability_correction": -29945,
+          "filtered_custom_name": "a",
+          "hotbar_slot": 132,
+          "slot": 139,
+          "stack_network_id": 366103778
+         }
+        ]
+       },
+       {
+        "container": {
+         "container_id": 217,
+         "dynamic_id": 123
+        },
+        "slots": []
+       }
+      ],
+      "request_id": 5,
+      "status": 1
+     },
+     {
+      "containers": null,
+      "request_id": 3,
+      "status": 1
+     },
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 134,
+         "dynamic_id": null
+        },
+        "slots": []
+       }
+      ],
+      "request_id": 4,
+      "status": 1
+     }
+    ]
+   }
+  },
+  {
+   "body": "0301d8f350010188011e5f2b04020488d901aee41100010a5859095c5f2258223a2ef7b8019d662101b88cb9060559f09f988000bc3b00e6c7010102b5000203fc2201800207e282ac5f3a58610100c9ad0219ef0d01c6010a31220a625c2ff09f988000cc8a031a0002f5062401d4010a622e0a2d63c3a92d623000fbb903c7614001a495020a20593a2d5a2e5f2d395a00ea0602b6acb57d00",
+   "fields": {
+    "responses": [
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 136,
+         "dynamic_id": 69951262
+        },
+        "slots": [
+         {
+          "count": 217,
+          "custom_name": "",
+          "durability_correction": -11836,
+          "filtered_custom_name": "XY\t\\_\"X\":.",
+          "hotbar_slot": 136,
+          "slot": 4,
+          "stack_network_id": 145687
+         },
+         {
+          "count": 33,
+          "custom_name": "Y😀",
+          "durability_correction": 3806,
+          "filtered_custom_name": null,
+          "hotbar_slot": 102,
+          "slot": 157,
+          "stack_network_id": 6759196
+         }
+        ]
+       }
+      ],
+      "request_id": 662764,
+      "status": 1
+     },
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 181,
+         "dynamic_id": null
+        },
+        "slots": [
+         {
+          "count": 34,
+          "custom_name": "€_:Xa",
+          "durability_correction": -19301,
+          "filtered_custom_name": "",
+          "hotbar_slot": 252,
+          "slot": 3,
+          "stack_network_id": 128
+         },
+         {
+          "count": 13,
+          "custom_name": "1\"\nb\\/😀",
+          "durability_correction": 25254,
+          "filtered_custom_name": null,
+          "hotbar_slot": 239,
+          "slot": 25,
+          "stack_network_id": 99
+         }
+        ]
+       },
+       {
+        "container": {
+         "container_id": 26,
+         "dynamic_id": null
+        },
+        "slots": [
+         {
+          "count": 36,
+          "custom_name": "b.\n-cé-b0",
+          "durability_correction": -28286,
+          "filtered_custom_name": null,
+          "hotbar_slot": 6,
+          "slot": 245,
+          "stack_network_id": 106
+         },
+         {
+          "count": 64,
+          "custom_name": " Y:-Z._-9Z",
+          "durability_correction": 437,
+          "filtered_custom_name": null,
+          "hotbar_slot": 97,
+          "slot": 199,
+          "stack_network_id": 17746
+         }
+        ]
+       }
+      ],
+      "request_id": 12787,
+      "status": 0
+     },
+     {
+      "containers": null,
+      "request_id": 131509019,
+      "status": 2
+     }
+    ]
+   }
+  },
+  {
+   "body": "00",
+   "fields": {
+    "responses": []
+   }
+  },
+  {
+   "body": "0302b4b6c9050101e3000002060000a6dbaa0200",
+   "fields": {
+    "responses": [
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 227,
+         "dynamic_id": null
+        },
+        "slots": []
+       }
+      ],
+      "request_id": 5844378,
+      "status": 2
+     },
+     {
+      "containers": null,
+      "request_id": 3,
+      "status": 2
+     },
+     {
+      "containers": null,
+      "request_id": 2447059,
+      "status": 0
+     }
+    ]
+   }
+  },
+  {
+   "body": "0200d6a395f80901026f01460c0000013c570f01a6e2070a3109225f6339223a5c3900fbb1015c0001124ad90102045a202f5900949a010094130102da0003abd1cf010c05390a22092200818f02c31fbe01fce41f07592e0a6130315801065a6162e282ac84fb01ef040a01800205303061205f00eda601df010968f20001c0e616017002312e00adc002",
+   "fields": {
+    "responses": [
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 111,
+         "dynamic_id": 3142
+        },
+        "slots": [
+         {
+          "count": 15,
+          "custom_name": "1\t\"_c9\":\\9",
+          "durability_correction": -11390,
+          "filtered_custom_name": null,
+          "hotbar_slot": 87,
+          "slot": 60,
+          "stack_network_id": 63635
+         }
+        ]
+       },
+       {
+        "container": {
+         "container_id": 92,
+         "dynamic_id": null
+        },
+        "slots": [
+         {
+          "count": 217,
+          "custom_name": "Z /Y",
+          "durability_correction": 9866,
+          "filtered_custom_name": null,
+          "hotbar_slot": 74,
+          "slot": 18,
+          "stack_network_id": 1
+         }
+        ]
+       }
+      ],
+      "request_id": 1333962987,
+      "status": 0
+     },
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 218,
+         "dynamic_id": null
+        },
+        "slots": [
+         {
+          "count": 207,
+          "custom_name": "9\n\"\t\"",
+          "durability_correction": -17345,
+          "filtered_custom_name": null,
+          "hotbar_slot": 209,
+          "slot": 171,
+          "stack_network_id": 6
+         },
+         {
+          "count": 190,
+          "custom_name": "Y.\na01X",
+          "durability_correction": 16066,
+          "filtered_custom_name": "Zab€",
+          "hotbar_slot": 31,
+          "slot": 195,
+          "stack_network_id": 260414
+         },
+         {
+          "count": 10,
+          "custom_name": "00a _",
+          "durability_correction": -10679,
+          "filtered_custom_name": null,
+          "hotbar_slot": 4,
+          "slot": 239,
+          "stack_network_id": 128
+         }
+        ]
+       },
+       {
+        "container": {
+         "container_id": 223,
+         "dynamic_id": 15886345
+        },
+        "slots": [
+         {
+          "count": 22,
+          "custom_name": "1.",
+          "durability_correction": -20503,
+          "filtered_custom_name": null,
+          "hotbar_slot": 230,
+          "slot": 192,
+          "stack_network_id": 56
+         }
+        ]
+       }
+      ],
+      "request_id": 1226,
+      "status": 0
+     }
+    ]
+   }
+  },
+  {
+   "body": "0102c4ef030102fe01b252c501030bc6e300082063625863e282ac00d88701d85813010809c3a962592ff09f988000ee0f658f8201d402095c5ce282acf09f9880009e04c701df00000000",
+   "fields": {
+    "responses": [
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 254,
+         "dynamic_id": 29708978
+        },
+        "slots": [
+         {
+          "count": 227,
+          "custom_name": " cbXc€",
+          "durability_correction": 8684,
+          "filtered_custom_name": null,
+          "hotbar_slot": 198,
+          "slot": 11,
+          "stack_network_id": null
+         },
+         {
+          "count": 19,
+          "custom_name": "ébY/😀",
+          "durability_correction": 1015,
+          "filtered_custom_name": null,
+          "hotbar_slot": 88,
+          "slot": 216,
+          "stack_network_id": 4
+         },
+         {
+          "count": 130,
+          "custom_name": "\\\\€😀",
+          "durability_correction": 271,
+          "filtered_custom_name": null,
+          "hotbar_slot": 143,
+          "slot": 101,
+          "stack_network_id": 170
+         }
+        ]
+       },
+       {
+        "container": {
+         "container_id": 199,
+         "dynamic_id": 223
+        },
+        "slots": []
+       }
+      ],
+      "request_id": 31714,
+      "status": 2
+     }
+    ]
+   }
+  },
+  {
+   "body": "0201780101a20003a57e2001ec8f01060a592f63c3a900ac9b025696f00180020a0a390a2d5830f09f98800084ea01e0490201d0addce401092d5961312e6262312200e4a40201880200",
+   "fields": {
+    "responses": [
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 162,
+         "dynamic_id": null
+        },
+        "slots": [
+         {
+          "count": 32,
+          "custom_name": "\nY/cé",
+          "durability_correction": 18134,
+          "filtered_custom_name": null,
+          "hotbar_slot": 126,
+          "slot": 165,
+          "stack_network_id": 9206
+         },
+         {
+          "count": 240,
+          "custom_name": "\n9\n-X0😀",
+          "durability_correction": 14978,
+          "filtered_custom_name": null,
+          "hotbar_slot": 150,
+          "slot": 86,
+          "stack_network_id": 128
+         },
+         {
+          "count": 2,
+          "custom_name": "-Ya1.bb1\"",
+          "durability_correction": 18738,
+          "filtered_custom_name": null,
+          "hotbar_slot": 73,
+          "slot": 224,
+          "stack_network_id": 239831912
+         }
+        ]
+       }
+      ],
+      "request_id": 60,
+      "status": 1
+     },
+     {
+      "containers": null,
+      "request_id": 132,
+      "status": 1
+     }
+    ]
+   }
+  },
+  {
+   "body": "00",
+   "fields": {
+    "responses": []
+   }
+  },
+  {
+   "body": "00",
+   "fields": {
+    "responses": []
+   }
+  },
+  {
+   "body": "0201bae2010002bca3b2bc0b01015e01c470070001102a7b0102073a5809582dc3a901095f5c31302d092f3963bdc803",
+   "fields": {
+    "responses": [
+     {
+      "containers": null,
+      "request_id": 14493,
+      "status": 1
+     },
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 94,
+         "dynamic_id": 487620
+        },
+        "slots": [
+         {
+          "count": 123,
+          "custom_name": ":X\tX-é",
+          "durability_correction": -29215,
+          "filtered_custom_name": "_\\10-\t/9c",
+          "hotbar_slot": 42,
+          "slot": 16,
+          "stack_network_id": 1
+         }
+        ]
+       }
+      ],
+      "request_id": 1539721438,
+      "status": 2
+     }
+    ]
+   }
+  },
+  {
+   "body": "00",
+   "fields": {
+    "responses": []
+   }
+  },
+  {
+   "body": "03020001018d0002c83315010e0720e282ac5ac3a90109f09f98802ef09f98808e9403fa3b8a01ca0302c3a900c81e00d21601013a0002a7fed10102075c20625858c3a901022d58cab401052c9c01e203070ae282ac313a090093a60201000101e400015e229e012a03393020009dfc03",
+   "fields": {
+    "responses": [
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 141,
+         "dynamic_id": null
+        },
+        "slots": [
+         {
+          "count": 21,
+          "custom_name": " €Zé",
+          "durability_correction": 25863,
+          "filtered_custom_name": "😀.😀",
+          "hotbar_slot": 51,
+          "slot": 200,
+          "stack_network_id": 7
+         },
+         {
+          "count": 138,
+          "custom_name": "é",
+          "durability_correction": 1956,
+          "filtered_custom_name": null,
+          "hotbar_slot": 59,
+          "slot": 250,
+          "stack_network_id": 229
+         }
+        ]
+       }
+      ],
+      "request_id": 0,
+      "status": 2
+     },
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 58,
+         "dynamic_id": null
+        },
+        "slots": [
+         {
+          "count": 209,
+          "custom_name": "\\ bXXé",
+          "durability_correction": 11557,
+          "filtered_custom_name": "-X",
+          "hotbar_slot": 254,
+          "slot": 167,
+          "stack_network_id": 1
+         },
+         {
+          "count": 156,
+          "custom_name": "\n€1:\t",
+          "durability_correction": -18826,
+          "filtered_custom_name": null,
+          "hotbar_slot": 44,
+          "slot": 5,
+          "stack_network_id": 241
+         }
+        ]
+       }
+      ],
+      "request_id": 1449,
+      "status": 0
+     },
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 228,
+         "dynamic_id": null
+        },
+        "slots": [
+         {
+          "count": 158,
+          "custom_name": "90 ",
+          "durability_correction": -32527,
+          "filtered_custom_name": null,
+          "hotbar_slot": 34,
+          "slot": 94,
+          "stack_network_id": 21
+         }
+        ]
+       }
+      ],
+      "request_id": 0,
+      "status": 1
+     }
+    ]
+   }
+  },
+  {
+   "body": "0301b6110002fa0201015b010400000001e0ddca01800d055a2f595f3901060a225f592f61f6ed0202d401010227000176fb4f01c6030520f09f98800107612d3a2f2261228486019b016a00000001cae0ff0005e282ac58620096fe02",
+   "fields": {
+    "responses": [
+     {
+      "containers": null,
+      "request_id": 1115,
+      "status": 1
+     },
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 91,
+         "dynamic_id": 4
+        },
+        "slots": [
+         {
+          "count": 202,
+          "custom_name": "Z/Y_9",
+          "durability_correction": 23419,
+          "filtered_custom_name": "\n\"_Y/a",
+          "hotbar_slot": 221,
+          "slot": 224,
+          "stack_network_id": 832
+         }
+        ]
+       }
+      ],
+      "request_id": 189,
+      "status": 2
+     },
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 39,
+         "dynamic_id": null
+        },
+        "slots": [
+         {
+          "count": 79,
+          "custom_name": " 😀",
+          "durability_correction": 8578,
+          "filtered_custom_name": "a-:/\"a\"",
+          "hotbar_slot": 251,
+          "slot": 118,
+          "stack_network_id": 227
+         }
+        ]
+       },
+       {
+        "container": {
+         "container_id": 155,
+         "dynamic_id": 106
+        },
+        "slots": [
+         {
+          "count": 255,
+          "custom_name": "€Xb",
+          "durability_correction": 24459,
+          "filtered_custom_name": null,
+          "hotbar_slot": 224,
+          "slot": 202,
+          "stack_network_id": null
+         }
+        ]
+       }
+      ],
+      "request_id": 106,
+      "status": 2
+     }
+    ]
+   }
+  },
+  {
+   "body": "00",
+   "fields": {
+    "responses": []
+   }
+  },
+  {
+   "body": "00",
+   "fields": {
+    "responses": []
+   }
+  },
+  {
+   "body": "0102c6b17f0102f100025b8aed018a9b02062f22f09f988000e940a5e03601a60306c3a9f09f9880010759635af09f9880c6fb034b00035c4fd901b689b503082061e282acc3a92201012ecdae02fceb4601b8f30504f09f988001025c5c83c2034c8013012e0a5a5909093a63583a622e00b89201",
+   "fields": {
+    "responses": [
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 241,
+         "dynamic_id": null
+        },
+        "slots": [
+         {
+          "count": 237,
+          "custom_name": "/\"😀",
+          "durability_correction": -4149,
+          "filtered_custom_name": null,
+          "hotbar_slot": 138,
+          "slot": 91,
+          "stack_network_id": 18117
+         },
+         {
+          "count": 54,
+          "custom_name": "é😀",
+          "durability_correction": 32483,
+          "filtered_custom_name": "YcZ😀",
+          "hotbar_slot": 224,
+          "slot": 165,
+          "stack_network_id": 211
+         }
+        ]
+       },
+       {
+        "container": {
+         "container_id": 75,
+         "dynamic_id": null
+        },
+        "slots": [
+         {
+          "count": 217,
+          "custom_name": " a€é\"",
+          "durability_correction": -19367,
+          "filtered_custom_name": ".",
+          "hotbar_slot": 79,
+          "slot": 92,
+          "stack_network_id": 3580507
+         },
+         {
+          "count": 70,
+          "custom_name": "😀",
+          "durability_correction": -28802,
+          "filtered_custom_name": "\\\\",
+          "hotbar_slot": 235,
+          "slot": 252,
+          "stack_network_id": 48348
+         },
+         {
+          "count": 19,
+          "custom_name": "ZY\t\t:cX:b.",
+          "durability_correction": 9372,
+          "filtered_custom_name": null,
+          "hotbar_slot": 128,
+          "slot": 76,
+          "stack_network_id": 23
+         }
+        ]
+       }
+      ],
+      "request_id": 1043555,
+      "status": 2
+     }
+    ]
+   }
+  },
+  {
+   "body": "03009eda270102250002b1b6f501ecb6d6be06013000c08603fc564301a814045962625800dfa1036301f60493000383c34201a8ddf60106315c31592f6100c6de02b21ccf01c6c101030a582f00ba3f0c177e01f40208e282ac5f3a592f2d010763302e22c3a93085a10301949bae01010257015100000002d485eb0102035f6222010720632d2f2d095c8bf203c09e0e01d2a7bdcf010a3a22595c2e0a3162612f0106625a2f0a305f96bb02e5000162aeb20136065c6330e282ac00ac960100808002010296018600000002dc7d5b019291760362395901095a39225a09305c5809bdcb02d3613001d6db58012d00afc603a000039cc770018080020a5a3109f09f98800a593900d3df034cd2ba0108053161300a0a00b792022737a90106045f20095900cfe403",
+   "fields": {
+    "responses": [
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 37,
+         "dynamic_id": null
+        },
+        "slots": [
+         {
+          "count": 245,
+          "custom_name": "0",
+          "durability_correction": 24992,
+          "filtered_custom_name": null,
+          "hotbar_slot": 182,
+          "slot": 177,
+          "stack_network_id": 871026102
+         },
+         {
+          "count": 67,
+          "custom_name": "YbbX",
+          "durability_correction": -26736,
+          "filtered_custom_name": null,
+          "hotbar_slot": 86,
+          "slot": 252,
+          "stack_network_id": 1300
+         }
+        ]
+       },
+       {
+        "container": {
+         "container_id": 99,
+         "dynamic_id": 9635062
+        },
+        "slots": [
+         {
+          "count": 66,
+          "custom_name": "1\\1Y/a",
+          "durability_correction": 22435,
+          "filtered_custom_name": null,
+          "hotbar_slot": 195,
+          "slot": 131,
+          "stack_network_id": 2021204
+         },
+         {
+          "count": 207,
+          "custom_name": "\nX/",
+          "durability_correction": 4061,
+          "filtered_custom_name": null,
+          "hotbar_slot": 28,
+          "slot": 178,
+          "stack_network_id": 12387
+         },
+         {
+          "count": 126,
+          "custom_name": "€_:Y/-",
+          "durability_correction": -26691,
+          "filtered_custom_name": "c0.\"é0",
+          "hotbar_slot": 23,
+          "slot": 12,
+          "stack_network_id": 186
+         }
+        ]
+       }
+      ],
+      "request_id": 325263,
+      "status": 0
+     },
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 87,
+         "dynamic_id": 81
+        },
+        "slots": [
+         {
+          "count": 235,
+          "custom_name": "_b\"",
+          "durability_correction": -31878,
+          "filtered_custom_name": " c-/-\t\\",
+          "hotbar_slot": 133,
+          "slot": 212,
+          "stack_network_id": 1
+         },
+         {
+          "count": 14,
+          "custom_name": ":\"Y\\.\n1ba/",
+          "durability_correction": 20171,
+          "filtered_custom_name": "bZ/\n0_",
+          "hotbar_slot": 158,
+          "slot": 192,
+          "stack_network_id": 217557481
+         }
+        ]
+       },
+       {
+        "container": {
+         "container_id": 229,
+         "dynamic_id": null
+        },
+        "slots": [
+         {
+          "count": 178,
+          "custom_name": "\\c0€",
+          "durability_correction": 9622,
+          "filtered_custom_name": null,
+          "hotbar_slot": 174,
+          "slot": 98,
+          "stack_network_id": 27
+         }
+        ]
+       }
+      ],
+      "request_id": 1427146,
+      "status": 1
+     },
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 150,
+         "dynamic_id": 134
+        },
+        "slots": [
+         {
+          "count": 91,
+          "custom_name": "b9Y",
+          "durability_correction": -21215,
+          "filtered_custom_name": "Z9\"Z\t0\\X\t",
+          "hotbar_slot": 125,
+          "slot": 220,
+          "stack_network_id": 967753
+         },
+         {
+          "count": 48,
+          "custom_name": "-",
+          "durability_correction": -29080,
+          "filtered_custom_name": null,
+          "hotbar_slot": 97,
+          "slot": 211,
+          "stack_network_id": 726763
+         }
+        ]
+       },
+       {
+        "container": {
+         "container_id": 160,
+         "dynamic_id": null
+        },
+        "slots": [
+         {
+          "count": 112,
+          "custom_name": "Z1\t😀\nY9",
+          "durability_correction": -30698,
+          "filtered_custom_name": null,
+          "hotbar_slot": 199,
+          "slot": 156,
+          "stack_network_id": 16384
+         },
+         {
+          "count": 186,
+          "custom_name": "1a0\n\n",
+          "durability_correction": -17564,
+          "filtered_custom_name": null,
+          "hotbar_slot": 210,
+          "slot": 76,
+          "stack_network_id": 4
+         },
+         {
+          "count": 169,
+          "custom_name": "_ \tY",
+          "durability_correction": -31016,
+          "filtered_custom_name": null,
+          "hotbar_slot": 55,
+          "slot": 39,
+          "stack_network_id": 3
+         }
+        ]
+       }
+      ],
+      "request_id": 16384,
+      "status": 0
+     }
+    ]
+   }
+  },
+  {
+   "body": "01019a89a50100",
+   "fields": {
+    "responses": [
+     {
+      "containers": null,
+      "request_id": 1352269,
+      "status": 1
+     }
+    ]
+   }
+  },
+  {
+   "body": "0302000102fe00012d6c5c01e0bb05032f315c00f4a502bc010040000000019ed005000194010101d3013400000000",
+   "fields": {
+    "responses": [
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 254,
+         "dynamic_id": null
+        },
+        "slots": [
+         {
+          "count": 92,
+          "custom_name": "/1\\",
+          "durability_correction": 18810,
+          "filtered_custom_name": null,
+          "hotbar_slot": 108,
+          "slot": 45,
+          "stack_network_id": 44784
+         }
+        ]
+       },
+       {
+        "container": {
+         "container_id": 188,
+         "dynamic_id": 16384
+        },
+        "slots": []
+       }
+      ],
+      "request_id": 0,
+      "status": 2
+     },
+     {
+      "containers": null,
+      "request_id": 46095,
+      "status": 1
+     },
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 211,
+         "dynamic_id": 52
+        },
+        "slots": []
+       }
+      ],
+      "request_id": 74,
+      "status": 1
+     }
+    ]
+   }
+  },
+  {
+   "body": "0100ac910300",
+   "fields": {
+    "responses": [
+     {
+      "containers": null,
+      "request_id": 25686,
+      "status": 0
+     }
+    ]
+   }
+  },
+  {
+   "body": "0301020001e6eb5901023d010900000001caf23e0162000102200aaeff03f5016f000000032adc77018002000105222063c3a9f5ac0255a74801560922622f63222e095a2001032e5a2289a802e4419601debaea07080a2e5c2e5a5a5a2e0107303a20f09f9880c6b10301b2e80f01019f00030207d601c48ad92f03200a390103303058c904c2a1ca0120055f2062c3a90107596163200a5a5ff9479ffb3b018c8e01075c58300a6222620103612f58c3c102",
+   "fields": {
+    "responses": [
+     {
+      "containers": null,
+      "request_id": 1,
+      "status": 1
+     },
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 61,
+         "dynamic_id": 9
+        },
+        "slots": [
+         {
+          "count": 62,
+          "custom_name": "",
+          "durability_correction": 32727,
+          "filtered_custom_name": " \n",
+          "hotbar_slot": 242,
+          "slot": 202,
+          "stack_network_id": 49
+         }
+        ]
+       },
+       {
+        "container": {
+         "container_id": 245,
+         "dynamic_id": 111
+        },
+        "slots": [
+         {
+          "count": 119,
+          "custom_name": "",
+          "durability_correction": -19259,
+          "filtered_custom_name": "\" cé",
+          "hotbar_slot": 220,
+          "slot": 42,
+          "stack_network_id": 128
+         },
+         {
+          "count": 72,
+          "custom_name": "\"b/c\".\tZ ",
+          "durability_correction": -18949,
+          "filtered_custom_name": ".Z\"",
+          "hotbar_slot": 167,
+          "slot": 85,
+          "stack_network_id": 43
+         },
+         {
+          "count": 150,
+          "custom_name": "\n.\\.ZZZ.",
+          "durability_correction": 27747,
+          "filtered_custom_name": "0: 😀",
+          "hotbar_slot": 65,
+          "slot": 228,
+          "stack_network_id": 8212143
+         }
+        ]
+       }
+      ],
+      "request_id": 735987,
+      "status": 1
+     },
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 159,
+         "dynamic_id": null
+        },
+        "slots": [
+         {
+          "count": 214,
+          "custom_name": " \n9",
+          "durability_correction": -293,
+          "filtered_custom_name": "00X",
+          "hotbar_slot": 7,
+          "slot": 2,
+          "stack_network_id": 50012834
+         },
+         {
+          "count": 202,
+          "custom_name": "_ bé",
+          "durability_correction": -4605,
+          "filtered_custom_name": "Yac \nZ_",
+          "hotbar_slot": 161,
+          "slot": 194,
+          "stack_network_id": 16
+         },
+         {
+          "count": 59,
+          "custom_name": "\\X0\nb\"b",
+          "durability_correction": -20578,
+          "filtered_custom_name": "a/X",
+          "hotbar_slot": 251,
+          "slot": 159,
+          "stack_network_id": 9094
+         }
+        ]
+       }
+      ],
+      "request_id": 129561,
+      "status": 1
+     }
+    ]
+   }
+  },
+  {
+   "body": "0101feffffff0f0101940003c659660192abdb0c040a622009008a58c02c3a0134000106312ef09f9880d3b20239a69601c4fece050000acc203",
+   "fields": {
+    "responses": [
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 148,
+         "dynamic_id": null
+        },
+        "slots": [
+         {
+          "count": 102,
+          "custom_name": "\nb \t",
+          "durability_correction": 5637,
+          "filtered_custom_name": null,
+          "hotbar_slot": 89,
+          "slot": 198,
+          "stack_network_id": 13331145
+         },
+         {
+          "count": 58,
+          "custom_name": "",
+          "durability_correction": -19626,
+          "filtered_custom_name": "1.😀",
+          "hotbar_slot": 44,
+          "slot": 192,
+          "stack_network_id": 26
+         },
+         {
+          "count": 150,
+          "custom_name": "",
+          "durability_correction": 28822,
+          "filtered_custom_name": null,
+          "hotbar_slot": 166,
+          "slot": 57,
+          "stack_network_id": 5889954
+         }
+        ]
+       }
+      ],
+      "request_id": 2147483647,
+      "status": 1
+     }
+    ]
+   }
+  },
+  {
+   "body": "01016e0102a901720f6901004900031f784201ac03052f2209612e01060939f09f988098f4025f926f01c4b6e0ea02072222f09f988039010a313109302d5af09f9880f9de010992cb01fc03093039592f585831302e00beac02",
+   "fields": {
+    "responses": [
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 169,
+         "dynamic_id": 23662450
+        },
+        "slots": []
+       },
+       {
+        "container": {
+         "container_id": 73,
+         "dynamic_id": null
+        },
+        "slots": [
+         {
+          "count": 66,
+          "custom_name": "/\"\ta.",
+          "durability_correction": 23820,
+          "filtered_custom_name": "\t9😀",
+          "hotbar_slot": 120,
+          "slot": 31,
+          "stack_network_id": 214
+         },
+         {
+          "count": 111,
+          "custom_name": "\"\"😀9",
+          "durability_correction": -14269,
+          "filtered_custom_name": "11\t0-Z😀",
+          "hotbar_slot": 146,
+          "slot": 95,
+          "stack_network_id": 380374434
+         },
+         {
+          "count": 203,
+          "custom_name": "09Y/XX10.",
+          "durability_correction": 19231,
+          "filtered_custom_name": null,
+          "hotbar_slot": 146,
+          "slot": 9,
+          "stack_network_id": 254
+         }
+        ]
+       }
+      ],
+      "request_id": 55,
+      "status": 1
+     }
+    ]
+   }
+  },
+  {
+   "body": "00",
+   "fields": {
+    "responses": []
+   }
+  },
+  {
+   "body": "0300ffffffff0f000002010143016900000003ee69a4019ed00c033a6139010931582f615859302263b5e6037914560140010a00d2ef026e31a201a08310000102313afbde02008ae7d40f0102640003e8ade101d2d00103092f39008eeb03ba1f63018e59025c0900ea335b639201e88b8c8c01012d00d99a01a50000",
+   "fields": {
+    "responses": [
+     {
+      "containers": null,
+      "request_id": -2147483648,
+      "status": 0
+     },
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 67,
+         "dynamic_id": 105
+        },
+        "slots": [
+         {
+          "count": 164,
+          "custom_name": ":a9",
+          "durability_correction": -31131,
+          "filtered_custom_name": "1X/aXY0\"c",
+          "hotbar_slot": 105,
+          "slot": 238,
+          "stack_network_id": 103439
+         },
+         {
+          "count": 86,
+          "custom_name": "\n",
+          "durability_correction": 23529,
+          "filtered_custom_name": null,
+          "hotbar_slot": 20,
+          "slot": 121,
+          "stack_network_id": 32
+         },
+         {
+          "count": 162,
+          "custom_name": "",
+          "durability_correction": -22462,
+          "filtered_custom_name": "1:",
+          "hotbar_slot": 49,
+          "slot": 110,
+          "stack_network_id": 131280
+         }
+        ]
+       }
+      ],
+      "request_id": 1,
+      "status": 0
+     },
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 100,
+         "dynamic_id": null
+        },
+        "slots": [
+         {
+          "count": 225,
+          "custom_name": "\t/9",
+          "durability_correction": 31431,
+          "filtered_custom_name": null,
+          "hotbar_slot": 173,
+          "slot": 232,
+          "stack_network_id": 13353
+         },
+         {
+          "count": 99,
+          "custom_name": "\\\t",
+          "durability_correction": 3317,
+          "filtered_custom_name": null,
+          "hotbar_slot": 31,
+          "slot": 186,
+          "stack_network_id": 5703
+         },
+         {
+          "count": 146,
+          "custom_name": "-",
+          "durability_correction": -9901,
+          "filtered_custom_name": null,
+          "hotbar_slot": 99,
+          "slot": 91,
+          "stack_network_id": 146899700
+         }
+        ]
+       },
+       {
+        "container": {
+         "container_id": 165,
+         "dynamic_id": null
+        },
+        "slots": []
+       }
+      ],
+      "request_id": 16423365,
+      "status": 0
+     }
+    ]
+   }
+  },
+  {
+   "body": "0200d0d70601019f010d000000025aeb6301080459e282ac00ca0a76a55d01b80103390a0900d01b02c497f4010102be010100000000d8010300000000",
+   "fields": {
+    "responses": [
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 159,
+         "dynamic_id": 13
+        },
+        "slots": [
+         {
+          "count": 99,
+          "custom_name": "Y€",
+          "durability_correction": 677,
+          "filtered_custom_name": null,
+          "hotbar_slot": 235,
+          "slot": 90,
+          "stack_network_id": 4
+         },
+         {
+          "count": 93,
+          "custom_name": "9\n\t",
+          "durability_correction": 1768,
+          "filtered_custom_name": null,
+          "hotbar_slot": 165,
+          "slot": 118,
+          "stack_network_id": 92
+         }
+        ]
+       }
+      ],
+      "request_id": 54760,
+      "status": 0
+     },
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 190,
+         "dynamic_id": 1
+        },
+        "slots": []
+       },
+       {
+        "container": {
+         "container_id": 216,
+         "dynamic_id": 3
+        },
+        "slots": []
+       }
+      ],
+      "request_id": 2000354,
+      "status": 2
+     }
+    ]
+   }
+  },
+  {
+   "body": "00",
+   "fields": {
+    "responses": []
+   }
+  },
+  {
+   "body": "03000601028d011a59a90b01e8fa39013a055909e282ac010af09f988022635a393062a1e703260186fb4a00016952da013807582d59225c2f5a00c3d9020084bf240101bd000002dab2ad89010102f0000244905801c4d7b6130939622f0959622f635f010961e282ac090958c3a980c902b7724a0102092f5a3ac3a9f09f988000f79601ec017ccb0000031c141601ec03033a312d0100a1dd02f6306601fe35050931092f5800f9cd013f523801fe01065c205ae282ac01062f22f09f9880d4ec01",
+   "fields": {
+    "responses": [
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 141,
+         "dynamic_id": 195647770
+        },
+        "slots": [
+         {
+          "count": 57,
+          "custom_name": "Y\t€",
+          "durability_correction": -31185,
+          "filtered_custom_name": "😀\"cZ90b",
+          "hotbar_slot": 250,
+          "slot": 232,
+          "stack_network_id": 29
+         }
+        ]
+       },
+       {
+        "container": {
+         "container_id": 38,
+         "dynamic_id": 4914054
+        },
+        "slots": [
+         {
+          "count": 218,
+          "custom_name": "X-Y\"\\/Z",
+          "durability_correction": -22114,
+          "filtered_custom_name": null,
+          "hotbar_slot": 82,
+          "slot": 105,
+          "stack_network_id": 28
+         }
+        ]
+       }
+      ],
+      "request_id": 3,
+      "status": 0
+     },
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 189,
+         "dynamic_id": null
+        },
+        "slots": []
+       }
+      ],
+      "request_id": 298946,
+      "status": 0
+     },
+     {
+      "containers": [
+       {
+        "container": {
+         "container_id": 240,
+         "dynamic_id": null
+        },
+        "slots": [
+         {
+          "count": 88,
+          "custom_name": "9b/\tYb/c_",
+          "durability_correction": 21056,
+          "filtered_custom_name": "a€\t\tXé",
+          "hotbar_slot": 144,
+          "slot": 68,
+          "stack_network_id": 20370914
+         },
+         {
+          "count": 74,
+          "custom_name": "/Z:é😀",
+          "durability_correction": -9660,
+          "filtered_custom_name": null,
+          "hotbar_slot": 114,
+          "slot": 183,
+          "stack_network_id": 1
+         }
+        ]
+       },
+       {
+        "container": {
+         "container_id": 236,
+         "dynamic_id": 52092
+        },
+        "slots": [
+         {
+          "count": 22,
+          "custom_name": ":1-",
+          "durability_correction": -22353,
+          "filtered_custom_name": "",
+          "hotbar_slot": 20,
+          "slot": 28,
+          "stack_network_id": 246
+         },
+         {
+          "count": 102,
+          "custom_name": "\t1\t/X",
+          "durability_correction": -13181,
+          "filtered_custom_name": null,
+          "hotbar_slot": 48,
+          "slot": 246,
+          "stack_network_id": 3455
+         },
+         {
+          "count": 56,
+          "custom_name": "\\ Z€",
+          "durability_correction": 15146,
+          "filtered_custom_name": "/\"😀",
+          "hotbar_slot": 82,
+          "slot": 63,
+          "stack_network_id": 127
+         }
+        ]
+       }
+      ],
+      "request_id": 144026797,
+      "status": 2
+     }
+    ]
+   }
+  },
+  {
+   "body": "00",
+   "fields": {
+    "responses": []
+   }
+  }
+ ]
+}
