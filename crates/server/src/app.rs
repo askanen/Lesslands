@@ -235,15 +235,17 @@ pub fn run(config_path: &Path) -> Result<(), String> {
     let exit = simulation.join();
     crate::info!("saving the world");
     let stats = storage.close();
-    if stats.failed > 0 {
+    if stats.failed > 0 || stats.players_failed > 0 {
         crate::error!(
-            "{} chunk(s) could not be saved; see the errors above",
-            stats.failed
+            "{} chunk(s) and {} player file(s) could not be saved or read; see the errors above",
+            stats.failed,
+            stats.players_failed
         );
     } else {
         crate::info!(
-            "world saved ({} chunk(s) written this session, {} loaded from disk)",
+            "world saved ({} chunk(s) and {} player file(s) written this session, {} chunk(s) loaded from disk)",
             stats.saved,
+            stats.players_saved,
             stats.loaded
         );
     }

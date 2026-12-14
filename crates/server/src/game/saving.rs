@@ -1,7 +1,8 @@
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 use std::time::{Duration, Instant};
 
-use lesslands_storage::Saver;
+use lesslands_net::session::SessionId;
+use lesslands_storage::{PlayerLoad, Saver};
 use lesslands_types::ChunkPos;
 
 use super::Game;
@@ -17,6 +18,7 @@ pub struct Persistence {
     round: VecDeque<ChunkPos>,
     announce: bool,
     awaited: Option<(u64, bool)>,
+    loads: HashMap<u64, SessionId>,
 }
 
 impl Persistence {
@@ -28,7 +30,30 @@ impl Persistence {
             round: VecDeque::new(),
             announce: false,
             awaited: None,
+            loads: HashMap::new(),
         }
+    }
+
+    pub(super) fn saver(&self) -> &Saver {
+        &self.saver
+    }
+
+    pub(super) fn load(&mut self, xuid: u64, session: SessionId) -> Option<u64> {
+        let ticket = self.saver.load_player(xuid)?;
+        self.loads.insert(ticket, session);
+        Some(ticket)
+    }
+
+    pub(super) fn forget(&mut self, ticket: u64) {
+        self.loads.remove(&ticket);
+    }
+
+    pub(super) fn answered(&mut self) -> Vec<(SessionId, PlayerLoad)> {
+        self.saver
+            .player_loads()
+            .into_iter()
+            .filter_map(|load| Some((self.loads.remove(&load.ticket)?, load)))
+            .collect()
     }
 
     fn reports(&mut self) {
@@ -37,15 +62,17 @@ impl Persistence {
             if self.awaited.is_some_and(|(round, _)| round <= report.round) {
                 self.awaited = None;
             }
-            if report.unsaved > 0 {
+            if report.unsaved > 0 || report.unsaved_players > 0 {
                 crate::error!(
-                    "{} chunk(s) could not be saved yet; the server keeps retrying",
-                    report.unsaved
+                    "{} chunk(s) and {} player file(s) could not be saved yet; the server keeps retrying",
+                    report.unsaved,
+                    report.unsaved_players
                 );
             } else if announced {
                 crate::info!(
-                    "saved the world ({} chunk(s) written in {} ms)",
+                    "saved the world ({} chunk(s) and {} player file(s) written in {} ms)",
                     report.saved,
+                    report.players,
                     report.elapsed.as_millis()
                 );
             }
@@ -64,16 +91,26 @@ impl Game {
 
     pub fn save_all(&mut self) {
         let dirty = self.region.dirty_chunks();
+        let players = self.save_players();
         let Some(p) = self.persistence.as_mut() else {
             crate::info!("this server has no world storage");
             return;
         };
-        crate::info!("saving {} edited chunk(s)", dirty.len());
+        crate::info!(
+            "saving {} edited chunk(s) and {players} player(s)",
+            dirty.len()
+        );
+        if dirty.is_empty() && p.round.is_empty() {
+            let round = p.saver.flush();
+            p.awaited = Some((round, true));
+            return;
+        }
         p.round.extend(dirty);
         p.announce = true;
     }
 
     pub fn save_everything(&mut self) -> usize {
+        self.save_players();
         let Some(p) = self.persistence.as_mut() else {
             return 0;
         };
@@ -96,13 +133,15 @@ impl Game {
             return;
         };
         p.reports();
-        if p.round.is_empty()
-            && let Some(at) = p.next_autosave
-            && now >= at
-        {
+        let autosave = p.round.is_empty() && p.next_autosave.is_some_and(|at| now >= at);
+        if autosave {
             p.round.extend(self.region.dirty_chunks());
             p.next_autosave = p.interval.map(|i| now + i);
+            self.save_players();
         }
+        let Some(p) = self.persistence.as_mut() else {
+            return;
+        };
         if p.round.is_empty() {
             return;
         }

@@ -147,6 +147,25 @@ impl Vitals {
         }
     }
 
+    pub fn restored(stats: Stats, creative: bool) -> Self {
+        let health = if stats.health.is_finite() && stats.health > 0.0 {
+            stats.health.min(MAX_HEALTH)
+        } else {
+            MAX_HEALTH
+        };
+        let absorption = if stats.absorption.is_finite() {
+            stats.absorption.clamp(0.0, MAX_ABSORPTION)
+        } else {
+            0.0
+        };
+        Self {
+            health,
+            absorption,
+            hunger: Hunger::restored(stats.food, stats.saturation, stats.exhaustion),
+            ..Self::new(creative)
+        }
+    }
+
     pub fn health(&self) -> f32 {
         self.health
     }

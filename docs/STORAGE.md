@@ -1,8 +1,8 @@
 # World storage
 
-Lesslands' own on-disk format (D17), in `crates/storage` (`lesslands-storage`). It keeps chunks across restarts. Bedrock LevelDB import and export come later in `leveldb` and do not use this format.
+Lesslands' own on-disk format (D17), in `crates/storage` (`lesslands-storage`). It keeps chunks and players across restarts. Bedrock LevelDB import and export come later in `leveldb` and do not use this format.
 
-Every byte read from a world folder is hostile, like network input: bounded reads, typed errors, no panic, one fuzz target per decoder (`storage_region`, `storage_chunk`).
+Every byte read from a world folder is hostile, like network input: bounded reads, typed errors, no panic, one fuzz target per decoder (`storage_region`, `storage_chunk`, `storage_player`).
 
 ## World folder
 
@@ -12,10 +12,11 @@ worlds/<level_name>/          [storage] path, or worlds/<[world] level_name> nex
   session.lock                held with an exclusive file lock while a server uses the folder
   region/r.<x>.<z>.lsr        32 × 32 chunks per file
   region/*.broken-<unix time> region files set aside because neither table was readable
-  players/                    reserved for player data (inventory, position), written by a later lot
+  players/<xuid>.lsp          one file per player, named by the authenticated XUID, never the display name
+  players/*.broken-<unix time> player files set aside because they did not decode
 ```
 
-A second server on the same folder is refused at startup (`session.lock`). Nothing else may be stored in `players/` by this lot; the player-data lot owns that folder and its format.
+A second server on the same folder is refused at startup (`session.lock`).
 
 ## Metadata: `level.lsw`
 
@@ -108,6 +109,42 @@ Block states are stored by identity, not by runtime id, so a world survives a ch
 
 On load a key resolves to the exact state; else to the default state of the same name; else to `minecraft:unknown`; else to air. Every substitution is counted and logged with the chunk position.
 
+## Player data: `players/<xuid>.lsp`
+
+One file per player, keyed by the XUID of the verified login (D32). Little endian, at most 64 KiB.
+
+| Field | Type |
+|---|---|
+| Magic | `LSPLAYER` |
+| Format version | u16 = 1, then u16 reserved = 0 |
+| XUID | u64 (must match the file name) |
+| Saved at | u64 unix seconds, informational |
+| Section count | u16, at most 32 |
+| Sections | `{u16 tag, u32 length, body}`, unknown tags skipped, a known tag twice or missing is an error |
+| CRC-32 | over everything before it |
+
+| Tag | Section | Body |
+|---|---|---|
+| 1 | Body | u8 dimension (0 overworld), f32 feet x, y, z, f32 pitch, yaw, head yaw (25 bytes) |
+| 2 | Vitals | f32 health, f32 absorption, u8 food, f32 saturation, f32 exhaustion, u8 life (0 dead, 1 alive) (18 bytes) |
+| 3 | Game mode | u8, Bedrock numbering (0 survival, 1 creative) |
+| 4 | Inventory | u8 held hotbar slot (< 9), u8 stack count (≤ 42), then per stack: u8 slot, u16 length + item name (1 to 256 bytes, `[a-z0-9_:.-/]`), u8 count (≥ 1), u16 damage |
+| 5, 6 | Spawn point, experience | reserved |
+
+Slots: 0 to 35 main inventory (0 to 8 hotbar), 36 to 39 armour (head, chest, legs, feet), 40 offhand, 41 cursor. Slots are strictly increasing, so a given state has one encoding. Items are stored by name, like block keys, so a change of item ids between Bedrock versions does not move them.
+
+The format only checks structure. The server checks the values when the player logs in (`server/src/game/players.rs`) and clamps or drops what is wrong, with a warning naming the player:
+
+- position: overworld only, finite, |x| and |z| ≤ 30 000 000, |y| ≤ 20 000 000; otherwise the world spawn;
+- rotation: non-finite angles become 0, pitch is clamped to ±90°, yaw wrapped to −180..180;
+- vitals: health in (0, 20] (non-finite: 20), absorption in [0, 16], food ≤ 20, saturation in [0, food], exhaustion in [0, 4) else 0;
+- dead (life 0 or health ≤ 0, NaN included): the player comes back alive at the world spawn with fresh vitals, as after pressing respawn, and keeps the saved inventory (empty after a death unless `keep_inventory`);
+- items: unknown names are dropped; counts above the item's stack size are cut to it; damage above a tool's durability is set to durability − 1, damage on anything else to 0; a stack in a slot that refuses it (armour of the wrong kind, a non-offhand item in the offhand) is moved to the main inventory, and dropped if there is no room; the cursor stack is moved back into the inventory;
+- the held slot is saved but not restored: the protocol model has no PlayerHotbar packet yet, so the player starts on slot 0, as the client does;
+- the game mode is saved but `[server] game_mode` wins: there is no per-player game mode yet.
+
+A file that fails to decode (wrong magic, version, XUID, CRC, length, section, slot order, name) is renamed to `<xuid>.lsp.broken-<unix time>` and the player starts with default data; the warning names both files. If it cannot be renamed, or cannot be read at all (I/O error), the login is refused with "Server error" so that a file the server could not keep is never overwritten.
+
 ## Crash safety
 
 A commit writes a batch of records for one region:
@@ -153,6 +190,13 @@ Disk loads count toward a player's in-flight chunks and the global queue, but no
 - The storage thread commits when 256 chunks or 32 MiB wait, 2 s after the first unsaved chunk, on `save-all`, and at stop. A failed commit is retried after 5 s; at stop it is retried three times and the chunks that could not be written are logged.
 - The latest copy of a chunk wins. A re-saved chunk keeps the generator version of its saved record.
 
+### Players
+
+- **Load**: after the login is verified (and after the session it replaces, if any, has been saved), the game asks the storage thread for `players/<xuid>.lsp`. StartGame waits for the answer; the client stays on the resource pack screen meanwhile, within the 30 s pack timeout. The storage thread answers from the saves still waiting to be written first, then from disk.
+- **Save**: the game copies the player (position, rotation, vitals, life, game mode, inventory) on the region thread and sends the copy; the storage thread encodes and writes it. This happens when the player leaves (disconnect, kick, timeout, another login of the same account), on every autosave, on `save-all`, and on `stop`, Ctrl-C or SIGTERM before the storage thread stops.
+- Player files are written with the chunk commits (2 s after the first unsaved change, at 256 waiting players, on `save-all`, at stop): each file goes to `<xuid>.lsp.tmp`, is synced and renamed over `<xuid>.lsp`, then the folder is synced once. A failed write keeps the copy in memory and is retried after 5 s, three times at stop.
+- **Two logins of one account**: the old session is ended and its save queued before the new session's load is queued. Both go through the storage thread's single queue in that order, and a load is answered from the waiting saves first, so the new session always gets the old session's last state, whether or not it has reached the disk. The old session is gone before the new one has an inventory, so items are never in two places.
+
 Copying a chunk on the region thread costs about 2.5 µs and encoding it about 75 µs (measurements below), so the tick only copies and the storage thread encodes edited chunks.
 
 ### Limits
@@ -169,6 +213,7 @@ Copying a chunk on the region thread costs about 2.5 µs and encoding it about 7
 | Open region files | `[storage] max_region_files_open`, default 64, 1 to 4096, least recently used closed first |
 | Generated chunks waiting | 256 MiB |
 | Edited chunks waiting | 4096 before unloads wait and autosave pauses |
+| Player file | 64 KiB, 32 sections, 42 stacks, item names of 256 bytes |
 
 ## Measurements
 
@@ -183,4 +228,4 @@ Copying a chunk on the region thread costs about 2.5 µs and encoding it about 7
 
 ## Not stored yet
 
-Entities, block entities, pending ticks, lighting and player data. Sections 4 to 6 and `players/` are reserved for them. Bedrock LevelDB import and export are separate (`leveldb`, phase 2).
+Entities, block entities, pending ticks and lighting; for players, spawn points, experience, effects and the ender chest. Chunk sections 4 to 6 and player sections 5 and 6 are reserved for them. Bedrock LevelDB import and export are separate (`leveldb`, phase 2).

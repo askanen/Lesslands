@@ -141,6 +141,12 @@ impl Player {
         self.rotation
     }
 
+    pub fn set_rotation(&mut self, rotation: Rotation) {
+        if rotation.pitch.is_finite() && rotation.yaw.is_finite() && rotation.head_yaw.is_finite() {
+            self.rotation = rotation;
+        }
+    }
+
     pub fn last_input(&self) -> Option<&LastInput> {
         self.last_input.as_ref()
     }
