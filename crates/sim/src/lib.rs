@@ -1,10 +1,13 @@
 #![forbid(unsafe_code)]
 
 pub mod chunk_encode;
+pub mod eating;
+pub mod furnace;
 pub mod inventory;
 pub mod items;
 pub mod movement;
 pub mod player;
+pub mod recipes;
 pub mod survival;
 
 #[cfg(test)]
