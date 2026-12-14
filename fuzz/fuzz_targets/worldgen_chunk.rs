@@ -4,9 +4,11 @@ use std::sync::OnceLock;
 
 use libfuzzer_sys::fuzz_target;
 use lesslands_types::ChunkPos;
-use lesslands_world::BlockStates;
+use lesslands_world::{BlockStates, Chunk};
 use lesslands_worldgen::Generator;
 use lesslands_worldgen::density::Precision;
+use lesslands_worldgen::vanilla::biomes::BIOMES;
+use lesslands_worldgen::vanilla::features::hills::Hills;
 use lesslands_worldgen::vanilla::{OVERWORLD, VanillaGenerator};
 
 const RADIUS_CHUNKS: i32 = 30_000_000 / 16;
@@ -26,6 +28,11 @@ fn template(precision: Precision) -> &'static VanillaGenerator {
     cell.get_or_init(|| VanillaGenerator::with_precision(states(), 0, precision).expect("generator"))
 }
 
+fn hills() -> &'static Hills {
+    static CELL: OnceLock<Hills> = OnceLock::new();
+    CELL.get_or_init(|| Hills::new(0, None).expect("hills"))
+}
+
 fn word<const N: usize>(data: &[u8], at: usize) -> [u8; N] {
     let mut out = [0u8; N];
     for (i, b) in out.iter_mut().enumerate() {
@@ -43,10 +50,20 @@ fuzz_target!(|data: &[u8]| {
     } else {
         Precision::Single
     };
-    let generator = template(precision).reseeded(seed);
     let pos = ChunkPos::new(x, z);
-    let chunk = generator.generate(pos).expect("chunk");
+    let chunk: Chunk = match data.get(17) {
+        Some(mode) if mode & 1 == 1 => {
+            let only = data.get(18).and_then(|b| BIOMES.get(usize::from(*b))).copied();
+            hills().reseeded(seed, only).generate(pos).expect("decorated hills chunk")
+        }
+        _ => template(precision).reseeded(seed).generate(pos).expect("chunk"),
+    };
     assert_eq!(chunk.pos(), pos);
+    for section in chunk.sections() {
+        for state in section.blocks.palette() {
+            assert!(states().state(*state).is_some());
+        }
+    }
     for (x, z) in [(0u8, 0u8), (15, 15), (7, 3)] {
         let floor = chunk.block(x, OVERWORLD.min_y, z).expect("floor");
         assert_ne!(floor, states().air());
