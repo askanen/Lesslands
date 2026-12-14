@@ -80,3 +80,7 @@ The fuzz harness under `fuzz/` is not part of the server and is exempt: `libfuzz
 | `bitflags` 2.13.2 | Dev-only: flag types in `proptest` | `unsafe impl` of the optional `bytemuck` traits, never enabled here | Same as `proptest` |
 | `core_detect` 1.0.0 | Dev-only: CPU feature detection for `proptest` hardware RNG paths | `cpuid` and `xgetbv` intrinsics | Same as `proptest` |
 | `unarray` 0.1.4 | Dev-only: fixed-size array strategies in `proptest` | `MaybeUninit` initialisation of arrays | Same as `proptest` |
+| `rayon-core` 1.13.0 | Dedicated chunk generation pool of `worldgen` | Work-stealing scheduler: job pointers erased to `JobRef`, latches, thread-local registry access | None; standard thread pool, audited widely |
+| `crossbeam-deque` 0.8.8 | Work-stealing deques under `rayon-core` | Lock-free deque buffers, `MaybeUninit` slots | None; it is the concurrency primitive |
+| `crossbeam-epoch` 0.9.21 | Epoch-based memory reclamation for `crossbeam-deque` | Atomic pointers, deferred destruction | None; it is the concurrency primitive |
+| `crossbeam-utils` 0.8.23 | `CachePadded`, `Backoff`, atomics for `rayon-core` and `crossbeam-deque` | `AtomicCell` fallback locks, `UnsafeCell` wrappers | None; it is the concurrency primitive |
