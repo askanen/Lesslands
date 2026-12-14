@@ -6,11 +6,23 @@ use lesslands_proto::packets::stack_request::{
 };
 use lesslands_world::{ArmorSlot, ItemTable, Stack};
 
+use crate::furnace::{self, Smelter};
+use crate::recipes::Recipes;
+
+mod crafting;
+
+pub use crafting::{Craft, Pool};
+
 pub const MAIN_SLOTS: usize = 36;
 pub const HOTBAR_SLOTS: u8 = 9;
 pub const ARMOR_SLOTS: usize = 4;
 pub const MAX_HISTORY: usize = 256;
 pub const HISTORY_TICKS: u64 = 100;
+pub const GRID_SLOTS: usize = 13;
+pub const GRID_FIRST_SLOT: u8 = 28;
+pub const SMALL_GRID_SLOTS: u8 = 4;
+pub const CREATED_SLOT: u8 = 50;
+pub const BLOCK_SLOTS: usize = furnace::SLOTS;
 
 const OFFHAND_ITEMS: &[&str] = &[
     "minecraft:shield",
@@ -34,6 +46,17 @@ pub enum Place {
     Armor(u8),
     Offhand,
     Cursor,
+    Grid(u8),
+    Created,
+    Block(u8),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Window {
+    #[default]
+    None,
+    Table,
+    Smelter(Smelter),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -86,6 +109,11 @@ pub struct Inventory {
     held: u8,
     next_id: i32,
     history: VecDeque<Recent>,
+    grid: [Option<Slot>; GRID_SLOTS],
+    block: [Option<Slot>; BLOCK_SLOTS],
+    window: Window,
+    created: Option<Pool>,
+    craft: Option<Craft>,
 }
 
 impl Default for Inventory {
@@ -94,7 +122,7 @@ impl Default for Inventory {
     }
 }
 
-fn place_of(slot: &SlotRef) -> Result<Place, Problem> {
+fn place_of(slot: &SlotRef, window: Window) -> Result<Place, Problem> {
     let index = slot.slot;
     match slot.container.container_id {
         container::HOTBAR | container::INVENTORY | container::COMBINED_HOTBAR_AND_INVENTORY => {
@@ -119,7 +147,8 @@ fn place_of(slot: &SlotRef) -> Result<Place, Problem> {
                 Err(Problem::Invalid("cursor slot out of range"))
             }
         }
-        _ => Err(Problem::Refused("container not open")),
+        container::CRAFTING_INPUT | container::CREATED_OUTPUT => crafting::grid_place(slot, window),
+        id => crafting::block_place(id, index, window),
     }
 }
 
@@ -133,6 +162,11 @@ impl Inventory {
             held: 0,
             next_id: 1,
             history: VecDeque::new(),
+            grid: [None; GRID_SLOTS],
+            block: [None; BLOCK_SLOTS],
+            window: Window::None,
+            created: None,
+            craft: None,
         }
     }
 
@@ -159,6 +193,9 @@ impl Inventory {
             Place::Armor(i) => self.armor.get(usize::from(i)).copied().flatten(),
             Place::Offhand => self.offhand,
             Place::Cursor => self.cursor,
+            Place::Grid(i) => self.grid.get(usize::from(i)).copied().flatten(),
+            Place::Block(i) => self.block.get(usize::from(i)).copied().flatten(),
+            Place::Created => self.created.map(Pool::slot),
         }
     }
 
@@ -168,6 +205,9 @@ impl Inventory {
             Place::Armor(i) => self.armor.get_mut(usize::from(i)),
             Place::Offhand => Some(&mut self.offhand),
             Place::Cursor => Some(&mut self.cursor),
+            Place::Grid(i) => self.grid.get_mut(usize::from(i)),
+            Place::Block(i) => self.block.get_mut(usize::from(i)),
+            Place::Created => None,
         }
     }
 
@@ -192,6 +232,11 @@ impl Inventory {
             .map(Place::Main)
             .chain((0..ARMOR_SLOTS as u8).map(Place::Armor))
             .chain([Place::Offhand, Place::Cursor])
+            .chain((0..GRID_SLOTS as u8).map(Place::Grid))
+    }
+
+    pub fn block_places() -> impl Iterator<Item = Place> {
+        (0..BLOCK_SLOTS as u8).map(Place::Block)
     }
 
     pub fn total(&self) -> u64 {
@@ -202,7 +247,10 @@ impl Inventory {
     }
 
     fn id_in_use(&self, id: i32) -> bool {
-        Self::places().any(|p| self.get(p).is_some_and(|s| s.net_id == id))
+        Self::places()
+            .chain(Self::block_places())
+            .chain([Place::Created])
+            .any(|p| self.get(p).is_some_and(|s| s.net_id == id))
     }
 
     fn fresh_id(&mut self) -> i32 {
@@ -399,7 +447,10 @@ impl Inventory {
     }
 
     fn verify(&mut self, slot: &SlotRef, tick: u64) -> Result<Place, Problem> {
-        let place = place_of(slot)?;
+        let place = place_of(slot, self.window)?;
+        if place == Place::Created {
+            return Err(Problem::Invalid("the created output is not a slot"));
+        }
         self.acknowledge(slot, place, tick);
         if self.history.len() > MAX_HISTORY {
             return Err(Problem::Invalid("too many unacknowledged changes"));
@@ -431,7 +482,9 @@ impl Inventory {
                     Err(Problem::Refused("item not allowed in the offhand"))
                 }
             }
-            Place::Main(_) | Place::Cursor => Ok(()),
+            Place::Main(_) | Place::Cursor | Place::Grid(_) => Ok(()),
+            Place::Block(i) => crafting::block_accepts(i, &def.name),
+            Place::Created => Err(Problem::Invalid("the created output takes no items")),
         }
     }
 
@@ -571,6 +624,7 @@ impl Inventory {
     fn apply(
         &mut self,
         items: &ItemTable,
+        recipes: Option<&Recipes>,
         request: &StackRequest,
         ctx: Context,
         refs: &mut Vec<(SlotRef, Place)>,
@@ -588,7 +642,11 @@ impl Inventory {
                     source,
                     destination,
                 } => {
-                    let [a, b] = self.transfer(items, *count, source, destination, ctx.tick)?;
+                    let [a, b] = if crafting::is_created(source) {
+                        self.take_created(items, *count, destination, ctx.tick)?
+                    } else {
+                        self.transfer(items, *count, source, destination, ctx.tick)?
+                    };
                     self.note(refs, source, a, request.request_id, ctx.tick);
                     self.note(refs, destination, b, request.request_id, ctx.tick);
                 }
@@ -604,7 +662,11 @@ impl Inventory {
                     if drops.len() >= usize::from(ctx.drop_room) {
                         return Err(Problem::Refused("no room to drop"));
                     }
-                    let (place, stack) = self.remove_from(*count, source, ctx.tick)?;
+                    let (place, stack) = if crafting::is_created(source) {
+                        self.drop_created(items, *count)?
+                    } else {
+                        self.remove_from(*count, source, ctx.tick)?
+                    };
                     drops.push(stack);
                     self.note(refs, source, place, request.request_id, ctx.tick);
                 }
@@ -612,7 +674,11 @@ impl Inventory {
                     if !ctx.creative {
                         return Err(Problem::Invalid("destroy outside creative"));
                     }
-                    let (place, _) = self.remove_from(*count, source, ctx.tick)?;
+                    let (place, _) = if crafting::is_created(source) {
+                        self.drop_created(items, *count)?
+                    } else {
+                        self.remove_from(*count, source, ctx.tick)?
+                    };
                     self.note(refs, source, place, request.request_id, ctx.tick);
                 }
                 StackAction::MineBlock {
@@ -632,19 +698,55 @@ impl Inventory {
                     let place = self.verify(&source, ctx.tick)?;
                     self.note(refs, &source, place, request.request_id, ctx.tick);
                 }
-                StackAction::Consume { .. }
-                | StackAction::Create { .. }
-                | StackAction::LabTableCombine
+                StackAction::CraftRecipe {
+                    recipe_network_id,
+                    crafts,
+                } => {
+                    let recipes = recipes.ok_or(Problem::Refused("crafting is not available"))?;
+                    self.begin_craft(
+                        items,
+                        recipes,
+                        *recipe_network_id,
+                        *crafts,
+                        false,
+                        refs,
+                        request.request_id,
+                        ctx.tick,
+                    )?;
+                }
+                StackAction::AutoCraftRecipe {
+                    recipe_network_id,
+                    crafts,
+                    ..
+                } => {
+                    let recipes = recipes.ok_or(Problem::Refused("crafting is not available"))?;
+                    self.begin_craft(
+                        items,
+                        recipes,
+                        *recipe_network_id,
+                        *crafts,
+                        true,
+                        refs,
+                        request.request_id,
+                        ctx.tick,
+                    )?;
+                }
+                StackAction::Consume { count, source } => {
+                    let place = self.consume(*count, source, ctx.tick)?;
+                    self.note(refs, source, place, request.request_id, ctx.tick);
+                }
+                StackAction::Create { results_slot } => {
+                    self.create(items, *results_slot, refs, request.request_id, ctx.tick)?;
+                }
+                StackAction::CraftResultsDeprecated { .. } => {}
+                StackAction::LabTableCombine
                 | StackAction::BeaconPayment { .. }
-                | StackAction::CraftRecipe { .. }
-                | StackAction::AutoCraftRecipe { .. }
                 | StackAction::CraftCreative { .. }
                 | StackAction::CraftRecipeOptional { .. }
                 | StackAction::CraftGrindstone { .. }
                 | StackAction::CraftLoom { .. }
                 | StackAction::CraftDiscPress { .. }
-                | StackAction::CraftNonImplemented
-                | StackAction::CraftResultsDeprecated { .. } => {
+                | StackAction::CraftNonImplemented => {
                     return Err(Problem::Refused("action not supported"));
                 }
             }
@@ -653,10 +755,25 @@ impl Inventory {
     }
 
     pub fn handle(&mut self, items: &ItemTable, request: &StackRequest, ctx: Context) -> Outcome {
+        self.handle_with(items, None, request, ctx)
+    }
+
+    pub fn handle_with(
+        &mut self,
+        items: &ItemTable,
+        recipes: Option<&Recipes>,
+        request: &StackRequest,
+        ctx: Context,
+    ) -> Outcome {
         let mut work = self.clone();
         let mut refs = Vec::new();
         let mut drops = Vec::new();
-        if let Err(problem) = work.apply(items, request, ctx, &mut refs, &mut drops) {
+        let applied = work
+            .apply(items, recipes, request, ctx, &mut refs, &mut drops)
+            .and_then(|()| {
+                work.finish_craft(items, recipes, &mut refs, request.request_id, ctx.tick)
+            });
+        if let Err(problem) = applied {
             return Outcome {
                 response: StackResponse {
                     status: status::ERROR,
@@ -924,7 +1041,7 @@ mod tests {
             (
                 StackAction::Take {
                     count: 1,
-                    source: at(container::CRAFTING_INPUT, 28, 0),
+                    source: at(container::CRAFTING_INPUT, 32, 0),
                     destination: at(container::CURSOR, 0, 0),
                 },
                 false,

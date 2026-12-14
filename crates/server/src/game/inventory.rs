@@ -17,7 +17,9 @@ use lesslands_proto::packets::player_auth_input::InventorySourceType;
 use lesslands_proto::packets::stack_request::{
     ItemStackResponse, StackRequest, StackResponse, status,
 };
-use lesslands_sim::inventory::{Context, Inventory, MAIN_SLOTS, Place, Problem};
+use lesslands_sim::inventory::{
+    CREATED_SLOT, Context, GRID_FIRST_SLOT, Inventory, MAIN_SLOTS, Place, Problem,
+};
 use lesslands_sim::items::wire_item;
 use lesslands_sim::movement::{Aabb, WorldView};
 use lesslands_types::BlockPos;
@@ -42,6 +44,9 @@ fn window_of(place: Place) -> (u32, u32) {
         Place::Armor(i) => (window::ARMOUR, u32::from(i)),
         Place::Offhand => (window::OFFHAND, 0),
         Place::Cursor => (window::UI, 0),
+        Place::Grid(i) => (window::UI, u32::from(GRID_FIRST_SLOT + i)),
+        Place::Created => (window::UI, u32::from(CREATED_SLOT)),
+        Place::Block(i) => (window::UI, u32::from(i)),
     }
 }
 
