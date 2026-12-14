@@ -6,3 +6,5 @@ pub mod player;
 
 #[cfg(test)]
 mod properties;
+#[cfg(test)]
+mod regressions;

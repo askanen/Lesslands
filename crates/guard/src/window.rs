@@ -81,6 +81,17 @@ impl TokenBucket {
         self.scaled_tokens = self.scaled_tokens.saturating_add(added).min(cap);
     }
 
+    pub fn available(&mut self, now: Duration) -> u64 {
+        self.refill(now);
+        u64::try_from(self.scaled_tokens / NANOS_PER_SECOND).unwrap_or(u64::MAX)
+    }
+
+    pub fn spend(&mut self, now: Duration, count: u64) {
+        self.refill(now);
+        let cost = u128::from(count).saturating_mul(NANOS_PER_SECOND);
+        self.scaled_tokens = self.scaled_tokens.saturating_sub(cost);
+    }
+
     pub fn take(&mut self, now: Duration, count: u32) -> bool {
         self.refill(now);
         let cost = u128::from(count).saturating_mul(NANOS_PER_SECOND);
@@ -143,6 +154,18 @@ mod tests {
         assert!(!b.take(Duration::from_secs(50), 1));
         assert!(!b.take(Duration::MAX, u32::MAX));
         assert!(b.take(Duration::MAX, 3));
+    }
+
+    #[test]
+    fn bucket_reports_and_spends_whole_tokens() {
+        let mut b = TokenBucket::new(1000, 4096, Duration::ZERO);
+        assert_eq!(b.available(Duration::ZERO), 4096);
+        b.spend(Duration::ZERO, 4000);
+        assert_eq!(b.available(Duration::ZERO), 96);
+        b.spend(Duration::ZERO, u64::MAX);
+        assert_eq!(b.available(Duration::ZERO), 0);
+        assert_eq!(b.available(Duration::from_millis(1500)), 1500);
+        assert_eq!(b.available(Duration::from_secs(60)), 4096);
     }
 
     #[test]

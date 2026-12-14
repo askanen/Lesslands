@@ -324,6 +324,14 @@ impl Config {
             logins::MAX_PER_IP,
             l.per_ip,
         );
+        let _ = write!(
+            out,
+            "\n[guard]\n\
+             # \"log\" or \"enforce\". \"log\": movement checks correct positions and log\n\
+             # what would have been a kick; \"enforce\": they kick, and repeated kicks block the account.\n\
+             movement = {}\n",
+            quote(if g.movement.enforce { "enforce" } else { "log" }),
+        );
         let b = &g.budgets;
         let _ = write!(
             out,
@@ -333,6 +341,10 @@ impl Config {
              chunk_requests_per_second = {}\n\
              chunk_request_burst = {}\n\
              actions_per_tick = {}\n\
+             # Bytes a connection may inflate per second, and at once. The burst must hold\n\
+             # one Login (2 MiB); smaller values are raised to it.\n\
+             inflate_bytes_per_second = {}\n\
+             inflate_burst_bytes = {}\n\
              strike_interval_ms = {}\n\
              strike_window_ms = {}\n\
              strikes_to_kick = {}\n",
@@ -341,6 +353,8 @@ impl Config {
             b.chunk_requests_per_second,
             b.chunk_request_burst,
             b.actions_per_tick,
+            b.inflate_bytes_per_second,
+            b.inflate_burst_bytes,
             b.strike_interval.as_millis(),
             b.strike_window.as_millis(),
             b.strikes_to_kick,
@@ -349,10 +363,13 @@ impl Config {
         let _ = write!(
             out,
             "\n[guard.latency]\n\
+             # A spike is a round trip spike_ms above the player's recent median, or above ceiling_ms.\n\
              spike_ms = {}\n\
+             ceiling_ms = {}\n\
              window_ms = {}\n\
              spikes_to_kick = {}\n",
             l.spike.as_millis(),
+            l.ceiling.as_millis(),
             l.window.as_millis(),
             l.spikes_to_kick,
         );
@@ -360,19 +377,20 @@ impl Config {
         let _ = write!(
             out,
             "\n[guard.recidivism]\n\
+             # Kicks after login block the Xbox account, never the address.\n\
              kicks_to_block = {}\n\
              memory_ms = {}\n\
              block_duration_ms = {}\n\
-             tracked_ips = {}\n",
+             tracked_accounts = {}\n",
             r.kicks_to_block,
             r.memory.as_millis(),
             r.block_duration.as_millis(),
-            r.tracked_ips,
+            r.tracked_accounts,
         );
         let m = &g.movement;
         let _ = write!(
             out,
-            "\n[guard.movement]\n\
+            "\n[guard.movement_limits]\n\
              max_horizontal_speed = {}\n\
              max_teleport_distance = {}\n\
              max_abs_coordinate = {}\n\
@@ -384,7 +402,11 @@ impl Config {
              strike_window_ms = {}\n\
              strikes_to_kick = {}\n\
              correction_window_ms = {}\n\
-             corrections_to_kick = {}\n",
+             corrections_to_kick = {}\n\
+             # Inputs this many ticks past one round trip after a correction are not corrected again.\n\
+             correction_grace_ticks = {}\n\
+             teleport_resend_ms = {}\n\
+             teleport_timeout_ms = {}\n",
             float(m.max_horizontal_speed),
             float(m.max_teleport_distance),
             float(m.max_abs_coordinate),
@@ -397,6 +419,9 @@ impl Config {
             m.strikes_to_kick,
             m.correction_window.as_millis(),
             m.corrections_to_kick,
+            m.correction_grace_ticks,
+            m.teleport_resend.as_millis(),
+            m.teleport_timeout.as_millis(),
         );
         out
     }
@@ -491,6 +516,13 @@ fn apply(config: &mut Config, entry: &Entry) -> Result<(), String> {
         ("login", "workers") => c.login.workers = uint(v, 0, bound(logins::MAX_WORKERS))?,
         ("login", "queue") => c.login.queue = uint(v, 1, bound(logins::MAX_QUEUE))?,
         ("login", "per_ip") => c.login.per_ip = uint(v, 1, bound(logins::MAX_PER_IP))?,
+        ("guard", "movement") => {
+            g.movement.enforce = match string(v)? {
+                "log" => false,
+                "enforce" => true,
+                _ => return Err("expected \"log\" or \"enforce\"".into()),
+            };
+        }
         ("guard.budgets", key) => {
             let b = &mut g.budgets;
             match key {
@@ -499,6 +531,8 @@ fn apply(config: &mut Config, entry: &Entry) -> Result<(), String> {
                 "chunk_requests_per_second" => b.chunk_requests_per_second = count(v)?,
                 "chunk_request_burst" => b.chunk_request_burst = count(v)?,
                 "actions_per_tick" => b.actions_per_tick = count(v)?,
+                "inflate_bytes_per_second" => b.inflate_bytes_per_second = bytes(v)?,
+                "inflate_burst_bytes" => b.inflate_burst_bytes = bytes(v)?,
                 "strike_interval_ms" => b.strike_interval = millis(v)?,
                 "strike_window_ms" => b.strike_window = millis(v)?,
                 "strikes_to_kick" => b.strikes_to_kick = count(v)?,
@@ -509,6 +543,7 @@ fn apply(config: &mut Config, entry: &Entry) -> Result<(), String> {
             let l = &mut g.latency;
             match key {
                 "spike_ms" => l.spike = millis(v)?,
+                "ceiling_ms" => l.ceiling = millis(v)?,
                 "window_ms" => l.window = millis(v)?,
                 "spikes_to_kick" => l.spikes_to_kick = count(v)?,
                 _ => return Err("unknown key".into()),
@@ -520,14 +555,18 @@ fn apply(config: &mut Config, entry: &Entry) -> Result<(), String> {
                 "kicks_to_block" => r.kicks_to_block = count(v)?,
                 "memory_ms" => r.memory = millis(v)?,
                 "block_duration_ms" => r.block_duration = millis(v)?,
-                "tracked_ips" => {
-                    r.tracked_ips = usize::try_from(uint(v, 1, 1 << 20)?)
-                        .map_err(|_| "out of range".to_owned())?;
+                "tracked_accounts" => {
+                    r.tracked_accounts = usize::try_from(uint(
+                        v,
+                        1,
+                        bound(lesslands_guard::config::MAX_TRACKED_ACCOUNTS),
+                    )?)
+                    .map_err(|_| "out of range".to_owned())?;
                 }
                 _ => return Err("unknown key".into()),
             }
         }
-        ("guard.movement", key) => {
+        ("guard.movement_limits", key) => {
             let m = &mut g.movement;
             match key {
                 "max_horizontal_speed" => m.max_horizontal_speed = positive(v)?,
@@ -542,10 +581,17 @@ fn apply(config: &mut Config, entry: &Entry) -> Result<(), String> {
                 "strikes_to_kick" => m.strikes_to_kick = count(v)?,
                 "correction_window_ms" => m.correction_window = millis(v)?,
                 "corrections_to_kick" => m.corrections_to_kick = count(v)?,
+                "correction_grace_ticks" => {
+                    m.correction_grace_ticks = uint(v, 0, 200).map(u64::from)?;
+                }
+                "teleport_resend_ms" => m.teleport_resend = millis(v)?,
+                "teleport_timeout_ms" => m.teleport_timeout = millis(v)?,
                 _ => return Err("unknown key".into()),
             }
         }
-        ("server" | "network" | "world" | "paths" | "login", _) => return Err("unknown key".into()),
+        ("server" | "network" | "world" | "paths" | "login" | "guard", _) => {
+            return Err("unknown key".into());
+        }
         _ => return Err("unknown table".into()),
     }
     Ok(())
@@ -589,6 +635,10 @@ fn bound(max: usize) -> u32 {
 
 fn count(v: &Value) -> Result<u32, String> {
     uint(v, 1, 1_000_000)
+}
+
+fn bytes(v: &Value) -> Result<u32, String> {
+    uint(v, 64 * 1024, 1 << 30)
 }
 
 fn ticks(v: &Value) -> Result<u64, String> {
@@ -725,13 +775,29 @@ mod tests {
         }];
         config.world.block_network_ids = BlockIdMode::Sequential;
         config.guard.movement.max_teleport_distance = 12.5;
+        config.guard.movement.enforce = true;
+        config.guard.movement.teleport_timeout = Duration::from_secs(20);
         config.guard.latency.spike = Duration::from_millis(750);
+        config.guard.latency.ceiling = Duration::from_millis(2500);
+        config.guard.budgets.inflate_bytes_per_second = 4 << 20;
+        config.guard.recidivism.tracked_accounts = 5000;
         config.login = LoginSection {
             workers: 3,
             queue: 4096,
             per_ip: 1,
         };
         assert_eq!(Config::parse(config.render().as_bytes())?, config);
+        Ok(())
+    }
+
+    #[test]
+    fn movement_checks_log_by_default() -> Result<(), Invalid> {
+        assert!(!Config::default().guard.movement.enforce);
+        let text = Config::default().render();
+        let guard = text.split("\n[").find(|t| t.starts_with("guard]\n"));
+        assert!(guard.is_some_and(|t| t.ends_with("movement = \"log\"\n")));
+        let config = Config::parse(b"[guard]\nmovement = \"enforce\"\n")?;
+        assert!(config.guard.movement.enforce);
         Ok(())
     }
 
@@ -782,8 +848,14 @@ mod tests {
             "[login]\nper_ip = 0",
             "[login]\nper_ip = 65",
             "[login]\nthreads = 2",
-            "[guard.movement]\nmax_teleport_distance = -1.0",
-            "[guard.movement]\nmax_teleport_distance = 0",
+            "[guard.movement_limits]\nmax_teleport_distance = -1.0",
+            "[guard.movement_limits]\nmax_teleport_distance = 0",
+            "[guard.movement]\nmax_teleport_distance = 1.0",
+            "[guard]\nmovement = \"strict\"",
+            "[guard]\nmovement = true",
+            "[guard]\nother = 1",
+            "[guard.budgets]\ninflate_burst_bytes = 1024",
+            "[guard.recidivism]\ntracked_ips = 10",
             "[guard.budgets]\nstrike_window_ms = 0",
             "[guard.budgets]\nunknown = 1",
             "[guard.other]\nx = 1",

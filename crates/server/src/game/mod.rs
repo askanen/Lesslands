@@ -13,6 +13,7 @@ use lesslands_net::session::{NetCommand, NetEvent, SessionId};
 use lesslands_proto::DecodeError;
 use lesslands_proto::packets::common::{BlockPos as WireBlockPos, Vec3};
 use lesslands_proto::packets::login::{DisconnectReason, PlayStatusKind};
+use lesslands_proto::packets::movement::{MoveMode, MovePlayer, TeleportData};
 use lesslands_proto::packets::resource_packs::PackResponse;
 use lesslands_proto::packets::{
     AvailableActorIdentifiers, BiomeDefinitionList, ChunkRadiusUpdated, ClientPacket,
@@ -22,7 +23,7 @@ use lesslands_proto::packets::{
 };
 use lesslands_sim::chunk_encode::{self, ChunkEncoding, ChunkMode};
 use lesslands_sim::movement::{SolidBlocks, WorldView};
-use lesslands_sim::player::{InputContext, Player, PlayerConfig};
+use lesslands_sim::player::{InputContext, Player, PlayerConfig, TickOutcome};
 use lesslands_types::ChunkPos;
 use lesslands_world::{BlockIdMode, BlockStates, FlatGenerator, Region};
 use tokio::sync::watch;
@@ -41,6 +42,7 @@ pub const PROBE_TIMEOUT: Duration = Duration::from_secs(10);
 pub const CHUNKS_PER_TICK: usize = 16;
 pub const SPAWN_CHUNKS: usize = 25;
 pub const MAX_MALFORMED: u32 = 64;
+pub const MOVEMENT_REPORT_INTERVAL: Duration = Duration::from_secs(10);
 pub const UNLOAD_INTERVAL: u64 = 100;
 pub const UNLOAD_MARGIN: i64 = 2;
 pub const MIN_CHUNK_RADIUS: u32 = 2;
@@ -93,6 +95,7 @@ struct View {
     queue: VecDeque<ChunkPos>,
     probe: Option<(i64, Instant)>,
     next_probe: Instant,
+    reported: Option<Instant>,
 }
 
 struct Session {
@@ -281,8 +284,12 @@ impl Game {
         now: Instant,
     ) {
         let elapsed = self.elapsed(now);
-        if self.recidivism.blocked_for(address.ip(), elapsed).is_some() {
-            self.outbox.silence(id);
+        if self
+            .recidivism
+            .blocked_for(identity.xuid, elapsed)
+            .is_some()
+        {
+            self.outbox.disconnect(id, None);
             return;
         }
         self.sessions.insert(
@@ -649,6 +656,7 @@ impl Game {
             queue: VecDeque::new(),
             probe: None,
             next_probe: now + PROBE_INTERVAL,
+            reported: None,
         });
         s.stage = Stage::ChunkRadius;
         s.deadline = now + SPAWN_TIMEOUT;
@@ -714,6 +722,7 @@ impl Game {
         if matches!(outcome.verdict, Verdict::Kick(_) | Verdict::Block(..)) {
             return Err(End::Verdict(outcome.verdict));
         }
+        report_movement(view, s.name.as_deref(), now);
         let center = chunk_of(view.player.feet());
         if center != view.center && view.radius > 0 {
             view.center = center;
@@ -755,6 +764,21 @@ impl Game {
             return Ok(());
         };
         if s.stage == Stage::Playing {
+            let world = WorldView::new(&self.region, &self.solids);
+            let outcome = view.player.on_server_tick(
+                InputContext {
+                    now: self.elapsed(now),
+                    server_tick: self.tick,
+                },
+                &world,
+            );
+            if let Some(packet) = resent_teleport(view, &outcome, self.tick) {
+                push(&mut s.pending, packet);
+            }
+            if matches!(outcome.verdict, Verdict::Kick(_) | Verdict::Block(..)) {
+                return Err(End::Verdict(outcome.verdict));
+            }
+            report_movement(view, s.name.as_deref(), now);
             if let Some((_, sent)) = view.probe
                 && now.saturating_duration_since(sent) >= PROBE_TIMEOUT
             {
@@ -895,14 +919,12 @@ impl Game {
                 crate::info!("{label} refused: {status:?}");
             }
             End::Verdict(verdict) => {
-                let ip = s.address.ip();
-                match self.recidivism.on_kick(ip, self.elapsed(now), verdict) {
+                let xuid = s.identity.xuid;
+                match self.recidivism.on_kick(xuid, self.elapsed(now), verdict) {
                     Verdict::Block(reason, duration) => {
-                        self.outbox.silence(id);
-                        crate::warn!(
-                            "{label} blocked for {}s from {ip}: {reason:?}",
-                            duration.as_secs()
-                        );
+                        self.outbox.forget(id);
+                        self.outbox.disconnect(id, None);
+                        crate::warn!("{label} blocked for {}s: {reason:?}", duration.as_secs());
                     }
                     other => {
                         let reason = other.reason().unwrap_or(Reason::PacketRate);
@@ -923,6 +945,43 @@ impl Game {
             }
         }
     }
+}
+
+fn report_movement(view: &mut View, name: Option<&str>, now: Instant) {
+    let Some(reason) = view.player.guard_mut().movement.take_suppressed() else {
+        return;
+    };
+    if view
+        .reported
+        .is_some_and(|last| now.saturating_duration_since(last) < MOVEMENT_REPORT_INTERVAL)
+    {
+        return;
+    }
+    view.reported = Some(now);
+    crate::info!(
+        "{} would be kicked for {reason:?} (guard movement = \"log\")",
+        name.unwrap_or("a player")
+    );
+}
+
+fn resent_teleport(view: &View, outcome: &TickOutcome, tick: u64) -> Option<MovePlayer> {
+    let position = outcome.teleport?;
+    let rotation = view.player.rotation();
+    Some(MovePlayer {
+        entity_runtime_id: view.runtime_id,
+        position,
+        pitch: rotation.pitch,
+        yaw: rotation.yaw,
+        head_yaw: rotation.head_yaw,
+        mode: MoveMode::Teleport,
+        on_ground: view.player.on_ground(),
+        ridden_entity_runtime_id: 0,
+        teleport: Some(TeleportData {
+            cause: 0,
+            source_entity_type: 0,
+        }),
+        tick,
+    })
 }
 
 fn push<P: Into<ServerPacket>>(pending: &mut Vec<Vec<u8>>, packet: P) {

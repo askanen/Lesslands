@@ -9,11 +9,15 @@ pub const PACKET_BURST: u32 = 240;
 pub const CHUNK_REQUESTS_PER_SECOND: u32 = 16;
 pub const CHUNK_REQUEST_BURST: u32 = 64;
 pub const ACTIONS_PER_TICK: u32 = 32;
+pub const INFLATE_BYTES_PER_SECOND: u32 = 1024 * 1024;
+pub const INFLATE_BURST_BYTES: u32 = 2 * 1024 * 1024 + 256 * 1024;
+pub const MIN_INFLATE_BYTES: u32 = 64 * 1024;
 pub const BUDGET_STRIKE_INTERVAL: Duration = Duration::from_millis(250);
 pub const BUDGET_STRIKE_WINDOW: Duration = Duration::from_secs(10);
 pub const BUDGET_STRIKES_TO_KICK: u32 = 5;
 
 pub const LATENCY_SPIKE: Duration = Duration::from_millis(500);
+pub const LATENCY_CEILING: Duration = Duration::from_millis(1500);
 pub const LATENCY_WINDOW: Duration = Duration::from_secs(60);
 pub const LATENCY_SPIKES_TO_KICK: u32 = 6;
 pub const LATENCY_SPIKES_MIN: u32 = 5;
@@ -22,8 +26,8 @@ pub const LATENCY_SPIKES_MAX: u32 = 10;
 pub const KICKS_TO_BLOCK: u32 = 3;
 pub const KICK_MEMORY: Duration = Duration::from_secs(10 * 60);
 pub const BLOCK_DURATION: Duration = Duration::from_secs(10 * 60);
-pub const TRACKED_IPS: usize = 1024;
-pub const MAX_TRACKED_IPS: usize = 65_536;
+pub const TRACKED_ACCOUNTS: usize = 1024;
+pub const MAX_TRACKED_ACCOUNTS: usize = 65_536;
 
 pub const MAX_HORIZONTAL_SPEED: f32 = 1.0;
 pub const MAX_TELEPORT_DISTANCE: f32 = 8.0;
@@ -37,6 +41,10 @@ pub const MOVEMENT_STRIKE_WINDOW: Duration = Duration::from_secs(10);
 pub const MOVEMENT_STRIKES_TO_KICK: u32 = 10;
 pub const CORRECTION_WINDOW: Duration = Duration::from_secs(10);
 pub const CORRECTIONS_TO_KICK: u32 = 20;
+pub const CORRECTION_GRACE_TICKS: u64 = 4;
+pub const MAX_GRACE_TICKS: u64 = 200;
+pub const TELEPORT_RESEND: Duration = Duration::from_secs(2);
+pub const TELEPORT_TIMEOUT: Duration = Duration::from_secs(10);
 
 const MIN_WINDOW: Duration = Duration::from_millis(100);
 
@@ -47,6 +55,8 @@ pub struct BudgetConfig {
     pub chunk_requests_per_second: u32,
     pub chunk_request_burst: u32,
     pub actions_per_tick: u32,
+    pub inflate_bytes_per_second: u32,
+    pub inflate_burst_bytes: u32,
     pub strike_interval: Duration,
     pub strike_window: Duration,
     pub strikes_to_kick: u32,
@@ -60,6 +70,8 @@ impl Default for BudgetConfig {
             chunk_requests_per_second: CHUNK_REQUESTS_PER_SECOND,
             chunk_request_burst: CHUNK_REQUEST_BURST,
             actions_per_tick: ACTIONS_PER_TICK,
+            inflate_bytes_per_second: INFLATE_BYTES_PER_SECOND,
+            inflate_burst_bytes: INFLATE_BURST_BYTES,
             strike_interval: BUDGET_STRIKE_INTERVAL,
             strike_window: BUDGET_STRIKE_WINDOW,
             strikes_to_kick: BUDGET_STRIKES_TO_KICK,
@@ -75,6 +87,8 @@ impl BudgetConfig {
             chunk_requests_per_second: self.chunk_requests_per_second.max(1),
             chunk_request_burst: self.chunk_request_burst.max(1),
             actions_per_tick: self.actions_per_tick.max(1),
+            inflate_bytes_per_second: self.inflate_bytes_per_second.max(MIN_INFLATE_BYTES),
+            inflate_burst_bytes: self.inflate_burst_bytes.max(MIN_INFLATE_BYTES),
             strike_interval: self.strike_interval,
             strike_window: self.strike_window.max(MIN_WINDOW),
             strikes_to_kick: threshold(self.strikes_to_kick),
@@ -85,6 +99,7 @@ impl BudgetConfig {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LatencyConfig {
     pub spike: Duration,
+    pub ceiling: Duration,
     pub window: Duration,
     pub spikes_to_kick: u32,
 }
@@ -93,6 +108,7 @@ impl Default for LatencyConfig {
     fn default() -> Self {
         Self {
             spike: LATENCY_SPIKE,
+            ceiling: LATENCY_CEILING,
             window: LATENCY_WINDOW,
             spikes_to_kick: LATENCY_SPIKES_TO_KICK,
         }
@@ -103,6 +119,7 @@ impl LatencyConfig {
     pub fn sanitized(self) -> Self {
         Self {
             spike: self.spike.max(MIN_WINDOW),
+            ceiling: self.ceiling.max(MIN_WINDOW),
             window: self.window.max(MIN_WINDOW),
             spikes_to_kick: self
                 .spikes_to_kick
@@ -116,7 +133,7 @@ pub struct RecidivismConfig {
     pub kicks_to_block: u32,
     pub memory: Duration,
     pub block_duration: Duration,
-    pub tracked_ips: usize,
+    pub tracked_accounts: usize,
 }
 
 impl Default for RecidivismConfig {
@@ -125,7 +142,7 @@ impl Default for RecidivismConfig {
             kicks_to_block: KICKS_TO_BLOCK,
             memory: KICK_MEMORY,
             block_duration: BLOCK_DURATION,
-            tracked_ips: TRACKED_IPS,
+            tracked_accounts: TRACKED_ACCOUNTS,
         }
     }
 }
@@ -136,13 +153,14 @@ impl RecidivismConfig {
             kicks_to_block: self.kicks_to_block.max(1),
             memory: self.memory.max(MIN_WINDOW),
             block_duration: self.block_duration.max(MIN_WINDOW),
-            tracked_ips: self.tracked_ips.clamp(1, MAX_TRACKED_IPS),
+            tracked_accounts: self.tracked_accounts.clamp(1, MAX_TRACKED_ACCOUNTS),
         }
     }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct MovementConfig {
+    pub enforce: bool,
     pub max_horizontal_speed: f32,
     pub max_teleport_distance: f32,
     pub max_abs_coordinate: f32,
@@ -155,11 +173,15 @@ pub struct MovementConfig {
     pub strikes_to_kick: u32,
     pub correction_window: Duration,
     pub corrections_to_kick: u32,
+    pub correction_grace_ticks: u64,
+    pub teleport_resend: Duration,
+    pub teleport_timeout: Duration,
 }
 
 impl Default for MovementConfig {
     fn default() -> Self {
         Self {
+            enforce: false,
             max_horizontal_speed: MAX_HORIZONTAL_SPEED,
             max_teleport_distance: MAX_TELEPORT_DISTANCE,
             max_abs_coordinate: MAX_ABS_COORDINATE,
@@ -172,6 +194,9 @@ impl Default for MovementConfig {
             strikes_to_kick: MOVEMENT_STRIKES_TO_KICK,
             correction_window: CORRECTION_WINDOW,
             corrections_to_kick: CORRECTIONS_TO_KICK,
+            correction_grace_ticks: CORRECTION_GRACE_TICKS,
+            teleport_resend: TELEPORT_RESEND,
+            teleport_timeout: TELEPORT_TIMEOUT,
         }
     }
 }
@@ -179,7 +204,9 @@ impl Default for MovementConfig {
 impl MovementConfig {
     pub fn sanitized(self) -> Self {
         let d = Self::default();
+        let teleport_resend = self.teleport_resend.max(MIN_WINDOW);
         Self {
+            enforce: self.enforce,
             max_horizontal_speed: positive_or(self.max_horizontal_speed, d.max_horizontal_speed),
             max_teleport_distance: positive_or(self.max_teleport_distance, d.max_teleport_distance),
             max_abs_coordinate: positive_or(self.max_abs_coordinate, d.max_abs_coordinate),
@@ -192,6 +219,9 @@ impl MovementConfig {
             strikes_to_kick: threshold(self.strikes_to_kick),
             correction_window: self.correction_window.max(MIN_WINDOW),
             corrections_to_kick: threshold(self.corrections_to_kick),
+            correction_grace_ticks: self.correction_grace_ticks.min(MAX_GRACE_TICKS),
+            teleport_resend,
+            teleport_timeout: self.teleport_timeout.max(teleport_resend),
         }
     }
 }
@@ -251,7 +281,7 @@ mod tests {
                 ..LatencyConfig::default()
             },
             recidivism: RecidivismConfig {
-                tracked_ips: usize::MAX,
+                tracked_accounts: usize::MAX,
                 kicks_to_block: 0,
                 ..RecidivismConfig::default()
             },
@@ -267,7 +297,7 @@ mod tests {
         assert_eq!(config.budgets.strikes_to_kick, WINDOW_CAPACITY as u32);
         assert_eq!(config.budgets.strike_window, MIN_WINDOW);
         assert_eq!(config.latency.spikes_to_kick, LATENCY_SPIKES_MIN);
-        assert_eq!(config.recidivism.tracked_ips, MAX_TRACKED_IPS);
+        assert_eq!(config.recidivism.tracked_accounts, MAX_TRACKED_ACCOUNTS);
         assert_eq!(config.recidivism.kicks_to_block, 1);
         assert_eq!(config.movement.max_horizontal_speed, MAX_HORIZONTAL_SPEED);
         assert_eq!(config.movement.pitch_limit, PITCH_LIMIT);

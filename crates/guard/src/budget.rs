@@ -9,6 +9,7 @@ pub struct Budgets {
     config: BudgetConfig,
     packets: TokenBucket,
     chunk_requests: TokenBucket,
+    inflate: TokenBucket,
     action_tick: Option<u64>,
     actions: u32,
     strikes: EventWindow,
@@ -25,6 +26,11 @@ impl Budgets {
             chunk_requests: TokenBucket::new(
                 config.chunk_requests_per_second,
                 config.chunk_request_burst,
+                now,
+            ),
+            inflate: TokenBucket::new(
+                config.inflate_bytes_per_second,
+                config.inflate_burst_bytes,
                 now,
             ),
             action_tick: None,
@@ -57,12 +63,34 @@ impl Budgets {
         }
     }
 
-    pub fn on_actions(&mut self, now: Duration, server_tick: u64, count: u32) -> Verdict {
+    pub fn on_inflate(&mut self, now: Duration, reserve: u64) -> Verdict {
         if let Some(reason) = self.kicked {
             return Verdict::Kick(reason);
         }
-        if self.action_tick != Some(server_tick) {
-            self.action_tick = Some(server_tick);
+        if self.inflate.available(now) >= reserve {
+            Verdict::Accept
+        } else {
+            self.overrun(now, Reason::InflatedBytes)
+        }
+    }
+
+    pub fn spend_inflate(&mut self, now: Duration, bytes: u64) {
+        self.inflate.spend(now, bytes);
+    }
+
+    pub fn on_malformed(&mut self, now: Duration) -> Verdict {
+        if let Some(reason) = self.kicked {
+            return Verdict::Kick(reason);
+        }
+        self.overrun(now, Reason::Malformed)
+    }
+
+    pub fn on_actions(&mut self, now: Duration, client_tick: u64, count: u32) -> Verdict {
+        if let Some(reason) = self.kicked {
+            return Verdict::Kick(reason);
+        }
+        if self.action_tick != Some(client_tick) {
+            self.action_tick = Some(client_tick);
             self.actions = 0;
         }
         let total = self.actions.saturating_add(count);
@@ -162,7 +190,50 @@ mod tests {
     }
 
     #[test]
-    fn actions_are_counted_per_server_tick() {
+    fn inflating_is_paid_for_up_front_and_refills() {
+        let config = BudgetConfig::default();
+        let burst = u64::from(config.inflate_burst_bytes);
+        let mut b = Budgets::new(&config, Duration::ZERO);
+        assert!(b.on_inflate(Duration::ZERO, burst).is_accept());
+        b.spend_inflate(Duration::ZERO, burst);
+        assert_eq!(
+            b.on_inflate(Duration::ZERO, 1024),
+            Verdict::Rollback(Reason::InflatedBytes)
+        );
+        assert!(
+            b.on_inflate(Duration::from_secs(1), 1024 * 1024)
+                .is_accept()
+        );
+        assert!(b.on_inflate(Duration::from_secs(60), burst).is_accept());
+        assert_eq!(
+            b.on_inflate(Duration::from_secs(60), burst + 1),
+            Verdict::Rollback(Reason::InflatedBytes)
+        );
+    }
+
+    #[test]
+    fn malformed_packets_strike_and_kick() {
+        let mut b = Budgets::new(&BudgetConfig::default(), Duration::ZERO);
+        assert_eq!(
+            b.on_malformed(Duration::ZERO),
+            Verdict::Rollback(Reason::Malformed)
+        );
+        assert_eq!(
+            b.on_malformed(Duration::from_millis(10)),
+            Verdict::Rollback(Reason::Malformed)
+        );
+        let mut verdict = Verdict::Accept;
+        for i in 1..20u64 {
+            verdict = b.on_malformed(Duration::from_millis(300 * i));
+            if matches!(verdict, Verdict::Kick(_)) {
+                break;
+            }
+        }
+        assert_eq!(verdict, Verdict::Kick(Reason::Malformed));
+    }
+
+    #[test]
+    fn actions_are_counted_per_client_tick() {
         let mut b = Budgets::new(&BudgetConfig::default(), Duration::ZERO);
         assert!(b.on_actions(Duration::ZERO, 1, 30).is_accept());
         assert!(b.on_actions(Duration::ZERO, 1, 2).is_accept());
