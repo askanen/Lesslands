@@ -1,7 +1,9 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, relative, resolve, sep } from 'node:path';
-import { Identifier, MultiNoiseBiomeSource, WorldgenRegistries } from 'deepslate';
+import { ds } from './deepslate.mjs';
 import { ROOT } from './format.mjs';
+
+const { Identifier, MultiNoiseBiomeSource, WorldgenRegistries } = ds;
 
 export const SYNTHETIC_DIR = join(ROOT, 'fixtures', 'synthetic-pack');
 export const SYNTHETIC_BIOMES = join(ROOT, 'fixtures', 'synthetic-biomes.json');

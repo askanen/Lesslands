@@ -13,6 +13,7 @@
     "compare": "node compare.mjs"
   },
   "dependencies": {
-    "deepslate": "0.24.0"
+    "deepslate": "0.27.3",
+    "deepslate-0.24": "npm:deepslate@0.24.0"
   }
 }

@@ -1,4 +1,4 @@
-import { BlendedNoise, ImprovedNoise, NormalNoise, PerlinNoise, XoroshiroRandom } from 'deepslate';
+import { BlendedNoise, ImprovedNoise, NormalNoise, PerlinNoise, XoroshiroRandom } from 'deepslate-0.24';
 import { makeMeta } from './format.mjs';
 import { scatter } from './points.mjs';
 
