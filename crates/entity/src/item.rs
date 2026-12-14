@@ -50,9 +50,13 @@ impl ItemEntity {
             block.y as f32 + 0.5,
             block.z as f32 + 0.5,
         ];
+        Self::scattered(stack, centre, rng)
+    }
+
+    pub fn scattered(stack: Stack, at: Vec3f, rng: &mut Rng) -> Self {
         let spread = |rng: &mut Rng| rng.next_f32() * 2.0 * BLOCK_DROP_SPREAD - BLOCK_DROP_SPREAD;
         let velocity = [spread(rng), BLOCK_DROP_LIFT, spread(rng)];
-        Self::new(stack, centre, velocity, PICKUP_DELAY_TICKS)
+        Self::new(stack, at, velocity, PICKUP_DELAY_TICKS)
     }
 
     pub fn thrown(stack: Stack, feet: Vec3f, yaw: f32, pitch: f32) -> Self {

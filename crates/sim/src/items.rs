@@ -200,6 +200,33 @@ impl Items {
             return Ok(());
         }
         let item = ItemEntity::block_drop(stack, pos, &mut self.rng);
+        self.spawn_overflowing(ids, table, item)
+    }
+
+    pub fn spawn_death_drop(
+        &mut self,
+        ids: &mut RuntimeIds,
+        table: &ItemTable,
+        stack: Stack,
+        at: Vec3f,
+    ) -> Result<(), Refused> {
+        if stack.count == 0 {
+            return Ok(());
+        }
+        if !finite(at) {
+            return Err(Refused::Full);
+        }
+        let item = ItemEntity::scattered(stack, at, &mut self.rng);
+        self.spawn_overflowing(ids, table, item)
+    }
+
+    fn spawn_overflowing(
+        &mut self,
+        ids: &mut RuntimeIds,
+        table: &ItemTable,
+        item: ItemEntity,
+    ) -> Result<(), Refused> {
+        let stack = item.stack;
         match self.insert(ids, item.clone(), Source::BlockDrop) {
             Ok(_) => return Ok(()),
             Err(Refused::ChunkFull | Refused::NeighbourhoodFull) => {}
@@ -795,6 +822,48 @@ mod tests {
                 0.0
             ),
             Err(Refused::ChunkFull)
+        );
+    }
+
+    #[test]
+    fn death_drops_pass_the_hard_cap_by_merging_or_evicting() {
+        let caps = Caps {
+            item: lesslands_entity::ClassCaps { soft: 2, hard: 3 },
+            ..Caps::default()
+        };
+        let mut ids = RuntimeIds::new();
+        let mut it = Items::new(caps, 4096, 1);
+        let at = [1.5, 2.62, 1.5];
+        for name in [
+            "minecraft:dirt",
+            "minecraft:stone",
+            "minecraft:sand",
+            "minecraft:gravel",
+            "minecraft:dirt",
+        ] {
+            assert_eq!(
+                it.spawn_death_drop(&mut ids, table(), stack(name, 5), at),
+                Ok(())
+            );
+        }
+        assert_eq!(it.len(), 3);
+        let kept: Vec<_> = it
+            .entities()
+            .iter()
+            .filter_map(|(_, e)| e.item())
+            .map(|i| (i.position, i.velocity[1], i.pickup_delay))
+            .collect();
+        assert!(kept.iter().all(|(p, lift, delay)| {
+            (p[0] - at[0]).abs() < 1e-6 && (p[1] - at[1]).abs() < 1e-6 && *lift > 0.0 && *delay > 0
+        }));
+        assert_eq!(
+            it.spawn_death_drop(
+                &mut ids,
+                table(),
+                stack("minecraft:dirt", 1),
+                [f32::NAN, 0.0, 0.0]
+            ),
+            Err(Refused::Full)
         );
     }
 
