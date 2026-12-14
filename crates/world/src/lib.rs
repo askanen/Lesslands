@@ -9,6 +9,7 @@
 pub mod block_states;
 pub mod breaking;
 pub mod chunk;
+pub mod creative;
 pub mod flat;
 pub mod items;
 pub mod nbt;
