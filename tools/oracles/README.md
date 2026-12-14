@@ -159,6 +159,17 @@ node compare.mjs --bds out/run1 --deepslate ../deepslate/out/lesslands-single --
 
 The full 26.3 router changes no height against the 1.21.11 router, so the height residue of the W0 probe stays: it is not the router version. The remaining biome confusions are `ice_caves` (Bedrock only) and borders (`plains`/`river`, `forest`/`river`, `deep_lukewarm_ocean`/`lukewarm_ocean`). Single and double precision agree on every sampled height, so BDS cannot tell them apart here; the generator follows 26.3 (single).
 
+### Decoration statistics (15/12/2026)
+
+`-features` also writes `features_<seed>.json`: ore blocks per band of 16 y, logs, leaves and selected plants, log blocks standing on terrain ("trunks") per chunk biome, the highest non-air and the highest terrain block of every column, and the distinct states of leaves. `crates/worldgen/examples/feature_stats.rs` computes the same numbers for Lesslands on the same chunks (once as generated, once with grass and dirt put on the stone before decoration, until surface rules exist) and prints them side by side:
+
+```sh
+(cd tools/oracles/bds-golden && go run . -out out/lot32 -seeds 12345 -features -port 19160 -portv6 19161)
+cargo run --release -p lesslands-worldgen --example feature_stats -- --seed 12345 --bds tools/oracles/bds-golden/out/lot32/features_12345.json
+```
+
+400 chunks load in 258 s. Results: `docs/WORLDGEN.md`, Decoration.
+
 ### Probe result (14/12/2026)
 
 3 seeds x 400 chunks = 1200 chunks, 57,600 quarts on 3 levels, 19,200 surface quarts, 19,200 columns. BDS 1.26.70.3 against deepslate 0.24.0 with the Java 1.21.11 data (`tests/data/worldgen/bds-1.26.70/report-1.21.11.json`):
