@@ -32,7 +32,7 @@ use tokio::sync::watch;
 use crate::log::printable;
 use crate::outbox::Outbox;
 use codec::Compression;
-use logins::{Done, Job, LoginLimits, Outcome, Pool, Verifier};
+use logins::{Cancel, Done, Job, LoginLimits, Outcome, Pool, Verifier};
 
 pub const TICK: Duration = Duration::from_millis(50);
 pub const LOGIN_TIMEOUT: Duration = Duration::from_secs(10);
@@ -110,6 +110,7 @@ struct Session {
     name: Option<String>,
     pending: Vec<Vec<u8>>,
     view: Option<View>,
+    login: Option<Cancel>,
 }
 
 impl Session {
@@ -338,6 +339,7 @@ impl Game {
                 name: None,
                 pending: Vec::new(),
                 view: None,
+                login: None,
             },
         );
     }
@@ -540,31 +542,27 @@ impl Game {
                 "Authentication is unavailable",
             ));
         };
-        let same_address = self
-            .sessions
-            .values()
-            .filter(|o| {
-                matches!(o.stage, Stage::Verifying { .. }) && o.address_key == s.address_key
-            })
-            .count();
         let ticket = self.next_ticket;
-        let queued = same_address < self.setup.login.per_ip
-            && self
-                .logins
-                .submit(Job {
-                    session: id,
-                    ticket,
-                    request: p.connection_request,
-                    jwks,
-                    unix: clock.unix,
-                })
-                .is_ok();
+        let (cancel, cancelled) = Cancel::new();
+        let queued = self
+            .logins
+            .submit(Job {
+                session: id,
+                ticket,
+                address: s.address_key,
+                request: p.connection_request,
+                jwks,
+                unix: clock.unix,
+                cancelled,
+            })
+            .is_ok();
         if !queued {
             crate::info!("session {}: login refused, verification busy", id.get());
             return Err(End::Disconnect(DisconnectReason::NO_REASON, BUSY));
         }
         self.next_ticket = self.next_ticket.wrapping_add(1);
         s.stage = Stage::Verifying { ticket };
+        s.login = Some(cancel);
         Ok(())
     }
 
@@ -587,6 +585,7 @@ impl Game {
             self.sessions.insert(id, s);
             return;
         }
+        s.login = None;
         let result = self
             .admit(&mut s, id, done.outcome, clock)
             .and_then(|()| self.flush(id, &mut s));
@@ -613,6 +612,7 @@ impl Game {
                 crate::error!("session {}: login verification crashed", id.get());
                 return Err(End::Disconnect(DisconnectReason::UNKNOWN, "Server error"));
             }
+            Outcome::Cancelled => return Err(End::Quiet),
         };
         if identity.xuid != s.identity.xuid || identity.client_key != s.identity.client_key {
             crate::info!(

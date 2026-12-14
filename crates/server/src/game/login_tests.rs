@@ -741,3 +741,65 @@ fn kicks_block_the_account_not_the_address() -> TestResult {
     assert!(rig.seen.values().all(|s| !s.struck));
     Ok(())
 }
+
+#[test]
+fn audit_pas04_a_login_counts_for_its_address_until_it_finishes() -> TestResult {
+    let gate = Gate::new();
+    let limits = LoginLimits {
+        workers: 1,
+        queue: 8,
+        per_ip: 1,
+        ..LoginLimits::default()
+    };
+    let (mut rig, _) = Rig::new(limits, Some(Arc::clone(&gate)))?;
+    let now = Instant::now();
+    let first = rig.connect_as(1, v6(1), XUID_BASE + 1, now)?;
+    rig.login(first, request(XUID_BASE + 1, 0), now)?;
+    rig.game.handle_event(
+        NetEvent::Disconnected {
+            session: first,
+            reason: lesslands_net::session::DisconnectReason::Closed,
+        },
+        Rig::clock(now),
+    );
+    let neighbour = rig.connect_as(2, v6(2), XUID_BASE + 2, now)?;
+    rig.login(neighbour, request(XUID_BASE + 2, 0), now)?;
+    rig.collect()?;
+    assert!(rig.farewell(neighbour).is_some_and(is_busy));
+    gate.release();
+    rig.settle(Duration::from_secs(10))?;
+    let later = rig.connect_as(3, v6(3), XUID_BASE + 3, now)?;
+    rig.login(later, request(XUID_BASE + 3, 0), now)?;
+    rig.settle(Duration::from_secs(10))?;
+    assert!(rig.logged_in(later));
+    Ok(())
+}
+
+#[test]
+fn audit_pas04_logins_of_dead_sessions_are_not_verified() -> TestResult {
+    let gate = Gate::new();
+    let limits = LoginLimits {
+        workers: 1,
+        queue: 8,
+        ..LoginLimits::default()
+    };
+    let (mut rig, calls) = Rig::new(limits, Some(Arc::clone(&gate)))?;
+    let now = Instant::now();
+    let running = rig.connect(1, ip(1), now)?;
+    rig.login(running, request(XUID_BASE + 1, 0), now)?;
+    std::thread::sleep(Duration::from_millis(50));
+    let queued = rig.connect(2, ip(2), now)?;
+    rig.login(queued, request(XUID_BASE + 2, 0), now)?;
+    rig.game.handle_event(
+        NetEvent::Disconnected {
+            session: queued,
+            reason: lesslands_net::session::DisconnectReason::Closed,
+        },
+        Rig::clock(now),
+    );
+    gate.release();
+    rig.settle(Duration::from_secs(10))?;
+    assert!(rig.logged_in(running));
+    assert_eq!(calls.lock().map_err(|_| "poisoned")?.len(), 1);
+    Ok(())
+}
