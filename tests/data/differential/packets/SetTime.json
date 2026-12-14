@@ -1,0 +1,127 @@
+{
+ "packet": "SetTime",
+ "id": 10,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "8002",
+   "fields": {
+    "time": 128
+   }
+  },
+  {
+   "body": "f601",
+   "fields": {
+    "time": 123
+   }
+  },
+  {
+   "body": "ee02",
+   "fields": {
+    "time": 183
+   }
+  },
+  {
+   "body": "c634",
+   "fields": {
+    "time": 3363
+   }
+  },
+  {
+   "body": "ee82ae35",
+   "fields": {
+    "time": 55951543
+   }
+  },
+  {
+   "body": "f2ef38",
+   "fields": {
+    "time": 465913
+   }
+  },
+  {
+   "body": "8402",
+   "fields": {
+    "time": 130
+   }
+  },
+  {
+   "body": "be03",
+   "fields": {
+    "time": 223
+   }
+  },
+  {
+   "body": "0c",
+   "fields": {
+    "time": 6
+   }
+  },
+  {
+   "body": "fca010",
+   "fields": {
+    "time": 133182
+   }
+  },
+  {
+   "body": "d98381bf0a",
+   "fields": {
+    "time": -1408245997
+   }
+  },
+  {
+   "body": "01",
+   "fields": {
+    "time": -1
+   }
+  },
+  {
+   "body": "ae02",
+   "fields": {
+    "time": 151
+   }
+  },
+  {
+   "body": "a6f1ab39",
+   "fields": {
+    "time": 60128339
+   }
+  },
+  {
+   "body": "aed261",
+   "fields": {
+    "time": 799895
+   }
+  },
+  {
+   "body": "c6e2b2f50e",
+   "fields": {
+    "time": 2002147491
+   }
+  },
+  {
+   "body": "a201",
+   "fields": {
+    "time": 81
+   }
+  },
+  {
+   "body": "a607",
+   "fields": {
+    "time": 467
+   }
+  },
+  {
+   "body": "be3b",
+   "fields": {
+    "time": 3807
+   }
+  },
+  {
+   "body": "00",
+   "fields": {
+    "time": 0
+   }
+  }
+ ]
+}

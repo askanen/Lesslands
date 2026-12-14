@@ -1,0 +1,187 @@
+{
+ "packet": "RequestNetworkSettings",
+ "id": 193,
+ "direction": "client",
+ "cases": [
+  {
+   "body": "000008d3",
+   "fields": {
+    "client_protocol": 2259
+   }
+  },
+  {
+   "body": "014c4217",
+   "fields": {
+    "client_protocol": 21774871
+   }
+  },
+  {
+   "body": "0000005e",
+   "fields": {
+    "client_protocol": 94
+   }
+  },
+  {
+   "body": "00000022",
+   "fields": {
+    "client_protocol": 34
+   }
+  },
+  {
+   "body": "00000002",
+   "fields": {
+    "client_protocol": 2
+   }
+  },
+  {
+   "body": "00003fff",
+   "fields": {
+    "client_protocol": 16383
+   }
+  },
+  {
+   "body": "3c620ebb",
+   "fields": {
+    "client_protocol": 1013059259
+   }
+  },
+  {
+   "body": "00000080",
+   "fields": {
+    "client_protocol": 128
+   }
+  },
+  {
+   "body": "00000008",
+   "fields": {
+    "client_protocol": 8
+   }
+  },
+  {
+   "body": "000038fc",
+   "fields": {
+    "client_protocol": 14588
+   }
+  },
+  {
+   "body": "011ad8c5",
+   "fields": {
+    "client_protocol": 18536645
+   }
+  },
+  {
+   "body": "00128a61",
+   "fields": {
+    "client_protocol": 1215073
+   }
+  },
+  {
+   "body": "00000002",
+   "fields": {
+    "client_protocol": 2
+   }
+  },
+  {
+   "body": "4e490a6e",
+   "fields": {
+    "client_protocol": 1313409646
+   }
+  },
+  {
+   "body": "00000443",
+   "fields": {
+    "client_protocol": 1091
+   }
+  },
+  {
+   "body": "00001816",
+   "fields": {
+    "client_protocol": 6166
+   }
+  },
+  {
+   "body": "00000023",
+   "fields": {
+    "client_protocol": 35
+   }
+  },
+  {
+   "body": "00000006",
+   "fields": {
+    "client_protocol": 6
+   }
+  },
+  {
+   "body": "00002305",
+   "fields": {
+    "client_protocol": 8965
+   }
+  },
+  {
+   "body": "00000063",
+   "fields": {
+    "client_protocol": 99
+   }
+  },
+  {
+   "body": "00000007",
+   "fields": {
+    "client_protocol": 7
+   }
+  },
+  {
+   "body": "00000080",
+   "fields": {
+    "client_protocol": 128
+   }
+  },
+  {
+   "body": "ffffffff",
+   "fields": {
+    "client_protocol": -1
+   }
+  },
+  {
+   "body": "00000056",
+   "fields": {
+    "client_protocol": 86
+   }
+  },
+  {
+   "body": "000000f9",
+   "fields": {
+    "client_protocol": 249
+   }
+  },
+  {
+   "body": "00003488",
+   "fields": {
+    "client_protocol": 13448
+   }
+  },
+  {
+   "body": "000001f7",
+   "fields": {
+    "client_protocol": 503
+   }
+  },
+  {
+   "body": "000049b2",
+   "fields": {
+    "client_protocol": 18866
+   }
+  },
+  {
+   "body": "00000000",
+   "fields": {
+    "client_protocol": 0
+   }
+  },
+  {
+   "body": "00000a95",
+   "fields": {
+    "client_protocol": 2709
+   }
+  }
+ ]
+}

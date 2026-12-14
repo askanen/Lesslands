@@ -17,6 +17,7 @@ p384 = { version = "0.14.0", default-features = false, features = ["ecdsa", "pkc
 rsa = { version = "0.10.0", default-features = false, features = ["pkcs1v15"] }
 
 [dev-dependencies]
+serde_json = "1.0.157"
 proptest.workspace = true
 
 [lints]

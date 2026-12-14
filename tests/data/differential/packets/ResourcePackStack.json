@@ -1,0 +1,274 @@
+{
+ "packet": "ResourcePackStack",
+ "id": 7,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "01000663630a5f2d22020000000a0a5a58313a59312f0a0a01045ae282ac010000",
+   "fields": {
+    "base_game_version": "cc\n_-\"",
+    "editor_pack_types": 0,
+    "experiments": [
+     {
+      "enabled": true,
+      "name": "\nZX1:Y1/\n\n"
+     },
+     {
+      "enabled": true,
+      "name": "Z€"
+     }
+    ],
+    "experiments_previously_toggled": false,
+    "texture_pack_required": true,
+    "texture_packs": []
+   }
+  },
+  {
+   "body": "0101102e0a2f0931c3a90a0a3a2f582f300a2e05202d202f58015a0b592d2e2fc3a92dc3a92e62000000000101",
+   "fields": {
+    "base_game_version": "Y-./é-é.b",
+    "editor_pack_types": 1,
+    "experiments": [],
+    "experiments_previously_toggled": true,
+    "texture_pack_required": true,
+    "texture_packs": [
+     {
+      "sub_pack_name": "Z",
+      "uuid": ".\n/\t1é\n\n:/X/0\n.",
+      "version": " - /X"
+     }
+    ]
+   }
+  },
+  {
+   "body": "01030e20f09f98800a392e2261f09f988008e282ac623a622f2d040ae282ac232f303022583a093961c3a96309e282ac30f09f9880582ef09f98802f09223af09f9880045c2d305a0339622f085a5922632d395f5a00095c3a5f2030e282ac2e063061620a620a000000000003",
+   "fields": {
+    "base_game_version": "0ab\nb\n",
+    "editor_pack_types": 3,
+    "experiments": [],
+    "experiments_previously_toggled": false,
+    "texture_pack_required": true,
+    "texture_packs": [
+     {
+      "sub_pack_name": "\n€",
+      "uuid": " 😀\n9.\"a😀",
+      "version": "€b:b/-"
+     },
+     {
+      "sub_pack_name": "9b/",
+      "uuid": "/00\"X:\t9aéc\t€0😀X.😀/\t\":😀",
+      "version": "\\-0Z"
+     },
+     {
+      "sub_pack_name": "\\:_ 0€.",
+      "uuid": "ZY\"c-9_Z",
+      "version": ""
+     }
+    ]
+   }
+  },
+  {
+   "body": "0101033a3a630009095f30392d633a222e080a2063615c20c3a903000000160920582e5f202d0a095831625a205a5930c3a9303a3001062d315ae282ac0104f09f9880000002",
+   "fields": {
+    "base_game_version": "\n ca\\ é",
+    "editor_pack_types": 2,
+    "experiments": [
+     {
+      "enabled": true,
+      "name": "\t X._ -\n\tX1bZ ZY0é0:0"
+     },
+     {
+      "enabled": true,
+      "name": "-1Z€"
+     },
+     {
+      "enabled": false,
+      "name": "😀"
+     }
+    ],
+    "experiments_previously_toggled": false,
+    "texture_pack_required": true,
+    "texture_packs": [
+     {
+      "sub_pack_name": "\t_09-c:\".",
+      "uuid": "::c",
+      "version": ""
+     }
+    ]
+   }
+  },
+  {
+   "body": "0100022f5c020000001509092039305c58312dc3a9615f61302d202e620a59011d3a5c2e58303061615c2231f09f9880392e622df09f98805a222d612d09010001",
+   "fields": {
+    "base_game_version": "/\\",
+    "editor_pack_types": 1,
+    "experiments": [
+     {
+      "enabled": true,
+      "name": "\t\t 90\\X1-éa_a0- .b\nY"
+     },
+     {
+      "enabled": true,
+      "name": ":\\.X00aa\\\"1😀9.b-😀Z\"-a-\t"
+     }
+    ],
+    "experiments_previously_toggled": false,
+    "texture_pack_required": true,
+    "texture_packs": []
+   }
+  },
+  {
+   "body": "00030d2d5a2d09f09f9880e282acc3a907595931e282ac2e093a592d62223a5c0961220a392ef09f98805c3a5c5f2d61315922625cc3a92f61303a22623a3a0959e282ac62062e5858e282ac04585f63311c2d0939205c5c20635f392d090a3a582e5a22f09f98805c5c5c5f395c0862220a2e3930612e03e282ac065af09f988063030000001b2e61c3a9e282ac2d615f2f5fc3a95c63225f202039392e2e310a63011b580a63626262595862625a5963625963202f3a615a590a5f5fc3a90005e282ac392f010102",
+   "fields": {
+    "base_game_version": "Z😀c",
+    "editor_pack_types": 2,
+    "experiments": [
+     {
+      "enabled": true,
+      "name": ".aé€-a_/_é\\c\"_  99..1\nc"
+     },
+     {
+      "enabled": false,
+      "name": "X\ncbbbYXbbZYcbYc /:aZY\n__é"
+     },
+     {
+      "enabled": true,
+      "name": "€9/"
+     }
+    ],
+    "experiments_previously_toggled": true,
+    "texture_pack_required": false,
+    "texture_packs": [
+     {
+      "sub_pack_name": ":Y-b\":\\\ta",
+      "uuid": "-Z-\t😀€é",
+      "version": "YY1€."
+     },
+     {
+      "sub_pack_name": "X_c1",
+      "uuid": "\n9.😀\\:\\_-a1Y\"b\\é/a0:\"b::\tY€b",
+      "version": ".XX€"
+     },
+     {
+      "sub_pack_name": "€",
+      "uuid": "-\t9 \\\\ c_9-\t\n:X.Z\"😀\\\\\\_9\\",
+      "version": "b\"\n.90a."
+     }
+    ]
+   }
+  },
+  {
+   "body": "0102112d5a635a625f615af09f98802d3059c3a906c3a93939582006302263e282ac1b0a5a62613062f09f98802e302f205c0a585fc3a9223a6230595a61035c2e5c03c3a92d072d62395c2d5858030000001222f09f98805c39596339613a2f58312e202d01132f3109205cc3a931e282ac582220c3a93a5a5c0111f09f9880615c20392231205f2e635a6259000103",
+   "fields": {
+    "base_game_version": "-b9\\-XX",
+    "editor_pack_types": 3,
+    "experiments": [
+     {
+      "enabled": true,
+      "name": "\"😀\\9Yc9a:/X1. -"
+     },
+     {
+      "enabled": true,
+      "name": "/1\t \\é1€X\" é:Z\\"
+     },
+     {
+      "enabled": false,
+      "name": "😀a\\ 9\"1 _.cZbY"
+     }
+    ],
+    "experiments_previously_toggled": true,
+    "texture_pack_required": true,
+    "texture_packs": [
+     {
+      "sub_pack_name": "0\"c€",
+      "uuid": "-ZcZb_aZ😀-0Yé",
+      "version": "é99X "
+     },
+     {
+      "sub_pack_name": "é-",
+      "uuid": "\nZba0b😀.0/ \\\nX_é\":b0YZa",
+      "version": "\\.\\"
+     }
+    ]
+   }
+  },
+  {
+   "body": "0100053009c3a9310100000014395c3139615cc3a92d2e5a582f2ff09f9880620a010100",
+   "fields": {
+    "base_game_version": "0\té1",
+    "editor_pack_types": 0,
+    "experiments": [
+     {
+      "enabled": true,
+      "name": "9\\19a\\é-.ZX//😀b\n"
+     }
+    ],
+    "experiments_previously_toggled": true,
+    "texture_pack_required": true,
+    "texture_packs": []
+   }
+  },
+  {
+   "body": "0102150931f09f988039302222092d313a62395cf09f988003623a39082e5862580a2e223a245c580a0a63625f2e5a090a09c3a95c63310a2f592e592d595959f09f98803039093a31580af09f98806222583a616204e282ac22022e30000000000002",
+   "fields": {
+    "base_game_version": ".0",
+    "editor_pack_types": 2,
+    "experiments": [],
+    "experiments_previously_toggled": false,
+    "texture_pack_required": true,
+    "texture_packs": [
+     {
+      "sub_pack_name": ".XbX\n.\":",
+      "uuid": "\t1😀90\"\"\t-1:b9\\😀",
+      "version": "b:9"
+     },
+     {
+      "sub_pack_name": "€\"",
+      "uuid": "\\X\n\ncb_.Z\t\n\té\\c1\n/Y.Y-YYY😀09\t:1X",
+      "version": "😀b\"X:ab"
+     }
+    ]
+   }
+  },
+  {
+   "body": "01030c622f592e39095c2ff09f988006f09f98802f6303e282ac14583a6358f09f98805909095c582d5c5963225c6303595a5c015a125f636358615a63220a5c5a315f09c3a961310008e282ac090a3931630420310a22030000001de282ac5c0a59390ae282ac58e282ac3159592d0a3a3a3ae282ac5f30390116e282ac09c3a9e282ac590a22f09f9880615c3162395f001ef09f9880203a5f6330c3a909092fe282ac300909583a2261222d2f30300a010001",
+   "fields": {
+    "base_game_version": " 1\n\"",
+    "editor_pack_types": 1,
+    "experiments": [
+     {
+      "enabled": true,
+      "name": "€\\\nY9\n€X€1YY-\n:::€_09"
+     },
+     {
+      "enabled": false,
+      "name": "€\té€Y\n\"😀a\\1b9_"
+     },
+     {
+      "enabled": true,
+      "name": "😀 :_c0é\t\t/€0\t\tX:\"a\"-/00\n"
+     }
+    ],
+    "experiments_previously_toggled": false,
+    "texture_pack_required": true,
+    "texture_packs": [
+     {
+      "sub_pack_name": "€",
+      "uuid": "b/Y.9\t\\/😀",
+      "version": "😀/c"
+     },
+     {
+      "sub_pack_name": "Z",
+      "uuid": "X:cX😀Y\t\t\\X-\\Yc\"\\c",
+      "version": "YZ\\"
+     },
+     {
+      "sub_pack_name": "€\t\n91c",
+      "uuid": "_ccXaZc\"\n\\Z1_\téa1",
+      "version": ""
+     }
+    ]
+   }
+  }
+ ]
+}

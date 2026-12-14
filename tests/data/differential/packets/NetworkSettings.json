@@ -1,0 +1,227 @@
+{
+ "packet": "NetworkSettings",
+ "id": 143,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "7d270000000e869213bb01",
+   "fields": {
+    "client_throttle": false,
+    "client_throttle_scalar": 3138622086,
+    "client_throttle_threshold": 14,
+    "compression_algorithm": 0,
+    "compression_threshold": 10109,
+    "sctp_recovery_profile": 1
+   }
+  },
+  {
+   "body": "58d4000001550000008001",
+   "fields": {
+    "client_throttle": true,
+    "client_throttle_scalar": 2147483648,
+    "client_throttle_threshold": 85,
+    "compression_algorithm": 0,
+    "compression_threshold": 54360,
+    "sctp_recovery_profile": 1
+   }
+  },
+  {
+   "body": "d07fffff00cc7f3dfbba01",
+   "fields": {
+    "client_throttle": false,
+    "client_throttle_scalar": 3137027455,
+    "client_throttle_threshold": 204,
+    "compression_algorithm": 65535,
+    "compression_threshold": 32720,
+    "sctp_recovery_profile": 1
+   }
+  },
+  {
+   "body": "38f7000000cb4111bdbf01",
+   "fields": {
+    "client_throttle": false,
+    "client_throttle_scalar": 3216838977,
+    "client_throttle_threshold": 203,
+    "compression_algorithm": 0,
+    "compression_threshold": 63288,
+    "sctp_recovery_profile": 1
+   }
+  },
+  {
+   "body": "1550ffff01bf90033dc200",
+   "fields": {
+    "client_throttle": true,
+    "client_throttle_scalar": 3258778512,
+    "client_throttle_threshold": 191,
+    "compression_algorithm": 65535,
+    "compression_threshold": 20501,
+    "sctp_recovery_profile": 0
+   }
+  },
+  {
+   "body": "f4c400000008ec2907b900",
+   "fields": {
+    "client_throttle": false,
+    "client_throttle_scalar": 3104254444,
+    "client_throttle_threshold": 8,
+    "compression_algorithm": 0,
+    "compression_threshold": 50420,
+    "sctp_recovery_profile": 0
+   }
+  },
+  {
+   "body": "ebb1000001b4b754b7ba00",
+   "fields": {
+    "client_throttle": true,
+    "client_throttle_scalar": 3132576951,
+    "client_throttle_threshold": 180,
+    "compression_algorithm": 0,
+    "compression_threshold": 45547,
+    "sctp_recovery_profile": 0
+   }
+  },
+  {
+   "body": "59fb000001f7ac695d1e00",
+   "fields": {
+    "client_throttle": true,
+    "client_throttle_scalar": 509438380,
+    "client_throttle_threshold": 247,
+    "compression_algorithm": 0,
+    "compression_threshold": 64345,
+    "sctp_recovery_profile": 0
+   }
+  },
+  {
+   "body": "00380000004d4c256f3d02",
+   "fields": {
+    "client_throttle": false,
+    "client_throttle_scalar": 1030694220,
+    "client_throttle_threshold": 77,
+    "compression_algorithm": 0,
+    "compression_threshold": 14336,
+    "sctp_recovery_profile": 2
+   }
+  },
+  {
+   "body": "6819ffff00b1bf33c9bc02",
+   "fields": {
+    "client_throttle": false,
+    "client_throttle_scalar": 3167302591,
+    "client_throttle_threshold": 177,
+    "compression_algorithm": 65535,
+    "compression_threshold": 6504,
+    "sctp_recovery_profile": 2
+   }
+  },
+  {
+   "body": "477cffff0046459ef6be00",
+   "fields": {
+    "client_throttle": false,
+    "client_throttle_scalar": 3203833413,
+    "client_throttle_threshold": 70,
+    "compression_algorithm": 65535,
+    "compression_threshold": 31815,
+    "sctp_recovery_profile": 0
+   }
+  },
+  {
+   "body": "1d350000019c43bfe83d00",
+   "fields": {
+    "client_throttle": true,
+    "client_throttle_scalar": 1038663491,
+    "client_throttle_threshold": 156,
+    "compression_algorithm": 0,
+    "compression_threshold": 13597,
+    "sctp_recovery_profile": 0
+   }
+  },
+  {
+   "body": "dccbffff0101ce4031c000",
+   "fields": {
+    "client_throttle": true,
+    "client_throttle_scalar": 3224453326,
+    "client_throttle_threshold": 1,
+    "compression_algorithm": 65535,
+    "compression_threshold": 52188,
+    "sctp_recovery_profile": 0
+   }
+  },
+  {
+   "body": "25abffff011267ed2c3f00",
+   "fields": {
+    "client_throttle": true,
+    "client_throttle_scalar": 1059908967,
+    "client_throttle_threshold": 18,
+    "compression_algorithm": 65535,
+    "compression_threshold": 43813,
+    "sctp_recovery_profile": 0
+   }
+  },
+  {
+   "body": "d8fdffff002526e3d1bf02",
+   "fields": {
+    "client_throttle": false,
+    "client_throttle_scalar": 3218203430,
+    "client_throttle_threshold": 37,
+    "compression_algorithm": 65535,
+    "compression_threshold": 64984,
+    "sctp_recovery_profile": 2
+   }
+  },
+  {
+   "body": "47eb00000052dc234e3a02",
+   "fields": {
+    "client_throttle": false,
+    "client_throttle_scalar": 978199516,
+    "client_throttle_threshold": 82,
+    "compression_algorithm": 0,
+    "compression_threshold": 60231,
+    "sctp_recovery_profile": 2
+   }
+  },
+  {
+   "body": "9d9d000000fa6d13fdc000",
+   "fields": {
+    "client_throttle": false,
+    "client_throttle_scalar": 3237811053,
+    "client_throttle_threshold": 250,
+    "compression_algorithm": 0,
+    "compression_threshold": 40349,
+    "sctp_recovery_profile": 0
+   }
+  },
+  {
+   "body": "85940000002cc1bfcb3c01",
+   "fields": {
+    "client_throttle": false,
+    "client_throttle_scalar": 1019985857,
+    "client_throttle_threshold": 44,
+    "compression_algorithm": 0,
+    "compression_threshold": 38021,
+    "sctp_recovery_profile": 1
+   }
+  },
+  {
+   "body": "c768000000dba611b43f01",
+   "fields": {
+    "client_throttle": false,
+    "client_throttle_scalar": 1068765606,
+    "client_throttle_threshold": 219,
+    "compression_algorithm": 0,
+    "compression_threshold": 26823,
+    "sctp_recovery_profile": 1
+   }
+  },
+  {
+   "body": "f796ffff01c4bd49993e01",
+   "fields": {
+    "client_throttle": true,
+    "client_throttle_scalar": 1050233277,
+    "client_throttle_threshold": 196,
+    "compression_algorithm": 65535,
+    "compression_threshold": 38647,
+    "sctp_recovery_profile": 1
+   }
+  }
+ ]
+}

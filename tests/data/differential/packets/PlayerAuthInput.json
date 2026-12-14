@@ -1,0 +1,3280 @@
+{
+ "packet": "PlayerAuthInput",
+ "id": 144,
+ "direction": "client",
+ "cases": [
+  {
+   "body": "15262cbab63eed3c00000080655145c4f95b954090b985408fc99038a4ff663c03406c7a040300ad5c21385c3d77eeef85ffa39d01911633c15e98eac2754f19430000000178314f3b108507c301b633e2bcb2b99eba59407ef36cc2000000807e2caf3a1863d93bec39d1bd",
+   "fields": {
+    "analogue_move_vector": [
+     3115498722,
+     1079622302
+    ],
+    "block_actions": null,
+    "camera_orientation": [
+     3261920126,
+     2147483648,
+     984558718
+    ],
+    "client_predicted_vehicle": 3291,
+    "delta": [
+     3241350801,
+     3270154334,
+     1125732213
+    ],
+    "flags_sorted": true,
+    "head_yaw": 1013383076,
+    "input_flags": [
+     32,
+     54,
+     61
+    ],
+    "input_mode": 4,
+    "interact_pitch": 941710509,
+    "interact_yaw": 4000791900,
+    "interaction_model": 0,
+    "item_interaction": null,
+    "move_vector": [
+     1082505616,
+     949012879
+    ],
+    "pitch": 3123455509,
+    "play_mode": 3,
+    "position": [
+     2147483648,
+     3292877157,
+     1083530233
+    ],
+    "raw_move_vector": [
+     1004102424,
+     3184605676
+    ],
+    "tick": 42219848431,
+    "vehicle_rotation": [
+     995045752,
+     3272049936
+    ],
+    "yaw": 1022181046
+   }
+  },
+  {
+   "body": "f62a9a3f79694643998d8c44262d053bcaff94bdd4419f6d7ea8b1c154fa29be05723a32302e0402002d21cb4300000080aca903183b0fc086e70fc35bacd8bf019e960201000100000101d766830103830f00114dffff010a00000a0700646973706c61790804004e616d650900c3a92ee282ac61303000000100000005005c3959c3a9020000000600f09f9880305f08005f2f2e5c635c5f30822b8b4ef3ae1c00d20528ffad0100c50124000002000000080020613a225a63392e050063222f0a2f010000000700e282ac305839090202a6abcf3cc4f1f904aac1a907789eab04c8b90173590301ca278001220000010000000000020000000b002d0958c3a958f09f988022070030612e6362635feb92273f8d448dbf183546bcfc1b22c0f2d497c1d56cddc2bfe40a01a000000001aacdedeefff6038d1ae1bc231bb139b471b33c3cb23e3de9eac6c1a71cb43a0dd70f3f",
+   "fields": {
+    "analogue_move_vector": [
+     3168869005,
+     967908131
+    ],
+    "block_actions": null,
+    "camera_orientation": [
+     1018393012,
+     1027519036,
+     3251038953
+    ],
+    "client_predicted_vehicle": 8641456223061,
+    "delta": [
+     3222223640,
+     3272599430,
+     3218648155
+    ],
+    "flags_sorted": false,
+    "head_yaw": 3190422100,
+    "input_flags": [
+     57,
+     29,
+     25,
+     24,
+     23
+    ],
+    "input_mode": 4,
+    "interact_pitch": 1137385773,
+    "interact_yaw": 2147483648,
+    "interaction_model": 0,
+    "item_interaction": {
+     "action_type": 1,
+     "actions": [
+      {
+       "new_item": {
+        "block_runtime_id": 197,
+        "count": 65320,
+        "metadata": 173,
+        "network_id": 1490,
+        "stack_network_id": null,
+        "user_data": "000002000000080020613a225a63392e050063222f0a2f010000000700e282ac30583909"
+       },
+       "old_item": {
+        "block_runtime_id": 17,
+        "count": 33539,
+        "metadata": 15,
+        "network_id": 387,
+        "stack_network_id": null,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650900c3a92ee282ac61303000000100000005005c3959c3a9020000000600f09f9880305f08005f2f2e5c635c5f30822b8b4ef3ae1c00"
+       },
+       "slot": 13143,
+       "source_flags": 1,
+       "source_type": 0,
+       "window_id": null
+      }
+     ],
+     "block_face": 120,
+     "block_position": [
+      63564499,
+      5192802,
+      7680085
+     ],
+     "block_runtime_id": 176703,
+     "clicked_position": [
+      3223460860,
+      3247953138,
+      3269291221
+     ],
+     "client_cooldown_state": 160,
+     "client_prediction": 1,
+     "hand": 200,
+     "held_item": {
+      "block_runtime_id": 128,
+      "count": 22899,
+      "metadata": 3,
+      "network_id": 441,
+      "stack_network_id": 2533,
+      "user_data": "0000010000000000020000000b002d0958c3a958f09f988022070030612e6362635f"
+     },
+     "hotbar_slot": 35535,
+     "legacy_request_id": 17807,
+     "legacy_set_item_slots": [],
+     "position": [
+      1059558123,
+      3213706381,
+      3158717720
+     ],
+     "trigger_type": 2
+    },
+    "move_vector": [
+     1839153620,
+     3249645694
+    ],
+    "pitch": 1067068150,
+    "play_mode": 2,
+    "position": [
+     1150061977,
+     990194982,
+     3180658634
+    ],
+    "raw_move_vector": [
+     984882343,
+     1058002701
+    ],
+    "tick": 54444,
+    "vehicle_rotation": null,
+    "yaw": 1128687993
+   }
+  },
+  {
+   "body": "571b38be63b37a394e897cc213801f43827e9e44acbfd540f72e19443f92bc420612142640647c030504cc90933b91a8323ce2d18b889a0f7f0508ec0ae60c4154f75dc301d6060001030001d001d6b1c458b4025b5ae61e00b8b10d4affff010a00000a0700646973706c61790804004e616d650400f09f988000000200000009002dc3a931e282acc3a9070062c3a92d312e2d020000000b002e392059205f5f31c3a961000072040c63ffffffff0f007f0a000000000000000000000201e4d403d4ccb80290172ccef401fa59069e26a60200eb012f00000100000007005ac3a9392f5858020000000c003962220a203a620a315c5f300c0063623a63f09f9880f09f98807462cbc26f3593420287a2bb7a5fbac372c38c3bf49e1744be9d0701fc0000000188de8cda2d3cd6a0be49dd2c3d9f7a96c4c5a6413ad86d9cc2709fc039ed38cdba",
+   "fields": {
+    "analogue_move_vector": [
+     3198211644,
+     1026350409
+    ],
+    "block_actions": null,
+    "camera_orientation": [
+     3298196127,
+     977381061,
+     3265031640
+    ],
+    "client_predicted_vehicle": 6134273924,
+    "delta": [
+     3959948671,
+     1091364362,
+     3277715284
+    ],
+    "flags_sorted": true,
+    "head_yaw": 1119654463,
+    "input_flags": [
+     9,
+     10,
+     19,
+     32,
+     50,
+     62
+    ],
+    "input_mode": 3,
+    "interact_pitch": 999526604,
+    "interact_yaw": 1009952913,
+    "interaction_model": 2,
+    "item_interaction": {
+     "action_type": 1,
+     "actions": [
+      {
+       "new_item": {
+        "block_runtime_id": 127,
+        "count": 25356,
+        "metadata": 4294967295,
+        "network_id": 1138,
+        "stack_network_id": null,
+        "user_data": "00000000000000000000"
+       },
+       "old_item": {
+        "block_runtime_id": 219320,
+        "count": 23131,
+        "metadata": 3942,
+        "network_id": 692,
+        "stack_network_id": null,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650400f09f988000000200000009002dc3a931e282acc3a9070062c3a92d312e2d020000000b002e392059205f5f31c3a9610000"
+       },
+       "slot": 185669846,
+       "source_flags": 208,
+       "source_type": 3,
+       "window_id": null
+      }
+     ],
+     "block_face": 44,
+     "block_position": [
+      30002,
+      2560810,
+      1480
+     ],
+     "block_runtime_id": 118462,
+     "clicked_position": [
+      3283771258,
+      999080818,
+      1142398708
+     ],
+     "client_cooldown_state": 252,
+     "client_prediction": 1,
+     "hand": 250,
+     "held_item": {
+      "block_runtime_id": 235,
+      "count": 9886,
+      "metadata": 294,
+      "network_id": 1625,
+      "stack_network_id": null,
+      "user_data": "00000100000007005ac3a9392f5858020000000c003962220a203a620a315c5f300c0063623a63f09f9880f09f9880"
+     },
+     "hotbar_slot": 15655,
+     "legacy_request_id": 427,
+     "legacy_set_item_slots": null,
+     "position": [
+      3268108916,
+      1116943727,
+      3147990786
+     ],
+     "trigger_type": 1
+    },
+    "move_vector": [
+     1087750060,
+     1142501111
+    ],
+    "pitch": 3191348055,
+    "play_mode": 5,
+    "position": [
+     3262941518,
+     1126137875,
+     1151237762
+    ],
+    "raw_move_vector": [
+     968925040,
+     3134011629
+    ],
+    "tick": 522392365282,
+    "vehicle_rotation": null,
+    "yaw": 964342627
+   }
+  },
+  {
+   "body": "7e420fc14891183c5b70243f2b47c53968130fc1a1cc6ebde1f28f3cba1b34ba06105c483a5e52010202ffff7f7fa10918c198cb628d8ad5c0a5f7eebcd190044500000001153a92c4029037c30186dbc0a8d36901000000d12f6743a98d65c10dee053e39efdcbb000080ffe947a13d",
+   "fields": {
+    "analogue_move_vector": [
+     1,
+     1130835921
+    ],
+    "block_actions": null,
+    "camera_orientation": [
+     3244658089,
+     1040576013,
+     3151818553
+    ],
+    "client_predicted_vehicle": 1815068808899,
+    "delta": [
+     3235220109,
+     3169777573,
+     1157927121
+    ],
+    "flags_sorted": false,
+    "head_yaw": 3123977146,
+    "input_flags": [
+     8,
+     46,
+     36,
+     29,
+     47,
+     41
+    ],
+    "input_mode": 1,
+    "interact_pitch": 2139095039,
+    "interact_yaw": 3239578017,
+    "interaction_model": 1,
+    "item_interaction": null,
+    "move_vector": [
+     3178155169,
+     1016066785
+    ],
+    "pitch": 3239002750,
+    "play_mode": 2,
+    "position": [
+     1059352667,
+     969230123,
+     3238990696
+    ],
+    "raw_move_vector": [
+     4286578688,
+     1033979881
+    ],
+    "tick": 1615256,
+    "vehicle_rotation": [
+     3297917461,
+     3275198466
+    ],
+    "yaw": 1008243016
+   }
+  },
+  {
+   "body": "6f47b5c09c380643b3e8ecbc1b84acc08a93bbc17e785c43830b3b41b11708da0808282a3a485080018201030504bda36044d64dbf3ad201555d383ae8008ac401000000000000011b4cdc9a0dbf793a01c8ddd8bbb3ffdd98a40127c98644f5ac1f424ccd483f0e8edab84f1327c19b4e0140e819773d",
+   "fields": {
+    "analogue_move_vector": [
+     1149684007,
+     1109372149
+    ],
+    "block_actions": null,
+    "camera_orientation": [
+     1061735756,
+     3101330958,
+     3240563535
+    ],
+    "client_predicted_vehicle": 5915684808464996196,
+    "delta": [
+     976772437,
+     3297378536,
+     1
+    ],
+    "flags_sorted": true,
+    "head_yaw": 3657963441,
+    "input_flags": [
+     4,
+     20,
+     21,
+     29,
+     36,
+     40,
+     64,
+     65
+    ],
+    "input_mode": 3,
+    "interact_pitch": 1147184061,
+    "interact_yaw": 985615830,
+    "interaction_model": 2,
+    "item_interaction": null,
+    "move_vector": [
+     1130133630,
+     1094388611
+    ],
+    "pitch": 3233105775,
+    "play_mode": 5,
+    "position": [
+     3169642675,
+     3232531483,
+     3250295690
+    ],
+    "raw_move_vector": [
+     1073827483,
+     1031215592
+    ],
+    "tick": 210,
+    "vehicle_rotation": [
+     2598128667,
+     981057293
+    ],
+    "yaw": 1124481180
+   }
+  },
+  {
+   "body": "84ae143ab2e4a2be0100c07f31e8782833dec3baffff7f7f8c4031c23a5497c2063c5256047e34010704d9f09b3a81c368c4d2f1adbbedadcc82a1010000008077f4e3c39610073d016400000601ecf05106feffffff0f279402fb330564c80701e887ff12e40615000002000000000007003a2f30205f630a000000000cbba4bd954cbd3a1e65a7bb5f651bc37dd4004189c989bc0000420001024ab2809601f4ebc79902fe01fe0136d603fe011afeff010171f60dc37f0a04c101e2a49ed981ff09874b513c6a52d3bab958423a0e12f7c3000000003f2e95bb1769b6bb",
+   "fields": {
+    "analogue_move_vector": [
+     1011960711,
+     3134411370
+    ],
+    "block_actions": [
+     {
+      "action": 37,
+      "face": 127,
+      "position": [
+       1228825,
+       295238394,
+       127
+      ]
+     },
+     {
+      "action": 27,
+      "face": 16383,
+      "position": [
+       235,
+       127,
+       13
+      ]
+     }
+    ],
+    "camera_orientation": [
+     977426617,
+     3287749134,
+     0
+    ],
+    "client_predicted_vehicle": 21973280475441,
+    "delta": [
+     2147483648,
+     3286496375,
+     1023873174
+    ],
+    "flags_sorted": false,
+    "head_yaw": 3264697402,
+    "input_flags": [
+     30,
+     41,
+     43,
+     2,
+     63,
+     26
+    ],
+    "input_mode": 1,
+    "interact_pitch": 983298265,
+    "interact_yaw": 3295200129,
+    "interaction_model": 2,
+    "item_interaction": {
+     "action_type": 3,
+     "actions": [],
+     "block_face": 39,
+     "block_position": [
+      670774,
+      3,
+      2147483647
+     ],
+     "block_runtime_id": 0,
+     "clicked_position": [
+      3273352543,
+      1090573437,
+      3163146633
+     ],
+     "client_cooldown_state": 66,
+     "client_prediction": 0,
+     "hand": 251,
+     "held_item": {
+      "block_runtime_id": 868,
+      "count": 51300,
+      "metadata": 7,
+      "network_id": 1331,
+      "stack_network_id": 19915252,
+      "user_data": "000002000000000007003a2f30205f630a00000000"
+     },
+     "hotbar_slot": 138,
+     "legacy_request_id": 50,
+     "legacy_set_item_slots": null,
+     "position": [
+      3181689612,
+      985484437,
+      3148309790
+     ],
+     "trigger_type": 1
+    },
+    "move_vector": [
+     2139095039,
+     3258007692
+    ],
+    "pitch": 974433924,
+    "play_mode": 7,
+    "position": [
+     2143289345,
+     679012401,
+     3133398579
+    ],
+    "raw_move_vector": [
+     3147116095,
+     3149293847
+    ],
+    "tick": 11602734367120259282,
+    "vehicle_rotation": [
+     3272472177,
+     3238267519
+    ],
+    "yaw": 3198346418
+   }
+  },
+  {
+   "body": "ac76ad3af6445114c8a214443499db4476c831bfb169da3f366e8e3c4c6223410406285c6200010237f474bfa02d423d0007cb88c4039c14416f8e7ac20000010108dcde79eaa8bba20102f20101862bbfbfa808c6c00030b1cb40e4099e3d4ecac4b740729d44e26424c0e6daa2b8ea15af3d",
+   "fields": {
+    "analogue_move_vector": [
+     1087090992,
+     1033767396
+    ],
+    "block_actions": [
+     {
+      "action": 4,
+      "face": 121,
+      "position": [
+       997294,
+       170355253,
+       1
+      ]
+     }
+    ],
+    "camera_orientation": [
+     3083127374,
+     1151169088,
+     3223610594
+    ],
+    "client_predicted_vehicle": null,
+    "delta": [
+     3297299207,
+     1091869699,
+     3262811759
+    ],
+    "flags_sorted": true,
+    "head_yaw": 1092837964,
+    "input_flags": [
+     3,
+     20,
+     46,
+     49
+    ],
+    "input_mode": 0,
+    "interact_pitch": 3212112951,
+    "interact_yaw": 1027747232,
+    "interaction_model": 1,
+    "item_interaction": null,
+    "move_vector": [
+     1071278513,
+     1015967286
+    ],
+    "pitch": 984446636,
+    "play_mode": 1,
+    "position": [
+     1142203080,
+     1155242292,
+     3207710838
+    ],
+    "raw_move_vector": [
+     3097680614,
+     1034884586
+    ],
+    "tick": 0,
+    "vehicle_rotation": [
+     3216976774,
+     3234203816
+    ],
+    "yaw": 340870390
+   }
+  },
+  {
+   "body": "35127e4100000000c1d065c171afbf7d1a0d1fc1223b34c04b6e361f221d19410922682a0814102c600a00040405db759faa649d37b1a9f39fe71b4cbd3ebb36cb1339c0e1bebd018ec598090100019f8d060000dff91641011a4a0001f40fa82f1c0000010000000a005a2fc3a9202e5a312e5c0100000004002e622f63a10441c501008a9faf3f120000010000000000010000000400613a225a0201ea03ae888e05bc9297c70379f85853b7002a7cff7f00f00323000000000000020000000c00e282ac092f5a635f2ee282ac09002f2f63612de282ac317ea70fb927c3a641236ce95f6a44203c161359c2a37aa09102015e00000001aaa4a6f8f9949c1254c516391ac29e23d6dd7b3a90bae8c15db2d642f58f083bbfc04240",
+   "fields": {
+    "analogue_move_vector": [
+     957793620,
+     597606938
+    ],
+    "block_actions": null,
+    "camera_orientation": [
+     981196246,
+     3253254800,
+     1121366621
+    ],
+    "client_predicted_vehicle": 5128482195818773,
+    "delta": [
+     3141451084,
+     957598518,
+     3183403456
+    ],
+    "flags_sorted": false,
+    "head_yaw": 1092164898,
+    "input_flags": [
+     17,
+     52,
+     21,
+     4,
+     10,
+     8,
+     22,
+     48,
+     5
+    ],
+    "input_mode": 0,
+    "interact_pitch": 2675301125,
+    "interact_yaw": 933061802,
+    "interaction_model": 2,
+    "item_interaction": {
+     "action_type": 1,
+     "actions": [
+      {
+       "new_item": {
+        "block_runtime_id": 132894602,
+        "count": 50497,
+        "metadata": 1,
+        "network_id": 1185,
+        "stack_network_id": null,
+        "user_data": "0000010000000000010000000400613a225a"
+       },
+       "old_item": {
+        "block_runtime_id": 6056,
+        "count": 18970,
+        "metadata": 0,
+        "network_id": 321,
+        "stack_network_id": 1018,
+        "user_data": "0000010000000a005a2fc3a9202e5a312e5c0100000004002e622f63"
+       },
+       "slot": 376031,
+       "source_flags": null,
+       "source_type": 99999,
+       "window_id": null
+      }
+     ],
+     "block_face": 121,
+     "block_position": [
+      245,
+      5358103,
+      477291678
+     ],
+     "block_runtime_id": 2,
+     "clicked_position": [
+      1008747626,
+      3260617494,
+      2443213475
+     ],
+     "client_cooldown_state": 94,
+     "client_prediction": 1,
+     "hand": 83,
+     "held_item": {
+      "block_runtime_id": 496,
+      "count": 31786,
+      "metadata": 16383,
+      "network_id": 183,
+      "stack_network_id": null,
+      "user_data": "000000000000020000000c00e282ac092f5a635f2ee282ac09002f2f63612de282ac31"
+     },
+     "hotbar_slot": 5692,
+     "legacy_request_id": 9638215,
+     "legacy_set_item_slots": [],
+     "position": [
+      3104810878,
+      1101447975,
+      1609133091
+     ],
+     "trigger_type": 1
+    },
+    "move_vector": [
+     3224648482,
+     523660875
+    ],
+    "pitch": 1098781237,
+    "play_mode": 4,
+    "position": [
+     3244675265,
+     2109714289,
+     3240037658
+    ],
+    "raw_move_vector": [
+     990416885,
+     1078116543
+    ],
+    "tick": 955428689073,
+    "vehicle_rotation": null,
+    "yaw": 0
+   }
+  },
+  {
+   "body": "f5fe6cc1b7b786c46e116a3a870535bc83f1363a68f41cc0fd8e41c32ac461c3031c4e6405040088074ac450413dc1ed860140a9b33e3c3965418d40844101f4cebfb20a00010201e801d503d4acca83077405459d9e01003123000002000000010031080031c3a90af09f98800200000001002f0700613031312f2e2ec9026be5390000120000000000000100000006005fe282ac31300400c4d0d861aeb1021e0000a218052031bd0101c6fcb902782a0000020000000800392f3ac3a922305c0400622f092f0200000000000c00303a2020f09f9880302f392e6a217d5d71c49cc1332ee43f0000807fa725fc3e000080ff0800f4000000000000807f509841c2e43c6d3d6335d142ce10223f9cb7b3ba958a4bc1",
+   "fields": {
+    "analogue_move_vector": [
+     2139095040,
+     3259078736
+    ],
+    "block_actions": null,
+    "camera_orientation": [
+     1030569188,
+     1121006947,
+     1059197134
+    ],
+    "client_predicted_vehicle": null,
+    "delta": [
+     1051961664,
+     1097152828,
+     1099186317
+    ],
+    "flags_sorted": true,
+    "head_yaw": 3277964330,
+    "input_flags": [
+     14,
+     39,
+     50
+    ],
+    "input_mode": 5,
+    "interact_pitch": 3293185928,
+    "interact_yaw": 3242017104,
+    "interaction_model": 0,
+    "item_interaction": {
+     "action_type": 2,
+     "actions": [
+      {
+       "new_item": {
+        "block_runtime_id": 0,
+        "count": 58731,
+        "metadata": 57,
+        "network_id": 713,
+        "stack_network_id": null,
+        "user_data": "0000000000000100000006005fe282ac3130"
+       },
+       "old_item": {
+        "block_runtime_id": 49,
+        "count": 40261,
+        "metadata": 158,
+        "network_id": 1396,
+        "stack_network_id": null,
+        "user_data": "000002000000010031080031c3a90af09f98800200000001002f0700613031312f2e2e"
+       },
+       "slot": 1886557780,
+       "source_flags": 469,
+       "source_type": 2,
+       "window_id": -24
+      }
+     ],
+     "block_face": 0,
+     "block_position": [
+      102437922,
+      19543,
+      15
+     ],
+     "block_runtime_id": 8,
+     "clicked_position": [
+      2139095040,
+      1056712103,
+      4286578688
+     ],
+     "client_cooldown_state": 244,
+     "client_prediction": 0,
+     "hand": 162,
+     "held_item": {
+      "block_runtime_id": 120,
+      "count": 12576,
+      "metadata": 189,
+      "network_id": 1304,
+      "stack_network_id": 2572067,
+      "user_data": "0000020000000800392f3ac3a922305c0400622f092f0200000000000c00303a2020f09f9880302f392e"
+     },
+     "hotbar_slot": 0,
+     "legacy_request_id": 1395127226,
+     "legacy_set_item_slots": null,
+     "position": [
+      1568481642,
+      3248276593,
+      1071918643
+     ],
+     "trigger_type": 0
+    },
+    "move_vector": [
+     3223123048,
+     3275853565
+    ],
+    "pitch": 3245145845,
+    "play_mode": 4,
+    "position": [
+     980029806,
+     3157591431,
+     976679299
+    ],
+    "raw_move_vector": [
+     3132340124,
+     3242953365
+    ],
+    "tick": 17261,
+    "vehicle_rotation": null,
+    "yaw": 3297163191
+   }
+  },
+  {
+   "body": "9ad64a3dd075793ff6d9743a9402f0c2ff8435c30ab32a41d1fa89ba03e8b1bb01060000020ae4743a0ad5373eca92bfc4c3aaf4e9131bc423bc6d44b844e92667c101fc01000201018f01d201f901b503734ac5b1f80900a9d3c9091400000200000000000600632e305f2f5c000000008f07e5289d0101ac018dcfd80932ffff010a00000a0700646973706c61790804004e616d650700c3a930622f2f200000000000000100000006002d2230093a0a000001d8b405cd012d07466188d980040001180000010000000c00392e0a5cc3a92d633963c3a900000000000000000000bae404000401fee204069cbdef3024ffffffff0fcd09055408ac1b00e698f001180000010000000c00c3a9392e615cc3a963c3a90a000000009bd420bc92cff6bf3fb0e6411aff7c44a957683ee3301a8fbaab98aa0a018100010214a485028422709ccc92052abe9e038001808002bc2401ee5055c18a0ae64201d0c16a8eeab458060db2e7e3ed443dcde1b1ba093b4de1319587418975843a",
+   "fields": {
+    "analogue_move_vector": [
+     1488251534,
+     3887205638
+    ],
+    "block_actions": [
+     {
+      "action": 10,
+      "face": 5395214,
+      "position": [
+       16722,
+       2178,
+       56
+      ]
+     },
+     {
+      "action": 21,
+      "face": 2334,
+      "position": [
+       26527,
+       64,
+       16384
+      ]
+     }
+    ],
+    "camera_orientation": [
+     1027927523,
+     3132219853,
+     3779934985
+    ],
+    "client_predicted_vehicle": 872552,
+    "delta": [
+     3156460571,
+     1152926829,
+     3244762857
+    ],
+    "flags_sorted": true,
+    "head_yaw": 3148998659,
+    "input_flags": [
+     3
+    ],
+    "input_mode": 0,
+    "interact_pitch": 980739082,
+    "interact_yaw": 1043846410,
+    "interaction_model": 1,
+    "item_interaction": {
+     "action_type": 2,
+     "actions": [
+      {
+       "new_item": {
+        "block_runtime_id": 20326285,
+        "count": 10469,
+        "metadata": 157,
+        "network_id": 1935,
+        "stack_network_id": 86,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650700c3a930622f2f200000000000000100000006002d2230093a0a"
+       },
+       "old_item": {
+        "block_runtime_id": 20081065,
+        "count": 19059,
+        "metadata": 20846789,
+        "network_id": 949,
+        "stack_network_id": null,
+        "user_data": "00000200000000000600632e305f2f5c00000000"
+       },
+       "slot": 249,
+       "source_flags": 210,
+       "source_type": 1,
+       "window_id": -113
+      },
+      {
+       "new_item": {
+        "block_runtime_id": 78394,
+        "count": 0,
+        "metadata": 0,
+        "network_id": 0,
+        "stack_network_id": null,
+        "user_data": ""
+       },
+       "old_item": {
+        "block_runtime_id": 1,
+        "count": 24902,
+        "metadata": 8400008,
+        "network_id": 1837,
+        "stack_network_id": null,
+        "user_data": "0000010000000c00392e0a5cc3a92d633963c3a900000000"
+       },
+       "slot": 205,
+       "source_flags": 88664,
+       "source_type": 0,
+       "window_id": null
+      }
+     ],
+     "block_face": 36,
+     "block_position": [
+      39103,
+      3,
+      51244878
+     ],
+     "block_runtime_id": 2772833722,
+     "clicked_position": [
+      1149042458,
+      1047025577,
+      2400858339
+     ],
+     "client_cooldown_state": 129,
+     "client_prediction": 1,
+     "hand": 205,
+     "held_item": {
+      "block_runtime_id": 3935334,
+      "count": 2132,
+      "metadata": 3500,
+      "network_id": 1289,
+      "stack_network_id": null,
+      "user_data": "0000010000000c00c3a9392e615cc3a963c3a90a00000000"
+     },
+     "hotbar_slot": -2147483648,
+     "legacy_request_id": 126,
+     "legacy_set_item_slots": null,
+     "position": [
+      3156268187,
+      3220623250,
+      1105637439
+     ],
+     "trigger_type": 1
+    },
+    "move_vector": [
+     1093317386,
+     3129604817
+    ],
+    "pitch": 1028314778,
+    "play_mode": 0,
+    "position": [
+     980736502,
+     3270509204,
+     3275064575
+    ],
+    "raw_move_vector": [
+     1099404593,
+     981759369
+    ],
+    "tick": 1428715666462984522,
+    "vehicle_rotation": [
+     3243593966,
+     1122372234
+    ],
+    "yaw": 1064924624
+   }
+  },
+  {
+   "body": "22e19f3d21534240cde44bbaeecc8cc43d91f4c4e2292dbafb0187ba3cd66ba8030e147c010304c569eec04e590193e3a70fdd7bc64227ffc1410e5f22b70000000192828440a3a6143b00f92288395b5333f90000008009cfb43ad8dfbc3b334841c1e146afbd",
+   "fields": {
+    "analogue_move_vector": [
+     965223161,
+     4180890459
+    ],
+    "block_actions": null,
+    "camera_orientation": [
+     2147483648,
+     984928009,
+     1002233816
+    ],
+    "client_predicted_vehicle": null,
+    "delta": [
+     1120304093,
+     1103232807,
+     3072483086
+    ],
+    "flags_sorted": true,
+    "head_yaw": 2825639484,
+    "input_flags": [
+     7,
+     10,
+     62
+    ],
+    "input_mode": 1,
+    "interact_pitch": 3236850117,
+    "interact_yaw": 2466339150,
+    "interaction_model": 2,
+    "item_interaction": null,
+    "move_vector": [
+     3123522018,
+     3129410043
+    ],
+    "pitch": 1033888034,
+    "play_mode": 3,
+    "position": [
+     3125535949,
+     3297561838,
+     3304362301
+    ],
+    "raw_move_vector": [
+     3242281011,
+     3182380769
+    ],
+    "tick": 250851,
+    "vehicle_rotation": [
+     1082426002,
+     991209123
+    ],
+    "yaw": 1078088481
+   }
+  },
+  {
+   "body": "d7c90d3c5615de3d2ecf19c3000080ff2bd2503a8946a93e459947c1151ad841081a0a4c1c1880017c62040704549a833bd8a28841f9a0bdcdf3020100c07f89090c3c0000008000000001a49f6c3ae2f4ae3f018002274774ba99ecc0bb1332943fc7091cba000080ffe98e923a0100c07f",
+   "fields": {
+    "analogue_move_vector": [
+     3128182567,
+     3149982873
+    ],
+    "block_actions": null,
+    "camera_orientation": [
+     1066676755,
+     3122399687,
+     4286578688
+    ],
+    "client_predicted_vehicle": 128,
+    "delta": [
+     2143289345,
+     1007421833,
+     2147483648
+    ],
+    "flags_sorted": false,
+    "head_yaw": 1104681493,
+    "input_flags": [
+     13,
+     5,
+     38,
+     14,
+     12,
+     64,
+     62,
+     49
+    ],
+    "input_mode": 4,
+    "interact_pitch": 998480468,
+    "interact_yaw": 1099473624,
+    "interaction_model": 2,
+    "item_interaction": null,
+    "move_vector": [
+     1051281033,
+     3242694981
+    ],
+    "pitch": 1007536599,
+    "play_mode": 7,
+    "position": [
+     3273248558,
+     4286578688,
+     978375211
+    ],
+    "raw_move_vector": [
+     982683369,
+     2143289345
+    ],
+    "tick": 99752038521,
+    "vehicle_rotation": [
+     980197284,
+     1068430562
+    ],
+    "yaw": 1037964630
+   }
+  },
+  {
+   "body": "010000008bdba53b000080ff6e526ec0fd2c423b1eaba6ba0e47bbb69f73a1ba00020204ffff7f7f0a622742e9ffec89c18c358ebe6340ad895ac2d0f2683d01f68ec0c80101024f00a004c1a7234801010001b10480015104c99780800101248686232000000200000008002f2e5809f09f98800a002e2d312f30620a2e3a61000000008704d5698ed29f2200aea693f4012d0000020000000a003061390a302f31225f590900585a0958f09f988022010000000a000a223a583958313a3930040118e6d2d71dfeffffff0fa200cc00000000000112ffffffff0700000080ff7642c4802042d03d0c86773f0aea063cdd549b428bd24f0160000000004d0a95bf1ea4a742657821bf93e7a9bfadd2f1b9af2f1eedd28c83bd",
+   "fields": {
+    "analogue_move_vector": [
+     3214215757,
+     1118282782
+    ],
+    "block_actions": null,
+    "camera_orientation": [
+     3206641765,
+     3215583123,
+     3119633069
+    ],
+    "client_predicted_vehicle": null,
+    "delta": [
+     1080278670,
+     3260713389,
+     1030288080
+    ],
+    "flags_sorted": true,
+    "head_yaw": 3131143071,
+    "input_flags": [],
+    "input_mode": 2,
+    "interact_pitch": 2139095039,
+    "interact_yaw": 1109877258,
+    "interaction_model": 2,
+    "item_interaction": {
+     "action_type": 2,
+     "actions": [
+      {
+       "new_item": {
+        "block_runtime_id": 512021294,
+        "count": 27093,
+        "metadata": 71821582,
+        "network_id": 1159,
+        "stack_network_id": null,
+        "user_data": "0000020000000a003061390a302f31225f590900585a0958f09f988022010000000a000a223a583958313a3930"
+       },
+       "old_item": {
+        "block_runtime_id": 574214,
+        "count": 38857,
+        "metadata": 16384,
+        "network_id": 1105,
+        "stack_network_id": 18,
+        "user_data": "00000200000008002f2e5809f09f98800a002e2d312f30620a2e3a6100000000"
+       },
+       "slot": 128,
+       "source_flags": 561,
+       "source_type": 1,
+       "window_id": null
+      }
+     ],
+     "block_face": 162,
+     "block_position": [
+      12,
+      31126707,
+      2147483647
+     ],
+     "block_runtime_id": 1304843,
+     "clicked_position": [
+      1064797708,
+      1007086090,
+      1117476061
+     ],
+     "client_cooldown_state": 96,
+     "client_prediction": 1,
+     "hand": 204,
+     "held_item": {
+      "block_runtime_id": 2147483647,
+      "count": 0,
+      "metadata": 0,
+      "network_id": 0,
+      "stack_network_id": 9,
+      "user_data": ""
+     },
+     "hotbar_slot": 0,
+     "legacy_request_id": 210240443,
+     "legacy_set_item_slots": [
+      {
+       "container_id": 79,
+       "slots": ""
+      },
+      {
+       "container_id": 160,
+       "slots": "c1a72348"
+      }
+     ],
+     "position": [
+      4286578688,
+      2160345718,
+      1037058592
+     ],
+     "trigger_type": 1
+    },
+    "move_vector": [
+     3131484958,
+     3065726734
+    ],
+    "pitch": 1,
+    "play_mode": 2,
+    "position": [
+     4286578688,
+     3228455534,
+     994192637
+    ],
+    "raw_move_vector": [
+     3978178479,
+     3179515090
+    ],
+    "tick": 233526250913769,
+    "vehicle_rotation": null,
+    "yaw": 1000725387
+   }
+  },
+  {
+   "body": "0000807f226ac243676983bfecb29ab89b4bc1140100c07f00ff9983f7131cc308361c1618247a64660302027e970fba05fb5ebd9ea6de3aafe3f7c400000080c3a8613f00000001a95309c4997d483e010e937e02ba5d302f4076dd95bd3d1b8ac2c3fea6be74795d3f6ec0dd3c",
+   "fields": {
+    "analogue_move_vector": [
+     3120725651,
+     1076834397
+    ],
+    "block_actions": null,
+    "camera_orientation": [
+     3180715382,
+     3263830845,
+     3198615235
+    ],
+    "client_predicted_vehicle": 7,
+    "delta": [
+     3304580015,
+     2147483648,
+     1063364803
+    ],
+    "flags_sorted": false,
+    "head_yaw": 3273397239,
+    "input_flags": [
+     27,
+     14,
+     11,
+     12,
+     18,
+     61,
+     50,
+     51
+    ],
+    "input_mode": 3,
+    "interact_pitch": 3121583998,
+    "interact_yaw": 3177118469,
+    "interaction_model": 1,
+    "item_interaction": null,
+    "move_vector": [
+     2143289345,
+     2207907584
+    ],
+    "pitch": 2139095040,
+    "play_mode": 2,
+    "position": [
+     3213060455,
+     3097146092,
+     348212123
+    ],
+    "raw_move_vector": [
+     1063090548,
+     1021165678
+    ],
+    "tick": 123179806,
+    "vehicle_rotation": [
+     3288945577,
+     1044938137
+    ],
+    "yaw": 1136814626
+   }
+  },
+  {
+   "body": "000080ff59d29ac16f3db8404e33563fda8911422d693cba87bd41c12b525b4405161e28406a0108041276323ef0280fe4e69f1d98ce45c200000080dd79b2c3000001013cfe0db8628adc938c05800201d3757fbc92d4a13e005180e4c343e4f7417164713ed80e52429363154ed666616589cf15c4",
+   "fields": {
+    "analogue_move_vector": [
+     3286532177,
+     1106764867
+    ],
+    "block_actions": [
+     {
+      "action": 30,
+      "face": 128,
+      "position": [
+       895,
+       6300,
+       683833093
+      ]
+     }
+    ],
+    "camera_orientation": [
+     1047618673,
+     1112674008,
+     1310024595
+    ],
+    "client_predicted_vehicle": null,
+    "delta": [
+     3259354776,
+     2147483648,
+     3283253725
+    ],
+    "flags_sorted": true,
+    "head_yaw": 1146835499,
+    "input_flags": [
+     11,
+     15,
+     20,
+     32,
+     53
+    ],
+    "input_mode": 1,
+    "interact_pitch": 1043494418,
+    "interact_yaw": 3826198768,
+    "interaction_model": 2,
+    "item_interaction": null,
+    "move_vector": [
+     3124521261,
+     3242311047
+    ],
+    "pitch": 4286578688,
+    "play_mode": 8,
+    "position": [
+     1085816175,
+     1062613838,
+     1108445658
+    ],
+    "raw_move_vector": [
+     1700882134,
+     3289763721
+    ],
+    "tick": 479206,
+    "vehicle_rotation": [
+     3162469843,
+     1050793106
+    ],
+    "yaw": 3248149081
+   }
+  },
+  {
+   "body": "b5a0834059314cbc639484bad0653cc20100c07f4ca672c2d3acb64157250a3e01540108008caa83c0ec002b3ecadbede0da8901bc953c4232ea3a3bfcd383bb000001023ed2b38a758abfc90206d00206bb80bda20a8002e4e40398600000e70d91c007fd96bf000080ff562373b974b8623c39779fbdcb60433a",
+   "fields": {
+    "analogue_move_vector": [
+     3230731751,
+     3214343431
+    ],
+    "block_actions": [
+     {
+      "action": 31,
+      "face": 168,
+      "position": [
+       122768617,
+       2699205,
+       3
+      ]
+     },
+     {
+      "action": 3,
+      "face": 6156,
+      "position": [
+       -1378328606,
+       128,
+       31026
+      ]
+     }
+    ],
+    "camera_orientation": [
+     4286578688,
+     3111330646,
+     1013102708
+    ],
+    "client_predicted_vehicle": null,
+    "delta": [
+     1111266748,
+     993716786,
+     3145978876
+    ],
+    "flags_sorted": true,
+    "head_yaw": 1040852311,
+    "input_flags": [
+     42
+    ],
+    "input_mode": 1,
+    "interact_pitch": 3229854348,
+    "interact_yaw": 1043005676,
+    "interaction_model": 0,
+    "item_interaction": null,
+    "move_vector": [
+     3262293580,
+     1102490835
+    ],
+    "pitch": 1082368181,
+    "play_mode": 8,
+    "position": [
+     3129250915,
+     3258738128,
+     2143289345
+    ],
+    "raw_move_vector": [
+     3181344569,
+     977494219
+    ],
+    "tick": 4731646471626,
+    "vehicle_rotation": null,
+    "yaw": 3159109977
+   }
+  },
+  {
+   "body": "8e7bd342d6e9bcbc1281ea977a247ac4e8981a4325d327bd3046c0bf509b163f06020430385c72010804af3e5fc2426938bedaf683ccbfb8fd11cced60c10100c07fe07e9fac000001031edc8c0fde0196d6099a8802128002ffffffff0f00b00328eed54102808002d45f010100c07fc7248f0001faffa3fac89939b54ae93b7506e74248d0e6bd730fa0428f220e40ad4fc13f4d96ad3e",
+   "fields": {
+    "analogue_move_vector": [
+     1005144757,
+     1122436725
+    ],
+    "block_actions": [
+     {
+      "action": 15,
+      "face": 16909,
+      "position": [
+       123694,
+       111,
+       79243
+      ]
+     },
+     {
+      "action": 9,
+      "face": 216,
+      "position": [
+       128,
+       -2147483648,
+       0
+      ]
+     },
+     {
+      "action": 20,
+      "face": 6122,
+      "position": [
+       537975,
+       1,
+       16384
+      ]
+     }
+    ],
+    "camera_orientation": [
+     3186020424,
+     1117785971,
+     1074668175
+    ],
+    "client_predicted_vehicle": 125783614193661,
+    "delta": [
+     3244355020,
+     2143289345,
+     2896133856
+    ],
+    "flags_sorted": true,
+    "head_yaw": 1058446160,
+    "input_flags": [
+     1,
+     2,
+     24,
+     28,
+     46,
+     57
+    ],
+    "input_mode": 1,
+    "interact_pitch": 3261021871,
+    "interact_yaw": 3191368002,
+    "interaction_model": 2,
+    "item_interaction": null,
+    "move_vector": [
+     3173503781,
+     3217049136
+    ],
+    "pitch": 1121155982,
+    "play_mode": 8,
+    "position": [
+     2548728082,
+     3296339066,
+     1125816552
+    ],
+    "raw_move_vector": [
+     1069633453,
+     1051563597
+    ],
+    "tick": 10121846238280538,
+    "vehicle_rotation": [
+     2143289345,
+     9381063
+    ],
+    "yaw": 3166497238
+   }
+  },
+  {
+   "body": "0000807f98727144da0b0b3f039dd13f3d7485bfa34d4c418beaa2ba6257d7a3018201030104649adfbd0000000001f5f2dd3e33e80f3e5f96c3ed0000000000c51dbe3e0ab744c0276f58bcc7ee0441e469153bd8c5ad4020f813bc",
+   "fields": {
+    "analogue_move_vector": [
+     1052646853,
+     3225728778
+    ],
+    "block_actions": null,
+    "camera_orientation": [
+     3159912231,
+     1090842311,
+     991259108
+    ],
+    "client_predicted_vehicle": null,
+    "delta": [
+     1054733045,
+     1041229875,
+     3989018207
+    ],
+    "flags_sorted": true,
+    "head_yaw": 2748798818,
+    "input_flags": [
+     65
+    ],
+    "input_mode": 3,
+    "interact_pitch": 3185547876,
+    "interact_yaw": 0,
+    "interaction_model": 2,
+    "item_interaction": null,
+    "move_vector": [
+     1095519651,
+     3131239051
+    ],
+    "pitch": 2139095040,
+    "play_mode": 1,
+    "position": [
+     1057688538,
+     1070701827,
+     3213194301
+    ],
+    "raw_move_vector": [
+     1085130200,
+     3155425312
+    ],
+    "tick": 1,
+    "vehicle_rotation": null,
+    "yaw": 1148285592
+   }
+  },
+  {
+   "body": "6af1cac40ef476bd000000007b3ae6bb7e6a59bb040d2f3be1eba8bab0b4a942000300041947f5b9d26ed9bf9fa90229dfbcbb0100c07ff7f8284301d4a708010230089c54c1515b2af64df2086b530b5af764baaf0203017e00f4c2d60e940491319cb184e30601a4a501e2021100000000000001000000050059e282ac2d00000000000094cd07009f8d060001e585ea01a6a2115905645f0101d4f801b8202cffff010a00000a0700646973706c61790804004e616d650100610000000000000100000006005963632f6222a8020ac3b4da0c01c612afe5e0240a00000000000000000000020002ffffffff0ff499e05232d601a9b7068646b0fa6601f6c8c627511b0000000000000200000005000a3a5a593108002ee282ac5f09c3a97e81b0c4170ac5427d776bc2c1651b460000807f465c8c41dfec1801f700010116fed4f58001e3d6848706f801aae66f01b1f50086c6b946bb01e2e3e5abc0cbea84d60123594fba0000807fffff7f7fc5cd293b6c432642d05db2f1f048b6be",
+   "fields": {
+    "analogue_move_vector": [
+     3125762339,
+     2139095040
+    ],
+    "block_actions": [
+     {
+      "action": 11,
+      "face": 915861,
+      "position": [
+       135181631,
+       -812684722,
+       124
+      ]
+     }
+    ],
+    "camera_orientation": [
+     2139095039,
+     992595397,
+     1109803884
+    ],
+    "client_predicted_vehicle": 7711522855556266225,
+    "delta": [
+     3149717289,
+     2143289345,
+     1126758647
+    ],
+    "flags_sorted": true,
+    "head_yaw": 1118418096,
+    "input_flags": [],
+    "input_mode": 3,
+    "interact_pitch": 3119859481,
+    "interact_yaw": 3218697938,
+    "interaction_model": 2,
+    "item_interaction": {
+     "action_type": 1,
+     "actions": [
+      {
+       "new_item": {
+        "block_runtime_id": 124564,
+        "count": 0,
+        "metadata": 0,
+        "network_id": 0,
+        "stack_network_id": null,
+        "user_data": ""
+       },
+       "old_item": {
+        "block_runtime_id": 354,
+        "count": 12689,
+        "metadata": 1818302620,
+        "network_id": 1172,
+        "stack_network_id": 10578,
+        "user_data": "00000000000001000000050059e282ac2d"
+       },
+       "slot": 30777716,
+       "source_flags": null,
+       "source_type": 3,
+       "window_id": 126
+      },
+      {
+       "new_item": {
+        "block_runtime_id": 77083311,
+        "count": 49930,
+        "metadata": 208180,
+        "network_id": 680,
+        "stack_network_id": 1187,
+        "user_data": "00000000000000000000"
+       },
+       "old_item": {
+        "block_runtime_id": 4152,
+        "count": 24420,
+        "metadata": 1,
+        "network_id": 1369,
+        "stack_network_id": 15914,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650100610000000000000100000006005963632f6222"
+       },
+       "slot": 282918,
+       "source_flags": 3834597,
+       "source_type": 99999,
+       "window_id": null
+      }
+     ],
+     "block_face": 50,
+     "block_position": [
+      1,
+      -2147483648,
+      86771322
+     ],
+     "block_runtime_id": 407135,
+     "clicked_position": [
+      1176200641,
+      2139095040,
+      1099717702
+     ],
+     "client_cooldown_state": 247,
+     "client_prediction": 1,
+     "hand": 169,
+     "held_item": {
+      "block_runtime_id": 81,
+      "count": 18054,
+      "metadata": 1686832,
+      "network_id": 1719,
+      "stack_network_id": 41472571,
+      "user_data": "0000000000000200000005000a3a5a593108002ee282ac5f09c3a9"
+     },
+     "hotbar_slot": 107,
+     "legacy_request_id": 68074,
+     "legacy_set_item_slots": [
+      {
+       "container_id": 48,
+       "slots": "9c54c1515b2af64d"
+      },
+      {
+       "container_id": 242,
+       "slots": "6b530b5af764baaf"
+      }
+     ],
+     "position": [
+      3299901822,
+      1120209431,
+      3261822845
+     ],
+     "trigger_type": 0
+    },
+    "move_vector": [
+     992939268,
+     3131632609
+    ],
+    "pitch": 3301634410,
+    "play_mode": 0,
+    "position": [
+     0,
+     3152427643,
+     3143199358
+    ],
+    "raw_move_vector": [
+     4054998480,
+     3199617264
+    ],
+    "tick": 38047,
+    "vehicle_rotation": [
+     2248209841,
+     3141974470
+    ],
+    "yaw": 3178689550
+   }
+  },
+  {
+   "body": "cc38063c000000005ff16b11829926d8d077e4c417eb2440c2a6d23f6b33fb3d0000030470994fb90868dec2c0973b0a611b42a5ce683d000080ff0184e92900029f8d0601a80087ab4d0000000000000300d7056eae8b050094a4b10d23000001000000090058e282ac22202d5f2d010000000c005f225a635a622020633922220201a9010121000000000000ffb4210083019534cd9b380087fb452b0000010000000b002d61f09f9880632f313058020000000300395c6105005a3020635f890600000000000006011800a25022f2d7c81d6a000000000001ae02e9a101001bfd4642b5b5a44045e3a33c49f90a3f4e39483a4295b19de819002800010210cc01018497a1db03202efe01e87fb2cb8c01960301dbd1dc6d8dedccbd0091e51ac42188cebba88fca4201398b4461fc2a449dcd274187cff2bd",
+   "fields": {
+    "analogue_move_vector": [
+     3290097041,
+     3150874657
+    ],
+    "block_actions": [
+     {
+      "action": 8,
+      "face": 16,
+      "position": [
+       102,
+       -1,
+       498345410
+      ]
+     },
+     {
+      "action": 23,
+      "face": 203,
+      "position": [
+       127,
+       8180,
+       1151705
+      ]
+     }
+    ],
+    "camera_orientation": [
+     1120571304,
+     1149974785,
+     1143667809
+    ],
+    "client_predicted_vehicle": null,
+    "delta": [
+     1109090570,
+     1030278821,
+     4286578688
+    ],
+    "flags_sorted": true,
+    "head_yaw": 1039872875,
+    "input_flags": [],
+    "input_mode": 0,
+    "interact_pitch": 3109001584,
+    "interact_yaw": 3269355528,
+    "interaction_model": 2,
+    "item_interaction": {
+     "action_type": 3,
+     "actions": [
+      {
+       "new_item": {
+        "block_runtime_id": 28070420,
+        "count": 44654,
+        "metadata": 651,
+        "network_id": 1495,
+        "stack_network_id": null,
+        "user_data": "000001000000090058e282ac22202d5f2d010000000c005f225a635a62202063392222"
+       },
+       "old_item": {
+        "block_runtime_id": 3,
+        "count": 0,
+        "metadata": 0,
+        "network_id": 0,
+        "stack_network_id": null,
+        "user_data": ""
+       },
+       "slot": 1267079,
+       "source_flags": null,
+       "source_type": 99999,
+       "window_id": -88
+      },
+      {
+       "new_item": {
+        "block_runtime_id": 1146247,
+        "count": 13461,
+        "metadata": 921037,
+        "network_id": 387,
+        "stack_network_id": null,
+        "user_data": "0000010000000b002d61f09f9880632f313058020000000300395c6105005a3020635f8906000000000000"
+       },
+       "old_item": {
+        "block_runtime_id": 547455,
+        "count": 0,
+        "metadata": 0,
+        "network_id": 0,
+        "stack_network_id": null,
+        "user_data": ""
+       },
+       "slot": 33,
+       "source_flags": 1,
+       "source_type": 2,
+       "window_id": -87
+      }
+     ],
+     "block_face": 34,
+     "block_position": [
+      12,
+      0,
+      5137
+     ],
+     "block_runtime_id": 3304,
+     "clicked_position": [
+      1057683785,
+      977811790,
+      2645660994
+     ],
+     "client_cooldown_state": 40,
+     "client_prediction": 0,
+     "hand": 106,
+     "held_item": {
+      "block_runtime_id": 20713,
+      "count": 0,
+      "metadata": 0,
+      "network_id": 0,
+      "stack_network_id": 151,
+      "user_data": ""
+     },
+     "hotbar_slot": 31004153,
+     "legacy_request_id": 342594,
+     "legacy_set_item_slots": null,
+     "position": [
+      1111948571,
+      1084536245,
+      1017373509
+     ],
+     "trigger_type": 1
+    },
+    "move_vector": [
+     1076161303,
+     1070769858
+    ],
+    "pitch": 1007040716,
+    "play_mode": 3,
+    "position": [
+     292286815,
+     3626408322,
+     3303307216
+    ],
+    "raw_move_vector": [
+     1093127581,
+     3186806663
+    ],
+    "tick": 969664,
+    "vehicle_rotation": [
+     1843188187,
+     3184323981
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "body": "11de62babc51a641bd34aebce98b6fbaef09d2c30c3403ba10073d39967ee1c007163840626e7e82010103046d99a444e1a010c3a091fd0629161ec42ffc943ec254311201d40800000202fe01a601429f808002269d020775dcc10c0118a2aac61b280000020000000b00095c31f09f9880c3a9595a08002062e282ac395c300100000005002e5a39202f2dde78bff5d817c43002b5b9ab467dbf1266bbb9553bb942e5ef220149000001a294f837a5fe74bf010250311b41ff9d333cf7392e4436ed78bc0000807f34b590416e229dbb",
+   "fields": {
+    "analogue_move_vector": [
+     1092301136,
+     1010015743
+    ],
+    "block_actions": null,
+    "camera_orientation": [
+     1143880183,
+     3162041654,
+     2139095040
+    ],
+    "client_predicted_vehicle": 1,
+    "delta": [
+     3290306089,
+     1049951279,
+     305222850
+    ],
+    "flags_sorted": true,
+    "head_yaw": 3236003478,
+    "input_flags": [
+     11,
+     28,
+     32,
+     49,
+     55,
+     63,
+     65
+    ],
+    "input_mode": 1,
+    "interact_pitch": 1151637869,
+    "interact_yaw": 3272646881,
+    "interaction_model": 2,
+    "item_interaction": {
+     "action_type": 1,
+     "actions": [],
+     "block_face": 159,
+     "block_position": [
+      127,
+      83,
+      33
+     ],
+     "block_runtime_id": 571365,
+     "clicked_position": [
+      3212658347,
+      3116066322,
+      1119435605
+     ],
+     "client_cooldown_state": 73,
+     "client_prediction": 1,
+     "hand": 38,
+     "held_item": {
+      "block_runtime_id": 57775394,
+      "count": 29959,
+      "metadata": 205020,
+      "network_id": 669,
+      "stack_network_id": 12,
+      "user_data": "0000020000000b00095c31f09f9880c3a9595a08002062e282ac395c300100000005002e5a39202f"
+     },
+     "hotbar_slot": 16384,
+     "legacy_request_id": 554,
+     "legacy_set_item_slots": null,
+     "position": [
+      3212369453,
+      3289897205,
+      3115647536
+     ],
+     "trigger_type": 2
+    },
+    "move_vector": [
+     3120772108,
+     960300816
+    ],
+    "pitch": 3127041553,
+    "play_mode": 3,
+    "position": [
+     3165533373,
+     3127872489,
+     3285322223
+    ],
+    "raw_move_vector": [
+     1100002612,
+     3147637358
+    ],
+    "tick": 14633120,
+    "vehicle_rotation": [
+     939037858,
+     3212115621
+    ],
+    "yaw": 1101418940
+   }
+  },
+  {
+   "body": "858e14c36cdc7ec331701dbd000000004a4a973c82ef7a4176b9adbf249a58420716042c2a1a06560402049eeb96c101000000a0a2a80dd59a6942aa11223c31ed9e400000000000b3102d3b08d9c49b954c62bea0fb1ebdc8530eeeed24abaf703566bc",
+   "fields": {
+    "analogue_move_vector": [
+     992809139,
+     2613369096
+    ],
+    "block_actions": null,
+    "camera_orientation": [
+     3194113173,
+     3172924320,
+     3993916360
+    ],
+    "client_predicted_vehicle": null,
+    "delta": [
+     1114217173,
+     1008865706,
+     1084157233
+    ],
+    "flags_sorted": false,
+    "head_yaw": 1113102884,
+    "input_flags": [
+     11,
+     2,
+     22,
+     21,
+     13,
+     3,
+     43
+    ],
+    "input_mode": 4,
+    "interact_pitch": 3247893406,
+    "interact_yaw": 1,
+    "interaction_model": 2,
+    "item_interaction": null,
+    "move_vector": [
+     1098575746,
+     3215833462
+    ],
+    "pitch": 3272904325,
+    "play_mode": 2,
+    "position": [
+     3172823089,
+     0,
+     1016547914
+    ],
+    "raw_move_vector": [
+     2947228909,
+     3160814960
+    ],
+    "tick": 27922720,
+    "vehicle_rotation": null,
+    "yaw": 3279871084
+   }
+  },
+  {
+   "body": "aeff46bc53f2adc4b711c7bf6215ef3e00000080da36093be3a69ec1295e88bb03184a4c02000090e774438716983fb3afd3e3a79c8d690efa393bd178a3c079e8493d0000000100000000353a164000190bc03ad1849bc000000000964004c0dfeab83adf4828c2d48010be",
+   "fields": {
+    "analogue_move_vector": [
+     985664281,
+     3231417553
+    ],
+    "block_actions": null,
+    "camera_orientation": [
+     0,
+     3221504150,
+     985197279
+    ],
+    "client_predicted_vehicle": null,
+    "delta": [
+     993655310,
+     3231938769,
+     1028253817
+    ],
+    "flags_sorted": true,
+    "head_yaw": 3146276393,
+    "input_flags": [
+     12,
+     37,
+     38
+    ],
+    "input_mode": 2,
+    "interact_pitch": 1131734928,
+    "interact_yaw": 1066931847,
+    "interaction_model": 0,
+    "item_interaction": null,
+    "move_vector": [
+     990459610,
+     3248400099
+    ],
+    "pitch": 3158769582,
+    "play_mode": 0,
+    "position": [
+     3217494455,
+     1055855970,
+     2147483648
+    ],
+    "raw_move_vector": [
+     3257419999,
+     3188752596
+    ],
+    "tick": 59167892464523187,
+    "vehicle_rotation": [
+     0,
+     1075198517
+    ],
+    "yaw": 3299734099
+   }
+  },
+  {
+   "body": "58e49bbca465f9c2af4a9cbcae0844ba9491e73ffb34863ec730c341bd4b00c403222c5e010602f2875ebd00000000d0fa03bea70d3a95222d43ac685c44000000014538743d55059a3a0182e08984396993d64375e645c194f92f3e99709493615851c1ba17041ce0c10d38",
+   "fields": {
+    "analogue_move_vector": [
+     1138135913,
+     3242583669
+    ],
+    "block_actions": null,
+    "camera_orientation": [
+     1043331476,
+     2475978905,
+     3243333729
+    ],
+    "client_predicted_vehicle": 7654684673,
+    "delta": [
+     973973438,
+     1127031445,
+     1146906796
+    ],
+    "flags_sorted": true,
+    "head_yaw": 3288353725,
+    "input_flags": [
+     17,
+     22,
+     47
+    ],
+    "input_mode": 1,
+    "interact_pitch": 3177089010,
+    "interact_yaw": 0,
+    "interaction_model": 1,
+    "item_interaction": null,
+    "move_vector": [
+     1048982779,
+     1103311047
+    ],
+    "pitch": 3164333144,
+    "play_mode": 6,
+    "position": [
+     3164359343,
+     3125020846,
+     1072140692
+    ],
+    "raw_move_vector": [
+     470030266,
+     940425696
+    ],
+    "tick": 64848,
+    "vehicle_rotation": [
+     1031026757,
+     983172437
+    ],
+    "yaw": 3271124388
+   }
+  },
+  {
+   "body": "03b91bc31d938e399a84383f1666b9ba10b22177413489c0124d0cbf422d6b4203082a5a02010488a872bc1da2c33a96ccface01157883bc2732b1c3ebb0623c000000018b6828bfa017b74000db690bbd19d2b7c310943d3c8c0b3e30191a3741105b993fcc710c39",
+   "fields": {
+    "analogue_move_vector": [
+     3171641819,
+     3283603993
+    ],
+    "block_actions": null,
+    "camera_orientation": [
+     1010668560,
+     809372556,
+     1094130201
+    ],
+    "client_predicted_vehicle": null,
+    "delta": [
+     3162732565,
+     3283169831,
+     1013100779
+    ],
+    "flags_sorted": true,
+    "head_yaw": 1114320194,
+    "input_flags": [
+     4,
+     21,
+     45
+    ],
+    "input_mode": 2,
+    "interact_pitch": 3161630856,
+    "interact_yaw": 985899549,
+    "interaction_model": 2,
+    "item_interaction": null,
+    "move_vector": [
+     3230217281,
+     3205254418
+    ],
+    "pitch": 3273373955,
+    "play_mode": 1,
+    "position": [
+     1060668570,
+     3132712470,
+     1998696976
+    ],
+    "raw_move_vector": [
+     1067014928,
+     957116876
+    ],
+    "tick": 434021910,
+    "vehicle_rotation": [
+     3207096459,
+     1085740960
+    ],
+    "yaw": 965645085
+   }
+  },
+  {
+   "body": "9dc13d3c0000807ffe949e3ae0944f5c4b3ebdc4e4263e3cfe8da3b9addba0bd09723a044a127a5e404604070450913d41010000008dd2e48feb760ac2e43d7cffb440a388b53f0000010001d95e1cc4871fe7bc01de268b3c0341dbe017b872c8584084f65abd2605c942970a243aecd36ec0",
+   "fields": {
+    "analogue_move_vector": [
+     1090731147,
+     3088572635
+    ],
+    "block_actions": [],
+    "camera_orientation": [
+     1079560306,
+     3176855172,
+     1120470310
+    ],
+    "client_predicted_vehicle": 2479,
+    "delta": [
+     1038402058,
+     1085603708,
+     1068861603
+    ],
+    "flags_sorted": false,
+    "head_yaw": 3181435821,
+    "input_flags": [
+     57,
+     29,
+     2,
+     37,
+     9,
+     61,
+     47,
+     32,
+     35
+    ],
+    "input_mode": 4,
+    "interact_pitch": 1094553936,
+    "interact_yaw": 1,
+    "interaction_model": 2,
+    "item_interaction": null,
+    "move_vector": [
+     1010706148,
+     3114503678
+    ],
+    "pitch": 1010680221,
+    "play_mode": 7,
+    "position": [
+     983471358,
+     1548719328,
+     3300736587
+    ],
+    "raw_move_vector": [
+     975440535,
+     3228488684
+    ],
+    "tick": 4083204827405,
+    "vehicle_rotation": [
+     3290193625,
+     3169263495
+    ],
+    "yaw": 2139095040
+   }
+  },
+  {
+   "body": "84936941983dd53d5c51d866c2caacbeb68541bcfb2cfabd824e10c434c9193a05162430405e040504a5c1a640e30b38c4de8fe70ba54da3bb735034bc0100000001a4980401000102010d00a58484c00b000000000000c12b00a504787b23018002f6ccde8b06240000020000000800095f5a3af09f988007000a2d0a5f0a313a0100000005003963203a2f040102bae7039c7d30feff01e68301693f0401bc82ef0190c9bcd70140ffff010a00000a0700646973706c61790804004e616d6502003a5f0000020000000a003a0962625a3920622f3a0500220a63c3a9000000000100000000000000755b30c330cc4ac000000000d4c86bbb3adb3e42d1ccffbf0100da00010348ca03c402d0db921480020a5ece990f1cc43c20d6d3105eb88b04b0e702016fe9f472be13203c00000000805a894bbeaccb5b3cb7fe57c40dfd2b3f5a5587380100c07f",
+   "fields": {
+    "analogue_move_vector": [
+     2147483648,
+     3192621402
+    ],
+    "block_actions": [
+     {
+      "action": 36,
+      "face": 128,
+      "position": [
+       229,
+       162,
+       21124840
+      ]
+     },
+     {
+      "action": 5,
+      "face": 3874,
+      "position": [
+       47,
+       124519,
+       14
+      ]
+     },
+     {
+      "action": 16,
+      "face": 23000,
+      "position": [
+       136427,
+       47,
+       33500
+      ]
+     }
+    ],
+    "camera_orientation": [
+     1012648876,
+     3294101175,
+     1059847437
+    ],
+    "client_predicted_vehicle": null,
+    "delta": [
+     3148041637,
+     3157545075,
+     1
+    ],
+    "flags_sorted": true,
+    "head_yaw": 974768436,
+    "input_flags": [
+     11,
+     18,
+     24,
+     32,
+     47
+    ],
+    "input_mode": 4,
+    "interact_pitch": 1084670373,
+    "interact_yaw": 3292007395,
+    "interaction_model": 2,
+    "item_interaction": {
+     "action_type": 2,
+     "actions": [
+      {
+       "new_item": {
+        "block_runtime_id": 1635231350,
+        "count": 31608,
+        "metadata": 35,
+        "network_id": 1189,
+        "stack_network_id": 128,
+        "user_data": "0000020000000800095f5a3af09f988007000a2d0a5f0a313a0100000005003963203a2f"
+       },
+       "old_item": {
+        "block_runtime_id": 5569,
+        "count": 0,
+        "metadata": 0,
+        "network_id": 0,
+        "stack_network_id": null,
+        "user_data": ""
+       },
+       "slot": 3087073829,
+       "source_flags": null,
+       "source_type": 2,
+       "window_id": 13
+      }
+     ],
+     "block_face": 48,
+     "block_position": [
+      1,
+      31197,
+      8014
+     ],
+     "block_runtime_id": 1,
+     "clicked_position": [
+      3144403156,
+      1111415610,
+      3221212369
+     ],
+     "client_cooldown_state": 218,
+     "client_prediction": 0,
+     "hand": 230,
+     "held_item": {
+      "block_runtime_id": 451880080,
+      "count": 16233,
+      "metadata": 4,
+      "network_id": 387,
+      "stack_network_id": 1958046,
+      "user_data": "ffff010a00000a0700646973706c61790804004e616d6502003a5f0000020000000a003a0962625a3920622f3a0500220a63c3a9000000000100000000000000"
+     },
+     "hotbar_slot": 16383,
+     "legacy_request_id": 34322,
+     "legacy_set_item_slots": [],
+     "position": [
+      3274726261,
+      3226127408,
+      0
+     ],
+     "trigger_type": 1
+    },
+    "move_vector": [
+     3187289339,
+     3289403010
+    ],
+    "pitch": 1097438084,
+    "play_mode": 5,
+    "position": [
+     1725452636,
+     3198995138,
+     3158410678
+    ],
+    "raw_move_vector": [
+     948393306,
+     2143289345
+    ],
+    "tick": 24758238,
+    "vehicle_rotation": [
+     1928653167,
+     1008735166
+    ],
+    "yaw": 1037385112
+   }
+  },
+  {
+   "body": "125de74542f554c2f0d80b3f0a6d4cbc995e9640c8841fc1182937bf29e7dc3a07166e82010a3020720201003b53353691bb453e94f7dde6d6eb0365dec3ba2f4aa214e20662c300000103480080fabf01ec794818aef2a7900cbc018801ee032aba9d99168ebf039a91cb0dfe01000192f9f2ec01859614ba3cd9c53934c98a400000807f3bb45444b498143c1b7c9f3d",
+   "fields": {
+    "analogue_move_vector": [
+     3121911429,
+     969267516
+    ],
+    "block_actions": [
+     {
+      "action": 36,
+      "face": 36,
+      "position": [
+       0,
+       1572480,
+       7798
+      ]
+     },
+     {
+      "action": 12,
+      "face": 247,
+      "position": [
+       1627716759,
+       94,
+       68
+      ]
+     },
+     {
+      "action": 21,
+      "face": 127,
+      "position": [
+       23275357,
+       28615,
+       14246989
+      ]
+     }
+    ],
+    "camera_orientation": [
+     1082837300,
+     2139095040,
+     1146401851
+    ],
+    "client_predicted_vehicle": 248405577,
+    "delta": [
+     3133398629,
+     346180143,
+     3277981410
+    ],
+    "flags_sorted": false,
+    "head_yaw": 987555625,
+    "input_flags": [
+     11,
+     55,
+     65,
+     5,
+     24,
+     16,
+     57
+    ],
+    "input_mode": 2,
+    "interact_pitch": 909464379,
+    "interact_yaw": 1044757393,
+    "interaction_model": 0,
+    "item_interaction": null,
+    "move_vector": [
+     3240068296,
+     3208063256
+    ],
+    "pitch": 1172790546,
+    "play_mode": 1,
+    "position": [
+     1057741040,
+     3159125258,
+     1083596441
+    ],
+    "raw_move_vector": [
+     1007982772,
+     1033862171
+    ],
+    "tick": 16893932436372,
+    "vehicle_rotation": null,
+    "yaw": 3260347714
+   }
+  },
+  {
+   "body": "6099993b473c03c59ab9a43dc95d193d55e0ae426b8207bb7f2895bd794e88c0060436424a505e010502dfb72c3d80343c3c9eb5eec6d2d2f097f801f2b001c4287e0dc303235eb9010200010101ce00ff7f280049f180010080010d000001000000010031000000001c074c1daae79704009004290000010000000b00202f6163392e6230e282ac020000000200390a0c005af09f98803a5fc3a90a2f5c06020cec118080020ac4e0ad09874d03e776cc010102190a0000000000000000000049c090bf236901c451670e5d96bb4d3b01aa5b421bf358c20000af0001023ca8099001ecab0298b6023eb804ffffffff0f28100001dc838e89065408eabf27dfd03c0100c07f34a5c73fc3c50840db08fd3a94cc8e42",
+   "fields": {
+    "analogue_move_vector": [
+     3219785812,
+     1020321575
+    ],
+    "block_actions": [
+     {
+      "action": 30,
+      "face": 19852,
+      "position": [
+       596,
+       72,
+       19190
+      ]
+     },
+     {
+      "action": 31,
+      "face": 8,
+      "position": [
+       284,
+       -2147483648,
+       20
+      ]
+     }
+    ],
+    "camera_orientation": [
+     2143289345,
+     1070048564,
+     1074316739
+    ],
+    "client_predicted_vehicle": 814858478,
+    "delta": [
+     3288445170,
+     3272441384,
+     3109954307
+    ],
+    "flags_sorted": true,
+    "head_yaw": 3230158457,
+    "input_flags": [
+     2,
+     27,
+     33,
+     37,
+     40,
+     47
+    ],
+    "input_mode": 1,
+    "interact_pitch": 1026340831,
+    "interact_yaw": 1010578560,
+    "interaction_model": 1,
+    "item_interaction": {
+     "action_type": 3,
+     "actions": [
+      {
+       "new_item": {
+        "block_runtime_id": 528,
+        "count": 7500,
+        "metadata": 8778666,
+        "network_id": 1820,
+        "stack_network_id": null,
+        "user_data": "0000010000000b00202f6163392e6230e282ac020000000200390a0c005af09f98803a5fc3a90a2f5c"
+       },
+       "old_item": {
+        "block_runtime_id": 128,
+        "count": 61769,
+        "metadata": 128,
+        "network_id": 40,
+        "stack_network_id": null,
+        "user_data": "00000100000001003100000000"
+       },
+       "slot": 16383,
+       "source_flags": null,
+       "source_type": 1,
+       "window_id": -50
+      }
+     ],
+     "block_face": 10,
+     "block_position": [
+      6,
+      1142,
+      16384
+     ],
+     "block_runtime_id": 0,
+     "clicked_position": [
+      994950038,
+      1113303553,
+      3260609307
+     ],
+     "client_cooldown_state": 175,
+     "client_prediction": 0,
+     "hand": 135,
+     "held_item": {
+      "block_runtime_id": 25,
+      "count": 30439,
+      "metadata": 204,
+      "network_id": 845,
+      "stack_network_id": 1,
+      "user_data": "00000000000000000000"
+     },
+     "hotbar_slot": 9812002,
+     "legacy_request_id": 1,
+     "legacy_set_item_slots": null,
+     "position": [
+      3213934665,
+      3288426787,
+      1561225041
+     ],
+     "trigger_type": 2
+    },
+    "move_vector": [
+     3137831531,
+     3180669055
+    ],
+    "pitch": 999922016,
+    "play_mode": 5,
+    "position": [
+     1034205594,
+     1025072585,
+     1118756949
+    ],
+    "raw_move_vector": [
+     989661403,
+     1116654740
+    ],
+    "tick": 17883726591202925214,
+    "vehicle_rotation": null,
+    "yaw": 3305323591
+   }
+  },
+  {
+   "body": "88891b43cbe72ebee181c44334676e42978ea14296558559d105acba982b0dc305127c0860760007006c35d83dffff7f7f54e3bd493caaf9ecd78f3b20b8000000000053376a3b0d3eac3e000000806eefb7bbe93839be8205003cfc8872c0",
+   "fields": {
+    "analogue_move_vector": [
+     996816723,
+     1051475469
+    ],
+    "block_actions": null,
+    "camera_orientation": [
+     2147483648,
+     3149393774,
+     3191421161
+    ],
+    "client_predicted_vehicle": null,
+    "delta": [
+     1011465699,
+     3622631850,
+     3089120143
+    ],
+    "flags_sorted": false,
+    "head_yaw": 3272420248,
+    "input_flags": [
+     9,
+     62,
+     4,
+     48,
+     59
+    ],
+    "input_mode": 0,
+    "interact_pitch": 1037579628,
+    "interact_yaw": 2139095039,
+    "interaction_model": 0,
+    "item_interaction": null,
+    "move_vector": [
+     1501910422,
+     3131835857
+    ],
+    "pitch": 1125878152,
+    "play_mode": 7,
+    "position": [
+     1136951777,
+     1114531636,
+     1117884055
+    ],
+    "raw_move_vector": [
+     1006634370,
+     3228731644
+    ],
+    "tick": 84,
+    "vehicle_rotation": null,
+    "yaw": 3190745035
+   }
+  },
+  {
+   "body": "f61ec4bf3b707942214276bedb04c43bbdec8a4493da70bc50a187c41191db3f0822243040444a707401050290707ebb8ebadab9c6f1d0c9fe8d09b185ec4073c832a0810869c70000010200c8a402a8e6f9af01a887dc05948ee386014c900e860300ba330001f8ffb1d17915d1e4bb8cb38fbc0b1ac0206e61f1c0000080ff0820b2403ed34cc4",
+   "fields": {
+    "analogue_move_vector": [
+     3152335125,
+     3163534220
+    ],
+    "block_actions": [
+     {
+      "action": 0,
+      "face": 141321098,
+      "position": [
+       18724,
+       184498580,
+       5997012
+      ]
+     },
+     {
+      "action": 38,
+      "face": 3293,
+      "position": [
+       904,
+       195,
+       0
+      ]
+     }
+    ],
+    "camera_orientation": [
+     549460491,
+     3237044590,
+     4286578688
+    ],
+    "client_predicted_vehicle": 16325689340,
+    "delta": [
+     1089242545,
+     2687682675,
+     3345549441
+    ],
+    "flags_sorted": true,
+    "head_yaw": 1071354129,
+    "input_flags": [
+     17,
+     18,
+     24,
+     32,
+     34,
+     37,
+     56,
+     58
+    ],
+    "input_mode": 1,
+    "interact_pitch": 3145625744,
+    "interact_yaw": 3118119566,
+    "interaction_model": 1,
+    "item_interaction": null,
+    "move_vector": [
+     3161512595,
+     3297222992
+    ],
+    "pitch": 3217301238,
+    "play_mode": 5,
+    "position": [
+     3195421217,
+     1002702043,
+     1149955261
+    ],
+    "raw_move_vector": [
+     1085415432,
+     3293369150
+    ],
+    "tick": 40063072483526,
+    "vehicle_rotation": null,
+    "yaw": 1115254843
+   }
+  },
+  {
+   "body": "a6d3824ae70bacc4c5d4133b3021213fc09522bf822ec33e9266a0baa942e5bb036434180001045b6abebe5345773aa9ddd2fc9a64c03290bfadd11cbc51e003be0000010336a8ad0382f499af02fef101f0da91d10120acf4079c97acdb058002e05532de807b1ed802ffffffff0f0169169f38e0833cc2018acaa8ba9ac3563d2b92bf64e40a4353a6b93a43e2603a8863693f34d9c4bff874433f",
+   "fields": {
+    "analogue_move_vector": [
+     3214027581,
+     1124787300
+    ],
+    "block_actions": [
+     {
+      "action": 27,
+      "face": 219297464,
+      "position": [
+       27476,
+       317930753,
+       15487
+      ]
+     },
+     {
+      "action": 16,
+      "face": 5488,
+      "position": [
+       64790,
+       766870990,
+       128
+      ]
+     },
+     {
+      "action": 25,
+      "face": -2147483648,
+      "position": [
+       1007663,
+       15,
+       172
+      ]
+     }
+    ],
+    "camera_orientation": [
+     985245267,
+     979427907,
+     1063871368
+    ],
+    "client_predicted_vehicle": 190270602023557,
+    "delta": [
+     3213898432,
+     3156005293,
+     3187925073
+    ],
+    "flags_sorted": false,
+    "head_yaw": 3152364201,
+    "input_flags": [
+     50,
+     26,
+     12
+    ],
+    "input_mode": 0,
+    "interact_pitch": 3200150107,
+    "interact_yaw": 980895059,
+    "interaction_model": 2,
+    "item_interaction": null,
+    "move_vector": [
+     1052978818,
+     3131074194
+    ],
+    "pitch": 1250087846,
+    "play_mode": 1,
+    "position": [
+     991155397,
+     1059135792,
+     3206714816
+    ],
+    "raw_move_vector": [
+     3217348916,
+     1061385464
+    ],
+    "tick": 3443214560937,
+    "vehicle_rotation": [
+     949950057,
+     3258745824
+    ],
+    "yaw": 3299609575
+   }
+  },
+  {
+   "body": "17756ec398896dbc0130d53aeb464c3adf721cbb793462be3182082d09cf17410700225e6c72800182010404049c2bd5b9cbe21d4184e0b6bec9d79018e01d8fba988446c1fd04dcbe01010000000101f895ff940d8ef4a088030980800295c10512d384f0a0d301000038ffff010a00000a0700646973706c61790804004e616d65090020220a5c2f2d2f6259000000000000020000000200583106002d2ff09f988079ffb3383511db404d9fe9bd71b4bcbad672e3370100000096d21c005b00010138de02c4038002823a0001c8cff3bb7272cd3641131ed3390100c07f134dfb3d1643a03a9747a8b9934c35bc",
+   "fields": {
+    "analogue_move_vector": [
+     1094110578,
+     970137107
+    ],
+    "block_actions": [
+     {
+      "action": 28,
+      "face": 3713,
+      "position": [
+       175,
+       226,
+       128
+      ]
+     }
+    ],
+    "camera_orientation": [
+     2143289345,
+     1039879443,
+     983581462
+    ],
+    "client_predicted_vehicle": 15363634148,
+    "delta": [
+     3129941472,
+     3242624152,
+     3202090237
+    ],
+    "flags_sorted": true,
+    "head_yaw": 1092079369,
+    "input_flags": [
+     0,
+     17,
+     47,
+     54,
+     57,
+     64,
+     65
+    ],
+    "input_mode": 4,
+    "interact_pitch": 3117755292,
+    "interact_yaw": 1092477643,
+    "interaction_model": 2,
+    "item_interaction": {
+     "action_type": 0,
+     "actions": [],
+     "block_face": 9,
+     "block_position": [
+      -1,
+      1766843772,
+      411311367
+     ],
+     "block_runtime_id": 469270,
+     "clicked_position": [
+      3132929137,
+      937652950,
+      1
+     ],
+     "client_cooldown_state": 91,
+     "client_prediction": 0,
+     "hand": 149,
+     "held_item": {
+      "block_runtime_id": 0,
+      "count": 54034,
+      "metadata": 443037700,
+      "network_id": 1473,
+      "stack_network_id": null,
+      "user_data": "ffff010a00000a0700646973706c61790804004e616d65090020220a5c2f2d2f6259000000000000020000000200583106002d2ff09f9880"
+     },
+     "hotbar_slot": 16384,
+     "legacy_request_id": -1,
+     "legacy_set_item_slots": null,
+     "position": [
+      951320441,
+      1088098613,
+      3186204493
+     ],
+     "trigger_type": 1
+    },
+    "move_vector": [
+     3194107001,
+     755532337
+    ],
+    "pitch": 3278796055,
+    "play_mode": 4,
+    "position": [
+     987049985,
+     978077419,
+     3139203807
+    ],
+    "raw_move_vector": [
+     3114813335,
+     3157609619
+    ],
+    "tick": 13584176650235908,
+    "vehicle_rotation": null,
+    "yaw": 3161295256
+   }
+  },
+  {
+   "body": "c6aadfc3cf580a453bdbe13da2ac5cc12958c0bcc6da133f3e41dac4d2e5833c09546e481476301268720405048bdae5bd0000807fd487d38d048f4e73baa729bdc16193413c0000010236b26bc403e2033e0a0622f890d5119cb30e015952bac233ab86b900a38c813bea4898f21055583ec7275541dbda93b8d12dc2c22b623941",
+   "fields": {
+    "analogue_move_vector": [
+     998345891,
+     4070066410
+    ],
+    "block_actions": [
+     {
+      "action": 27,
+      "face": 31,
+      "position": [
+       6873,
+       226,
+       241
+      ]
+     },
+     {
+      "action": 5,
+      "face": 117966,
+      "position": [
+       3,
+       17,
+       18523196
+      ]
+     }
+    ],
+    "camera_orientation": [
+     1045976336,
+     1096099783,
+     3096697563
+    ],
+    "client_predicted_vehicle": null,
+    "delta": [
+     3128118927,
+     3250399655,
+     1010930529
+    ],
+    "flags_sorted": false,
+    "head_yaw": 1015277010,
+    "input_flags": [
+     42,
+     55,
+     36,
+     10,
+     59,
+     24,
+     9,
+     52,
+     57
+    ],
+    "input_mode": 4,
+    "interact_pitch": 3185957515,
+    "interact_yaw": 2139095040,
+    "interaction_model": 2,
+    "item_interaction": null,
+    "move_vector": [
+     1058265798,
+     3302637886
+    ],
+    "pitch": 3286215366,
+    "play_mode": 5,
+    "position": [
+     1038211899,
+     3244076194,
+     3166722089
+    ],
+    "raw_move_vector": [
+     3267505617,
+     1094279723
+    ],
+    "tick": 1102365652,
+    "vehicle_rotation": [
+     3266990681,
+     3112610611
+    ],
+    "yaw": 1158305999
+   }
+  },
+  {
+   "body": "f16a0e3c3ca71fba664c184193a610c10349b2c2e5bb753d7d3c08ba02536bc4061a2a303a465000030222da143ee2cf2fbcacfcdb99cab5aa9f02492588be1ed8fdc071f1ebbd01f40200000601c2e4a216e0a2027ea7c6d89d3f3800000000000186e3c8019ca9afb00600a4e0143bb3752f3eb164b3bdffff7f7f11fb3cbfffff7f7f26013d00000001e4ecfd08c4ee6e44682a9fb301f10ebd22f89cbf4c6799c23b9198392f74bad6",
+   "fields": {
+    "analogue_move_vector": [
+     1148120772,
+     3013552744
+    ],
+    "block_actions": null,
+    "camera_orientation": [
+     3171873025,
+     3214735394,
+     3264833356
+    ],
+    "client_predicted_vehicle": 9419570,
+    "delta": [
+     3196593481,
+     3237861406,
+     3186356593
+    ],
+    "flags_sorted": true,
+    "head_yaw": 3295367938,
+    "input_flags": [
+     13,
+     21,
+     24,
+     29,
+     35,
+     40
+    ],
+    "input_mode": 0,
+    "interact_pitch": 1041553954,
+    "interact_yaw": 3157250018,
+    "interaction_model": 1,
+    "item_interaction": {
+     "action_type": 3,
+     "actions": [],
+     "block_face": 167,
+     "block_position": [
+      23353633,
+      18608,
+      63
+     ],
+     "block_runtime_id": 38,
+     "clicked_position": [
+      2139095039,
+      3208444689,
+      2139095039
+     ],
+     "client_cooldown_state": 61,
+     "client_prediction": 1,
+     "hand": 56,
+     "held_item": {
+      "block_runtime_id": 1712051356,
+      "count": 0,
+      "metadata": 0,
+      "network_id": 0,
+      "stack_network_id": 1644739,
+      "user_data": ""
+     },
+     "hotbar_slot": 66303523,
+     "legacy_request_id": 186,
+     "legacy_set_item_slots": null,
+     "position": [
+      991223972,
+      1043297715,
+      3182650545
+     ],
+     "trigger_type": 1
+    },
+    "move_vector": [
+     1031125989,
+     3121101949
+    ],
+    "pitch": 1007577841,
+    "play_mode": 3,
+    "position": [
+     1092111462,
+     3239093907,
+     3266464003
+    ],
+    "raw_move_vector": [
+     966299963,
+     3602543663
+    ],
+    "tick": 161753195569675820,
+    "vehicle_rotation": null,
+    "yaw": 3122636604
+   }
+  },
+  {
+   "body": "263a151fbe0293bad7f8b14161e631c1010000002793f7b86dc15f3b435fa1c2061c6482014a2c1e050204d2331c3b9865bcc2cc0100000000dbb8d1b980c765bc0000000001da8401f7508dc4564eef41a17b724f3bb1179a550e0cc3000000802633a039",
+   "fields": {
+    "analogue_move_vector": [
+     3297595639,
+     1106202198
+    ],
+    "block_actions": null,
+    "camera_orientation": [
+     1332902817,
+     2585243963,
+     3272347221
+    ],
+    "client_predicted_vehicle": 8493,
+    "delta": [
+     0,
+     3117529307,
+     3160786816
+    ],
+    "flags_sorted": false,
+    "head_yaw": 3265355587,
+    "input_flags": [
+     14,
+     50,
+     65,
+     37,
+     22,
+     15
+    ],
+    "input_mode": 5,
+    "interact_pitch": 991704018,
+    "interact_yaw": 3267126680,
+    "interaction_model": 2,
+    "item_interaction": null,
+    "move_vector": [
+     3103232807,
+     996131181
+    ],
+    "pitch": 521484838,
+    "play_mode": 2,
+    "position": [
+     1102182615,
+     3241272929,
+     1
+    ],
+    "raw_move_vector": [
+     2147483648,
+     966800166
+    ],
+    "tick": 204,
+    "vehicle_rotation": null,
+    "yaw": 3130196670
+   }
+  },
+  {
+   "body": "a262d2bef2cac63b81b5223f1a1192bbce3723ba96970bc4255c3342986d6dc400030700651741c2f585bc8b0d479f0bc3ffff7f7fffff7f7f000000000100a8c32d3b8d86dac000000080c3018dbbffff7f7fdaaeaa41f7d6cc40",
+   "fields": {
+    "analogue_move_vector": [
+     992854952,
+     3235546765
+    ],
+    "block_actions": null,
+    "camera_orientation": [
+     2147483648,
+     3146580419,
+     2139095039
+    ],
+    "client_predicted_vehicle": 0,
+    "delta": [
+     3272318791,
+     2139095039,
+     2139095039
+    ],
+    "flags_sorted": true,
+    "head_yaw": 3295505816,
+    "input_flags": [],
+    "input_mode": 3,
+    "interact_pitch": 3259045733,
+    "interact_yaw": 2344388085,
+    "interaction_model": 0,
+    "item_interaction": null,
+    "move_vector": [
+     3289094038,
+     1110662181
+    ],
+    "pitch": 3201458850,
+    "play_mode": 7,
+    "position": [
+     1059239297,
+     3146912026,
+     3122870222
+    ],
+    "raw_move_vector": [
+     1101704922,
+     1087166199
+    ],
+    "tick": 13,
+    "vehicle_rotation": null,
+    "yaw": 1002883826
+   }
+  },
+  {
+   "body": "349c9d3ad4ccfbbc13b7a5c24fc557c2deea56bfd1de3c41683228bcf7212e3e02548201010704db93d63d110c5944b504315b5cc28503013eafbc14bc0000010110daeb07e4d7de25020c01f893a43eca37f3c301b28be501e60cb5bf5c75d4424fd702c341ef863ccf13d6445c04383e670403bd",
+   "fields": {
+    "analogue_move_vector": [
+     3216313574,
+     1121219932
+    ],
+    "block_actions": [
+     {
+      "action": 8,
+      "face": 6,
+      "position": [
+       64237,
+       39572978,
+       1
+      ]
+     }
+    ],
+    "camera_orientation": [
+     3271743311,
+     1015476033,
+     1154880463
+    ],
+    "client_predicted_vehicle": 1876697,
+    "delta": [
+     3260832561,
+     1040253829,
+     3155475631
+    ],
+    "flags_sorted": true,
+    "head_yaw": 1043210743,
+    "input_flags": [
+     42,
+     65
+    ],
+    "input_mode": 1,
+    "interact_pitch": 1037472731,
+    "interact_yaw": 1146686481,
+    "interaction_model": 2,
+    "item_interaction": null,
+    "move_vector": [
+     1094508241,
+     3156750952
+    ],
+    "pitch": 983407668,
+    "play_mode": 7,
+    "position": [
+     3265640211,
+     3260532047,
+     3210144478
+    ],
+    "raw_move_vector": [
+     1043858524,
+     3171091559
+    ],
+    "tick": 565,
+    "vehicle_rotation": [
+     1050973176,
+     3287496650
+    ],
+    "yaw": 3170618580
+   }
+  },
+  {
+   "body": "13dd374440302ab9965473c09a3b733db4c41ea3b369ae3bd181dc318e682b3f06101236585a8001000400228171bd391c153ccbcfddf6f5db97bab201d3e65a3a134e90de629e32410000000001b6bda9a607eeb2f039d2d3f23d235aac00efcda8b9bf303b3a3eb8693f5af5f9c2",
+   "fields": {
+    "analogue_move_vector": [
+     972075758,
+     1039324114
+    ],
+    "block_actions": null,
+    "camera_orientation": [
+     11295267,
+     3114847727,
+     976957631
+    ],
+    "client_predicted_vehicle": 979709787,
+    "delta": [
+     979035859,
+     3733999123,
+     1093836386
+    ],
+    "flags_sorted": true,
+    "head_yaw": 1059809422,
+    "input_flags": [
+     8,
+     9,
+     27,
+     44,
+     45,
+     64
+    ],
+    "input_mode": 0,
+    "interact_pitch": 3178332450,
+    "interact_yaw": 1008016441,
+    "interaction_model": 0,
+    "item_interaction": null,
+    "move_vector": [
+     1001286067,
+     836534737
+    ],
+    "pitch": 1144511763,
+    "play_mode": 4,
+    "position": [
+     3228783766,
+     1030962074,
+     2736702644
+    ],
+    "raw_move_vector": [
+     1063893054,
+     3271161178
+    ],
+    "tick": 12859007149511501771,
+    "vehicle_rotation": null,
+    "yaw": 3106549824
+   }
+  },
+  {
+   "body": "7db5f5410100000029ced03b501ed43b3b67381eecfd193d4665833f39144f3f067864521e222a0300008b1681c40a346cd0b3a685dc8f87e89701446e733c1ac9b4c2d3e575bf000102000000000000000001f49bd5d7a60a356c4c44a064ae3bbb9bf3c152adc14d0c11d1c2a94e3db93e5975c3",
+   "fields": {
+    "analogue_move_vector": [
+     1145859125,
+     1001284768
+    ],
+    "block_actions": null,
+    "camera_orientation": [
+     3253967803,
+     1304538450,
+     3268481292
+    ],
+    "client_predicted_vehicle": 176990889722,
+    "delta": [
+     1014197828,
+     3266627866,
+     3212174803
+    ],
+    "flags_sorted": false,
+    "head_yaw": 1062147129,
+    "input_flags": [
+     60,
+     50,
+     41,
+     15,
+     17,
+     21
+    ],
+    "input_mode": 3,
+    "interact_pitch": 3296794251,
+    "interact_yaw": 3496752138,
+    "interaction_model": 0,
+    "item_interaction": null,
+    "move_vector": [
+     1025113580,
+     1065575750
+    ],
+    "pitch": 1106621821,
+    "play_mode": 0,
+    "position": [
+     1003540009,
+     1003757136,
+     507012923
+    ],
+    "raw_move_vector": [
+     3107802793,
+     3279247678
+    ],
+    "tick": 85463084541498163,
+    "vehicle_rotation": null,
+    "yaw": 1
+   },
+   "expect": "reject: item stack request unsupported"
+  }
+ ]
+}

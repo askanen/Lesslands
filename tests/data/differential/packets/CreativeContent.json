@@ -1,0 +1,502 @@
+{
+ "packet": "CreativeContent",
+ "id": 145,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "01020620222f593a20ca0b65f9000c2900000200000006000a625fe282ac0900f09f98802e2e5f3a2d010000000a0009c3a9092f592e2d2f3a08ffffffff0f9019f1708a308a859b012bffff010a00000a0700646973706c61790804004e616d65030030222e0000000000000100000003005c3a618e08f0cf08840da79dc3a9126e2000000000000002000000060062f09f9880220c000a3a2e0ae282ac09f09f988058a1fde8e60ec2137da3f0f49401d093a5071500000100000009000931612e20c3a95c610000000050f301c415279dbf9506a298a3063affff010a00000a0700646973706c61790804004e616d650a0059595c5cf09f9880315a0000010000000b00c3a962225af09f98803058000000008e50be01f401f7ca36dc2521000002000000080009612e0a2e223a390b002d63202258625c613a5859000000009c96c7b90201e615df5804ce1c300000020000000500312e0a0a2e0400c3a95c61020000000c00f09f98802e2f2e5ae282ac2f0900202d2e3959f09f9880a80562d8112691b49eade704989b8e0737ffff010a00000a0700646973706c61790804004e616d6507005a3139f09f98800000020000000400f09f9880050058c3a9205c000000008eec06ffffffff07c8187b3489ebe60518120000000000000200000004006359c3a900000b",
+   "fields": {
+    "groups": [
+     {
+      "category": 2,
+      "icon": {
+       "block_runtime_id": 6,
+       "count": 63845,
+       "metadata": 0,
+       "network_id": 741,
+       "user_data": "00000200000006000a625fe282ac0900f09f98802e2e5f3a2d010000000a0009c3a9092f592e2d2f3a"
+      },
+      "name": " \"/Y: "
+     }
+    ],
+    "items": [
+     {
+      "creative_network_id": 4294967295,
+      "group_index": 1038,
+      "item": {
+       "block_runtime_id": 1270085,
+       "count": 28913,
+       "metadata": 6154,
+       "network_id": 1608,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d65030030222e0000000000000100000003005c3a61"
+      }
+     },
+     {
+      "creative_network_id": 141296,
+      "group_index": 88,
+      "item": {
+       "block_runtime_id": 55,
+       "count": 40359,
+       "metadata": 300227,
+       "network_id": 834,
+       "user_data": "00000000000002000000060062f09f9880220c000a3a2e0ae282ac09f09f9880"
+      }
+     },
+     {
+      "creative_network_id": 3973725857,
+      "group_index": 80,
+      "item": {
+       "block_runtime_id": 7644392,
+       "count": 41853,
+       "metadata": 2439792,
+       "network_id": 1249,
+       "user_data": "00000100000009000931612e20c3a95c6100000000"
+      }
+     },
+     {
+      "creative_network_id": 243,
+      "group_index": 10254,
+      "item": {
+       "block_runtime_id": 6579729,
+       "count": 40231,
+       "metadata": 101055,
+       "network_id": 1378,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d650a0059595c5cf09f9880315a0000010000000b00c3a962225af09f9880305800000000"
+      }
+     },
+     {
+      "creative_network_id": 190,
+      "group_index": 657574684,
+      "item": {
+       "block_runtime_id": 2414,
+       "count": 51959,
+       "metadata": 54,
+       "network_id": 122,
+       "user_data": "000002000000080009612e0a2e223a390b002d63202258625c613a585900000000"
+      }
+     },
+     {
+      "creative_network_id": 1,
+      "group_index": 680,
+      "item": {
+       "block_runtime_id": 1831,
+       "count": 22751,
+       "metadata": 4,
+       "network_id": 1395,
+       "user_data": "0000020000000500312e0a0a2e0400c3a95c61020000000c00f09f98802e2f2e5ae282ac2f0900202d2e3959f09f9880"
+      }
+     },
+     {
+      "creative_network_id": 98,
+      "group_index": 112142,
+      "item": {
+       "block_runtime_id": 7456460,
+       "count": 37158,
+       "metadata": 1290489652,
+       "network_id": 1132,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d6507005a3139f09f98800000020000000400f09f9880050058c3a9205c00000000"
+      }
+     },
+     {
+      "creative_network_id": 2147483647,
+      "group_index": 11,
+      "item": {
+       "block_runtime_id": 12,
+       "count": 13435,
+       "metadata": 12170633,
+       "network_id": 1572,
+       "user_data": "0000000000000200000004006359c3a90000"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "body": "02030c5c58203922615a300922c3a9c814e89e7f022700000100000008000909316130e282ac0200000004006322615c0b00f09f98802e305f3922c3a903085f6258200ae282acba1b0583ffffffff07fe01290000020000000b005c2062096359c3a95f0a0a09003009625f30f09f9880010000000500205a392220015df41adc61aa03e2032a00000200000005003a633a0a20060063f09f98802d020000000900202d2e59c3a92e2f090400203a0922819ea603",
+   "fields": {
+    "groups": [
+     {
+      "category": 3,
+      "icon": {
+       "block_runtime_id": 1,
+       "count": 40680,
+       "metadata": 127,
+       "network_id": 1316,
+       "user_data": "00000100000008000909316130e282ac0200000004006322615c0b00f09f98802e305f3922c3a9"
+      },
+      "name": "\\X 9\"aZ0\t\"é"
+     },
+     {
+      "category": 3,
+      "icon": {
+       "block_runtime_id": 127,
+       "count": 33541,
+       "metadata": 2147483647,
+       "network_id": 1757,
+       "user_data": "0000020000000b005c2062096359c3a95f0a0a09003009625f30f09f9880010000000500205a392220"
+      },
+      "name": "_bX \n€"
+     }
+    ],
+    "items": [
+     {
+      "creative_network_id": 93,
+      "group_index": 6917889,
+      "item": {
+       "block_runtime_id": 241,
+       "count": 25052,
+       "metadata": 426,
+       "network_id": 1722,
+       "user_data": "00000200000005003a633a0a20060063f09f98802d020000000900202d2e59c3a92e2f090400203a0922"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "body": "05061020225a2d2f2f63585ff09f9880595f59840947848080808008012affff010a00000a0700646973706c61790804004e616d650300590a3a0000010000000200590900000000011339315930f09f98805c312d095f2e393920c3a9de14357df701f6a0f688030a00000000000000000000030f202d2258092009202f09592e392e5f000000000000050458302f5fd0061e518401d0021b0000020000000600312f2239392e0700395c31592d58200000000000045f202f09746d36fb01e293190e0000010000000200615a000000000924ba1681b0cea2c7fd01befb062c0000020000000900635f59635c302e5a6309003a5c226263305c5f22010000000a00e282ac09595af09f9880808080800801e409136ddec78a0a9a01130000010000000700c3a9223139c3a90000000033f028d60279919b22acf31827ffff010a00000a0700646973706c61790804004e616d650400592e20630000000000000000000001018a0dce79c0968c01013affff010a00000a0700646973706c61790804004e616d650700222ee282ac6330000002000000050059222f2d5c0700593939f09f9880000000009d961d0ec819bfd58e01900117000000000000010000000b000a2fe282ac3109c3a95a220c1a9c053eb303c681aac80b2fffff010a00000a0700646973706c61790804004e616d6500000000010000000a002d62580a61095f3a592d0000000084be0c9203ae0e7369f8a0170e20000001000000050063625a635c020000000b00625ac3a9225f22222d306200008080011f9c19c73ea0a0cc9405ac080a00000000000000000000d4c7c58d0107f61e0c7788a2dea7020638ffff010a00000a0700646973706c61790804004e616d650100390000020000000500c3a92d2f620b00585f6159595c5c393a5822000000008401",
+   "fields": {
+    "groups": [
+     {
+      "category": 6,
+      "icon": {
+       "block_runtime_id": -1,
+       "count": 33863,
+       "metadata": 2147483648,
+       "network_id": 578,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d650300590a3a0000010000000200590900000000"
+      },
+      "name": " \"Z-//cX_😀Y_Y"
+     },
+     {
+      "category": 1,
+      "icon": {
+       "block_runtime_id": 412010555,
+       "count": 32053,
+       "metadata": 247,
+       "network_id": 1327,
+       "user_data": "00000000000000000000"
+      },
+      "name": "91Y0😀\\1-\t_.99 é"
+     },
+     {
+      "category": 3,
+      "icon": {
+       "block_runtime_id": 0,
+       "count": 0,
+       "metadata": 0,
+       "network_id": 0,
+       "user_data": ""
+      },
+      "name": " -\"X\t \t /\tY.9._"
+     },
+     {
+      "category": 5,
+      "icon": {
+       "block_runtime_id": 168,
+       "count": 20766,
+       "metadata": 132,
+       "network_id": 424,
+       "user_data": "0000020000000600312f2239392e0700395c31592d582000000000"
+      },
+      "name": "X0/_"
+     },
+     {
+      "category": 0,
+      "icon": {
+       "block_runtime_id": 206065,
+       "count": 13933,
+       "metadata": 251,
+       "network_id": 58,
+       "user_data": "0000010000000200615a00000000"
+      },
+      "name": "_ /\t"
+     }
+    ],
+    "items": [
+     {
+      "creative_network_id": 36,
+      "group_index": 2147483648,
+      "item": {
+       "block_runtime_id": 57055,
+       "count": 45185,
+       "metadata": 531747150,
+       "network_id": 1437,
+       "user_data": "0000020000000900635f59635c302e5a6309003a5c226263305c5f22010000000a00e282ac09595af09f9880"
+      }
+     },
+     {
+      "creative_network_id": 1,
+      "group_index": 51,
+      "item": {
+       "block_runtime_id": 77,
+       "count": 27923,
+       "metadata": 21144542,
+       "network_id": 626,
+       "user_data": "0000010000000700c3a9223139c3a900000000"
+      }
+     },
+     {
+      "creative_network_id": 5232,
+      "group_index": 1,
+      "item": {
+       "block_runtime_id": 203990,
+       "count": 37241,
+       "metadata": 4379,
+       "network_id": 171,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d650400592e206300000000000000000000"
+      }
+     },
+     {
+      "creative_network_id": 1,
+      "group_index": 477981,
+      "item": {
+       "block_runtime_id": -1,
+       "count": 31182,
+       "metadata": 2296640,
+       "network_id": 837,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d650700222ee282ac6330000002000000050059222f2d5c0700593939f09f988000000000"
+      }
+     },
+     {
+      "creative_network_id": 14,
+      "group_index": 12,
+      "item": {
+       "block_runtime_id": 72,
+       "count": 54719,
+       "metadata": 142,
+       "network_id": 1636,
+       "user_data": "000000000000010000000b000a2fe282ac3109c3a95a22"
+      }
+     },
+     {
+      "creative_network_id": 26,
+      "group_index": 204548,
+      "item": {
+       "block_runtime_id": 1552236643,
+       "count": 45886,
+       "metadata": 3,
+       "network_id": 334,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d6500000000010000000a002d62580a61095f3a592d00000000"
+      }
+     },
+     {
+      "creative_network_id": 402,
+      "group_index": 16384,
+      "item": {
+       "block_runtime_id": 7,
+       "count": 26995,
+       "metadata": 381048,
+       "network_id": 919,
+       "user_data": "000001000000050063625a635c020000000b00625ac3a9225f22222d30620000"
+      }
+     },
+     {
+      "creative_network_id": 31,
+      "group_index": 296838100,
+      "item": {
+       "block_runtime_id": 534,
+       "count": 16071,
+       "metadata": 1385369632,
+       "network_id": 1614,
+       "user_data": "00000000000000000000"
+      }
+     },
+     {
+      "creative_network_id": 7,
+      "group_index": 132,
+      "item": {
+       "block_runtime_id": 3,
+       "count": 30476,
+       "metadata": 620204296,
+       "network_id": 1979,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d650100390000020000000500c3a92d2f620b00585f6159595c5c393a582200000000"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "body": "02061c3062616130c3a939f09f98805c222ef09f98805a5af09f9880e282acfe0b245303b8db410e0000000000000100000002005c220404c3a92d6398089f1dcbff850688a7aea2031000000100000004003a62595a0000000000",
+   "fields": {
+    "groups": [
+     {
+      "category": 6,
+      "icon": {
+       "block_runtime_id": 538332,
+       "count": 21284,
+       "metadata": 3,
+       "network_id": 767,
+       "user_data": "0000000000000100000002005c22"
+      },
+      "name": "0baa0é9😀\\\".😀ZZ😀€"
+     },
+     {
+      "category": 4,
+      "icon": {
+       "block_runtime_id": 438684100,
+       "count": 7583,
+       "metadata": 12681163,
+       "network_id": 524,
+       "user_data": "00000100000004003a62595a00000000"
+      },
+      "name": "é-c"
+     }
+    ],
+    "items": []
+   }
+  },
+  {
+   "body": "04050462202e3afc026c02c3c001feffffff0f39ffff010a00000a0700646973706c61790804004e616d6503003a3159000002000000040059596122050062f09f9880010000000400392f0a590210c3a9e282ac316239095a63093161582e821050d5f901b8d9ca3723000000000000020000000a002d632ff09f988022205c0b0022310a3ac3a93a5a5830620406f09f9880312eb20237ede401be9e012600000200000003005f585c0b0020222ee282ac5af09f9880020000000200613a04003131592f0400f21e26bf11e484b00125000002000000040009302d6107003a3922f09f9880010000000a005a39e282acc3a9302f220980018606061fc301a87825000000000000020000000700313a5a2f5c5a310800f09f98800ae282ac0000000000000080dadda127b5a3746ef1d40b88f5011e000002000000050062595c30630b00302d5a625a5a5a2dc3a92d0000000000b1c3b7018606d9398001c6031200000000000000000000880100000000000082019a019e1628a280808080080e0c000000000000010000000000e304dcd3ef03841f4840c6b52a96df0114000002000000000002005a62010000000200095800ffffffff0fec184c28bca5a4019a99bf0136ffff010a00000a0700646973706c61790804004e616d650a002e5c5f3122202d392f5900000100000007002d2ee282acc3a9000000007e00880d156fade1ed1bfcabca023dffff010a00000a0700646973706c61790804004e616d650400393a5a620000020000000400092dc3a90000010000000c00090ae282ac095af09f98802fe131946b841a013cf917800223ffff010a00000a0700646973706c61790804004e616d650000000000000000000000001bafe52be81de4a00184970330ffff010a00000a0700646973706c61790804004e616d6504000a610a3900000000000001000000070022f09f9880392dea38",
+   "fields": {
+    "groups": [
+     {
+      "category": 5,
+      "icon": {
+       "block_runtime_id": 2147483647,
+       "count": 620,
+       "metadata": 24643,
+       "network_id": 190,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d6503003a3159000002000000040059596122050062f09f9880010000000400392f0a59"
+      },
+      "name": "b .:"
+     },
+     {
+      "category": 2,
+      "icon": {
+       "block_runtime_id": 58283612,
+       "count": 54608,
+       "metadata": 249,
+       "network_id": 1025,
+       "user_data": "000000000000020000000a002d632ff09f988022205c0b0022310a3ac3a93a5a583062"
+      },
+      "name": "é€1b9\tZc\t1aX."
+     },
+     {
+      "category": 4,
+      "icon": {
+       "block_runtime_id": 10143,
+       "count": 60727,
+       "metadata": 228,
+       "network_id": 153,
+       "user_data": "00000200000003005f585c0b0020222ee282ac5af09f9880020000000200613a04003131592f"
+      },
+      "name": "😀1."
+     },
+     {
+      "category": 4,
+      "icon": {
+       "block_runtime_id": 1442098,
+       "count": 48934,
+       "metadata": 17,
+       "network_id": 1977,
+       "user_data": "000002000000040009302d6107003a3922f09f9880010000000a005a39e282acc3a9302f22"
+      },
+      "name": ""
+     }
+    ],
+    "items": [
+     {
+      "creative_network_id": 128,
+      "group_index": 82341594,
+      "item": {
+       "block_runtime_id": 7700,
+       "count": 7942,
+       "metadata": 195,
+       "network_id": 387,
+       "user_data": "000000000000020000000700313a5a2f5c5a310800f09f98800ae282ac0000000000000080"
+      }
+     },
+     {
+      "creative_network_id": 1905077,
+      "group_index": 0,
+      "item": {
+       "block_runtime_id": 15684,
+       "count": 54513,
+       "metadata": 11,
+       "network_id": 55,
+       "user_data": "000002000000050062595c30630b00302d5a625a5a5a2dc3a92d00000000"
+      }
+     },
+     {
+      "creative_network_id": 3006897,
+      "group_index": 130,
+      "item": {
+       "block_runtime_id": 227,
+       "count": 14809,
+       "metadata": 128,
+       "network_id": 387,
+       "user_data": "000000000000000000008801000000000000"
+      }
+     },
+     {
+      "creative_network_id": 154,
+      "group_index": 611,
+      "item": {
+       "block_runtime_id": 7,
+       "count": 41512,
+       "metadata": 2147483648,
+       "network_id": 1423,
+       "user_data": "000000000000010000000000"
+      }
+     },
+     {
+      "creative_network_id": 8120796,
+      "group_index": 0,
+      "item": {
+       "block_runtime_id": 14283,
+       "count": 16456,
+       "metadata": 694982,
+       "network_id": 1986,
+       "user_data": "000002000000000002005a620100000002000958"
+      }
+     },
+     {
+      "creative_network_id": 4294967295,
+      "group_index": 126,
+      "item": {
+       "block_runtime_id": 1566285,
+       "count": 10316,
+       "metadata": 2691772,
+       "network_id": 1590,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d650a002e5c5f3122202d392f5900000100000007002d2ee282acc3a900000000"
+      }
+     },
+     {
+      "creative_network_id": 0,
+      "group_index": 6369,
+      "item": {
+       "block_runtime_id": 2706174,
+       "count": 28437,
+       "metadata": 58421421,
+       "network_id": 836,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d650400393a5a620000020000000400092dc3a90000010000000c00090ae282ac095af09f98802f"
+      }
+     },
+     {
+      "creative_network_id": 13716,
+      "group_index": 27,
+      "item": {
+       "block_runtime_id": 128,
+       "count": 15361,
+       "metadata": 3065,
+       "network_id": 1666,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d65000000000000000000000000"
+      }
+     },
+     {
+      "creative_network_id": 717487,
+      "group_index": 7274,
+      "item": {
+       "block_runtime_id": 26050,
+       "count": 41188,
+       "metadata": 1,
+       "network_id": 1908,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d6504000a610a3900000000000001000000070022f09f9880392d"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

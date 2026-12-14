@@ -1,0 +1,67 @@
+{
+ "packet": "PlayStatus",
+ "id": 2,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "00000000",
+   "fields": {
+    "status": 0
+   }
+  },
+  {
+   "body": "00000001",
+   "fields": {
+    "status": 1
+   }
+  },
+  {
+   "body": "00000002",
+   "fields": {
+    "status": 2
+   }
+  },
+  {
+   "body": "00000003",
+   "fields": {
+    "status": 3
+   }
+  },
+  {
+   "body": "00000004",
+   "fields": {
+    "status": 4
+   }
+  },
+  {
+   "body": "00000005",
+   "fields": {
+    "status": 5
+   }
+  },
+  {
+   "body": "00000006",
+   "fields": {
+    "status": 6
+   }
+  },
+  {
+   "body": "00000007",
+   "fields": {
+    "status": 7
+   }
+  },
+  {
+   "body": "00000008",
+   "fields": {
+    "status": 8
+   }
+  },
+  {
+   "body": "00000009",
+   "fields": {
+    "status": 9
+   }
+  }
+ ]
+}

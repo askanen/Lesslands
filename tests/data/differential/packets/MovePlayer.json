@@ -1,0 +1,634 @@
+{
+ "packet": "MovePlayer",
+ "id": 19,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "b50745df71ac3eeb24442c31a1c42e2ad6c226e0a342000080ff0001020166054d01a85f990ca3e3a303",
+   "fields": {
+    "entity_runtime_id": 949,
+    "head_yaw": 4286578688,
+    "mode": 0,
+    "on_ground": true,
+    "pitch": 3268815406,
+    "position": [
+     2893143877,
+     1143270206,
+     3298898220
+    ],
+    "ridden_entity_runtime_id": 2,
+    "teleport": {
+     "cause": 21824870,
+     "source_entity_type": 211378088
+    },
+    "tick": 6877603,
+    "yaw": 1118036006
+   }
+  },
+  {
+   "body": "8bf89708eba1ea42554915a1000000002e081c3d2025bb3e04ad5d3e01009ca0dfd2d69ad41000ffffffff0f",
+   "fields": {
+    "entity_runtime_id": 17169419,
+    "head_yaw": 1046326532,
+    "mode": 1,
+    "on_ground": false,
+    "pitch": 1025247278,
+    "position": [
+     1122673131,
+     2702526805,
+     0
+    ],
+    "ridden_entity_runtime_id": 9377551773847580,
+    "teleport": null,
+    "tick": 4294967295,
+    "yaw": 1052452128
+   }
+  },
+  {
+   "body": "a3e396d603ff9c8e440000807fb22fd2bb4efb18fc5a9b5a39da26903f0300ffffffffffffffffff010122a9e40705000000ffffffff0f",
+   "fields": {
+    "entity_runtime_id": 986034595,
+    "head_yaw": 1066411738,
+    "mode": 3,
+    "on_ground": false,
+    "pitch": 4229495630,
+    "position": [
+     1150196991,
+     2139095040,
+     3151114162
+    ],
+    "ridden_entity_runtime_id": 18446744073709551615,
+    "teleport": {
+     "cause": 132426018,
+     "source_entity_type": 5
+    },
+    "tick": 4294967295,
+    "yaw": 962239322
+   }
+  },
+  {
+   "body": "ffffffff0fa18ff6390000807f01000000ad3f71b9dafc77c133ae7f3e01010d0100000080f20400000f",
+   "fields": {
+    "entity_runtime_id": 4294967295,
+    "head_yaw": 1048555059,
+    "mode": 1,
+    "on_ground": true,
+    "pitch": 3111206829,
+    "position": [
+     972459937,
+     2139095040,
+     1
+    ],
+    "ridden_entity_runtime_id": 13,
+    "teleport": {
+     "cause": -2147483648,
+     "source_entity_type": 1266
+    },
+    "tick": 15,
+    "yaw": 3245866202
+   }
+  },
+  {
+   "body": "b6a5abefb5bc4b0beb12f0f806f7fa18441bbee5297bbdab1b6abf837bb8c00001d50300d7d9d4dde6bda48303",
+   "fields": {
+    "entity_runtime_id": 331929533207222,
+    "head_yaw": 3233315715,
+    "mode": 0,
+    "on_ground": true,
+    "pitch": 3178965477,
+    "position": [
+     4027771659,
+     4210493176,
+     3189457944
+    ],
+    "ridden_entity_runtime_id": 469,
+    "teleport": null,
+    "tick": 218022085169327319,
+    "yaw": 3211402155
+   }
+  },
+  {
+   "body": "dd96f1f1d99f025f29e543880d793ead7db13b3aafee399b128941cdb84db90001a2e986eea9070174dbb20cffffffffd4f9b69eb9b8f801",
+   "fields": {
+    "entity_runtime_id": 9885374499677,
+    "head_yaw": 3108878541,
+    "mode": 0,
+    "on_ground": true,
+    "pitch": 971943738,
+    "position": [
+     1139091807,
+     1048120712,
+     1001487789
+    ],
+    "ridden_entity_runtime_id": 251754820770,
+    "teleport": {
+     "cause": 213048180,
+     "source_entity_type": -1
+    },
+    "tick": 1092655044738260,
+    "yaw": 1099502235
+   }
+  },
+  {
+   "body": "e896d2e4bd8f3cd07e8b440a11d52d8b92e78b68029bba7fd169c33874543f01011b010000000000000080f472",
+   "fields": {
+    "entity_runtime_id": 264414772366184,
+    "head_yaw": 1062499384,
+    "mode": 1,
+    "on_ground": true,
+    "pitch": 3130720872,
+    "position": [
+     1149992656,
+     768938250,
+     2347209355
+    ],
+    "ridden_entity_runtime_id": 27,
+    "teleport": {
+     "cause": 0,
+     "source_entity_type": -2147483648
+    },
+    "tick": 14708,
+    "yaw": 3278492031
+   }
+  },
+  {
+   "body": "9db2e5dbfb219936244126a42bbc005f69b1f550133cb45bc2ba0f238f76010184efdcbd3b017f00000092446d00c645",
+   "fields": {
+    "entity_runtime_id": 1167081429277,
+    "head_yaw": 1989092111,
+    "mode": 1,
+    "on_ground": true,
+    "pitch": 1007898869,
+    "position": [
+     1092892313,
+     3156976678,
+     2976472832
+    ],
+    "ridden_entity_runtime_id": 15967139716,
+    "teleport": {
+     "cause": 127,
+     "source_entity_type": 7160978
+    },
+    "tick": 8902,
+    "yaw": 3133299636
+   }
+  },
+  {
+   "body": "e4e126586017bffdb8673c7918cab787053c428d71a8bfb3a414430100a6c80d0003",
+   "fields": {
+    "entity_runtime_id": 635108,
+    "head_yaw": 1125426355,
+    "mode": 1,
+    "on_ground": false,
+    "pitch": 1111229831,
+    "position": [
+     3205980248,
+     1013430525,
+     3083475065
+    ],
+    "ridden_entity_runtime_id": 222246,
+    "teleport": null,
+    "tick": 3,
+    "yaw": 3215487373
+   }
+  },
+  {
+   "body": "e2ab01dba04c413e45893048216eba5a2f2ac45787cd3aa18d90380200948acdc6ebea0300fcfda1ad09",
+   "fields": {
+    "entity_runtime_id": 21986,
+    "head_yaw": 948997537,
+    "mode": 2,
+    "on_ground": false,
+    "pitch": 3291098970,
+    "position": [
+     1095540955,
+     814302526,
+     3127779656
+    ],
+    "ridden_entity_runtime_id": 16865142457620,
+    "teleport": null,
+    "tick": 2510847740,
+    "yaw": 986548055
+   }
+  },
+  {
+   "body": "abcce3f1e60ead0f53bae77f86412c77804201000000ac7c72c027da42440200ce990e0192db5804bae1000024",
+   "fields": {
+    "entity_runtime_id": 508655363627,
+    "head_yaw": 1145231911,
+    "mode": 2,
+    "on_ground": false,
+    "pitch": 1,
+    "position": [
+     3126005677,
+     1099333607,
+     1115715372
+    ],
+    "ridden_entity_runtime_id": 232654,
+    "teleport": {
+     "cause": 72932242,
+     "source_entity_type": 57786
+    },
+    "tick": 36,
+    "yaw": 3228728492
+   }
+  },
+  {
+   "body": "dcad90d49e09234bb6caac3e95c1a55618bd760204ba6250bc398b69aa420200cfa3a0aa1e008ef4be9bcb01",
+   "fields": {
+    "entity_runtime_id": 317467137756,
+    "head_yaw": 1118464395,
+    "mode": 2,
+    "on_ground": false,
+    "pitch": 3120824950,
+    "position": [
+     3400944419,
+     3247783596,
+     3172488869
+    ],
+    "ridden_entity_runtime_id": 8141672911,
+    "teleport": null,
+    "tick": 54550051342,
+    "yaw": 968642658
+   }
+  },
+  {
+   "body": "bcf3a7faa8a2ca015b0186442f192b396b02f93ecd9874c44bdd9fc1ce9fb93b00000100b4e89b866e",
+   "fields": {
+    "entity_runtime_id": 889584620272060,
+    "head_yaw": 1002020814,
+    "mode": 0,
+    "on_ground": false,
+    "pitch": 3295975629,
+    "position": [
+     1149632859,
+     959125807,
+     1056506475
+    ],
+    "ridden_entity_runtime_id": 1,
+    "teleport": null,
+    "tick": 29540938804,
+    "yaw": 3248479563
+   }
+  },
+  {
+   "body": "9b027490b7ba962aa2bb33098cbc4ddae641a732a143d1abdc4103007f0194300d0031000000edfa01",
+   "fields": {
+    "entity_runtime_id": 283,
+    "head_yaw": 1104980945,
+    "mode": 3,
+    "on_ground": false,
+    "pitch": 1105648205,
+    "position": [
+     3132592244,
+     3147967126,
+     3163294003
+    ],
+    "ridden_entity_runtime_id": 127,
+    "teleport": {
+     "cause": 864404,
+     "source_entity_type": 49
+    },
+    "tick": 32109,
+    "yaw": 1134637735
+   }
+  },
+  {
+   "body": "c2f4b3b929000080ff253822b8da3be7bda51bc63924da94c07b9846c00000fec2ae8d3c01e9000000b7060000a0bbe2fbc5acbb02",
+   "fields": {
+    "entity_runtime_id": 11126241858,
+    "head_yaw": 3225852027,
+    "mode": 0,
+    "on_ground": false,
+    "pitch": 969284517,
+    "position": [
+     4286578688,
+     3089250341,
+     3186047962
+    ],
+    "ridden_entity_runtime_id": 16134152574,
+    "teleport": {
+     "cause": 233,
+     "source_entity_type": 1719
+    },
+    "tick": 1386915261095328,
+    "yaw": 3230980644
+   }
+  },
+  {
+   "body": "d4a7cd02bd5b0f3c0f1a09c0df601a43c9d8de40461d9c448eefa6420300e8afab01010d00000033110000d50f",
+   "fields": {
+    "entity_runtime_id": 5460948,
+    "head_yaw": 1118236558,
+    "mode": 3,
+    "on_ground": false,
+    "pitch": 1088346313,
+    "position": [
+     1007639485,
+     3221821967,
+     1125802207
+    ],
+    "ridden_entity_runtime_id": 2807784,
+    "teleport": {
+     "cause": 13,
+     "source_entity_type": 4403
+    },
+    "tick": 2005,
+    "yaw": 1151081798
+   }
+  },
+  {
+   "body": "8deffcaf85d253fd18122232a1043e8666abbac854243fbece46c0e3c233c20301cb9aef0d0031",
+   "fields": {
+    "entity_runtime_id": 367856801757069,
+    "head_yaw": 3258172131,
+    "mode": 3,
+    "on_ground": true,
+    "pitch": 1059345608,
+    "position": [
+     571611389,
+     1040490802,
+     3131795078
+    ],
+    "ridden_entity_runtime_id": 29085003,
+    "teleport": null,
+    "tick": 49,
+    "yaw": 3225865918
+   }
+  },
+  {
+   "body": "7fd49afd3916f9404100000080ffff7f7fa6a1e3bdf5047e3d0300f6dd03017309b4154191821bbbbe82d3c2e905",
+   "fields": {
+    "entity_runtime_id": 127,
+    "head_yaw": 1031668981,
+    "mode": 3,
+    "on_ground": false,
+    "pitch": 2139095039,
+    "position": [
+     972921556,
+     1094777110,
+     2147483648
+    ],
+    "ridden_entity_runtime_id": 61174,
+    "teleport": {
+     "cause": 364120435,
+     "source_entity_type": 461541697
+    },
+    "tick": 25615895928635,
+    "yaw": 3185811878
+   }
+  },
+  {
+   "body": "b20e05197744e904a4ba28cc93bb12a838c1449c92c24a8690c102018d89e2e90401abc813005a000000a7a582c78ebfab02",
+   "fields": {
+    "entity_runtime_id": 1842,
+    "head_yaw": 3247474250,
+    "mode": 2,
+    "on_ground": true,
+    "pitch": 3241715730,
+    "position": [
+     1148655877,
+     3131311337,
+     3147025448
+    ],
+    "ridden_entity_runtime_id": 1295549581,
+    "teleport": {
+     "cause": 1296555,
+     "source_entity_type": 90
+    },
+    "tick": 1317184477368999,
+    "yaw": 3264388164
+   }
+  },
+  {
+   "body": "f4f79aa10f4d39253f155dac3d3b0510c5bdcc18440c8edeb9dd8f713f0001a5f10a009cb4f18586b301",
+   "fields": {
+    "entity_runtime_id": 4096179188,
+    "head_yaw": 1064407005,
+    "mode": 0,
+    "on_ground": true,
+    "pitch": 1142475965,
+    "position": [
+     1059404109,
+     1034706197,
+     3306161467
+    ],
+    "ridden_entity_runtime_id": 178341,
+    "teleport": null,
+    "tick": 6152016124444,
+    "yaw": 3118370316
+   }
+  },
+  {
+   "body": "fefda901a8a0b640b5b4c3bb3cb19b3d5c794a41552b98c205d9793f030099d8cdb4ffc6c80f01800000009073000080c4a20f",
+   "fields": {
+    "entity_runtime_id": 2785022,
+    "head_yaw": 1064950021,
+    "mode": 3,
+    "on_ground": false,
+    "pitch": 1095399772,
+    "position": [
+     1085710504,
+     3150165173,
+     1033613628
+    ],
+    "ridden_entity_runtime_id": 8763348033432601,
+    "teleport": {
+     "cause": 128,
+     "source_entity_type": 29584
+    },
+    "tick": 32023040,
+    "yaw": 3264752469
+   }
+  },
+  {
+   "body": "ffffffffffffffff7f2a86893d01cce8c200000080c94132b9c31da1bee4c3efb90100070094ecb2ae81cfde8b02",
+   "fields": {
+    "entity_runtime_id": 9223372036854775807,
+    "head_yaw": 3119498212,
+    "mode": 1,
+    "on_ground": false,
+    "pitch": 3107078601,
+    "position": [
+     1032422954,
+     3270036481,
+     2147483648
+    ],
+    "ridden_entity_runtime_id": 7,
+    "teleport": null,
+    "tick": 150723768720602644,
+    "yaw": 3198229955
+   }
+  },
+  {
+   "body": "e20b025f803b6afdd13ab0fbcabb71f420bfca663c44c5fb7abd0001e6de0d008001",
+   "fields": {
+    "entity_runtime_id": 1506,
+    "head_yaw": 3178953669,
+    "mode": 0,
+    "on_ground": true,
+    "pitch": 3206607985,
+    "position": [
+     998268674,
+     986840426,
+     3150642096
+    ],
+    "ridden_entity_runtime_id": 225126,
+    "teleport": null,
+    "tick": 128,
+    "yaw": 1144809162
+   }
+  },
+  {
+   "body": "d1c2e2e00a872253c1fc7017444f5dd33effff7f7fbccd7cbb658542410201ff9ef4bcf5c3d6b602015a2ef90574000000eaf4baf707",
+   "fields": {
+    "entity_runtime_id": 2887295313,
+    "head_yaw": 1094878565,
+    "mode": 2,
+    "on_ground": true,
+    "pitch": 2139095039,
+    "position": [
+     3243451015,
+     1142386940,
+     1054039375
+    ],
+    "ridden_entity_runtime_id": 174895051197714303,
+    "teleport": {
+     "cause": 100216410,
+     "source_entity_type": 116
+    },
+    "tick": 2129574506,
+    "yaw": 3145518524
+   }
+  },
+  {
+   "body": "82d883bfcbcd019edd90bb8d85ec5ea888508ba53c253bc7971aba58e3b8c300018df3dae8cec97c01eb0100002000000091a106",
+   "fields": {
+    "entity_runtime_id": 7064011205634,
+    "head_yaw": 3283673944,
+    "mode": 0,
+    "on_ground": true,
+    "pitch": 992296101,
+    "position": [
+     3146833310,
+     1592558989,
+     2337310888
+    ],
+    "ridden_entity_runtime_id": 547887185836429,
+    "teleport": {
+     "cause": 491,
+     "source_entity_type": 32
+    },
+    "tick": 102545,
+    "yaw": 3122304967
+   }
+  },
+  {
+   "body": "833e8c199d3b401c403effff7f7f40d35bbd877bbc3adf02f0be0201a1bec1f0e7bd806c0093ecaa98fbbe99eb0e",
+   "fields": {
+    "entity_runtime_id": 7939,
+    "head_yaw": 3203400415,
+    "mode": 2,
+    "on_ground": true,
+    "pitch": 3176911680,
+    "position": [
+     1000151436,
+     1044388928,
+     2139095039
+    ],
+    "ridden_entity_runtime_id": 60800718798348065,
+    "teleport": null,
+    "tick": 1069154076082222611,
+    "yaw": 985430919
+   }
+  },
+  {
+   "body": "80019790ccc43bc45bad7cc080bacf3bc1bffea785ba0ea7a9c103010001610000009b000000d7bfa001",
+   "fields": {
+    "entity_runtime_id": 128,
+    "head_yaw": 3249121038,
+    "mode": 3,
+    "on_ground": true,
+    "pitch": 3217112015,
+    "position": [
+     3301740695,
+     2908472379,
+     3129000060
+    ],
+    "ridden_entity_runtime_id": 0,
+    "teleport": {
+     "cause": 97,
+     "source_entity_type": 155
+    },
+    "tick": 2629591,
+    "yaw": 3129321470
+   }
+  },
+  {
+   "body": "7eaa24f9be4afc95ba5fec03c31a6bf2441d59c2bf3b63af3902001901ff3f000000000080ffffffff0f",
+   "fields": {
+    "entity_runtime_id": 126,
+    "head_yaw": 967795515,
+    "mode": 2,
+    "on_ground": false,
+    "pitch": 1156737818,
+    "position": [
+     3203998890,
+     3130391626,
+     3271814239
+    ],
+    "ridden_entity_runtime_id": 25,
+    "teleport": {
+     "cause": 16383,
+     "source_entity_type": -2147483648
+    },
+    "tick": 4294967295,
+    "yaw": 3217185053
+   }
+  },
+  {
+   "body": "cecb95d0c60701000000a8798e1c32092fc1132df0ba01000000bdffd83e0201800101966598007d000000d797d18d0f",
+   "fields": {
+    "entity_runtime_id": 259476776398,
+    "head_yaw": 1054408637,
+    "mode": 2,
+    "on_ground": true,
+    "pitch": 3136302355,
+    "position": [
+     1,
+     479099304,
+     3241085234
+    ],
+    "ridden_entity_runtime_id": 128,
+    "teleport": {
+     "cause": 9987478,
+     "source_entity_type": 125
+    },
+    "tick": 4055124951,
+    "yaw": 1
+   }
+  },
+  {
+   "body": "a7f9e7bceb285e619c3dda9153bb6eac2944604851c09be03ec383fa663f0101f6fb0501ffffff7f64670000c7e3ddb9cc1e",
+   "fields": {
+    "entity_runtime_id": 1403239660711,
+    "head_yaw": 1063713411,
+    "mode": 1,
+    "on_ground": true,
+    "pitch": 3226552416,
+    "position": [
+     1033658718,
+     3142816218,
+     1143581806
+    ],
+    "ridden_entity_runtime_id": 97782,
+    "teleport": {
+     "cause": 2147483647,
+     "source_entity_type": 26468
+    },
+    "tick": 1051314319815,
+    "yaw": 3275677851
+   }
+  }
+ ]
+}
