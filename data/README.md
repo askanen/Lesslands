@@ -39,6 +39,15 @@ On 13/12/2026 the block states were compared one by one with `block_palette.nbt`
 
 The 125 data-driven blocks are part of `block_states.nbt`, so both forms stay consistent with the block list sent in `StartGame`. Biomes go by name: every definition is sent with biome id -1 (vanilla), as Dragonfly does, and the client maps the name to its own numeric id. The flat world uses `plains`, id 1.
 
+## Tables written in Rust
+
+Not data files: facts written by hand as Rust tables, checked by tests against the names in `block_states.nbt` and `vanilla_items.nbt`.
+
+- `crates/world/src/breaking.rs`: hardness, effective tool, required tool and tier, and drops of about 140 natural and building blocks plus the 16 colours of glass, wool, carpet, concrete, concrete powder and terracotta. Hardness, tool and drop facts are the public ones of the game (block pages of the community wiki); Dragonfly's block implementations (MIT, `server/block/*.go` at `a17770d8eb50`) were read as the reference for which block needs which tool and tier and what it drops. No code was copied. Silk touch, fortune, and chance drops (saplings, sticks and apples from leaves, flint from gravel, seeds from grass) are not modelled yet: leaves and grass drop nothing without shears, gravel always drops gravel.
+- `crates/world/src/items.rs`: tool tiers (harvest level, durability, speed: wood 1/59/2, gold 1/32/12, stone 2/131/4, copper 2/190/5, iron 3/250/6, diamond 4/1561/8, netherite 4/2031/9; shears 238 uses), stack sizes (1, 16 or 64 by item family) and armour slots. Same sources.
+
+The break formula (tool speed when the tool is effective and can harvest, else 1; divided by 5 underwater and when airborne; damage per tick is speed / hardness / 30 when harvestable, / 100 otherwise) is the public one from the community wiki, the same as Dragonfly's `BreakDuration`.
+
 ## Updating
 
 On a new Bedrock release, replace the Dragonfly files from the matching commit, `entity_identifiers.nbt` from the matching CloudburstMC/Data commit (`gunzip`), bump Dragonfly in `tools/oracles/gophertunnel/go.mod` and regenerate `biome_definitions.nbt` and the vectors (`tools/oracles/README.md`), update the commits and SHA-256 above, and run the tests of `lesslands-world` and `lesslands-server`: the known ids and counts in their tests must still match the new data or be updated from CloudburstMC/Data.
