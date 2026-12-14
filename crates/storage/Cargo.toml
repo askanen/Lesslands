@@ -1,0 +1,19 @@
+[package]
+name = "lesslands-storage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+lesslands-types = { path = "../types" }
+lesslands-world = { path = "../world" }
+miniz_oxide = { version = "0.9.1", default-features = false, features = ["with-alloc"] }
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

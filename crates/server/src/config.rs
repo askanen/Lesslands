@@ -27,6 +27,11 @@ pub const MAX_ADVERTISED: usize = 16;
 pub const MAX_FLAT_LAYERS: usize = 64;
 pub const MAX_WORLD_HEIGHT: u32 = 384;
 pub const MAX_PATH_LEN: usize = 512;
+pub const MAX_LEVEL_NAME: usize = 64;
+pub const WORLDS_DIR: &str = "worlds";
+pub const DEFAULT_AUTOSAVE_SECONDS: u32 = 60;
+pub const MAX_AUTOSAVE_SECONDS: u32 = 86_400;
+pub const MAX_REGION_FILES_OPEN: u32 = 4096;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Config {
@@ -34,6 +39,7 @@ pub struct Config {
     pub network: NetworkSection,
     pub world: WorldSection,
     pub worldgen: WorldgenSection,
+    pub storage: StorageSection,
     pub paths: PathsSection,
     pub login: LoginSection,
     pub guard: GuardConfig,
@@ -73,6 +79,7 @@ pub enum GeneratorKind {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WorldSection {
+    pub level_name: String,
     pub generator: GeneratorKind,
     pub seed: i64,
     pub radius_limit: u32,
@@ -103,7 +110,43 @@ impl Default for WorldgenSection {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StorageSection {
+    pub path: Option<PathBuf>,
+    pub autosave_seconds: u32,
+    pub max_region_files_open: u32,
+}
+
+impl Default for StorageSection {
+    fn default() -> Self {
+        Self {
+            path: None,
+            autosave_seconds: DEFAULT_AUTOSAVE_SECONDS,
+            max_region_files_open: 64,
+        }
+    }
+}
+
 impl Config {
+    pub fn world_dir(&self, base: &Path) -> PathBuf {
+        match &self.storage.path {
+            Some(path) => self.resolve(base, path),
+            None => base.join(WORLDS_DIR).join(&self.world.level_name),
+        }
+    }
+
+    pub fn generator_settings(&self) -> String {
+        match self.world.generator {
+            GeneratorKind::Flat => join_layers(&self.world.flat_layers),
+            GeneratorKind::Vanilla => String::new(),
+        }
+    }
+
+    pub fn autosave(&self) -> Option<Duration> {
+        (self.storage.autosave_seconds > 0)
+            .then(|| Duration::from_secs(u64::from(self.storage.autosave_seconds)))
+    }
+
     pub fn worldgen_settings(&self) -> worldgen::Settings {
         let g = &self.worldgen;
         let size = |n: u32| usize::try_from(n).unwrap_or(usize::MAX);
@@ -156,6 +199,7 @@ impl Default for Config {
                 compression_threshold: 256,
             },
             world: WorldSection {
+                level_name: "world".into(),
                 generator: GeneratorKind::Flat,
                 seed: 0,
                 radius_limit: worldgen::DEFAULT_RADIUS_LIMIT,
@@ -176,6 +220,7 @@ impl Default for Config {
                 block_network_ids: BlockIdMode::Hashes,
             },
             worldgen: WorldgenSection::default(),
+            storage: StorageSection::default(),
             paths: PathsSection {
                 identity_key: "identity.key".into(),
                 jwks: "jwks.json".into(),
@@ -348,7 +393,10 @@ impl Config {
              compression_threshold = {}\n\
              \n\
              [world]\n\
+             # Folder name of the world under {WORLDS_DIR}/, unless [storage] path is set.\n\
+             level_name = {}\n\
              # \"flat\" or \"vanilla\" (terrain shape, water and biomes; no surface, caves fill with water).\n\
+             # A saved world keeps its generator, seed and flat layers.\n\
              generator = {}\n\
              seed = {}\n\
              # Chunks from 0,0 along x or z past which nothing is generated, 1 to {MAX_RADIUS_LIMIT}.\n\
@@ -377,6 +425,7 @@ impl Config {
             quote(&join_addresses(&n.advertise)),
             n.allow_loopback,
             n.compression_threshold,
+            quote(&w.level_name),
             quote(match w.generator {
                 GeneratorKind::Flat => "flat",
                 GeneratorKind::Vanilla => "vanilla",
@@ -413,6 +462,26 @@ impl Config {
             wg.per_player_burst,
             wg.per_player_in_flight,
             wg.queue,
+        );
+        let st = &self.storage;
+        let _ = write!(
+            out,
+            "\n[storage]\n\
+             # World folder. Empty: {WORLDS_DIR}/<level_name> next to this file.\n\
+             path = {}\n\
+             # Seconds between saves of edited chunks, 0 to {MAX_AUTOSAVE_SECONDS}. 0: only on unload,\n\
+             # save-all and stop.\n\
+             autosave_seconds = {}\n\
+             # Region files kept open at once, 1 to {MAX_REGION_FILES_OPEN}.\n\
+             max_region_files_open = {}\n",
+            quote(
+                &st.path
+                    .as_deref()
+                    .map(Path::to_string_lossy)
+                    .unwrap_or_default()
+            ),
+            st.autosave_seconds,
+            st.max_region_files_open,
         );
         let l = &self.login;
         let _ = write!(
@@ -646,6 +715,7 @@ fn apply(config: &mut Config, entry: &Entry) -> Result<(), String> {
                 _ => return Err("expected \"flat\" or \"vanilla\"".into()),
             };
         }
+        ("world", "level_name") => c.world.level_name = level_name(v)?,
         ("world", "seed") => c.world.seed = integer(v)?,
         ("world", "radius_limit") => c.world.radius_limit = uint(v, 1, MAX_RADIUS_LIMIT)?,
         ("world", "flat_layers") => c.world.flat_layers = layers(string(v)?)?,
@@ -665,6 +735,22 @@ fn apply(config: &mut Config, entry: &Entry) -> Result<(), String> {
                 "per_player_burst" => wg.per_player_burst = uint(v, 1, MAX_RATE)?,
                 "per_player_in_flight" => wg.per_player_in_flight = uint(v, 1, MAX_IN_FLIGHT)?,
                 "queue" => wg.queue = uint(v, 1, bound(MAX_QUEUE))?,
+                _ => return Err("unknown key".into()),
+            }
+        }
+        ("storage", key) => {
+            let st = &mut c.storage;
+            match key {
+                "path" => {
+                    st.path = match string(v)? {
+                        "" => None,
+                        _ => Some(path(v)?),
+                    };
+                }
+                "autosave_seconds" => st.autosave_seconds = uint(v, 0, MAX_AUTOSAVE_SECONDS)?,
+                "max_region_files_open" => {
+                    st.max_region_files_open = uint(v, 1, MAX_REGION_FILES_OPEN)?;
+                }
                 _ => return Err("unknown key".into()),
             }
         }
@@ -859,6 +945,22 @@ fn path(v: &Value) -> Result<PathBuf, String> {
     Ok(PathBuf::from(s))
 }
 
+fn level_name(v: &Value) -> Result<String, String> {
+    let s = string(v)?;
+    let valid = !s.is_empty()
+        && s.len() <= MAX_LEVEL_NAME
+        && !s.starts_with(['.', ' '])
+        && !s.ends_with(['.', ' '])
+        && s.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b" _-.".contains(&b));
+    if !valid {
+        return Err(format!(
+            "must be 1 to {MAX_LEVEL_NAME} letters, digits, spaces, `_`, `-` or `.`, not starting or ending with `.` or a space"
+        ));
+    }
+    Ok(s.to_owned())
+}
+
 fn advertise(s: &str) -> Result<Vec<SocketAddr>, String> {
     let mut out = Vec::new();
     for item in s.split(',').map(str::trim).filter(|i| !i.is_empty()) {
@@ -947,6 +1049,12 @@ mod tests {
         }];
         config.world.block_network_ids = BlockIdMode::Sequential;
         config.world.radius_limit = 4096;
+        config.world.level_name = "My world-2".into();
+        config.storage = StorageSection {
+            path: Some("/srv/worlds/main".into()),
+            autosave_seconds: 0,
+            max_region_files_open: 9,
+        };
         config.worldgen = WorldgenSection {
             threads: 3,
             cache_mib: 0,
@@ -1039,6 +1147,18 @@ mod tests {
             "[worldgen]\nqueue = 0",
             "[worldgen]\nqueue = 1048577",
             "[worldgen]\nseed = 1",
+            "[world]\nlevel_name = \"\"",
+            "[world]\nlevel_name = \"..\"",
+            "[world]\nlevel_name = \".hidden\"",
+            "[world]\nlevel_name = \"a/b\"",
+            "[world]\nlevel_name = \"a\\\\b\"",
+            "[world]\nlevel_name = \"world \"",
+            "[storage]\nautosave_seconds = -1",
+            "[storage]\nautosave_seconds = 86401",
+            "[storage]\nmax_region_files_open = 0",
+            "[storage]\nmax_region_files_open = 4097",
+            "[storage]\npath = 1",
+            "[storage]\nfsync = true",
             "[paths]\njwks = \"\"",
             "[login]\nworkers = 65",
             "[login]\nworkers = -1",
@@ -1108,6 +1228,24 @@ mod tests {
             (s.per_player_in_flight, s.queue, s.radius_limit),
             (3, 50, 300)
         );
+        Ok(())
+    }
+
+    #[test]
+    fn the_world_folder_follows_the_level_name() -> Result<(), Invalid> {
+        let base = Path::new("/srv/lesslands");
+        let config = Config::default();
+        assert_eq!(config.world_dir(base), base.join("worlds/world"));
+        assert_eq!(config.autosave(), Some(Duration::from_secs(60)));
+        let config = Config::parse(
+            b"[world]\nlevel_name = \"Skyblock 2\"\n[storage]\nautosave_seconds = 0\n",
+        )?;
+        assert_eq!(config.world_dir(base), base.join("worlds/Skyblock 2"));
+        assert_eq!(config.autosave(), None);
+        let config = Config::parse(b"[storage]\npath = \"saves/main\"\n")?;
+        assert_eq!(config.world_dir(base), base.join("saves/main"));
+        let config = Config::parse(b"[storage]\npath = \"\"\n")?;
+        assert_eq!(config.storage.path, None);
         Ok(())
     }
 

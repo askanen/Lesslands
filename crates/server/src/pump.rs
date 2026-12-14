@@ -23,6 +23,7 @@ pub trait Service {
     fn list(&self) -> Vec<String>;
     fn shutdown(&mut self, clock: Clock);
     fn outbox(&mut self) -> &mut Outbox;
+    fn save_all(&mut self) {}
 }
 
 impl Service for Game {
@@ -44,6 +45,10 @@ impl Service for Game {
 
     fn outbox(&mut self) -> &mut Outbox {
         Game::outbox(self)
+    }
+
+    fn save_all(&mut self) {
+        Game::save_all(self);
     }
 }
 
@@ -92,6 +97,10 @@ pub fn run<S: Service>(service: &mut S, link: Link, tick: Duration) -> std::io::
             }
             Ok(Control::Tps) => {
                 log_stats(&stats);
+                continue;
+            }
+            Ok(Control::SaveAll) => {
+                service.save_all();
                 continue;
             }
             Err(TryRecvError::Empty) => {}

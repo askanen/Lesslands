@@ -16,6 +16,7 @@ pub mod jwks;
 pub mod key_file;
 pub mod metrics;
 pub mod outbox;
+pub mod persist;
 pub mod pump;
 pub mod toml;
 
