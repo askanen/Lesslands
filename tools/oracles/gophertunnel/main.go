@@ -123,12 +123,13 @@ func writeJSONWith(path string, v any, indent bool) {
 }
 
 func main() {
-	if len(os.Args) != 2 {
-		fmt.Fprintln(os.Stderr, "usage: go run . <output dir>")
+	if len(os.Args) != 3 {
+		fmt.Fprintln(os.Stderr, "usage: go run . <output dir> <data dir>")
 		os.Exit(2)
 	}
 	out := os.Args[1]
 	writePackets(filepath.Join(out, "packets"), newGen(0x1e551a4d5))
 	writeNBT(filepath.Join(out, "nbt"), newGen(0x4e42540a))
 	writeChunks(filepath.Join(out, "chunks"), newGen(0xc4a7c5))
+	writeVanilla(filepath.Join(out, "vanilla"), os.Args[2])
 }

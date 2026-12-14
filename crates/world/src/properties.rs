@@ -19,7 +19,11 @@ use crate::chunk::{
     BiomeId, Chunk, ChunkError, MAX_SECTION, MAX_Y, MIN_SECTION, MIN_Y, SECTION_COUNT,
     section_from_index, section_index, section_of,
 };
+use crate::nbt::{self, Encoding, TAG_END, Tag};
 use crate::storage::{Bits, LocalPos, PalettedStorage, VOLUME};
+use crate::vanilla::{
+    self, BIOME_DEFINITIONS, DATA_DRIVEN_BLOCKS, ENTITY_IDENTIFIERS, VANILLA_ITEMS, VOXEL_SHAPES,
+};
 
 fn config(cases: u32) -> Config {
     Config {
@@ -650,6 +654,135 @@ proptest! {
         }
         if let Ok(states) = parse_block_states(&data) {
             prop_assert!(parsed_is_bounded(&states));
+        }
+    }
+}
+
+fn nbt_key() -> impl Strategy<Value = Box<str>> {
+    "[a-z_:é]{0,12}".prop_map(Box::from)
+}
+
+fn nbt_scalar() -> impl Strategy<Value = Tag> {
+    prop_oneof![
+        any::<u8>().prop_map(Tag::Byte),
+        any::<i16>().prop_map(Tag::Short),
+        any::<i32>().prop_map(Tag::Int),
+        any::<i64>().prop_map(Tag::Long),
+        any::<u32>().prop_map(|b| Tag::Float(f32::from_bits(b))),
+        any::<u64>().prop_map(|b| Tag::Double(f64::from_bits(b))),
+        blob(24).prop_map(Tag::ByteArray),
+        nbt_key().prop_map(Tag::String),
+        prop::collection::vec(any::<i32>(), 0..6).prop_map(Tag::IntArray),
+        prop::collection::vec(any::<i64>(), 0..6).prop_map(Tag::LongArray),
+    ]
+}
+
+fn unique(entries: Vec<(Box<str>, Tag)>) -> Vec<(Box<str>, Tag)> {
+    let mut seen = std::collections::HashSet::new();
+    entries
+        .into_iter()
+        .filter(|(k, _)| seen.insert(k.clone()))
+        .collect()
+}
+
+fn nbt_tree() -> impl Strategy<Value = Tag> {
+    nbt_scalar().prop_recursive(5, 64, 6, |inner| {
+        prop_oneof![
+            prop::collection::vec((nbt_key(), inner.clone()), 0..6)
+                .prop_map(|e| Tag::Compound(unique(e))),
+            (inner, 0usize..5).prop_map(|(tag, n)| Tag::List(tag.id(), vec![tag; n])),
+            Just(Tag::List(TAG_END, Vec::new())),
+        ]
+    })
+}
+
+fn nbt_root() -> impl Strategy<Value = Tag> {
+    prop::collection::vec((nbt_key(), nbt_tree()), 0..6).prop_map(|e| Tag::Compound(unique(e)))
+}
+
+fn encoding() -> impl Strategy<Value = Encoding> {
+    prop::sample::select(vec![
+        Encoding::BigEndian,
+        Encoding::LittleEndian,
+        Encoding::NetworkLittleEndian,
+    ])
+}
+
+fn same_bits(a: &Tag, b: &Tag) -> bool {
+    match (a, b) {
+        (Tag::Float(x), Tag::Float(y)) => x.to_bits() == y.to_bits(),
+        (Tag::Double(x), Tag::Double(y)) => x.to_bits() == y.to_bits(),
+        (Tag::List(t, xs), Tag::List(u, ys)) => {
+            t == u && xs.len() == ys.len() && xs.iter().zip(ys).all(|(x, y)| same_bits(x, y))
+        }
+        (Tag::Compound(xs), Tag::Compound(ys)) => {
+            xs.len() == ys.len()
+                && xs
+                    .iter()
+                    .zip(ys)
+                    .all(|((k, x), (l, y))| k == l && same_bits(x, y))
+        }
+        _ => a == b,
+    }
+}
+
+proptest! {
+    #![proptest_config(config(256))]
+
+    #[test]
+    fn nbt_trees_round_trip_in_every_encoding(root in nbt_root(), enc in encoding(), name in nbt_key()) {
+        let bytes = nbt::write(&name, &root, enc).unwrap();
+        let (back_name, back) = nbt::read(&bytes, enc).unwrap();
+        prop_assert_eq!(&back_name, &name);
+        prop_assert!(same_bits(&back, &root));
+        prop_assert_eq!(nbt::write(&back_name, &back, enc).unwrap(), bytes);
+    }
+
+    #[test]
+    fn mutated_nbt_never_panics_and_reencodes(
+        root in nbt_root(),
+        enc in encoding(),
+        flips in flips(),
+        cut in any::<usize>(),
+    ) {
+        let bytes = nbt::write("", &root, enc).unwrap();
+        let data = mutate(&bytes, &flips, cut);
+        if let Ok((name, tag)) = nbt::read(&data, enc) {
+            let again = nbt::write(&name, &tag, enc).unwrap();
+            let (_, reparsed) = nbt::read(&again, enc).unwrap();
+            prop_assert!(same_bits(&reparsed, &tag));
+        }
+    }
+
+    #[test]
+    fn random_bytes_never_panic_the_nbt_reader(data in blob(256), enc in encoding()) {
+        let _ = nbt::read(&data, enc);
+    }
+}
+
+proptest! {
+    #![proptest_config(config(64))]
+
+    #[test]
+    fn vanilla_files_with_mutations_never_panic(
+        which in 0usize..5,
+        flips in flips(),
+        cut in any::<usize>(),
+    ) {
+        let source = [
+            VANILLA_ITEMS,
+            VOXEL_SHAPES,
+            DATA_DRIVEN_BLOCKS,
+            ENTITY_IDENTIFIERS,
+            BIOME_DEFINITIONS,
+        ][which];
+        let data = mutate(source, &flips, cut);
+        match which {
+            0 => drop(vanilla::items(&data)),
+            1 => drop(vanilla::voxel_shapes(&data)),
+            2 => drop(vanilla::data_driven_blocks(&data)),
+            3 => drop(vanilla::actor_identifiers(&data)),
+            _ => drop(vanilla::biomes(&data)),
         }
     }
 }

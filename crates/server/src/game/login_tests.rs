@@ -13,7 +13,7 @@ use lesslands_proto::packets::login::{DisconnectReason, PlayStatusKind};
 use lesslands_proto::packets::{
     ClientPacket, Login, PROTOCOL_VERSION, RequestNetworkSettings, ServerPacket,
 };
-use lesslands_world::{BlockIdMode, BlockStates, FlatGenerator};
+use lesslands_world::{BlockIdMode, BlockStates, FlatGenerator, Vanilla};
 use tokio::sync::watch;
 
 use super::codec::{self, Compression};
@@ -186,7 +186,11 @@ impl Rig {
                 guard: GuardConfig::default(),
                 login: limits,
             },
-            World { states, generator },
+            World {
+                states,
+                generator,
+                vanilla: Vanilla::load()?,
+            },
             jwks_rx,
             start,
             fake(base.clone(), gate, Arc::clone(&kids)),

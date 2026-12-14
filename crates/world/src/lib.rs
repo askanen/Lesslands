@@ -9,14 +9,17 @@
 pub mod block_states;
 pub mod chunk;
 pub mod flat;
+pub mod nbt;
 pub mod region;
 pub mod storage;
+pub mod vanilla;
 
 pub use block_states::{BlockIdMode, BlockState, BlockStates, PropertyValue, StateId};
 pub use chunk::{BiomeId, Chunk, SubChunk};
 pub use flat::{FlatGenerator, Layer};
 pub use region::{Region, RegionBounds, RegionId};
 pub use storage::{Bits, LocalPos, PalettedStorage};
+pub use vanilla::{Vanilla, VanillaError};
 
 #[cfg(test)]
 mod properties;

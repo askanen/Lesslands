@@ -97,6 +97,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "world_nbt"
+path = "fuzz_targets/world_nbt.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "auth_login"
 path = "fuzz_targets/auth_login.rs"
 test = false
