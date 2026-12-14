@@ -307,6 +307,7 @@ impl Game {
         if let Some(name) = self.states.state(breaking.state).map(|b| b.name.clone()) {
             self.block_loot(s, pos, &name);
         }
+        self.block_removed(s, pos);
         let new = self.states.network_id(air, ids).unwrap_or(0);
         let centre = Vec3 {
             x: pos.x as f32 + 0.5,

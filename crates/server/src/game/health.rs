@@ -35,6 +35,18 @@ impl Health {
     pub(super) fn alive(&self) -> bool {
         self.vitals.is_alive()
     }
+
+    pub(super) fn food(&self) -> u8 {
+        self.vitals.stats().food
+    }
+
+    pub(super) fn eat(&mut self, points: u32, saturation: f32) -> bool {
+        self.vitals.eat(points, saturation).is_ok()
+    }
+
+    pub(super) fn exhaust(&mut self, points: f32, difficulty: Difficulty) {
+        self.vitals.exhaust(points, difficulty);
+    }
 }
 
 fn attribute(name: &str, max: f32, default: f32, value: f32) -> Attribute {

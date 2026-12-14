@@ -1,6 +1,8 @@
 mod blocks;
 mod chunks;
 pub mod codec;
+mod containers;
+mod eating;
 mod health;
 mod inventory;
 pub mod logins;
@@ -135,6 +137,8 @@ struct View {
     refused_stacks: u32,
     health: health::Health,
     placing: placing::Placing,
+    container: containers::Viewer,
+    eating: Option<lesslands_sim::eating::Eating>,
 }
 
 struct Session {
@@ -224,6 +228,7 @@ pub struct Game {
     difficulty: lesslands_sim::survival::Difficulty,
     keep_inventory: bool,
     placing: placing::Shared,
+    containers: containers::Containers,
 }
 
 impl Game {
@@ -258,6 +263,7 @@ impl Game {
         let item_table = ItemTable::new(&world.vanilla.items, &world.states)
             .map_err(|e| std::io::Error::other(format!("item table: {e:?}")))?;
         let placing = placing::Shared::new(&item_table, &world.states, setup.ids)?;
+        let containers = containers::Containers::new(&item_table, &world.states, setup.ids)?;
         if setup.entities.validate().is_err() {
             setup.entities = Caps::default();
         }
@@ -302,6 +308,7 @@ impl Game {
             difficulty: lesslands_sim::survival::Difficulty::default(),
             keep_inventory: false,
             placing,
+            containers,
             setup,
         })
     }
@@ -374,6 +381,7 @@ impl Game {
         self.drain_world();
         self.tick = self.tick.wrapping_add(1);
         self.tick_items();
+        self.tick_containers();
         let ids: Vec<SessionId> = self.sessions.keys().copied().collect();
         for id in ids {
             let Some(mut s) = self.sessions.remove(&id) else {
@@ -847,6 +855,7 @@ impl Game {
         s.pending
             .extend(self.spawn_packets.after_start.iter().cloned());
         s.pending.push(self.placing.content().to_vec());
+        self.send_crafting_data(id, s)?;
         push(&mut s.pending, packets::attributes(runtime_id, self.tick));
         push(
             &mut s.pending,
@@ -881,6 +890,8 @@ impl Game {
             refused_stacks: 0,
             health: health::Health::new(self.setup.game_mode),
             placing: placing::Placing::new(self.elapsed(now)),
+            container: containers::Viewer::default(),
+            eating: None,
         });
         self.send_inventory(s);
         s.stage = Stage::ChunkRadius;

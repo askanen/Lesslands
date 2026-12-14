@@ -113,6 +113,7 @@ impl Game {
             Some(t) if t.action_type == UseItemAction::ClickBlock => {
                 self.use_item_on_block(s, t, now)
             }
+            Some(t) if t.action_type == UseItemAction::ClickAir => self.use_item_in_air(s, t, now),
             _ => Ok(()),
         }
     }
@@ -188,10 +189,11 @@ impl Game {
 
     pub(super) fn on_interact(
         &mut self,
-        _s: &mut Session,
-        _pos: BlockPos,
-        _state: StateId,
+        s: &mut Session,
+        pos: BlockPos,
+        state: StateId,
     ) -> Handled {
+        self.open_container(s, pos, state);
         Handled(true)
     }
 
