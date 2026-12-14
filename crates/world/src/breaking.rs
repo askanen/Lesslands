@@ -756,7 +756,10 @@ mod tests {
             Some(15)
         );
         assert_eq!(with("minecraft:oak_leaves", "minecraft:shears"), Some(0));
-        assert_eq!(with("minecraft:oak_leaves", "minecraft:wooden_hoe"), Some(3));
+        assert_eq!(
+            with("minecraft:oak_leaves", "minecraft:wooden_hoe"),
+            Some(3)
+        );
     }
 
     #[test]
