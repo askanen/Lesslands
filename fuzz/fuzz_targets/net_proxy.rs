@@ -43,12 +43,20 @@ fuzz_target!(|data: &[u8]| {
     request.extend_from_slice(b"\r\n\r\n");
     let mut parser = RequestParser::new(HttpLimits::default());
     let result = parser.feed(&request);
+    let single_line = !rest.iter().any(|b| matches!(b, b'\r' | b'\n'));
     match parser.forwarded_for() {
         Forwarded::Client(ip) => {
-            assert!(matches!(result, Ok(Progress::Complete(_))));
-            assert_eq!(last_forwarded_address(rest.trim_ascii()), Some(ip));
+            assert!(parser.headers_complete());
+            assert_eq!(ip, ip.to_canonical());
+            if single_line {
+                assert_eq!(last_forwarded_address(rest.trim_ascii()), Some(ip));
+            }
         }
-        Forwarded::Absent | Forwarded::Invalid => {}
+        Forwarded::Absent => assert!(!parser.headers_complete() || !single_line),
+        Forwarded::Invalid => {}
+    }
+    if single_line && matches!(result, Ok(Progress::Complete(_))) {
+        assert_ne!(parser.forwarded_for(), Forwarded::Absent);
     }
 
     if let Ok(text) = std::str::from_utf8(rest) {
