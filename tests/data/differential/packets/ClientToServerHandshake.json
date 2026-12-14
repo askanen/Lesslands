@@ -1,0 +1,11 @@
+{
+ "packet": "ClientToServerHandshake",
+ "id": 4,
+ "direction": "client",
+ "cases": [
+  {
+   "body": "",
+   "fields": {}
+  }
+ ]
+}

@@ -1,0 +1,174 @@
+{
+ "packet": "ResourcePackClientResponse",
+ "id": 8,
+ "direction": "client",
+ "cases": [
+  {
+   "body": "000663616e63656c",
+   "fields": {
+    "response": "refused"
+   }
+  },
+  {
+   "body": "010b646f776e6c6f6164696e6703325a5c63e282acf09f98806130633931313a58225920225f39e282ac61c3a95f61595f312ef09f9880615fe282ac22f09f9880205c30615a2d595af09f98802f63585922095c612e5f622f2dc3a95a3af09f98803c3a0a392d5c3a0a62e282ac2d0a09f09f98800a31592e2d2039633a5a3939595f20392f2f63225a58582d0a59e282ac2e59093963225f59632e5a6359",
+   "fields": {
+    "packs": [
+     "Z\\c€😀a0c911:X\"Y \"_9€aé_aY_1.😀a_€\"😀",
+     "\\0aZ-YZ😀/cXY\"\t\\a._b/-éZ:😀",
+     ":\n9-\\:\nb€-\n\t😀\n1Y.- 9c:Z99Y_ 9//c\"ZXX-\nY€.Y\t9c\"_Yc.ZcY"
+    ],
+    "response": "send_packs"
+   }
+  },
+  {
+   "body": "0213646f776e6c6f6164696e6766696e6973686564",
+   "fields": {
+    "response": "all_packs_downloaded"
+   }
+  },
+  {
+   "body": "03197265736f757263657061636b737461636b66696e6973686564",
+   "fields": {
+    "response": "completed"
+   }
+  },
+  {
+   "body": "000663616e63656c",
+   "fields": {
+    "response": "refused"
+   }
+  },
+  {
+   "body": "010b646f776e6c6f6164696e6700",
+   "fields": {
+    "packs": [],
+    "response": "send_packs"
+   }
+  },
+  {
+   "body": "0213646f776e6c6f6164696e6766696e6973686564",
+   "fields": {
+    "response": "all_packs_downloaded"
+   }
+  },
+  {
+   "body": "03197265736f757263657061636b737461636b66696e6973686564",
+   "fields": {
+    "response": "completed"
+   }
+  },
+  {
+   "body": "000663616e63656c",
+   "fields": {
+    "response": "refused"
+   }
+  },
+  {
+   "body": "010b646f776e6c6f6164696e6700",
+   "fields": {
+    "packs": [],
+    "response": "send_packs"
+   }
+  },
+  {
+   "body": "0213646f776e6c6f6164696e6766696e6973686564",
+   "fields": {
+    "response": "all_packs_downloaded"
+   }
+  },
+  {
+   "body": "03197265736f757263657061636b737461636b66696e6973686564",
+   "fields": {
+    "response": "completed"
+   }
+  },
+  {
+   "body": "000663616e63656c",
+   "fields": {
+    "response": "refused"
+   }
+  },
+  {
+   "body": "010b646f776e6c6f6164696e670330612d220a5f590a0909616130c3a9c3a9615f2f305f5a586239f09f98803058e282ac0963226330200958095af09f98801f0a2f0963615f0963622f6130633158092e0920593a5f2fc3a962205f3a61313a392d5a61612e593a635c2e58615c3a58e282ac2fe282ac5f6230302f2e202f6259616130c3a95a3a2d3a0a59c3a9582d58630a0939635f2e3122",
+   "fields": {
+    "packs": [
+     "a-\"\n_Y\n\t\taa0ééa_/0_ZXb9😀0X€\tc\"c0 \tX\tZ😀",
+     "\n/\tca_\tcb/a0c1X\t.\t Y:_/éb _:a1",
+     "9-Zaa.Y:c\\.Xa\\:X€/€_b00/. /bYaa0éZ:-:\nYéX-Xc\n\t9c_.1\""
+    ],
+    "response": "send_packs"
+   }
+  },
+  {
+   "body": "0213646f776e6c6f6164696e6766696e6973686564",
+   "fields": {
+    "response": "all_packs_downloaded"
+   }
+  },
+  {
+   "body": "03197265736f757263657061636b737461636b66696e6973686564",
+   "fields": {
+    "response": "completed"
+   }
+  },
+  {
+   "body": "000663616e63656c",
+   "fields": {
+    "response": "refused"
+   }
+  },
+  {
+   "body": "010b646f776e6c6f6164696e67030a312e592d6322e282ac2f160a2f62582e390a312e095a3a5a2fc3a95f205f203a31133939630af09f98803920315c2d5f0a2ec3a90a",
+   "fields": {
+    "packs": [
+     "1.Y-c\"€/",
+     "\n/bX.9\n1.\tZ:Z/é_ _ :1",
+     "99c\n😀9 1\\-_\n.é\n"
+    ],
+    "response": "send_packs"
+   }
+  },
+  {
+   "body": "0213646f776e6c6f6164696e6766696e6973686564",
+   "fields": {
+    "response": "all_packs_downloaded"
+   }
+  },
+  {
+   "body": "03197265736f757263657061636b737461636b66696e6973686564",
+   "fields": {
+    "response": "completed"
+   }
+  },
+  {
+   "body": "000663616e63656c",
+   "fields": {
+    "response": "refused"
+   }
+  },
+  {
+   "body": "010b646f776e6c6f6164696e670416c3a9302e632f2e3a5cc3a9612f59e282ac625f313a6230c3a961e282acf09f988058225c6130f09f9880610a3020625c5830583a623a205c312fe282ac305f225c5c205f39222f001a2e310a315c0a62e282ac2d093a615a5f5c2ee282ac092f2e305c",
+   "fields": {
+    "packs": [
+     "é0.c/.:\\éa/Y€b_1:b",
+     "éa€😀X\"\\a0😀a\n0 b\\X0X:b: \\1/€0_\"\\\\ _9\"/",
+     "",
+     ".1\n1\\\nb€-\t:aZ_\\.€\t/.0\\"
+    ],
+    "response": "send_packs"
+   }
+  },
+  {
+   "body": "0213646f776e6c6f6164696e6766696e6973686564",
+   "fields": {
+    "response": "all_packs_downloaded"
+   }
+  },
+  {
+   "body": "03197265736f757263657061636b737461636b66696e6973686564",
+   "fields": {
+    "response": "completed"
+   }
+  }
+ ]
+}

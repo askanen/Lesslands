@@ -1,0 +1,43 @@
+{
+ "packet": "JigsawStructureData",
+ "id": 313,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "0a00050530f09f98804c8814be00",
+   "fields": {
+    "structure_data": "0a00050530f09f98804c8814be00"
+   }
+  },
+  {
+   "body": "0a0005083163c3a9f09f98803a8059c100",
+   "fields": {
+    "structure_data": "0a0005083163c3a9f09f98803a8059c100"
+   }
+  },
+  {
+   "body": "0a00010539f09f98806c00",
+   "fields": {
+    "structure_data": "0a00010539f09f98806c00"
+   }
+  },
+  {
+   "body": "0a000808635c300920e282ac0dc3a9306158220a635f390a5a2f00",
+   "fields": {
+    "structure_data": "0a000808635c300920e282ac0dc3a9306158220a635f390a5a2f00"
+   }
+  },
+  {
+   "body": "0a00050820392d2e2f633a39376e83bf00",
+   "fields": {
+    "structure_data": "0a00050820392d2e2f633a39376e83bf00"
+   }
+  },
+  {
+   "body": "0a0001075839393ae282ac6600",
+   "fields": {
+    "structure_data": "0a0001075839393ae282ac6600"
+   }
+  }
+ ]
+}

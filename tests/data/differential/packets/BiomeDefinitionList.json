@@ -1,0 +1,164 @@
+{
+ "packet": "BiomeDefinitionList",
+ "id": 122,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "0002132e2df09f98802f585f0963c3a90a0a5f3031611030632ef09f98805c2d3939c3a9312020",
+   "fields": {
+    "definitions": [],
+    "strings": [
+     ".-😀/X_\tcé\n\n_01a",
+     "0c.😀\\-99é1  "
+    ]
+   }
+  },
+  {
+   "body": "010b74a421708065424cb1b73a311e7c483c82c3bcbde7083cda00000000010212f11d0f000214200922315f2e3062093161635a582e5f09e282ac19305c220ac3a92d2f2d202e63310a63583a0a392d09313a5f3a",
+   "fields": {
+    "definitions": [
+     {
+      "biome_id": 8612,
+      "floats": [
+       1113948272,
+       985117004,
+       1216093745,
+       3166929468,
+       1007216573
+      ],
+      "map_water_colour": 218,
+      "name_index": 29707,
+      "rain": false,
+      "tags": [
+       61714,
+       3869
+      ]
+     }
+    ],
+    "strings": [
+     " \t\"1_.0b\t1acZX._\t€",
+     "0\\\"\né-/- .c1\ncX:\n9-\t1:_:"
+    ]
+   }
+  },
+  {
+   "body": "02dbef6cfd2164113efdbbc4bf000000007f4e0ec1489a3bc4cee3730001010155e100f09406ef1e6440baf5f9cbba5b1906432821e43f5475d73be800000000010000030b612e20c3a92d5af09f988012c3a930203a2d2e5ce282ac626209c3a920391739392d2f622ef09f9880c3a9095f2e5a2fc3a90a62c3a9",
+   "fields": {
+    "definitions": [
+     {
+      "biome_id": -660,
+      "floats": [
+       1041327137,
+       3217341437,
+       0,
+       3238940287,
+       3292240456
+      ],
+      "map_water_colour": 7594958,
+      "name_index": -4133,
+      "rain": true,
+      "tags": [
+       57685
+      ]
+     },
+     {
+      "biome_id": -4346,
+      "floats": [
+       3124782110,
+       3133929973,
+       1124473179,
+       1071915304,
+       1003976020
+      ],
+      "map_water_colour": 232,
+      "name_index": -27408,
+      "rain": false,
+      "tags": []
+     }
+    ],
+    "strings": [
+     "a. é-Z😀",
+     "é0 :-.\\€bb\té 9",
+     "99-/b.😀é\t_.Z/é\nbé"
+    ]
+   }
+  },
+  {
+   "body": "0172636681e6eab2bf1505c64105830741132b983bb23b87bf7f00000001010310ac8242e3100001192e2f2e092f315c62205c5930e282ac5a225958625a5858093a",
+   "fields": {
+    "definitions": [
+     {
+      "biome_id": -32410,
+      "floats": [
+       3216173798,
+       1103496469,
+       1091011333,
+       999828243,
+       3213310898
+      ],
+      "map_water_colour": 127,
+      "name_index": 25458,
+      "rain": true,
+      "tags": [
+       44048,
+       17026,
+       4323
+      ]
+     }
+    ],
+    "strings": [
+     "./.\t/1\\b \\Y0€Z\"YXbZXX\t:"
+    ]
+   }
+  },
+  {
+   "body": "00041a2f5c2fe282ac595c22223af09f98802e61e282ac5c092e0961580722e282ac0a0a5f1622e282ac59095ce282ac2030635c3ae282ac2d39635f105c30592f223a582e590a31300939c3a9",
+   "fields": {
+    "definitions": [],
+    "strings": [
+     "/\\/€Y\\\"\":😀.a€\\\t.\taX",
+     "\"€\n\n_",
+     "\"€Y\t\\€ 0c\\:€-9c_",
+     "\\0Y/\":X.Y\n10\t9é"
+    ]
+   }
+  },
+  {
+   "body": "027a2947f8164585c123ced53f51ede6b800000080be56683f13000000000001000000000000000000000090a071af18f80d437a3d3e3e000080ffbdb18ebef59a4691b70a0000010001000000000000000000000000",
+   "fields": {
+    "definitions": [
+     {
+      "biome_id": -1977,
+      "floats": [
+       3246736662,
+       1070976547,
+       3102141777,
+       2147483648,
+       1063802558
+      ],
+      "map_water_colour": 19,
+      "name_index": 10618,
+      "rain": false,
+      "tags": null
+     },
+     {
+      "biome_id": -20623,
+      "floats": [
+       1124988952,
+       1044266362,
+       4286578688,
+       3197022653,
+       2437323509
+      ],
+      "map_water_colour": 2743,
+      "name_index": -24432,
+      "rain": true,
+      "tags": null
+     }
+    ],
+    "strings": []
+   },
+   "expect": "reject: biome chunk generation unsupported"
+  }
+ ]
+}

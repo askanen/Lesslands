@@ -1,0 +1,748 @@
+{
+ "packet": "UpdateAttributes",
+ "id": 29,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "a6b0d5bfd78fce0b02035fd7bb000000007cbef2c2c5928d3d7748243cbe4dc44311622d5c203a315a3a22e282ac5a395a2e2d00c827de40fbeb8a40781b0b3c27327cbd00000000c12d473f1031f09f9880225f635fe282ac582d592e021b0909615f63c3a93a39395a30095c582e2f20e282ac5a5859e282ac05c3a95a622e3c7ccced01000000000000000008632fe282ac59c3a911e282ac2d5c206362f09f988022f09f988034b8a2bb00000000020000000099e8e381b3eb93dc01",
+   "fields": {
+    "attributes": [
+     {
+      "floats": [
+       3151453955,
+       0,
+       3270688380,
+       1032688325,
+       1009010807,
+       1136938430
+      ],
+      "modifiers": [],
+      "name": "b-\\ :1Z:\"€Z9Z.-"
+     },
+     {
+      "floats": [
+       1088301000,
+       1082846203,
+       1007360888,
+       3179033127,
+       0,
+       1061629377
+      ],
+      "modifiers": [
+       {
+        "amount": 3989601340,
+        "id": "\t\ta_cé:99Z0\t\\X./ €ZXY€",
+        "name": "éZb.",
+        "operand": 0,
+        "operation": 1,
+        "serializable": false
+       },
+       {
+        "amount": 3148003380,
+        "id": "c/€Yé",
+        "name": "€-\\ cb😀\"😀",
+        "operand": 2,
+        "operation": 0,
+        "serializable": false
+       }
+      ],
+      "name": "1😀\"_c_€X-Y."
+     }
+    ],
+    "entity_runtime_id": 6536035998980134,
+    "tick": 123936242822345753
+   }
+  },
+  {
+   "body": "bfa8d9f501029d905fc2c9fab9c1ecd54ebd63bb3a42fb00e6bc56a059c115093a2fe282ac5c622e2e59205c0a612058f09f988000a9ec073b5d8a81bd2091a742410042be35d412bfc24148bd126130315c2222e282ac39635c3ae282ac205c01042258c3a90f596362613163630a5f5f5f2e2d2e31ae3dbd3f0200000002000000011d",
+   "fields": {
+    "attributes": [
+     {
+      "floats": [
+       3261042845,
+       3250191049,
+       3176060396,
+       1111145315,
+       3169190139,
+       3243876438
+      ],
+      "modifiers": [],
+      "name": "\t:/€\\b..Y \\\na X😀"
+     },
+     {
+      "floats": [
+       990375081,
+       3179383389,
+       1118277920,
+       3191996481,
+       3205682229,
+       3175629250
+      ],
+      "modifiers": [
+       {
+        "amount": 1069366702,
+        "id": "\"Xé",
+        "name": "Ycba1cc\n___.-.1",
+        "operand": 2,
+        "operation": 2,
+        "serializable": true
+       }
+      ],
+      "name": "a01\\\"\"€9c\\:€ \\"
+     }
+    ],
+    "entity_runtime_id": 515265599,
+    "tick": 29
+   }
+  },
+  {
+   "body": "de2100f9b1c9c6ab87a503",
+   "fields": {
+    "attributes": [],
+    "entity_runtime_id": 4318,
+    "tick": 1851829790071033
+   }
+  },
+  {
+   "body": "808bd69ca881c894010003",
+   "fields": {
+    "attributes": [],
+    "entity_runtime_id": 83633297612440960,
+    "tick": 3
+   }
+  },
+  {
+   "body": "edaea2a96e0326521b41012e883d3d25e64381a273c6e68f62417fb2864405e282ac615f01136261632f395c5c092f623909623a0a205822201139e282ac203920222d30625c61c3a93a2207cc8d42020000000000000001621266c15af070c40000807f72f8dbc04bd70c3db315813d142e5c5839395a0a5831225a5a592258615f5a225901035c3020095f2e095a5f300a5c392c2b75bf0100000001000000018a0b183eb6bf2f3f71d718bee0a4fc4210109b399d233f3e0230310218c3a92f635a593039c3a95a5f3a20e282ac22e282ace282ac0e20c3a93930f09f988058f09f9880ecbb49640100000000000000010309c3a90a39f09f988039f09f9880c8b08bba0100000001000000018d83f0c70a",
+   "fields": {
+    "attributes": [
+     {
+      "floats": [
+       1092309542,
+       1032334849,
+       1139156285,
+       3329467009,
+       1096978406,
+       1149678207
+      ],
+      "modifiers": [
+       {
+        "amount": 1116589063,
+        "id": "bac/9\\\\\t/b9\tb:\n X\" ",
+        "name": "9€ 9 \"-0b\\aé:\"",
+        "operand": 0,
+        "operation": 2,
+        "serializable": true
+       }
+      ],
+      "name": "€a_"
+     },
+     {
+      "floats": [
+       3244692066,
+       3295735898,
+       2139095040,
+       3235641458,
+       1024251723,
+       1031869875
+      ],
+      "modifiers": [
+       {
+        "amount": 3212127020,
+        "id": "\\0 ",
+        "name": "_.\tZ_0\n\\9",
+        "operand": 1,
+        "operation": 1,
+        "serializable": true
+       }
+      ],
+      "name": ".\\X99Z\nX1\"ZZY\"Xa_Z\"Y"
+     },
+     {
+      "floats": [
+       1041763210,
+       1060093878,
+       3189299057,
+       1123853536,
+       966463504,
+       1044325277
+      ],
+      "modifiers": [
+       {
+        "amount": 1682553836,
+        "id": "é/cZY09éZ_: €\"€€",
+        "name": " é90😀X😀",
+        "operand": 0,
+        "operation": 1,
+        "serializable": true
+       },
+       {
+        "amount": 3129716936,
+        "id": "\té",
+        "name": "9😀9😀",
+        "operand": 1,
+        "operation": 1,
+        "serializable": true
+       }
+      ],
+      "name": "01"
+     }
+    ],
+    "entity_runtime_id": 29614446445,
+    "tick": 2835087757
+   }
+  },
+  {
+   "body": "cd2202136707428cfc954482432442000080ff94bd77bbf6a8283a065f5f5fc3a9580047b4f23aa3af07bf220aecbbdbcf9c41f48f03be90eb45be0420220958010c20e282ac6359095f2e3a0a3a00aa8ddf3c00000000020000000001",
+   "fields": {
+    "attributes": [
+     {
+      "floats": [
+       1107781395,
+       1150680204,
+       1109672834,
+       4286578688,
+       3145186708,
+       975743222
+      ],
+      "modifiers": [],
+      "name": "___éX"
+     },
+     {
+      "floats": [
+       988984391,
+       3204951971,
+       3152808482,
+       1100795867,
+       3187904500,
+       3192253328
+      ],
+      "modifiers": [
+       {
+        "amount": 1021283754,
+        "id": " €cY\t_.:\n:",
+        "name": "",
+        "operand": 2,
+        "operation": 0,
+        "serializable": false
+       }
+      ],
+      "name": " \"\tX"
+     }
+    ],
+    "entity_runtime_id": 4429,
+    "tick": 1
+   }
+  },
+  {
+   "body": "9bc7a3a99a500001",
+   "fields": {
+    "attributes": [],
+    "entity_runtime_id": 2755844957083,
+    "tick": 1
+   }
+  },
+  {
+   "body": "c997e281a1d6a35a01d380d3427b37e5bdf40b563ce5efacc4c363656090bfbbb90a632e5c30202d5c2e2d59011b595a5f6258206363202d096261305c622f585c3a0af09f98800a390d392f6220395930630a20632220be6bf63e000000000200000000bfede3b0c69b4e",
+   "fields": {
+    "attributes": [
+     {
+      "floats": [
+       1121157331,
+       3185915771,
+       1012272116,
+       3299667941,
+       1617257411,
+       3116089232
+      ],
+      "modifiers": [
+       {
+        "amount": 1056336830,
+        "id": "YZ_bX cc -\tba0\\b/X\\:\n😀\n9",
+        "name": "9/b 9Y0c\n c\" ",
+        "operand": 2,
+        "operation": 0,
+        "serializable": false
+       }
+      ],
+      "name": "c.\\0 -\\.-Y"
+     }
+    ],
+    "entity_runtime_id": 50822391235382217,
+    "tick": 343994233583295
+   }
+  },
+  {
+   "body": "9adf91baecbe0b0224b80d3931c6d83f2399d6be19719b3ded7f8a400913a63e075c092e5f2d305c005bb3d93d4b15bee8dfb604c1f6a100bb8e6c61c34f5843c2000000",
+   "fields": {
+    "attributes": [
+     {
+      "floats": [
+       957200420,
+       1071171121,
+       3201734947,
+       1033597209,
+       1082818541,
+       1051071241
+      ],
+      "modifiers": [],
+      "name": "\\\t._-0\\"
+     },
+     {
+      "floats": [
+       1037677403,
+       3904771403,
+       3238311647,
+       3137380854,
+       3277941902,
+       3259193423
+      ],
+      "modifiers": [],
+      "name": ""
+     }
+    ],
+    "entity_runtime_id": 50537928355738,
+    "tick": 0
+   }
+  },
+  {
+   "body": "0100f2a1f4afa4b5bd2f",
+   "fields": {
+    "attributes": [],
+    "entity_runtime_id": 1,
+    "tick": 26728759478259954
+   }
+  },
+  {
+   "body": "950902b9e645435fa4da3b000080ff000000001ad87fc0972cf6431c313a3130c3a9582e2d5a6230e282ac3a2e20625f5a61300a2f2dc3a900ccc9ed41c9f9134113872c3c25c8793b0100c07fc7d2a8bb1b5fc3a959300a30305c63c3a9e282ac590a09302d3922225a59313a009c2c",
+   "fields": {
+    "attributes": [
+     {
+      "floats": [
+       1128654521,
+       1004184671,
+       4286578688,
+       0,
+       3229603866,
+       1140206743
+      ],
+      "modifiers": [],
+      "name": "1:10éX.-Zb0€:. b_Za0\n/-é"
+     },
+     {
+      "floats": [
+       1106102732,
+       1091828169,
+       1009551123,
+       997836837,
+       2143289345,
+       3148403399
+      ],
+      "modifiers": [],
+      "name": "_éY0\n00\\cé€Y\n\t0-9\"\"ZY1:"
+     }
+    ],
+    "entity_runtime_id": 1173,
+    "tick": 5660
+   }
+  },
+  {
+   "body": "d9a1e8f5a3938956024fdb41c4c1a8033c232ccebb010000003b754c3ccc57adc412e282ac2059205f63393a5c3920f09f9880610123223a62632fc3a9635f09315ae282ac630ac3a92d5f31312d22633158620a30f09f9880090a5f302e63f09f9880f5484dc000000000020000000111a5ff43110503bad4de5f442196e441000080ff27f3c2381239396330636239622d62f09f98802fc3a92e01165f63e282ac2f2261615a2e22612f2e63225f626320300e22615ce282ac6131e282ac61612ec2d7913b030000000000000001ff05",
+   "fields": {
+    "attributes": [
+     {
+      "floats": [
+       3292650319,
+       1006872769,
+       3150851107,
+       1,
+       1011643707,
+       3299694540
+      ],
+      "modifiers": [
+       {
+        "amount": 3226290421,
+        "id": "\":bc/éc_\t1Z€c\né-_11-\"c1Xb\n0😀",
+        "name": "\n_0.c😀",
+        "operand": 2,
+        "operation": 0,
+        "serializable": true
+       }
+      ],
+      "name": "€ Y _c9:\\9 😀a"
+     },
+     {
+      "floats": [
+       1140827409,
+       3120760081,
+       1147133652,
+       1105499681,
+       4286578688,
+       952300327
+      ],
+      "modifiers": [
+       {
+        "amount": 999413698,
+        "id": "_c€/\"aaZ.\"a/.c\"_bc 0",
+        "name": "\"a\\€a1€aa.",
+        "operand": 0,
+        "operation": 3,
+        "serializable": true
+       }
+      ],
+      "name": "99c0cb9b-b😀/é."
+     }
+    ],
+    "entity_runtime_id": 48453940890177753,
+    "tick": 767
+   }
+  },
+  {
+   "body": "93f4809be1e7df1c03f4f34489269a54b9a872dfbfaa3a5f4868276bc21474023e1962c3a92d5f590a0a63393a39313a5a5a2d205863310a312f31021b595f225959636330610af09f98805a2e302e09593a0a5a0a63393003220a5a59b2243b00000000010000000108633158226309225a0731202d58592f099d36b93f010000000200000000289c593f54bedbc4b28a2c3e827549bf710aa73ae6830b4013e282ac3a225a590a5c5f2e5c5f5f20f09f98800083d0b6b8000080fffd0fe642af839abd50146e3b6dbbcf410c0a392e30225922632d585f5f008da602",
+   "fields": {
+    "attributes": [
+     {
+      "floats": [
+       2302997492,
+       3109329446,
+       3219092136,
+       1214200490,
+       3261802344,
+       1040348180
+      ],
+      "modifiers": [
+       {
+        "amount": 992260697,
+        "id": "Y_\"YYcc0a\n😀Z.0.\tY:\nZ\nc90",
+        "name": "\"\nZ",
+        "operand": 1,
+        "operation": 0,
+        "serializable": true
+       },
+       {
+        "amount": 1069102749,
+        "id": "c1X\"c\t\"Z",
+        "name": "1 -XY/\t",
+        "operand": 2,
+        "operation": 1,
+        "serializable": false
+       }
+      ],
+      "name": "bé-_Y\n\nc9:91:ZZ- Xc1\n1/1"
+     },
+     {
+      "floats": [
+       1062837288,
+       3302735444,
+       1043106482,
+       3209262466,
+       984025713,
+       1074496486
+      ],
+      "modifiers": [],
+      "name": "€:\"ZY\n\\_.\\__ 😀"
+     },
+     {
+      "floats": [
+       3098988675,
+       4286578688,
+       1122373629,
+       3181020079,
+       997069904,
+       1104132973
+      ],
+      "modifiers": [],
+      "name": "\n9.0\"Y\"c-X__"
+     }
+    ],
+    "entity_runtime_id": 16183978262280723,
+    "tick": 37645
+   }
+  },
+  {
+   "body": "dbfaffcefb839ed90101939c78c30c2972bdd1fda3c45a5b0ec0e757a142ffff7f7f15305c5c5f62632dc3a9e282ac2d6159f09f9880300900e5e98801",
+   "fields": {
+    "attributes": [
+     {
+      "floats": [
+       3279461523,
+       3178375436,
+       3299081681,
+       3222166362,
+       1117870055,
+       2139095039
+      ],
+      "modifiers": [],
+      "name": "0\\\\_bc-é€-aY😀0\t"
+     }
+    ],
+    "entity_runtime_id": 122292217550208347,
+    "tick": 2241765
+   }
+  },
+  {
+   "body": "87db83dd856002a2b674c41d76a53a2db54fba64020e443e293eb9a9bbd3c1140a5c2f203162303ae282ac22596163c3a93958200218202e5c5858e282acc3a962f09f9880f09f988058f09f9880010a9cb88f430300000002000000002258205a632f31f09f98805a2fe282ac5f22c3a90a61222f2f5f62202f586262222f2e0261634dd91ee8010000000200000000cebd8342bcb6b339772da3bb932f9c3f0269c2c4b0d0d74305596130205802075858302d2ec3a90820202d2d2239202ee8a6c2ba0300000000000000011e62e282ac3161e282ac09595c2f590a6161c3a93a2220393963315a63c3a903c3a92200000080010000000100000000cb97c3d0cc13",
+   "fields": {
+    "attributes": [
+     {
+      "floats": [
+       3295983266,
+       983922205,
+       3125785901,
+       1141768804,
+       3107858750,
+       3251878825
+      ],
+      "modifiers": [
+       {
+        "amount": 1133492380,
+        "id": " .\\XX€éb😀😀X😀",
+        "name": "\n",
+        "operand": 2,
+        "operation": 3,
+        "serializable": false
+       },
+       {
+        "amount": 3894335821,
+        "id": "X Zc/1😀Z/€_\"é\na\"//_b /Xbb\"/.",
+        "name": "ac",
+        "operand": 2,
+        "operation": 1,
+        "serializable": false
+       }
+      ],
+      "name": "\n\\/ 1b0:€\"Yacé9X "
+     },
+     {
+      "floats": [
+       1115930062,
+       968079036,
+       3148033399,
+       1067200403,
+       3301075202,
+       1138217136
+      ],
+      "modifiers": [
+       {
+        "amount": 3133318888,
+        "id": "XX0-.é",
+        "name": "  --\"9 .",
+        "operand": 0,
+        "operation": 3,
+        "serializable": true
+       },
+       {
+        "amount": 2147483648,
+        "id": "b€1a€\tY\\/Y\naaé:\" 99c1Zcé",
+        "name": "é\"",
+        "operand": 1,
+        "operation": 1,
+        "serializable": false
+       }
+      ],
+      "name": "Ya0 X"
+     }
+    ],
+    "entity_runtime_id": 3300072156551,
+    "tick": 673404996555
+   }
+  },
+  {
+   "body": "9e92e9cbdaae0100da03",
+   "fields": {
+    "attributes": [],
+    "entity_runtime_id": 6002912676126,
+    "tick": 474
+   }
+  },
+  {
+   "body": "fb829c7f0197f9e63a7f1f7ec0731eee3c290598c33b07ddbfe6fe14c5112e58582e5c5f0a61635f612059225f5c63011d2f2e2ee282ac6239625f2e2063e282ac625861583a31312239e282ac2e05c3a92d5a5a084c1239020000000200000000b3f73a",
+   "fields": {
+    "attributes": [
+     {
+      "floats": [
+       988215703,
+       3229491071,
+       1022238323,
+       3281519913,
+       3218933563,
+       3306487526
+      ],
+      "modifiers": [
+       {
+        "amount": 957500424,
+        "id": "/..€b9b_. c€bXaX:11\"9€.",
+        "name": "é-ZZ",
+        "operand": 2,
+        "operation": 2,
+        "serializable": false
+       }
+      ],
+      "name": ".XX.\\_\nac_a Y\"_\\c"
+     }
+    ],
+    "entity_runtime_id": 266797435,
+    "tick": 965555
+   }
+  },
+  {
+   "body": "d3f28708028baf8144ffff7f7f311fab42e78789c4f92c823a8402ebbb0361c3a9010cf09f988039612d31392f5a5c0d59223a3922e282ac5f61632f596a89093e03000000010000000066372cba97f302bea6f809bf354ea843b8ba253c5debd04109592d3a6331f09f98800106635a2d5c2d6111e282acf09f988030f09f988039625a0a62743ded42000000000000000000be81b0da8d2d",
+   "fields": {
+    "attributes": [
+     {
+      "floats": [
+       1149349771,
+       2139095039,
+       1118510897,
+       3297347559,
+       981609721,
+       3152740996
+      ],
+      "modifiers": [
+       {
+        "amount": 1040812394,
+        "id": "😀9a-19/Z\\",
+        "name": "Y\":9\"€_ac/Y",
+        "operand": 1,
+        "operation": 3,
+        "serializable": false
+       }
+      ],
+      "name": "aé"
+     },
+     {
+      "floats": [
+       3123459942,
+       3187864471,
+       3205101734,
+       1135103541,
+       1009105592,
+       1104210781
+      ],
+      "modifiers": [
+       {
+        "amount": 1122844020,
+        "id": "cZ-\\-a",
+        "name": "€😀0😀9bZ\nb",
+        "operand": 0,
+        "operation": 0,
+        "serializable": false
+       }
+      ],
+      "name": "Y-:c1😀"
+     }
+    ],
+    "entity_runtime_id": 16906579,
+    "tick": 1549867417790
+   }
+  },
+  {
+   "body": "bac1cf9c040126c821c0d59bb03dda91cd3f00000000a766baa137255fc30739390a626322590000",
+   "fields": {
+    "attributes": [
+     {
+      "floats": [
+       3223439398,
+       1034984405,
+       1070436826,
+       0,
+       2713347751,
+       3277792567
+      ],
+      "modifiers": [],
+      "name": "99\nbc\"Y"
+     }
+    ],
+    "entity_runtime_id": 1133764794,
+    "tick": 0
+   }
+  },
+  {
+   "body": "19037a56ecc2d80389bbc0f9b144cf828bc2aba6799be3e7313d112d09093a20635c302230313a59f09f98800211f09f9880592e3a2f0a222e615ff09f9880082d623a58632d205fd86a0a440200000000000000000e205fe282ac0a5c585a2f300963590658306262200af3b38ec00300000002000000000000807f5d0884c1f389863a010000006de402ba1fda28c1035a585c01055a585958590e0a62582e205a315a59613162305822db1ac1010000000000000000aa59f0a1deff9d3f000080ff3360023f01cb373ceab7ba3d08092e0961f09f9880020b5c5c2e5ae282ac5c0ac3a9120ac3a95f5c0a6122392d2d09595c5f393162576697b9010000000000000000106309582f2ec3a9f09f98805a62300920132009e282ac2e2e5f6262302e39310a620a2063cb4d5cbe030000000200000001a2e2fddae4fdd89327",
+   "fields": {
+    "attributes": [
+     {
+      "floats": [
+       3270268538,
+       3146318808,
+       1152514496,
+       3263922895,
+       2608441003,
+       1026680803
+      ],
+      "modifiers": [
+       {
+        "amount": 1141533400,
+        "id": "😀Y.:/\n\".a_😀",
+        "name": "-b:Xc- _",
+        "operand": 0,
+        "operation": 2,
+        "serializable": false
+       },
+       {
+        "amount": 3230577651,
+        "id": " _€\n\\XZ/0\tcY",
+        "name": "X0bb \n",
+        "operand": 2,
+        "operation": 3,
+        "serializable": false
+       }
+      ],
+      "name": "-\t\t: c\\0\"01:Y😀"
+     },
+     {
+      "floats": [
+       2139095040,
+       3246655581,
+       981895667,
+       1,
+       3120751725,
+       3240679967
+      ],
+      "modifiers": [
+       {
+        "amount": 3239762722,
+        "id": "ZXYXY",
+        "name": "\nbX. Z1ZYa1b0X",
+        "operand": 0,
+        "operation": 1,
+        "serializable": false
+       }
+      ],
+      "name": "ZX\\"
+     },
+     {
+      "floats": [
+       2716883370,
+       1067319262,
+       4286578688,
+       1057120307,
+       1010289409,
+       1035646954
+      ],
+      "modifiers": [
+       {
+        "amount": 3113707095,
+        "id": "\\\\.Z€\\\né",
+        "name": "\né_\\\na\"9--\tY\\_91b",
+        "operand": 0,
+        "operation": 1,
+        "serializable": false
+       },
+       {
+        "amount": 3193720267,
+        "id": "c\tX/.é😀Zb0\t ",
+        "name": " \t€.._bb0.91\nb\n c",
+        "operand": 2,
+        "operation": 3,
+        "serializable": true
+       }
+      ],
+      "name": "\t.\ta😀"
+     }
+    ],
+    "entity_runtime_id": 25,
+    "tick": 2821333566688817442
+   }
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "packet": "ClientCacheStatus",
+ "id": 129,
+ "direction": "client",
+ "cases": [
+  {
+   "body": "00",
+   "fields": {
+    "enabled": false
+   }
+  },
+  {
+   "body": "01",
+   "fields": {
+    "enabled": true
+   }
+  }
+ ]
+}

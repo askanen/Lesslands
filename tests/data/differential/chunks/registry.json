@@ -1,0 +1,2578 @@
+{
+ "air": 19888,
+ "block_count": 25047,
+ "blocks": [
+  {
+   "runtime_id": 0,
+   "name": "minecraft:cyan_terracotta",
+   "properties": {},
+   "hash": 973836165
+  },
+  {
+   "runtime_id": 17,
+   "name": "minecraft:birch_standing_sign",
+   "properties": {
+    "ground_sign_direction": {
+     "int": 4
+    }
+   },
+   "hash": 1468745288
+  },
+  {
+   "runtime_id": 27,
+   "name": "minecraft:birch_standing_sign",
+   "properties": {
+    "ground_sign_direction": {
+     "int": 14
+    }
+   },
+   "hash": 1837594226
+  },
+  {
+   "runtime_id": 37,
+   "name": "minecraft:zombie_head",
+   "properties": {
+    "facing_direction": {
+     "int": 4
+    }
+   },
+   "hash": 4284464052
+  },
+  {
+   "runtime_id": 41,
+   "name": "minecraft:waxed_weathered_copper_chain",
+   "properties": {
+    "pillar_axis": {
+     "string": "z"
+    }
+   },
+   "hash": 3098573610
+  },
+  {
+   "runtime_id": 47,
+   "name": "minecraft:leaf_litter",
+   "properties": {
+    "growth": {
+     "int": 1
+    },
+    "minecraft:cardinal_direction": {
+     "string": "south"
+    }
+   },
+   "hash": 2705939541
+  },
+  {
+   "runtime_id": 83,
+   "name": "minecraft:warped_door",
+   "properties": {
+    "door_hinge_bit": {
+     "byte": 0
+    },
+    "minecraft:cardinal_direction": {
+     "string": "west"
+    },
+    "open_bit": {
+     "byte": 1
+    },
+    "upper_block_bit": {
+     "byte": 0
+    }
+   },
+   "hash": 2466316801
+  },
+  {
+   "runtime_id": 123,
+   "name": "minecraft:end_stone_brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "none"
+    },
+    "wall_connection_type_north": {
+     "string": "none"
+    },
+    "wall_connection_type_south": {
+     "string": "none"
+    },
+    "wall_connection_type_west": {
+     "string": "none"
+    },
+    "wall_post_bit": {
+     "byte": 1
+    }
+   },
+   "hash": 2701957593
+  },
+  {
+   "runtime_id": 127,
+   "name": "minecraft:end_stone_brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "none"
+    },
+    "wall_connection_type_north": {
+     "string": "tall"
+    },
+    "wall_connection_type_south": {
+     "string": "none"
+    },
+    "wall_connection_type_west": {
+     "string": "none"
+    },
+    "wall_post_bit": {
+     "byte": 1
+    }
+   },
+   "hash": 4229917088
+  },
+  {
+   "runtime_id": 137,
+   "name": "minecraft:end_stone_brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "tall"
+    },
+    "wall_connection_type_north": {
+     "string": "short"
+    },
+    "wall_connection_type_south": {
+     "string": "none"
+    },
+    "wall_connection_type_west": {
+     "string": "none"
+    },
+    "wall_post_bit": {
+     "byte": 1
+    }
+   },
+   "hash": 3361865095
+  },
+  {
+   "runtime_id": 158,
+   "name": "minecraft:end_stone_brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "none"
+    },
+    "wall_connection_type_north": {
+     "string": "none"
+    },
+    "wall_connection_type_south": {
+     "string": "tall"
+    },
+    "wall_connection_type_west": {
+     "string": "none"
+    },
+    "wall_post_bit": {
+     "byte": 0
+    }
+   },
+   "hash": 1610095245
+  },
+  {
+   "runtime_id": 162,
+   "name": "minecraft:end_stone_brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "none"
+    },
+    "wall_connection_type_north": {
+     "string": "tall"
+    },
+    "wall_connection_type_south": {
+     "string": "tall"
+    },
+    "wall_connection_type_west": {
+     "string": "none"
+    },
+    "wall_post_bit": {
+     "byte": 0
+    }
+   },
+   "hash": 539837048
+  },
+  {
+   "runtime_id": 172,
+   "name": "minecraft:end_stone_brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "tall"
+    },
+    "wall_connection_type_north": {
+     "string": "short"
+    },
+    "wall_connection_type_south": {
+     "string": "tall"
+    },
+    "wall_connection_type_west": {
+     "string": "none"
+    },
+    "wall_post_bit": {
+     "byte": 0
+    }
+   },
+   "hash": 286932351
+  },
+  {
+   "runtime_id": 174,
+   "name": "minecraft:end_stone_brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "tall"
+    },
+    "wall_connection_type_north": {
+     "string": "tall"
+    },
+    "wall_connection_type_south": {
+     "string": "tall"
+    },
+    "wall_connection_type_west": {
+     "string": "none"
+    },
+    "wall_post_bit": {
+     "byte": 0
+    }
+   },
+   "hash": 517487447
+  },
+  {
+   "runtime_id": 182,
+   "name": "minecraft:end_stone_brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "short"
+    },
+    "wall_connection_type_north": {
+     "string": "none"
+    },
+    "wall_connection_type_south": {
+     "string": "none"
+    },
+    "wall_connection_type_west": {
+     "string": "short"
+    },
+    "wall_post_bit": {
+     "byte": 0
+    }
+   },
+   "hash": 810172042
+  },
+  {
+   "runtime_id": 187,
+   "name": "minecraft:end_stone_brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "short"
+    },
+    "wall_connection_type_north": {
+     "string": "tall"
+    },
+    "wall_connection_type_south": {
+     "string": "none"
+    },
+    "wall_connection_type_west": {
+     "string": "short"
+    },
+    "wall_post_bit": {
+     "byte": 1
+    }
+   },
+   "hash": 2436030446
+  },
+  {
+   "runtime_id": 196,
+   "name": "minecraft:end_stone_brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "none"
+    },
+    "wall_connection_type_north": {
+     "string": "short"
+    },
+    "wall_connection_type_south": {
+     "string": "short"
+    },
+    "wall_connection_type_west": {
+     "string": "short"
+    },
+    "wall_post_bit": {
+     "byte": 0
+    }
+   },
+   "hash": 1840257313
+  },
+  {
+   "runtime_id": 203,
+   "name": "minecraft:end_stone_brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "short"
+    },
+    "wall_connection_type_north": {
+     "string": "short"
+    },
+    "wall_connection_type_south": {
+     "string": "short"
+    },
+    "wall_connection_type_west": {
+     "string": "short"
+    },
+    "wall_post_bit": {
+     "byte": 1
+    }
+   },
+   "hash": 3103245397
+  },
+  {
+   "runtime_id": 208,
+   "name": "minecraft:end_stone_brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "tall"
+    },
+    "wall_connection_type_north": {
+     "string": "short"
+    },
+    "wall_connection_type_south": {
+     "string": "short"
+    },
+    "wall_connection_type_west": {
+     "string": "short"
+    },
+    "wall_post_bit": {
+     "byte": 0
+    }
+   },
+   "hash": 4138198884
+  },
+  {
+   "runtime_id": 211,
+   "name": "minecraft:end_stone_brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "tall"
+    },
+    "wall_connection_type_north": {
+     "string": "tall"
+    },
+    "wall_connection_type_south": {
+     "string": "short"
+    },
+    "wall_connection_type_west": {
+     "string": "short"
+    },
+    "wall_post_bit": {
+     "byte": 1
+    }
+   },
+   "hash": 2634989047
+  },
+  {
+   "runtime_id": 213,
+   "name": "minecraft:end_stone_brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "none"
+    },
+    "wall_connection_type_north": {
+     "string": "none"
+    },
+    "wall_connection_type_south": {
+     "string": "tall"
+    },
+    "wall_connection_type_west": {
+     "string": "short"
+    },
+    "wall_post_bit": {
+     "byte": 1
+    }
+   },
+   "hash": 3687448879
+  },
+  {
+   "runtime_id": 221,
+   "name": "minecraft:end_stone_brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "short"
+    },
+    "wall_connection_type_north": {
+     "string": "short"
+    },
+    "wall_connection_type_south": {
+     "string": "tall"
+    },
+    "wall_connection_type_west": {
+     "string": "short"
+    },
+    "wall_post_bit": {
+     "byte": 1
+    }
+   },
+   "hash": 4083378195
+  },
+  {
+   "runtime_id": 223,
+   "name": "minecraft:end_stone_brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "short"
+    },
+    "wall_connection_type_north": {
+     "string": "tall"
+    },
+    "wall_connection_type_south": {
+     "string": "tall"
+    },
+    "wall_connection_type_west": {
+     "string": "short"
+    },
+    "wall_post_bit": {
+     "byte": 1
+    }
+   },
+   "hash": 1565053699
+  },
+  {
+   "runtime_id": 237,
+   "name": "minecraft:end_stone_brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "short"
+    },
+    "wall_connection_type_north": {
+     "string": "none"
+    },
+    "wall_connection_type_south": {
+     "string": "none"
+    },
+    "wall_connection_type_west": {
+     "string": "tall"
+    },
+    "wall_post_bit": {
+     "byte": 1
+    }
+   },
+   "hash": 2516189127
+  },
+  {
+   "runtime_id": 238,
+   "name": "minecraft:end_stone_brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "short"
+    },
+    "wall_connection_type_north": {
+     "string": "short"
+    },
+    "wall_connection_type_south": {
+     "string": "none"
+    },
+    "wall_connection_type_west": {
+     "string": "tall"
+    },
+    "wall_post_bit": {
+     "byte": 0
+    }
+   },
+   "hash": 1340987001
+  },
+  {
+   "runtime_id": 264,
+   "name": "minecraft:end_stone_brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "tall"
+    },
+    "wall_connection_type_north": {
+     "string": "tall"
+    },
+    "wall_connection_type_south": {
+     "string": "short"
+    },
+    "wall_connection_type_west": {
+     "string": "tall"
+    },
+    "wall_post_bit": {
+     "byte": 0
+    }
+   },
+   "hash": 643087726
+  },
+  {
+   "runtime_id": 269,
+   "name": "minecraft:end_stone_brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "none"
+    },
+    "wall_connection_type_north": {
+     "string": "short"
+    },
+    "wall_connection_type_south": {
+     "string": "tall"
+    },
+    "wall_connection_type_west": {
+     "string": "tall"
+    },
+    "wall_post_bit": {
+     "byte": 1
+    }
+   },
+   "hash": 3366163030
+  },
+  {
+   "runtime_id": 287,
+   "name": "minecraft:blue_stained_glass_pane",
+   "properties": {
+    "minecraft:connection_east": {
+     "byte": 0
+    },
+    "minecraft:connection_north": {
+     "byte": 0
+    },
+    "minecraft:connection_south": {
+     "byte": 0
+    },
+    "minecraft:connection_west": {
+     "byte": 0
+    }
+   },
+   "hash": 764450303
+  },
+  {
+   "runtime_id": 293,
+   "name": "minecraft:blue_stained_glass_pane",
+   "properties": {
+    "minecraft:connection_east": {
+     "byte": 1
+    },
+    "minecraft:connection_north": {
+     "byte": 0
+    },
+    "minecraft:connection_south": {
+     "byte": 1
+    },
+    "minecraft:connection_west": {
+     "byte": 0
+    }
+   },
+   "hash": 2526414283
+  },
+  {
+   "runtime_id": 295,
+   "name": "minecraft:blue_stained_glass_pane",
+   "properties": {
+    "minecraft:connection_east": {
+     "byte": 0
+    },
+    "minecraft:connection_north": {
+     "byte": 0
+    },
+    "minecraft:connection_south": {
+     "byte": 0
+    },
+    "minecraft:connection_west": {
+     "byte": 1
+    }
+   },
+   "hash": 4004111028
+  },
+  {
+   "runtime_id": 303,
+   "name": "minecraft:fence_gate",
+   "properties": {
+    "in_wall_bit": {
+     "byte": 0
+    },
+    "minecraft:cardinal_direction": {
+     "string": "south"
+    },
+    "open_bit": {
+     "byte": 0
+    }
+   },
+   "hash": 2421924416
+  },
+  {
+   "runtime_id": 307,
+   "name": "minecraft:fence_gate",
+   "properties": {
+    "in_wall_bit": {
+     "byte": 0
+    },
+    "minecraft:cardinal_direction": {
+     "string": "south"
+    },
+    "open_bit": {
+     "byte": 1
+    }
+   },
+   "hash": 3477230987
+  },
+  {
+   "runtime_id": 318,
+   "name": "minecraft:fence_gate",
+   "properties": {
+    "in_wall_bit": {
+     "byte": 1
+    },
+    "minecraft:cardinal_direction": {
+     "string": "east"
+    },
+    "open_bit": {
+     "byte": 1
+    }
+   },
+   "hash": 2061831799
+  },
+  {
+   "runtime_id": 319,
+   "name": "minecraft:birch_shelf",
+   "properties": {
+    "minecraft:cardinal_direction": {
+     "string": "south"
+    },
+    "powered_bit": {
+     "byte": 0
+    },
+    "powered_shelf_type": {
+     "int": 0
+    }
+   },
+   "hash": 4269500173
+  },
+  {
+   "runtime_id": 320,
+   "name": "minecraft:birch_shelf",
+   "properties": {
+    "minecraft:cardinal_direction": {
+     "string": "south"
+    },
+    "powered_bit": {
+     "byte": 0
+    },
+    "powered_shelf_type": {
+     "int": 1
+    }
+   },
+   "hash": 36007700
+  },
+  {
+   "runtime_id": 325,
+   "name": "minecraft:birch_shelf",
+   "properties": {
+    "minecraft:cardinal_direction": {
+     "string": "south"
+    },
+    "powered_bit": {
+     "byte": 1
+    },
+    "powered_shelf_type": {
+     "int": 2
+    }
+   },
+   "hash": 3098115942
+  },
+  {
+   "runtime_id": 330,
+   "name": "minecraft:birch_shelf",
+   "properties": {
+    "minecraft:cardinal_direction": {
+     "string": "west"
+    },
+    "powered_bit": {
+     "byte": 0
+    },
+    "powered_shelf_type": {
+     "int": 3
+    }
+   },
+   "hash": 596447879
+  },
+  {
+   "runtime_id": 333,
+   "name": "minecraft:birch_shelf",
+   "properties": {
+    "minecraft:cardinal_direction": {
+     "string": "west"
+    },
+    "powered_bit": {
+     "byte": 1
+    },
+    "powered_shelf_type": {
+     "int": 2
+    }
+   },
+   "hash": 1369517191
+  },
+  {
+   "runtime_id": 346,
+   "name": "minecraft:birch_shelf",
+   "properties": {
+    "minecraft:cardinal_direction": {
+     "string": "east"
+    },
+    "powered_bit": {
+     "byte": 0
+    },
+    "powered_shelf_type": {
+     "int": 3
+    }
+   },
+   "hash": 686362309
+  },
+  {
+   "runtime_id": 381,
+   "name": "minecraft:nether_brick_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "inner_left"
+    },
+    "upside_down_bit": {
+     "byte": 1
+    },
+    "weirdo_direction": {
+     "int": 1
+    }
+   },
+   "hash": 1955004665
+  },
+  {
+   "runtime_id": 383,
+   "name": "minecraft:nether_brick_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "inner_left"
+    },
+    "upside_down_bit": {
+     "byte": 1
+    },
+    "weirdo_direction": {
+     "int": 3
+    }
+   },
+   "hash": 1832055019
+  },
+  {
+   "runtime_id": 387,
+   "name": "minecraft:nether_brick_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "inner_right"
+    },
+    "upside_down_bit": {
+     "byte": 0
+    },
+    "weirdo_direction": {
+     "int": 3
+    }
+   },
+   "hash": 2859759518
+  },
+  {
+   "runtime_id": 405,
+   "name": "minecraft:nether_brick_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "outer_right"
+    },
+    "upside_down_bit": {
+     "byte": 1
+    },
+    "weirdo_direction": {
+     "int": 1
+    }
+   },
+   "hash": 2113686754
+  },
+  {
+   "runtime_id": 406,
+   "name": "minecraft:nether_brick_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "outer_right"
+    },
+    "upside_down_bit": {
+     "byte": 1
+    },
+    "weirdo_direction": {
+     "int": 2
+    }
+   },
+   "hash": 2175161577
+  },
+  {
+   "runtime_id": 407,
+   "name": "minecraft:nether_brick_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "outer_right"
+    },
+    "upside_down_bit": {
+     "byte": 1
+    },
+    "weirdo_direction": {
+     "int": 3
+    }
+   },
+   "hash": 2236636400
+  },
+  {
+   "runtime_id": 414,
+   "name": "minecraft:poplar_button",
+   "properties": {
+    "button_pressed_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 1
+    }
+   },
+   "hash": 539397873
+  },
+  {
+   "runtime_id": 424,
+   "name": "minecraft:poplar_button",
+   "properties": {
+    "button_pressed_bit": {
+     "byte": 1
+    },
+    "facing_direction": {
+     "int": 5
+    }
+   },
+   "hash": 3519393208
+  },
+  {
+   "runtime_id": 427,
+   "name": "minecraft:jungle_button",
+   "properties": {
+    "button_pressed_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 2
+    }
+   },
+   "hash": 2402643183
+  },
+  {
+   "runtime_id": 441,
+   "name": "minecraft:spruce_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "none"
+    },
+    "upside_down_bit": {
+     "byte": 1
+    },
+    "weirdo_direction": {
+     "int": 0
+    }
+   },
+   "hash": 2045031084
+  },
+  {
+   "runtime_id": 443,
+   "name": "minecraft:spruce_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "none"
+    },
+    "upside_down_bit": {
+     "byte": 1
+    },
+    "weirdo_direction": {
+     "int": 2
+    }
+   },
+   "hash": 1922081438
+  },
+  {
+   "runtime_id": 444,
+   "name": "minecraft:spruce_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "none"
+    },
+    "upside_down_bit": {
+     "byte": 1
+    },
+    "weirdo_direction": {
+     "int": 3
+    }
+   },
+   "hash": 1860606615
+  },
+  {
+   "runtime_id": 448,
+   "name": "minecraft:spruce_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "inner_left"
+    },
+    "upside_down_bit": {
+     "byte": 0
+    },
+    "weirdo_direction": {
+     "int": 3
+    }
+   },
+   "hash": 3354836474
+  },
+  {
+   "runtime_id": 449,
+   "name": "minecraft:spruce_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "inner_left"
+    },
+    "upside_down_bit": {
+     "byte": 1
+    },
+    "weirdo_direction": {
+     "int": 0
+    }
+   },
+   "hash": 1393729636
+  },
+  {
+   "runtime_id": 458,
+   "name": "minecraft:spruce_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "inner_right"
+    },
+    "upside_down_bit": {
+     "byte": 1
+    },
+    "weirdo_direction": {
+     "int": 1
+    }
+   },
+   "hash": 1560486109
+  },
+  {
+   "runtime_id": 464,
+   "name": "minecraft:spruce_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "outer_left"
+    },
+    "upside_down_bit": {
+     "byte": 0
+    },
+    "weirdo_direction": {
+     "int": 3
+    }
+   },
+   "hash": 403322099
+  },
+  {
+   "runtime_id": 472,
+   "name": "minecraft:spruce_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "outer_right"
+    },
+    "upside_down_bit": {
+     "byte": 0
+    },
+    "weirdo_direction": {
+     "int": 3
+    }
+   },
+   "hash": 1061448025
+  },
+  {
+   "runtime_id": 485,
+   "name": "minecraft:hard_green_stained_glass_pane",
+   "properties": {
+    "minecraft:connection_east": {
+     "byte": 0
+    },
+    "minecraft:connection_north": {
+     "byte": 0
+    },
+    "minecraft:connection_south": {
+     "byte": 0
+    },
+    "minecraft:connection_west": {
+     "byte": 1
+    }
+   },
+   "hash": 2532299247
+  },
+  {
+   "runtime_id": 490,
+   "name": "minecraft:hard_green_stained_glass_pane",
+   "properties": {
+    "minecraft:connection_east": {
+     "byte": 0
+    },
+    "minecraft:connection_north": {
+     "byte": 1
+    },
+    "minecraft:connection_south": {
+     "byte": 1
+    },
+    "minecraft:connection_west": {
+     "byte": 1
+    }
+   },
+   "hash": 4156112431
+  },
+  {
+   "runtime_id": 491,
+   "name": "minecraft:hard_green_stained_glass_pane",
+   "properties": {
+    "minecraft:connection_east": {
+     "byte": 1
+    },
+    "minecraft:connection_north": {
+     "byte": 0
+    },
+    "minecraft:connection_south": {
+     "byte": 1
+    },
+    "minecraft:connection_west": {
+     "byte": 1
+    }
+   },
+   "hash": 2350997131
+  },
+  {
+   "runtime_id": 499,
+   "name": "minecraft:acacia_shelf",
+   "properties": {
+    "minecraft:cardinal_direction": {
+     "string": "south"
+    },
+    "powered_bit": {
+     "byte": 1
+    },
+    "powered_shelf_type": {
+     "int": 2
+    }
+   },
+   "hash": 3772827951
+  },
+  {
+   "runtime_id": 514,
+   "name": "minecraft:acacia_shelf",
+   "properties": {
+    "minecraft:cardinal_direction": {
+     "string": "north"
+    },
+    "powered_bit": {
+     "byte": 1
+    },
+    "powered_shelf_type": {
+     "int": 1
+    }
+   },
+   "hash": 1958872462
+  },
+  {
+   "runtime_id": 516,
+   "name": "minecraft:acacia_shelf",
+   "properties": {
+    "minecraft:cardinal_direction": {
+     "string": "north"
+    },
+    "powered_bit": {
+     "byte": 1
+    },
+    "powered_shelf_type": {
+     "int": 3
+    }
+   },
+   "hash": 2081822108
+  },
+  {
+   "runtime_id": 596,
+   "name": "minecraft:cherry_pressure_plate",
+   "properties": {
+    "redstone_signal": {
+     "int": 8
+    }
+   },
+   "hash": 3679097899
+  },
+  {
+   "runtime_id": 614,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 4
+    },
+    "ground_sign_direction": {
+     "int": 1
+    },
+    "hanging": {
+     "byte": 0
+    }
+   },
+   "hash": 3960511658
+  },
+  {
+   "runtime_id": 629,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 1
+    },
+    "ground_sign_direction": {
+     "int": 4
+    },
+    "hanging": {
+     "byte": 0
+    }
+   },
+   "hash": 2148497350
+  },
+  {
+   "runtime_id": 631,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 3
+    },
+    "ground_sign_direction": {
+     "int": 4
+    },
+    "hanging": {
+     "byte": 0
+    }
+   },
+   "hash": 2982515256
+  },
+  {
+   "runtime_id": 664,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 0
+    },
+    "ground_sign_direction": {
+     "int": 10
+    },
+    "hanging": {
+     "byte": 0
+    }
+   },
+   "hash": 676916999
+  },
+  {
+   "runtime_id": 682,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 0
+    },
+    "ground_sign_direction": {
+     "int": 13
+    },
+    "hanging": {
+     "byte": 0
+    }
+   },
+   "hash": 439166690
+  },
+  {
+   "runtime_id": 694,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 0
+    },
+    "ground_sign_direction": {
+     "int": 15
+    },
+    "hanging": {
+     "byte": 0
+    }
+   },
+   "hash": 3378699640
+  },
+  {
+   "runtime_id": 715,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 3
+    },
+    "ground_sign_direction": {
+     "int": 2
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 3866105865
+  },
+  {
+   "runtime_id": 722,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 4
+    },
+    "ground_sign_direction": {
+     "int": 3
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 4288172267
+  },
+  {
+   "runtime_id": 732,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 2
+    },
+    "ground_sign_direction": {
+     "int": 5
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 2385818007
+  },
+  {
+   "runtime_id": 741,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 5
+    },
+    "ground_sign_direction": {
+     "int": 6
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 327566179
+  },
+  {
+   "runtime_id": 744,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 2
+    },
+    "ground_sign_direction": {
+     "int": 7
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 3308663025
+  },
+  {
+   "runtime_id": 748,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 0
+    },
+    "ground_sign_direction": {
+     "int": 8
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 690056278
+  },
+  {
+   "runtime_id": 751,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 3
+    },
+    "ground_sign_direction": {
+     "int": 8
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 2309545607
+  },
+  {
+   "runtime_id": 768,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 2
+    },
+    "ground_sign_direction": {
+     "int": 11
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 2044245821
+  },
+  {
+   "runtime_id": 789,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 5
+    },
+    "ground_sign_direction": {
+     "int": 14
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 3169216667
+  },
+  {
+   "runtime_id": 792,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 2
+    },
+    "ground_sign_direction": {
+     "int": 15
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 1436297433
+  },
+  {
+   "runtime_id": 828,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 1
+    },
+    "facing_direction": {
+     "int": 2
+    },
+    "ground_sign_direction": {
+     "int": 5
+    },
+    "hanging": {
+     "byte": 0
+    }
+   },
+   "hash": 1590629647
+  },
+  {
+   "runtime_id": 843,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 1
+    },
+    "facing_direction": {
+     "int": 5
+    },
+    "ground_sign_direction": {
+     "int": 7
+    },
+    "hanging": {
+     "byte": 0
+    }
+   },
+   "hash": 1693558392
+  },
+  {
+   "runtime_id": 870,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 1
+    },
+    "facing_direction": {
+     "int": 2
+    },
+    "ground_sign_direction": {
+     "int": 12
+    },
+    "hanging": {
+     "byte": 0
+    }
+   },
+   "hash": 1755090132
+  },
+  {
+   "runtime_id": 904,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 1
+    },
+    "facing_direction": {
+     "int": 0
+    },
+    "ground_sign_direction": {
+     "int": 2
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 2668162775
+  },
+  {
+   "runtime_id": 908,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 1
+    },
+    "facing_direction": {
+     "int": 4
+    },
+    "ground_sign_direction": {
+     "int": 2
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 457346963
+  },
+  {
+   "runtime_id": 917,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 1
+    },
+    "facing_direction": {
+     "int": 1
+    },
+    "ground_sign_direction": {
+     "int": 4
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 2451451238
+  },
+  {
+   "runtime_id": 918,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 1
+    },
+    "facing_direction": {
+     "int": 2
+    },
+    "ground_sign_direction": {
+     "int": 4
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 2984300023
+  },
+  {
+   "runtime_id": 922,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 1
+    },
+    "facing_direction": {
+     "int": 0
+    },
+    "ground_sign_direction": {
+     "int": 5
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 1188927522
+  },
+  {
+   "runtime_id": 930,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 1
+    },
+    "facing_direction": {
+     "int": 2
+    },
+    "ground_sign_direction": {
+     "int": 6
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 3163238225
+  },
+  {
+   "runtime_id": 963,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 1
+    },
+    "facing_direction": {
+     "int": 5
+    },
+    "ground_sign_direction": {
+     "int": 11
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 1766727367
+  },
+  {
+   "runtime_id": 973,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 1
+    },
+    "facing_direction": {
+     "int": 3
+    },
+    "ground_sign_direction": {
+     "int": 13
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 351265555
+  },
+  {
+   "runtime_id": 977,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 1
+    },
+    "facing_direction": {
+     "int": 1
+    },
+    "ground_sign_direction": {
+     "int": 14
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 4164826596
+  },
+  {
+   "runtime_id": 983,
+   "name": "minecraft:cherry_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 1
+    },
+    "facing_direction": {
+     "int": 1
+    },
+    "ground_sign_direction": {
+     "int": 15
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 999687703
+  },
+  {
+   "runtime_id": 996,
+   "name": "minecraft:yellow_stained_glass_pane",
+   "properties": {
+    "minecraft:connection_east": {
+     "byte": 0
+    },
+    "minecraft:connection_north": {
+     "byte": 1
+    },
+    "minecraft:connection_south": {
+     "byte": 0
+    },
+    "minecraft:connection_west": {
+     "byte": 0
+    }
+   },
+   "hash": 1872126324
+  },
+  {
+   "runtime_id": 998,
+   "name": "minecraft:yellow_stained_glass_pane",
+   "properties": {
+    "minecraft:connection_east": {
+     "byte": 1
+    },
+    "minecraft:connection_north": {
+     "byte": 1
+    },
+    "minecraft:connection_south": {
+     "byte": 0
+    },
+    "minecraft:connection_west": {
+     "byte": 0
+    }
+   },
+   "hash": 3243445861
+  },
+  {
+   "runtime_id": 1012,
+   "name": "minecraft:azure_bluet",
+   "properties": {},
+   "hash": 2667808960
+  },
+  {
+   "runtime_id": 1029,
+   "name": "minecraft:brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "tall"
+    },
+    "wall_connection_type_north": {
+     "string": "short"
+    },
+    "wall_connection_type_south": {
+     "string": "none"
+    },
+    "wall_connection_type_west": {
+     "string": "none"
+    },
+    "wall_post_bit": {
+     "byte": 0
+    }
+   },
+   "hash": 2779336138
+  },
+  {
+   "runtime_id": 1047,
+   "name": "minecraft:brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "tall"
+    },
+    "wall_connection_type_north": {
+     "string": "short"
+    },
+    "wall_connection_type_south": {
+     "string": "short"
+    },
+    "wall_connection_type_west": {
+     "string": "none"
+    },
+    "wall_post_bit": {
+     "byte": 0
+    }
+   },
+   "hash": 1974344967
+  },
+  {
+   "runtime_id": 1052,
+   "name": "minecraft:brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "none"
+    },
+    "wall_connection_type_north": {
+     "string": "none"
+    },
+    "wall_connection_type_south": {
+     "string": "tall"
+    },
+    "wall_connection_type_west": {
+     "string": "none"
+    },
+    "wall_post_bit": {
+     "byte": 1
+    }
+   },
+   "hash": 1837538836
+  },
+  {
+   "runtime_id": 1497,
+   "name": "minecraft:lime_wool_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "none"
+    },
+    "upside_down_bit": {
+     "byte": 1
+    },
+    "weirdo_direction": {
+     "int": 3
+    }
+   },
+   "hash": 3266255685
+  },
+  {
+   "runtime_id": 1996,
+   "name": "minecraft:cinnabar_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "tall"
+    },
+    "wall_connection_type_north": {
+     "string": "none"
+    },
+    "wall_connection_type_south": {
+     "string": "none"
+    },
+    "wall_connection_type_west": {
+     "string": "tall"
+    },
+    "wall_post_bit": {
+     "byte": 0
+    }
+   },
+   "hash": 1435101420
+  },
+  {
+   "runtime_id": 2495,
+   "name": "minecraft:small_amethyst_bud",
+   "properties": {
+    "minecraft:block_face": {
+     "string": "north"
+    }
+   },
+   "hash": 2290012126
+  },
+  {
+   "runtime_id": 2994,
+   "name": "minecraft:waxed_copper_bars",
+   "properties": {
+    "minecraft:connection_east": {
+     "byte": 0
+    },
+    "minecraft:connection_north": {
+     "byte": 1
+    },
+    "minecraft:connection_south": {
+     "byte": 1
+    },
+    "minecraft:connection_west": {
+     "byte": 1
+    }
+   },
+   "hash": 2407168641
+  },
+  {
+   "runtime_id": 3493,
+   "name": "minecraft:pale_oak_door",
+   "properties": {
+    "door_hinge_bit": {
+     "byte": 0
+    },
+    "minecraft:cardinal_direction": {
+     "string": "west"
+    },
+    "open_bit": {
+     "byte": 1
+    },
+    "upper_block_bit": {
+     "byte": 1
+    }
+   },
+   "hash": 2457595305
+  },
+  {
+   "runtime_id": 3992,
+   "name": "minecraft:polished_tuff_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "short"
+    },
+    "wall_connection_type_north": {
+     "string": "short"
+    },
+    "wall_connection_type_south": {
+     "string": "none"
+    },
+    "wall_connection_type_west": {
+     "string": "tall"
+    },
+    "wall_post_bit": {
+     "byte": 1
+    }
+   },
+   "hash": 3705502205
+  },
+  {
+   "runtime_id": 4491,
+   "name": "minecraft:calcite_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "short"
+    },
+    "wall_connection_type_north": {
+     "string": "none"
+    },
+    "wall_connection_type_south": {
+     "string": "tall"
+    },
+    "wall_connection_type_west": {
+     "string": "tall"
+    },
+    "wall_post_bit": {
+     "byte": 1
+    }
+   },
+   "hash": 2388587482
+  },
+  {
+   "runtime_id": 4990,
+   "name": "minecraft:hard_brown_stained_glass_pane",
+   "properties": {
+    "minecraft:connection_east": {
+     "byte": 0
+    },
+    "minecraft:connection_north": {
+     "byte": 1
+    },
+    "minecraft:connection_south": {
+     "byte": 1
+    },
+    "minecraft:connection_west": {
+     "byte": 1
+    }
+   },
+   "hash": 758141288
+  },
+  {
+   "runtime_id": 5489,
+   "name": "minecraft:poplar_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 1
+    },
+    "facing_direction": {
+     "int": 3
+    },
+    "ground_sign_direction": {
+     "int": 11
+    },
+    "hanging": {
+     "byte": 0
+    }
+   },
+   "hash": 635545337
+  },
+  {
+   "runtime_id": 5988,
+   "name": "minecraft:acacia_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 0
+    },
+    "ground_sign_direction": {
+     "int": 5
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 2889704858
+  },
+  {
+   "runtime_id": 6487,
+   "name": "minecraft:dark_oak_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 5
+    },
+    "ground_sign_direction": {
+     "int": 1
+    },
+    "hanging": {
+     "byte": 0
+    }
+   },
+   "hash": 2058831400
+  },
+  {
+   "runtime_id": 6986,
+   "name": "minecraft:snow_brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "short"
+    },
+    "wall_connection_type_north": {
+     "string": "short"
+    },
+    "wall_connection_type_south": {
+     "string": "none"
+    },
+    "wall_connection_type_west": {
+     "string": "short"
+    },
+    "wall_post_bit": {
+     "byte": 1
+    }
+   },
+   "hash": 3778209323
+  },
+  {
+   "runtime_id": 7485,
+   "name": "minecraft:light_gray_wool_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "inner_right"
+    },
+    "upside_down_bit": {
+     "byte": 1
+    },
+    "weirdo_direction": {
+     "int": 2
+    }
+   },
+   "hash": 3423228259
+  },
+  {
+   "runtime_id": 7984,
+   "name": "minecraft:magenta_concrete_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "inner_right"
+    },
+    "upside_down_bit": {
+     "byte": 0
+    },
+    "weirdo_direction": {
+     "int": 3
+    }
+   },
+   "hash": 787147197
+  },
+  {
+   "runtime_id": 8483,
+   "name": "minecraft:redstone_wire",
+   "properties": {
+    "redstone_east": {
+     "string": "none"
+    },
+    "redstone_north": {
+     "string": "none"
+    },
+    "redstone_signal": {
+     "int": 13
+    },
+    "redstone_south": {
+     "string": "up"
+    },
+    "redstone_west": {
+     "string": "none"
+    }
+   },
+   "hash": 3917943101
+  },
+  {
+   "runtime_id": 8982,
+   "name": "minecraft:redstone_wire",
+   "properties": {
+    "redstone_east": {
+     "string": "side"
+    },
+    "redstone_north": {
+     "string": "up"
+    },
+    "redstone_signal": {
+     "int": 0
+    },
+    "redstone_south": {
+     "string": "up"
+    },
+    "redstone_west": {
+     "string": "side"
+    }
+   },
+   "hash": 932459257
+  },
+  {
+   "runtime_id": 9481,
+   "name": "minecraft:waxed_exposed_cut_copper",
+   "properties": {},
+   "hash": 1193195900
+  },
+  {
+   "runtime_id": 9980,
+   "name": "minecraft:light_blue_stained_glass_pane",
+   "properties": {
+    "minecraft:connection_east": {
+     "byte": 1
+    },
+    "minecraft:connection_north": {
+     "byte": 0
+    },
+    "minecraft:connection_south": {
+     "byte": 0
+    },
+    "minecraft:connection_west": {
+     "byte": 0
+    }
+   },
+   "hash": 4002914085
+  },
+  {
+   "runtime_id": 10479,
+   "name": "minecraft:sulfur_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "inner_right"
+    },
+    "upside_down_bit": {
+     "byte": 1
+    },
+    "weirdo_direction": {
+     "int": 1
+    }
+   },
+   "hash": 3436371790
+  },
+  {
+   "runtime_id": 10978,
+   "name": "minecraft:weathered_cut_copper_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "none"
+    },
+    "upside_down_bit": {
+     "byte": 0
+    },
+    "weirdo_direction": {
+     "int": 1
+    }
+   },
+   "hash": 4116343194
+  },
+  {
+   "runtime_id": 11477,
+   "name": "minecraft:daylight_detector_inverted",
+   "properties": {
+    "redstone_signal": {
+     "int": 3
+    }
+   },
+   "hash": 2265437214
+  },
+  {
+   "runtime_id": 11976,
+   "name": "minecraft:cut_copper_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "outer_right"
+    },
+    "upside_down_bit": {
+     "byte": 1
+    },
+    "weirdo_direction": {
+     "int": 3
+    }
+   },
+   "hash": 2458631922
+  },
+  {
+   "runtime_id": 12475,
+   "name": "minecraft:deepslate_tile_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "outer_left"
+    },
+    "upside_down_bit": {
+     "byte": 0
+    },
+    "weirdo_direction": {
+     "int": 1
+    }
+   },
+   "hash": 2484939659
+  },
+  {
+   "runtime_id": 12974,
+   "name": "minecraft:oak_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 5
+    },
+    "ground_sign_direction": {
+     "int": 10
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 3694905434
+  },
+  {
+   "runtime_id": 13473,
+   "name": "minecraft:prismarine_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "short"
+    },
+    "wall_connection_type_north": {
+     "string": "none"
+    },
+    "wall_connection_type_south": {
+     "string": "tall"
+    },
+    "wall_connection_type_west": {
+     "string": "short"
+    },
+    "wall_post_bit": {
+     "byte": 1
+    }
+   },
+   "hash": 2113810076
+  },
+  {
+   "runtime_id": 13972,
+   "name": "minecraft:weathered_lightning_rod",
+   "properties": {
+    "facing_direction": {
+     "int": 0
+    },
+    "powered_bit": {
+     "byte": 1
+    }
+   },
+   "hash": 2968031646
+  },
+  {
+   "runtime_id": 14471,
+   "name": "minecraft:pale_oak_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 5
+    },
+    "ground_sign_direction": {
+     "int": 7
+    },
+    "hanging": {
+     "byte": 0
+    }
+   },
+   "hash": 2372570930
+  },
+  {
+   "runtime_id": 14970,
+   "name": "minecraft:unpowered_repeater",
+   "properties": {
+    "locked": {
+     "byte": 1
+    },
+    "minecraft:cardinal_direction": {
+     "string": "south"
+    },
+    "repeater_delay": {
+     "int": 0
+    }
+   },
+   "hash": 1466236357
+  },
+  {
+   "runtime_id": 15469,
+   "name": "minecraft:glow_lichen",
+   "properties": {
+    "multi_face_direction_bits": {
+     "int": 5
+    }
+   },
+   "hash": 841543392
+  },
+  {
+   "runtime_id": 15968,
+   "name": "minecraft:spruce_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 3
+    },
+    "ground_sign_direction": {
+     "int": 0
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 2287844540
+  },
+  {
+   "runtime_id": 16467,
+   "name": "minecraft:polished_calcite_brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "short"
+    },
+    "wall_connection_type_north": {
+     "string": "short"
+    },
+    "wall_connection_type_south": {
+     "string": "tall"
+    },
+    "wall_connection_type_west": {
+     "string": "short"
+    },
+    "wall_post_bit": {
+     "byte": 1
+    }
+   },
+   "hash": 1927356205
+  },
+  {
+   "runtime_id": 16966,
+   "name": "minecraft:mangrove_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 1
+    },
+    "facing_direction": {
+     "int": 3
+    },
+    "ground_sign_direction": {
+     "int": 10
+    },
+    "hanging": {
+     "byte": 1
+    }
+   },
+   "hash": 3207109438
+  },
+  {
+   "runtime_id": 17465,
+   "name": "minecraft:warped_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 5
+    },
+    "ground_sign_direction": {
+     "int": 4
+    },
+    "hanging": {
+     "byte": 0
+    }
+   },
+   "hash": 3388206028
+  },
+  {
+   "runtime_id": 17964,
+   "name": "minecraft:oxidized_copper_lantern",
+   "properties": {
+    "hanging": {
+     "byte": 0
+    }
+   },
+   "hash": 2084297703
+  },
+  {
+   "runtime_id": 18463,
+   "name": "minecraft:fire",
+   "properties": {
+    "age": {
+     "int": 9
+    },
+    "minecraft:connection_east": {
+     "byte": 1
+    },
+    "minecraft:connection_north": {
+     "byte": 0
+    },
+    "minecraft:connection_south": {
+     "byte": 1
+    },
+    "minecraft:connection_up": {
+     "byte": 1
+    },
+    "minecraft:connection_west": {
+     "byte": 1
+    }
+   },
+   "hash": 470942068
+  },
+  {
+   "runtime_id": 18962,
+   "name": "minecraft:acacia_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "inner_left"
+    },
+    "upside_down_bit": {
+     "byte": 0
+    },
+    "weirdo_direction": {
+     "int": 3
+    }
+   },
+   "hash": 2542604654
+  },
+  {
+   "runtime_id": 19461,
+   "name": "minecraft:end_stone_brick_double_slab",
+   "properties": {
+    "minecraft:vertical_half": {
+     "string": "top"
+    }
+   },
+   "hash": 3261144868
+  },
+  {
+   "runtime_id": 19960,
+   "name": "minecraft:polished_diorite_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "outer_left"
+    },
+    "upside_down_bit": {
+     "byte": 0
+    },
+    "weirdo_direction": {
+     "int": 0
+    }
+   },
+   "hash": 3485790583
+  },
+  {
+   "runtime_id": 20459,
+   "name": "minecraft:stripped_crimson_stem",
+   "properties": {
+    "pillar_axis": {
+     "string": "y"
+    }
+   },
+   "hash": 850053242
+  },
+  {
+   "runtime_id": 20958,
+   "name": "minecraft:mangrove_button",
+   "properties": {
+    "button_pressed_bit": {
+     "byte": 0
+    },
+    "facing_direction": {
+     "int": 0
+    }
+   },
+   "hash": 219759617
+  },
+  {
+   "runtime_id": 21457,
+   "name": "minecraft:crimson_hanging_sign",
+   "properties": {
+    "attached_bit": {
+     "byte": 1
+    },
+    "facing_direction": {
+     "int": 3
+    },
+    "ground_sign_direction": {
+     "int": 5
+    },
+    "hanging": {
+     "byte": 0
+    }
+   },
+   "hash": 2028195369
+  },
+  {
+   "runtime_id": 21956,
+   "name": "minecraft:element_6",
+   "properties": {},
+   "hash": 2302438489
+  },
+  {
+   "runtime_id": 22455,
+   "name": "minecraft:deepslate_brick_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "inner_left"
+    },
+    "upside_down_bit": {
+     "byte": 0
+    },
+    "weirdo_direction": {
+     "int": 2
+    }
+   },
+   "hash": 760870601
+  },
+  {
+   "runtime_id": 22954,
+   "name": "minecraft:white_wool_stairs",
+   "properties": {
+    "minecraft:corner": {
+     "string": "inner_right"
+    },
+    "upside_down_bit": {
+     "byte": 0
+    },
+    "weirdo_direction": {
+     "int": 3
+    }
+   },
+   "hash": 4275146379
+  },
+  {
+   "runtime_id": 23453,
+   "name": "minecraft:cinnabar_brick_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "tall"
+    },
+    "wall_connection_type_north": {
+     "string": "none"
+    },
+    "wall_connection_type_south": {
+     "string": "none"
+    },
+    "wall_connection_type_west": {
+     "string": "none"
+    },
+    "wall_post_bit": {
+     "byte": 0
+    }
+   },
+   "hash": 1183273083
+  },
+  {
+   "runtime_id": 23952,
+   "name": "minecraft:soul_campfire",
+   "properties": {
+    "extinguished": {
+     "byte": 1
+    },
+    "minecraft:cardinal_direction": {
+     "string": "west"
+    }
+   },
+   "hash": 3751330998
+  },
+  {
+   "runtime_id": 24451,
+   "name": "minecraft:cobbled_deepslate_wall",
+   "properties": {
+    "wall_connection_type_east": {
+     "string": "none"
+    },
+    "wall_connection_type_north": {
+     "string": "short"
+    },
+    "wall_connection_type_south": {
+     "string": "tall"
+    },
+    "wall_connection_type_west": {
+     "string": "none"
+    },
+    "wall_post_bit": {
+     "byte": 1
+    }
+   },
+   "hash": 2417644297
+  },
+  {
+   "runtime_id": 24950,
+   "name": "minecraft:colored_torch_red",
+   "properties": {
+    "torch_facing_direction": {
+     "string": "east"
+    }
+   },
+   "hash": 1034026677
+  },
+  {
+   "runtime_id": 25046,
+   "name": "minecraft:dandelion",
+   "properties": {},
+   "hash": 2383143704
+  }
+ ],
+ "hash_digest": 6932678559688036399,
+ "name_digest": 3426347082636025383,
+ "note": "Dragonfly world.DefaultBlockRegistry after Finalize; digests are FNV-1 64 (multiply then xor, offset basis 0xcbf29ce484222325) over hash LE bytes and over name+NUL, in runtime id order"
+}

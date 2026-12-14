@@ -1,0 +1,187 @@
+{
+ "packet": "PacketViolationWarning",
+ "id": 156,
+ "direction": "client",
+ "cases": [
+  {
+   "body": "0100002df09f98805a5a612f5ac3a92231302d5f5ae282ac393a31095c632f6363222030612e0909203130625c22e282ac",
+   "fields": {
+    "context": "😀ZZa/Zé\"10-_Z€9:1\t\\c/cc\" 0a.\t\t 10b\\\"€",
+    "packet_id": 0,
+    "severity": 0,
+    "violation_type": -1
+   }
+  },
+  {
+   "body": "0102fcaec601685f5c5f303a092f393939f09f988062586120300a5a635c2e61c3a962392f312f31f09f9880e282acf09f9880303ac3a930092d59e282ac2e6122f09f988030226130202e095a63302d5a5a39223020c3a959f09f988063e282ac5f2ff09f9880c3a9595a2d09393a",
+   "fields": {
+    "context": "_\\_0:\t/999😀bXa 0\nZc\\.aéb9/1/1😀€😀0:é0\t-Y€.a\"😀0\"a0 .\tZc0-ZZ9\"0 éY😀c€_/😀éYZ-\t9:",
+    "packet_id": 1625022,
+    "severity": 1,
+    "violation_type": -1
+   }
+  },
+  {
+   "body": "00049ae5b39402442e2e095ae282ac5a5a2d2f3a2e390a2e62632d61f09f98802f303030225f5a0a222020610958610ac3a95c61633109f09f988062582ec3a9e282ace282ac615af09f9880",
+   "fields": {
+    "context": "..\tZ€ZZ-/:.9\n.bc-a😀/000\"_Z\n\"  a\tXa\né\\ac1\t😀bX.é€€aZ😀",
+    "packet_id": 289831245,
+    "severity": 2,
+    "violation_type": 0
+   }
+  },
+  {
+   "body": "0000b4a7baa9018e015c2f3af09f988063205ac3a9e282ac39585c5839e282ac2d61586230635c5f5c39225c632fc3a920c3a9e282acc3a9e282ac30c3a9f09f98802ec3a962616361093a5f3962095ce282acf09f98800a58225831580a5c2e0a6230312d220a2261e282ac315ff09f988061f09f9880e282ac31093958623059205909595c0a392d0ae282ac2d612d2e58c3a958395c",
+   "fields": {
+    "context": "\\/:😀c Zé€9X\\X9€-aXb0c\\_\\9\"\\c/é é€é€0é😀.ébaca\t:_9b\t\\€😀\nX\"X1X\n\\.\nb01-\"\n\"a€1_😀a😀€1\t9Xb0Y Y\tY\\\n9-\n€-a-.XéX9\\",
+    "packet_id": 177687002,
+    "severity": 0,
+    "violation_type": 0
+   }
+  },
+  {
+   "body": "0104182a5cf09f98800a5861592d5f2d5c5f612d3a202d203963095a20223a39633a5a393ac3a961595f22e282ac",
+   "fields": {
+    "context": "\\😀\nXaY-_-\\_a-: - 9c\tZ \":9c:Z9:éaY_\"€",
+    "packet_id": 12,
+    "severity": 2,
+    "violation_type": -1
+   }
+  },
+  {
+   "body": "0100fa01573a61630a5a5961e282ac2031c3a93a302e59f09f9880223ac3a9580a5c312e2d63e282ac6331225f5f2f09300a22c3a95f580a58f09f9880092e5f3039313a095f59c3a909220a093a3a3022c3a95c3a6158592d590a22",
+   "fields": {
+    "context": ":ac\nZYa€ 1é:0.Y😀\":éX\n\\1.-c€c1\"__/\t0\n\"é_X\nX😀\t._091:\t_Yé\t\"\n\t::0\"é\\:aXY-Y\n\"",
+    "packet_id": 125,
+    "severity": 0,
+    "violation_type": -1
+   }
+  },
+  {
+   "body": "01028201b901312e315f20e282acf09f9880392e20595ce282ace282ac582f0920633059e282acc3a9e282ac61e282ac2e390a5831e282ac5a2e20585c2e5a625f3063396331222f3963c3a9615c63f09f9880223ae282ac2df09f9880095f61310a5c3a5809395831095c2230616109e282ac582263635f5f5958220a58590ae282acc3a92f2e0a0959e282acc3a9395c2e2d3a5a585839c3a93a390a2f615a58f09f988062e282ac2f5f3a31095c5a226330e282ac5a59392d5a5830c3a9",
+   "fields": {
+    "context": "1.1_ €😀9. Y\\€€X/\t c0Y€é€a€.9\nX1€Z. X\\.Zb_0c9c1\"/9céa\\c😀\":€-😀\t_a1\n\\:X\t9X1\t\\\"0aa\t€X\"cc__YX\"\nXY\n€é/.\n\tY€é9\\.-:ZXX9é:9\n/aZX😀b€/_:1\t\\Z\"c0€ZY9-ZX0é",
+    "packet_id": 65,
+    "severity": 1,
+    "violation_type": -1
+   }
+  },
+  {
+   "body": "00019e0f7c0a2d6258613909f09f9880f09f98803ae282ac5a590a5cc3a95f30315cc3a92e5ff09f98805f39312e2f0a62f09f98805f202259222e5fe282acc3a90963f09f98805f20222e392e30092f5a610ae282ac2f31f09f98802d582f2063222e58595c3a31222e0a2d2d302f5831c3a9302ff09f98805a625f59e282ac30",
+   "fields": {
+    "context": "\n-bXa9\t😀😀:€ZY\n\\é_01\\é._😀_91./\nb😀_ \"Y\"._€é\tc😀_ \".9.0\t/Za\n€/1😀-X/ c\".XY\\:1\".\n--0/X1é0/😀Zb_Y€0",
+    "packet_id": 975,
+    "severity": -1,
+    "violation_type": 0
+   }
+  },
+  {
+   "body": "0000b6d00f7f58202e622039595c3163c3a9395a2f63e282acc3a92f2e2d3a2fc3a9625c202e615a095c0939e282ac59e282ac612263315f622d2e2e22635c226163632ef09f9880092e2059395c632022205fe282ac585c2d2259c3a95922582d2e5f58582de282ac5f625a5f6239585f3120612d202ee282ac59632e582d222f203a2261",
+   "fields": {
+    "context": "X .b 9Y\\1cé9Z/c€é/.-:/éb\\ .aZ\t\\\t9€Y€a\"c1_b-..\"c\\\"acc.😀\t. Y9\\c \" _€X\\-\"YéY\"X-._XX-€_bZ_b9X_1 a- .€Yc.X-\"/ :\"a",
+    "packet_id": 128027,
+    "severity": 0,
+    "violation_type": 0
+   }
+  },
+  {
+   "body": "0102e4089c013058f09f9880635f61312ee282ac0a092f5f2d3961e282ac58312fc3a930393131f09f9880312f222f2020315862f09f98805c2220315a5a625a3039392e395f622f61f09f9880583a615a31c3a9203931612d635f312e625a59620a2e315958c3a9095a2d63f09f98805920c3a90962e282ac63c3a90922c3a90a58635f620af09f98802d202d31305af09f988058580a5a2e625a3961612f5a0939",
+   "fields": {
+    "context": "0X😀c_a1.€\n\t/_-9a€X1/é0911😀1/\"/  1Xb😀\\\" 1ZZbZ099.9_b/a😀X:aZ1é 91a-c_1.bZYb\n.1YXé\tZ-c😀Y é\tb€cé\t\"é\nXc_b\n😀- -10Z😀XX\nZ.bZ9aa/Z\t9",
+    "packet_id": 562,
+    "severity": 1,
+    "violation_type": -1
+   }
+  },
+  {
+   "body": "0001ee020d31615a5922f09f9880f09f9880",
+   "fields": {
+    "context": "1aZY\"😀😀",
+    "packet_id": 183,
+    "severity": -1,
+    "violation_type": 0
+   }
+  },
+  {
+   "body": "0104fa8504492e226361e282ac30e282ace282ac305f595c582df09f9880393a223a31f09f98806330e282ac0a2f2e2e2f2e595c2e2f3922e282acf09f98803a2fe282acf09f9880f09f98803a5f59",
+   "fields": {
+    "context": ".\"ca€0€€0_Y\\X-😀9:\":1😀c0€\n/../.Y\\./9\"€😀:/€😀😀:_Y",
+    "packet_id": 33149,
+    "severity": 2,
+    "violation_type": -1
+   }
+  },
+  {
+   "body": "0004b8fcea052d313a623163302f2e590ae282ac625c2d2e31303063310a395c2e0a315f612ff09f98802d2e635f312f5a09095a",
+   "fields": {
+    "context": "1:b1c0/.Y\n€b\\-.100c1\n9\\.\n1_a/😀-.c_1/Z\t\tZ",
+    "packet_id": 6119196,
+    "severity": 2,
+    "violation_type": 0
+   }
+  },
+  {
+   "body": "00020200",
+   "fields": {
+    "context": "",
+    "packet_id": 1,
+    "severity": 1,
+    "violation_type": 0
+   }
+  },
+  {
+   "body": "0101c7bbfca405c601225c2231635f5a63610a3a63f09f9880306158222ee282ac5a31e282ac2ec3a95c62c3a9623a2f5f613061632d615a63200a203a5f395a3961613161582f582f09e282ace282ac3961093a095f635c623af09f98802e612059e282ac2e6320315c2d315c39e282ac61392e22f09f98800a39315a39f09f9880595c3a2031592f2d2f6358303a5a3030616359095a31630a20636220f09f98805822303a63612e5939305c09310a5a5cc3a9305c5f206161582e0930220a612e63f09f98805f2022302f206320",
+   "fields": {
+    "context": "\"\\\"1c_Zca\n:c😀0aX\".€Z1€.é\\béb:/_a0ac-aZc \n :_9Z9aa1aX/X/\t€€9a\t:\t_c\\b:😀.a Y€.c 1\\-1\\9€a9.\"😀\n91Z9😀Y\\: 1Y/-/cX0:Z00acY\tZ1c\n cb 😀X\"0:ca.Y90\\\t1\nZ\\é0\\_ aaX.\t0\"\na.c😀_ \"0/ c ",
+    "packet_id": -709856996,
+    "severity": -1,
+    "violation_type": -1
+   }
+  },
+  {
+   "body": "00040eac01f09f9880c3a92e2e5a5a3a2f3af09f9880e282ace282ac3a305a58612d22223122393a30c3a9395a5922f09f98806339096358616139205c3a2d5822305ce282ac2f6163f09f98806122200a585f30c3a9e282ac223a5f5a31e282ac312d312fe282acc3a9202d22c3a95f59f09f9880e282ac2263305a3a30f09f9880c3a95c22310a315f2059615a2d5fe282ac3ae282ac586359e282acc3a9e282ac300a632d0a2e5ac3a9095c302d5839",
+   "fields": {
+    "context": "😀é..ZZ:/:😀€€:0ZXa-\"\"1\"9:0é9ZY\"😀c9\tcXaa9 \\:-X\"0\\€/ac😀a\" \nX_0é€\":_Z1€1-1/€é -\"é_Y😀€\"c0Z:0😀é\\\"1\n1_ YaZ-_€:€XcY€é€0\nc-\n.Zé\t\\0-X9",
+    "packet_id": 7,
+    "severity": 2,
+    "violation_type": 0
+   }
+  },
+  {
+   "body": "0104fe01485ac3a95ff09f98805862f09f98805ae282ac2f0a635c623a095c0a5939e282ac30633a2e586358093a5963e282ac5c6222635f2f62f09f98803a5c222e615ac3a90a5c5ff09f9880",
+   "fields": {
+    "context": "Zé_😀Xb😀Z€/\nc\\b:\t\\\nY9€0c:.XcX\t:Yc€\\b\"c_/b😀:\\\".aZé\n\\_😀",
+    "packet_id": 127,
+    "severity": 2,
+    "violation_type": -1
+   }
+  },
+  {
+   "body": "0100def303a7015c620a620a5c61f09f9880635c3962305f58e282ac2f2f2e6230e282ac5f30c3a9c3a92ef09f9880e282ac610a305f5a5c22f09f9880315ac3a9f09f9880e282acc3a9e282ac305c5f2030315af09f98806258c3a922e282ace282ac5f39c3a92d62c3a92222f09f98802062595a5c623031e282ac2009200a5ff09f988061f09f98805a5f095830592de282ac2d612ee282ac632258202e5a3a2ee282ac6320e282ac3ae282ac",
+   "fields": {
+    "context": "\\b\nb\n\\a😀c\\9b0_X€//.b0€_0éé.😀€a\n0_Z\\\"😀1Zé😀€é€0\\_ 01Z😀bXé\"€€_9é-bé\"\"😀 bYZ\\b01€ \t \n_😀a😀Z_\tX0Y-€-a.€c\"X .Z:.€c €:€",
+    "packet_id": 31983,
+    "severity": 0,
+    "violation_type": -1
+   }
+  },
+  {
+   "body": "010200142e62390962c3a95af09f98806263623a303a095c",
+   "fields": {
+    "context": ".b9\tbéZ😀bcb:0:\t\\",
+    "packet_id": 0,
+    "severity": 1,
+    "violation_type": -1
+   }
+  },
+  {
+   "body": "00019a870db201f09f98803030622f582d2d305f3922f09f98802d61205cf09f98800af09f98803a5c30f09f9880f09f9880592f313a3a632ef09f988039090930315a5cf09f9880595a306130205c395ce282ac3a39615a3009632d2d61202d2f393130f09f988061e282ac582f3a5a2f5a610a5f5c5f59f09f98800a2f5a222e200a306122633a31392e622e2d5cc3a9615f5c61612f5f5959580a20e282ac59f09f98802d302d6161205fe282ac62203961315f3058395a",
+   "fields": {
+    "context": "😀00b/X--0_9\"😀-a \\😀\n😀:\\0😀😀Y/1::c.😀9\t\t01Z\\😀YZ0a0 \\9\\€:9aZ0\tc--a -/910😀a€X/:Z/Za\n_\\_Y😀\n/Z\". \n0a\"c:19.b.-\\éa_\\aa/_YYX\n €Y😀-0-aa _€b 9a1_0X9Z",
+    "packet_id": 106957,
+    "severity": -1,
+    "violation_type": 0
+   }
+  }
+ ]
+}

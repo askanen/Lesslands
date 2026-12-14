@@ -1,0 +1,127 @@
+{
+ "packet": "ChunkRadiusUpdated",
+ "id": 70,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "c7f4cbf00c",
+   "fields": {
+    "chunk_radius": -1728675108
+   }
+  },
+  {
+   "body": "948b88ed07",
+   "fields": {
+    "chunk_radius": 1053885130
+   }
+  },
+  {
+   "body": "a6af01",
+   "fields": {
+    "chunk_radius": 11219
+   }
+  },
+  {
+   "body": "b202",
+   "fields": {
+    "chunk_radius": 153
+   }
+  },
+  {
+   "body": "b681c9ab0a",
+   "fields": {
+    "chunk_radius": 1387864155
+   }
+  },
+  {
+   "body": "0c",
+   "fields": {
+    "chunk_radius": 6
+   }
+  },
+  {
+   "body": "b6f70e",
+   "fields": {
+    "chunk_radius": 122331
+   }
+  },
+  {
+   "body": "c0e4d615",
+   "fields": {
+    "chunk_radius": 22731040
+   }
+  },
+  {
+   "body": "bec7917f",
+   "fields": {
+    "chunk_radius": 133312991
+   }
+  },
+  {
+   "body": "04",
+   "fields": {
+    "chunk_radius": 2
+   }
+  },
+  {
+   "body": "feff01",
+   "fields": {
+    "chunk_radius": 16383
+   }
+  },
+  {
+   "body": "96f05b",
+   "fields": {
+    "chunk_radius": 752651
+   }
+  },
+  {
+   "body": "9605",
+   "fields": {
+    "chunk_radius": 331
+   }
+  },
+  {
+   "body": "c8e37f",
+   "fields": {
+    "chunk_radius": 1046756
+   }
+  },
+  {
+   "body": "b401",
+   "fields": {
+    "chunk_radius": 90
+   }
+  },
+  {
+   "body": "04",
+   "fields": {
+    "chunk_radius": 2
+   }
+  },
+  {
+   "body": "8c36",
+   "fields": {
+    "chunk_radius": 3462
+   }
+  },
+  {
+   "body": "808002",
+   "fields": {
+    "chunk_radius": 16384
+   }
+  },
+  {
+   "body": "01",
+   "fields": {
+    "chunk_radius": -1
+   }
+  },
+  {
+   "body": "f8a2d517",
+   "fields": {
+    "chunk_radius": 24815804
+   }
+  }
+ ]
+}
