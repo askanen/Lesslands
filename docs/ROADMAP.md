@@ -8,7 +8,7 @@ A phase is closed when its exit criteria are met, `tools/verify.sh full` is gree
 - RakNet with Bedrock encryption only if a 1.26.70 client still accepts it.
 - Flat world sent to the client, server-authoritative movement with rewind.
 - Per-IP strikes and blackhole, per-player budgets, latency kick.
-- **Exit**: a vanilla 1.26.70 client joins over NetherNet and walks; each decoder has a fuzz target that ran 1 hour without a crash; a malformed-packet flood leaves the tick under budget.
+- **Exit**: a vanilla 1.26.70 client joins over NetherNet and walks; each decoder has property tests and a fuzz target run until its coverage stops growing, with no crash (D31); phase 0 code review with no open Critical or High finding; a malformed-packet flood leaves the tick under budget.
 
 ## Phase 1 — playable creative and minigames
 - Blocks, items, server-authoritative inventory and block breaking, chat, commands, forms.
