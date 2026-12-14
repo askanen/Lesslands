@@ -1,0 +1,239 @@
+{
+ "packet": "ActorEvent",
+ "id": 27,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "9fe2bb5802a6f63601f7f20ad62f7f4e3abdcf43ba",
+   "fields": {
+    "data": 449939,
+    "entity_runtime_id": 185528607,
+    "event": 2,
+    "fire_at_position": [
+     3591041783,
+     978222895,
+     3125006269
+    ]
+   }
+  },
+  {
+   "body": "f15703c2fd902701b66204c4a99f143c0d7e7ebf",
+   "fields": {
+    "data": 41033569,
+    "entity_runtime_id": 11249,
+    "event": 3,
+    "fire_at_position": [
+     3288621750,
+     1007984553,
+     3212738061
+    ]
+   }
+  },
+  {
+   "body": "ffffffff0f47b6a50801cf0ca0c09af44c4240cfc5ba",
+   "fields": {
+    "data": 67931,
+    "entity_runtime_id": 4294967295,
+    "event": 71,
+    "fire_at_position": [
+     3231714511,
+     1112339610,
+     3133525824
+    ]
+   }
+  },
+  {
+   "body": "e8d9ca8bf20111e60300",
+   "fields": {
+    "data": 243,
+    "entity_runtime_id": 64985672936,
+    "event": 17,
+    "fire_at_position": null
+   }
+  },
+  {
+   "body": "cdf8fff6c01e22ae0200",
+   "fields": {
+    "data": 151,
+    "entity_runtime_id": 1048221580365,
+    "event": 34,
+    "fire_at_position": null
+   }
+  },
+  {
+   "body": "90d8a4b1968706a4c61501a539643f3cece8b64aec5b43",
+   "fields": {
+    "data": 1379,
+    "entity_runtime_id": 26634806176784,
+    "event": 164,
+    "fire_at_position": [
+     1063532965,
+     3068718140,
+     1130097738
+    ]
+   }
+  },
+  {
+   "body": "7fc3160197ce3045f740acbae085c2c2",
+   "fields": {
+    "data": 11,
+    "entity_runtime_id": 127,
+    "event": 195,
+    "fire_at_position": [
+     1160826519,
+     3131850999,
+     3267528160
+    ]
+   }
+  },
+  {
+   "body": "eac06b46a8f10300",
+   "fields": {
+    "data": 31828,
+    "entity_runtime_id": 1761386,
+    "event": 70,
+    "fire_at_position": null
+   }
+  },
+  {
+   "body": "bda5e1d3c7ecb307b2a6f2a615010000807fa6a2593ea31e08bf",
+   "fields": {
+    "data": 22338707,
+    "entity_runtime_id": 4168680132334269,
+    "event": 178,
+    "fire_at_position": [
+     2139095040,
+     1046061734,
+     3204980387
+    ]
+   }
+  },
+  {
+   "body": "d487e3ef23b7c2020146540c3a76b3023bf9c83abe",
+   "fields": {
+    "data": 161,
+    "entity_runtime_id": 9629647828,
+    "event": 183,
+    "fire_at_position": [
+     973886534,
+     990032758,
+     3191523577
+    ]
+   }
+  },
+  {
+   "body": "01290400",
+   "fields": {
+    "data": 2,
+    "entity_runtime_id": 1,
+    "event": 41,
+    "fire_at_position": null
+   }
+  },
+  {
+   "body": "d39bdfdce8ac0db7c6ff020100000000417529c0b6c597c3",
+   "fields": {
+    "data": 24547,
+    "entity_runtime_id": 58714544917971,
+    "event": 183,
+    "fire_at_position": [
+     0,
+     3223942465,
+     3281503670
+    ]
+   }
+  },
+  {
+   "body": "005bb60300",
+   "fields": {
+    "data": 219,
+    "entity_runtime_id": 0,
+    "event": 91,
+    "fire_at_position": null
+   }
+  },
+  {
+   "body": "c29ed4f2e0b8a8ac76fc88abae2c01b1f9fa1eb98481c47286bc3e",
+   "fields": {
+    "data": 46516932,
+    "entity_runtime_id": 8527743766442086210,
+    "event": 252,
+    "fire_at_position": [
+     519764401,
+     3296822457,
+     1052542578
+    ]
+   }
+  },
+  {
+   "body": "05e5feff0100",
+   "fields": {
+    "data": 16383,
+    "entity_runtime_id": 5,
+    "event": 229,
+    "fire_at_position": null
+   }
+  },
+  {
+   "body": "f5c5a9d8cc92bc015c0201a56632be764c213fe27ac63f",
+   "fields": {
+    "data": 1,
+    "entity_runtime_id": 827471805702901,
+    "event": 92,
+    "fire_at_position": [
+     3190974117,
+     1059146870,
+     1069972194
+    ]
+   }
+  },
+  {
+   "body": "f4f2a50d73d2951e0165e8f3c2f93083c2558051c1",
+   "fields": {
+    "data": 247145,
+    "entity_runtime_id": 27883892,
+    "event": 115,
+    "fire_at_position": [
+     3270764645,
+     3263377657,
+     3243343957
+    ]
+   }
+  },
+  {
+   "body": "d5c18bddc8024688aa0601859c693a03cc2fd8f169bf3c",
+   "fields": {
+    "data": 51844,
+    "entity_runtime_id": 88242053333,
+    "event": 70,
+    "fire_at_position": [
+     979999877,
+     3627011075,
+     1019177457
+    ]
+   }
+  },
+  {
+   "body": "0f9e0000",
+   "fields": {
+    "data": 0,
+    "entity_runtime_id": 15,
+    "event": 158,
+    "fire_at_position": null
+   }
+  },
+  {
+   "body": "7fc9dcd0e00a011f2910bef13187c2cbb50cc3",
+   "fields": {
+    "data": 11277358,
+    "entity_runtime_id": 127,
+    "event": 201,
+    "fire_at_position": [
+     3188730143,
+     3263640049,
+     3272390091
+    ]
+   }
+  }
+ ]
+}
