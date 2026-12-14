@@ -1314,6 +1314,8 @@ enum Seen {
     Interest(ChunkPos),
     Admitted(ChunkPos),
     Busy(SourceBusy),
+    Cancel,
+    Release(RequesterId),
 }
 
 struct Recorder {
@@ -1350,10 +1352,12 @@ impl ChunkSource for Recorder {
     }
 
     fn cancel(&self, ticket: Ticket) {
+        self.note(Seen::Cancel);
         self.inner.cancel(ticket);
     }
 
     fn release(&self, requester: RequesterId) {
+        self.note(Seen::Release(requester));
         self.inner.release(requester);
     }
 
@@ -1371,6 +1375,7 @@ fn fast_flight_gets_chunks_at_the_capped_rate_nearest_first() -> TestResult {
     const RATE: u32 = 8;
     const BURST: u32 = 32;
     let log = Arc::new(Mutex::new(Vec::new()));
+    let log_handle = Arc::clone(&log);
     let recorder_log = Arc::clone(&log);
     let mut h = Harness::connect_with(Mode::Creative, move |generator| {
         Ok(Box::new(Recorder {
@@ -1442,7 +1447,7 @@ fn fast_flight_gets_chunks_at_the_capped_rate_nearest_first() -> TestResult {
                 assert!(d2 >= last, "{pos:?} requested after a nearer chunk");
                 last = d2;
             }
-            Seen::Busy(_) => {}
+            Seen::Busy(_) | Seen::Cancel | Seen::Release(_) => {}
         }
     }
     let during = h.count(|p| matches!(p, ServerPacket::LevelChunk(_))) - before;
@@ -1459,5 +1464,141 @@ fn fast_flight_gets_chunks_at_the_capped_rate_nearest_first() -> TestResult {
         "slowest tick {:?}",
         h.max_tick
     );
+    let clock = h.clock();
+    h.game.handle_event(
+        NetEvent::Disconnected {
+            session,
+            reason: NetReason::Closed,
+        },
+        clock,
+    );
+    assert_eq!(h.game.chunks_in_flight(), 0);
+    let released = recorder_log_released(&log_handle)?;
+    assert_eq!(released, vec![RequesterId(session.get())]);
+    Ok(())
+}
+
+fn recorder_log_released(log: &Arc<Mutex<Vec<(Instant, Seen)>>>) -> AnyResult<Vec<RequesterId>> {
+    let log = log.lock().map_err(|_| "log poisoned")?;
+    Ok(log
+        .iter()
+        .filter_map(|(_, s)| match s {
+            Seen::Release(r) => Some(*r),
+            _ => None,
+        })
+        .collect())
+}
+
+#[derive(Default)]
+struct Held {
+    next: u64,
+    tickets: std::collections::HashMap<Ticket, ChunkPos>,
+    cancelled: Vec<ChunkPos>,
+    released: Vec<RequesterId>,
+    ready: Vec<ChunkReady>,
+}
+
+struct Holding {
+    generator: FlatGenerator,
+    held: Arc<Mutex<Held>>,
+}
+
+impl ChunkSource for Holding {
+    fn request(&self, req: ChunkRequest) -> Result<Ticket, SourceBusy> {
+        let mut held = self.held.lock().map_err(|_| SourceBusy::Closed)?;
+        held.next += 1;
+        let ticket = Ticket(held.next);
+        if req.pos.x.abs() <= 3 && req.pos.z.abs() <= 3 {
+            held.ready
+                .push(ChunkReady::Generated(self.generator.generate(req.pos)));
+        } else {
+            held.tickets.insert(ticket, req.pos);
+        }
+        Ok(ticket)
+    }
+
+    fn update_interest(&self, _: RequesterId, _: ChunkPos, _: Option<(f32, f32)>) {}
+
+    fn cancel(&self, ticket: Ticket) {
+        if let Ok(mut held) = self.held.lock()
+            && let Some(pos) = held.tickets.remove(&ticket)
+        {
+            held.cancelled.push(pos);
+        }
+    }
+
+    fn release(&self, requester: RequesterId) {
+        if let Ok(mut held) = self.held.lock() {
+            held.tickets.clear();
+            held.released.push(requester);
+        }
+    }
+
+    fn drain_ready(&self, _: RegionId, max: usize, out: &mut Vec<ChunkReady>) {
+        if let Ok(mut held) = self.held.lock() {
+            let n = held.ready.len().min(max);
+            out.extend(held.ready.drain(..n));
+        }
+    }
+
+    fn in_flight(&self) -> usize {
+        0
+    }
+}
+
+#[test]
+fn chunks_left_behind_are_cancelled_and_a_leaving_player_releases_the_rest() -> TestResult {
+    let held = Arc::new(Mutex::new(Held::default()));
+    let shared = Arc::clone(&held);
+    let mut h = Harness::connect_with(Mode::Creative, move |generator| {
+        Ok(Box::new(Holding {
+            generator,
+            held: shared,
+        }))
+    })?;
+    h.spawn()?;
+    let session = h.session()?;
+    let mut model = ClientModel::new()?;
+    h.send(&[model.acknowledge().into()])?;
+    h.wait(TICK)?;
+    let base = model.body.network_position();
+    for n in 1..=60 {
+        model.tick += 1;
+        let mut input = model.input(&Controls::default());
+        input.input_flags.insert(InputFlag::StartFlying);
+        input.position.x = base.x + 3.0 * n as f32;
+        h.send(&[input.into()])?;
+        h.wait(TICK)?;
+    }
+    let feet = h.game.player_feet(session).ok_or("no player")?;
+    let center = ChunkPos::new((feet.x.floor() as i32) >> 4, (feet.z.floor() as i32) >> 4);
+    {
+        let held = held.lock().map_err(|_| "poisoned")?;
+        assert!(
+            held.cancelled.len() > 10,
+            "{} cancelled",
+            held.cancelled.len()
+        );
+        assert!(held.cancelled.iter().all(|p| p.x < center.x));
+        assert!(!held.tickets.is_empty());
+        for pos in held.tickets.values() {
+            let (dx, dz) = (pos.x - center.x, pos.z - center.z);
+            assert!(
+                dx * dx + dz * dz <= 9,
+                "{pos:?} still held around {center:?}"
+            );
+        }
+    }
+    let clock = h.clock();
+    h.game.handle_event(
+        NetEvent::Disconnected {
+            session,
+            reason: NetReason::Closed,
+        },
+        clock,
+    );
+    let held = held.lock().map_err(|_| "poisoned")?;
+    assert_eq!(held.released, vec![RequesterId(session.get())]);
+    assert!(held.tickets.is_empty());
     Ok(())
 }

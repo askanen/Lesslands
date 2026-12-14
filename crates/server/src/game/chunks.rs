@@ -8,6 +8,7 @@ use lesslands_world::{ChunkReady, ChunkRequest, RegionError, RequesterId};
 use super::{End, Game, Session, Stage, View, push, refresh_view, within};
 
 pub const MAX_INSERTS_PER_TICK: usize = 256;
+pub const MAX_REQUESTS_PER_TICK: usize = 32;
 pub const REFUSAL_LOG_EVERY: u64 = 1000;
 
 pub fn requester(session: SessionId) -> RequesterId {
@@ -138,6 +139,7 @@ impl Game {
         let center = view.center;
         let radius = i64::from(view.radius);
         let mut sent = 0;
+        let mut requested = 0;
         if !view.arrived.is_empty() {
             let mut arrived = std::mem::take(&mut view.arrived);
             arrived.sort_by_key(|p| (distance2(*p, center), p.x, p.z));
@@ -178,9 +180,10 @@ impl Game {
                     sent += 1;
                 }
                 Ok(None) => {
-                    if self.region_full {
+                    if self.region_full || requested >= MAX_REQUESTS_PER_TICK {
                         break;
                     }
+                    requested += 1;
                     let request = ChunkRequest {
                         pos,
                         requester: requester(view.session),
@@ -205,7 +208,7 @@ impl Game {
         Ok(())
     }
 
-    pub(super) fn finish_spawn(s: &mut Session) {
+    pub(super) fn finish_spawn(&self, s: &mut Session) {
         if s.stage != Stage::Spawning {
             return;
         }
@@ -216,7 +219,7 @@ impl Game {
         let sent = &view.sent;
         view.spawn
             .retain(|p| !sent.contains(p) && within(*p, center, radius));
-        if view.spawn.is_empty() {
+        if view.spawn.is_empty() || self.region_full {
             push(
                 &mut s.pending,
                 PlayStatus {

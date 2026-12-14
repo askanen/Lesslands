@@ -848,7 +848,7 @@ impl Game {
         s.view = Some(view);
         if spawning {
             self.stream_chunks(s, SPAWN_CHUNKS)?;
-            Self::finish_spawn(s);
+            self.finish_spawn(s);
         }
         Ok(())
     }
@@ -961,7 +961,7 @@ impl Game {
         }
         if s.view.as_ref().is_some_and(|v| v.radius > 0) {
             self.stream_chunks(s, CHUNKS_PER_TICK)?;
-            Self::finish_spawn(s);
+            self.finish_spawn(s);
         }
         Ok(())
     }
