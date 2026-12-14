@@ -6,8 +6,13 @@ use lesslands_world::{ChunkReady, ChunkRequest, RefuseReason, RegionId, Requeste
 
 use crate::admission::Admission;
 use crate::generator::{GenerateError, Generator, checked};
+use crate::pipeline::{self, Stage, Work};
 use crate::schedule::{Action, Scheduler};
 use crate::settings::Settings;
+
+pub use spill::{Spill, mix};
+
+mod spill;
 
 pub const MAX_OPS: usize = 4096;
 pub const RADIUS_LIMIT: u32 = 100;
@@ -134,7 +139,7 @@ pub struct Model<'g> {
     next_ticket: u64,
     issued: Vec<(Ticket, ChunkPos, RequesterId)>,
     fate: HashMap<Ticket, Fate>,
-    running: Vec<ChunkPos>,
+    running: Vec<Work>,
     outboxes: BTreeMap<RegionId, VecDeque<ChunkReady>>,
     received: BTreeMap<ChunkPos, ChunkReady>,
     actions: Vec<Action>,
@@ -146,6 +151,7 @@ pub struct Report {
     pub busy: usize,
     pub delivered: usize,
     pub generated: usize,
+    pub stages: usize,
 }
 
 fn fail<T>(what: impl Into<String>) -> Result<T, String> {
@@ -158,7 +164,7 @@ impl<'g> Model<'g> {
         Self {
             generator,
             settings,
-            core: Scheduler::new(&settings),
+            core: Scheduler::with_stages(&settings, generator.staged().is_some()),
             admission: Admission::new(&settings),
             now: Duration::ZERO,
             next_ticket: 1,
@@ -190,15 +196,20 @@ impl<'g> Model<'g> {
 
     fn apply(&mut self, action: Action, report: &mut Report) -> Result<(), String> {
         match action {
-            Action::Run(pos) => {
-                if self.running.contains(&pos) {
-                    return fail(format!("{pos:?} runs twice"));
+            Action::Run(work) => {
+                let job = work.job;
+                if self.running.iter().any(|w| w.job == job) {
+                    return fail(format!("{job:?} runs twice"));
                 }
-                if self.core.outside(pos) {
-                    return fail(format!("{pos:?} is outside the limit but runs"));
+                if job.stage == Stage::Finish && self.core.outside(job.pos) {
+                    return fail(format!("{job:?} is outside the limit but runs"));
                 }
-                self.running.push(pos);
-                report.generated += 1;
+                self.running.push(work);
+                if job.stage == Stage::Finish {
+                    report.generated += 1;
+                } else {
+                    report.stages += 1;
+                }
             }
             Action::Deliver {
                 region,
@@ -310,13 +321,13 @@ impl<'g> Model<'g> {
                 fail: broken,
             } => {
                 if !self.running.is_empty() {
-                    let pos = self.running.remove(index % self.running.len());
+                    let work = self.running.remove(index % self.running.len());
                     let result = if broken {
                         Err(GenerateError::Panicked)
                     } else {
-                        checked(self.generator, pos)
+                        pipeline::run(self.generator, &work)
                     };
-                    if let Some(action) = self.core.done(pos, result) {
+                    if let Some(action) = self.core.done(work.job, result) {
                         self.apply(action, report)?;
                     }
                 }
@@ -402,12 +413,19 @@ impl<'g> Model<'g> {
                 )?;
             }
         }
-        if self.admission.alive() != 0 || self.core.tasks() != 0 || self.core.tickets() != 0 {
+        if self.admission.alive() != 0
+            || self.core.tasks() != 0
+            || self.core.tickets() != 0
+            || self.core.nodes() != 0
+            || self.core.pinned() != 0
+        {
             return fail(format!(
-                "work left after settling: {} alive, {} tasks, {} tickets",
+                "work left after settling: {} alive, {} tasks, {} tickets, {} nodes, {} pinned",
                 self.admission.alive(),
                 self.core.tasks(),
-                self.core.tickets()
+                self.core.tickets(),
+                self.core.nodes(),
+                self.core.pinned()
             ));
         }
         if self.fate.values().any(|f| *f == Fate::Alive) {
@@ -471,6 +489,23 @@ mod tests {
         assert!(total.busy > 100, "{total:?}");
         assert!(total.generated > 500, "{total:?}");
         assert!(total.delivered > total.generated / 2, "{total:?}");
+        Ok(())
+    }
+
+    #[test]
+    fn long_random_staged_runs_reach_every_path() -> Result<(), String> {
+        let generator = crate::testkit::spill().ok_or("no spill generator")?;
+        let mut total = Report::default();
+        for seed in 1..25u64 {
+            let report = run_bytes(generator, &noise(4000, seed.wrapping_mul(0x51_7CC1_B727)))?;
+            total.admitted += report.admitted;
+            total.delivered += report.delivered;
+            total.generated += report.generated;
+            total.stages += report.stages;
+        }
+        assert!(total.generated > 20, "{total:?}");
+        assert!(total.stages > 1000, "{total:?}");
+        assert!(total.delivered > 1000, "{total:?}");
         Ok(())
     }
 

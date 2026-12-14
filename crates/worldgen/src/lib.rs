@@ -12,10 +12,12 @@ pub mod cache;
 #[cfg(any(test, feature = "fuzzing"))]
 pub mod check;
 pub mod climate;
+pub mod decorate;
 pub mod density;
 pub mod generator;
 pub mod math;
 pub mod noise;
+pub mod pipeline;
 pub mod rng;
 pub mod schedule;
 pub mod service;

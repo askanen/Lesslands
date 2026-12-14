@@ -20,23 +20,24 @@ const (
 )
 
 type options struct {
-	bds     string
-	work    string
-	out     string
-	world   string
-	seeds   []int64
-	chunks  [][2]int32
-	batch   int
-	port    int
-	portV6  int
-	stride  int
-	levels  []int
-	runs    bool
-	bands   bool
-	keep    bool
-	timeout time.Duration
-	offset  [3]int
-	sample  string
+	bds      string
+	work     string
+	out      string
+	world    string
+	seeds    []int64
+	chunks   [][2]int32
+	batch    int
+	port     int
+	portV6   int
+	stride   int
+	levels   []int
+	runs     bool
+	bands    bool
+	keep     bool
+	timeout  time.Duration
+	offset   [3]int
+	sample   string
+	features bool
 }
 
 func main() {
@@ -71,6 +72,7 @@ func parseOptions() (*options, error) {
 	flag.BoolVar(&o.runs, "runs", false, "add the biome of every quart y per quart column, run-length encoded")
 	flag.BoolVar(&o.bands, "bands", false, "add per-section block counts, with air and fluids under the terrain height counted apart")
 	flag.BoolVar(&o.keep, "keep", false, "keep the scratch copy and its world")
+	flag.BoolVar(&o.features, "features", false, "also write features_<seed>.json: ores per y band, logs and trunks per biome, top blocks, leaf states")
 	flag.StringVar(&o.sample, "sample", "", "also write a reduced copy (no runs, cover, bands or floor) to this directory")
 	flag.DurationVar(&o.timeout, "batch-timeout", 10*time.Minute, "time allowed for one batch to load")
 	flag.Parse()
@@ -269,6 +271,9 @@ func summarizeWorld(o *options, seed int64, dir string, timing map[string]any) e
 		return err
 	}
 	defer w.close()
+	if o.features {
+		w.leafStates = map[string]bool{}
+	}
 	s := &summarizer{w: w, stride: o.stride, levels: o.levels, runs: o.runs, bands: o.bands, blocks: newPalette(), biomes: newPalette(), names: biomeNames(), offset: o.offset}
 	var rows []*chunkSummary
 	notFinal := 0
@@ -281,6 +286,15 @@ func summarizeWorld(o *options, seed int64, dir string, timing map[string]any) e
 			notFinal++
 		}
 		rows = append(rows, row)
+	}
+	var feats *featureStats
+	if o.features {
+		feats = newFeatureStats()
+		for _, c := range o.chunks {
+			if err := s.features(feats, c[0], c[1]); err != nil {
+				return err
+			}
+		}
 	}
 	level := map[string]any{}
 	for _, k := range []string{"RandomSeed", "Generator", "lastOpenedWithVersion", "BiomeOverride", "StorageVersion", "NetworkVersion", "InventoryVersion"} {
@@ -346,6 +360,9 @@ func summarizeWorld(o *options, seed int64, dir string, timing map[string]any) e
 			return err
 		}
 		fmt.Fprintf(os.Stderr, "seed %d: %s (%d chunks, %d not finalized)\n", seed, path, len(rows), notFinal)
+	}
+	if feats != nil {
+		return writeFeatures(o.out, seed, meta, feats, w.leafStates)
 	}
 	return nil
 }

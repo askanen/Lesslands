@@ -1,5 +1,5 @@
 use std::fmt;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use lesslands_types::{BlockPos, ChunkPos};
 use lesslands_world::chunk::SECTION_COUNT;
@@ -7,10 +7,12 @@ use lesslands_world::storage::VOLUME;
 use lesslands_world::{BiomeId, Bits, BlockStates, Chunk, LocalPos, PalettedStorage, SubChunk};
 
 use super::biomes::{BIOMES, Biome};
+use super::features::Features;
 use super::{BiomeList, CLIMATE, OVERWORLD, Overworld, ROUTER};
 use crate::climate::{TreeError, Warm};
 use crate::density::{CompileError, EvalError, Evaluator, GraphError, Grid, Instance, Precision};
 use crate::generator::{GenerateError, Generator};
+use crate::pipeline::{self, Staged};
 use crate::terrain::{self, Block, Palette, Shape, Stage, Terrain, TerrainChunk};
 
 pub const QUARTS_Y: usize = (OVERWORLD.height / 4) as usize;
@@ -28,6 +30,7 @@ pub enum VanillaError {
     Tree(TreeError),
     MissingBlock(&'static str),
     Rules(&'static str),
+    Feature(&'static str),
 }
 
 impl fmt::Display for VanillaError {
@@ -38,6 +41,7 @@ impl fmt::Display for VanillaError {
             Self::Tree(e) => write!(f, "overworld biome list: {e}"),
             Self::MissingBlock(name) => write!(f, "block data lacks {name}"),
             Self::Rules(why) => write!(f, "overworld material rules: {why}"),
+            Self::Feature(why) => write!(f, "feature data: {why}"),
         }
     }
 }
@@ -60,6 +64,7 @@ pub struct VanillaGenerator {
     biomes: BiomeList<i64>,
     pipeline: Terrain,
     palette: Palette,
+    features: Arc<Features>,
     pool: Mutex<Vec<Scratch>>,
 }
 
@@ -88,6 +93,7 @@ impl VanillaGenerator {
             biomes: BiomeList::quantized().map_err(VanillaError::Tree)?,
             pipeline: Terrain::new(SHAPE, precision, seed)?,
             palette: Palette::resolve(states).map_err(|e| VanillaError::MissingBlock(e.0))?,
+            features: Arc::new(Features::new(states)?),
             pool: Mutex::new(Vec::new()),
         })
     }
@@ -101,6 +107,7 @@ impl VanillaGenerator {
             biomes: self.biomes.clone(),
             pipeline: self.pipeline.reseeded(seed),
             palette: self.palette.clone(),
+            features: Arc::clone(&self.features),
             pool: Mutex::new(Vec::new()),
         }
     }
@@ -135,6 +142,17 @@ impl VanillaGenerator {
 
     pub fn precision(&self) -> Precision {
         self.precision
+    }
+
+    pub fn features(&self) -> &Features {
+        &self.features
+    }
+
+    pub fn undecorated(&self, pos: ChunkPos) -> Result<Chunk, GenerateError> {
+        let mut scratch = self.scratch();
+        let result = self.build(&mut scratch, pos);
+        self.recycle(scratch);
+        result
     }
 
     fn scratch(&self) -> Scratch {
@@ -379,10 +397,11 @@ impl VanillaGenerator {
 
 impl Generator for VanillaGenerator {
     fn generate(&self, pos: ChunkPos) -> Result<Chunk, GenerateError> {
-        let mut scratch = self.scratch();
-        let result = self.build(&mut scratch, pos);
-        self.recycle(scratch);
-        result
+        pipeline::alone(self, pos)
+    }
+
+    fn staged(&self) -> Option<&dyn Staged> {
+        Some(self)
     }
 }
 

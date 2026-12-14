@@ -56,9 +56,10 @@ type column struct {
 }
 
 type world struct {
-	db     *leveldb.DB
-	blocks map[string]int
-	names  []string
+	db         *leveldb.DB
+	blocks     map[string]int
+	names      []string
+	leafStates map[string]bool
 }
 
 func openWorld(dir string) (*world, error) {
@@ -245,7 +246,11 @@ func decodeStorage(buf *bytes.Buffer, w *world) (*storage, error) {
 			return nil, fmt.Errorf("block palette entry: %w", err)
 		}
 		name, _ := m["name"].(string)
-		s.palette[i] = uint32(w.blockID(strings.TrimPrefix(name, "minecraft:")))
+		name = strings.TrimPrefix(name, "minecraft:")
+		if w.leafStates != nil && isLeaves(name) {
+			w.leafStates[name+leafState(m)] = true
+		}
+		s.palette[i] = uint32(w.blockID(name))
 	}
 	return s, nil
 }
