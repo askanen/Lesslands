@@ -679,6 +679,7 @@ dependencies = [
 name = "lesslands-sim"
 version = "0.1.0"
 dependencies = [
+ "lesslands-entity",
  "lesslands-guard",
  "lesslands-proto",
  "lesslands-types",

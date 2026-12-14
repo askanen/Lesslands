@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 pub mod chunk_encode;
+pub mod inventory;
 pub mod movement;
 pub mod player;
 
