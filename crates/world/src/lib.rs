@@ -7,12 +7,14 @@
 )]
 
 pub mod block_states;
+pub mod breaking;
 pub mod chunk;
 pub mod flat;
 pub mod region;
 pub mod storage;
 
 pub use block_states::{BlockIdMode, BlockState, BlockStates, PropertyValue, StateId};
+pub use breaking::{BreakConditions, BreakInfo, break_info, break_ticks, damage_per_tick};
 pub use chunk::{BiomeId, Chunk, SubChunk};
 pub use flat::{FlatGenerator, Layer};
 pub use region::{Region, RegionBounds, RegionId};
