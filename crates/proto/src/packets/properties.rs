@@ -11,6 +11,8 @@ use proptest::prelude::*;
 use proptest::strategy::Union;
 use proptest::test_runner::TestCaseError;
 
+use super::actor::{EntityMetadata, EntityProperties, MetadataValue, SetActorData};
+use super::block::{LevelEvent, UpdateBlock};
 use super::chunk::{LevelChunk, NetworkChunkPublisherUpdate};
 use super::common::{BlockPos, ChunkPos, Uuid, Vec2, Vec3};
 use super::diagnostics::{
@@ -1246,6 +1248,61 @@ fn jigsaw() -> impl Strategy<Value = JigsawStructureData> {
     nbt_root().prop_map(|structure_data| JigsawStructureData { structure_data })
 }
 
+fn metadata_value() -> impl Strategy<Value = MetadataValue> {
+    prop_oneof![
+        any::<u8>().prop_map(MetadataValue::Byte),
+        any::<i16>().prop_map(MetadataValue::Short),
+        any::<i32>().prop_map(MetadataValue::Int),
+        finite_f32().prop_map(MetadataValue::Float),
+        short().prop_map(MetadataValue::String),
+        nbt_root().prop_map(MetadataValue::Compound),
+        block_pos().prop_map(MetadataValue::BlockPos),
+        any::<i64>().prop_map(MetadataValue::Long),
+        vec3().prop_map(MetadataValue::Vec3),
+    ]
+}
+
+fn set_actor_data() -> impl Strategy<Value = SetActorData> {
+    (
+        any::<u64>(),
+        small((any::<u32>(), metadata_value()), 12),
+        small((any::<u32>(), any::<i32>()), 4),
+        small((any::<u32>(), finite_f32()), 4),
+        any::<u64>(),
+    )
+        .prop_map(|(entity_runtime_id, entries, ints, floats, tick)| {
+            let mut metadata = EntityMetadata::new();
+            for (key, value) in entries {
+                metadata.set(key, value);
+            }
+            SetActorData {
+                entity_runtime_id,
+                metadata,
+                properties: EntityProperties { ints, floats },
+                tick,
+            }
+        })
+}
+
+fn update_block() -> impl Strategy<Value = UpdateBlock> {
+    (block_pos(), any::<u32>(), any::<u32>(), any::<u32>()).prop_map(
+        |(position, block_runtime_id, flags, layer)| UpdateBlock {
+            position,
+            block_runtime_id,
+            flags,
+            layer,
+        },
+    )
+}
+
+fn level_event() -> impl Strategy<Value = LevelEvent> {
+    (any::<i32>(), vec3(), any::<i32>()).prop_map(|(event, position, data)| LevelEvent {
+        event,
+        position,
+        data,
+    })
+}
+
 fn flips() -> impl Strategy<Value = Vec<(usize, u8)>> {
     prop::collection::vec((any::<usize>(), any::<u8>()), 0..4)
 }
@@ -1362,6 +1419,9 @@ packet_properties! {
     player_auth_input_round_trip: PlayerAuthInput = player_auth_input();
     network_stack_latency_round_trip: NetworkStackLatency = stack_latency();
     packet_violation_warning_round_trip: PacketViolationWarning = violation();
+    set_actor_data_round_trip: SetActorData = set_actor_data();
+    update_block_round_trip: UpdateBlock = update_block();
+    level_event_round_trip: LevelEvent = level_event();
 }
 
 fn client_bounds(p: &ClientPacket) -> bool {
@@ -1476,7 +1536,20 @@ fn server_bounds(p: &ServerPacket) -> bool {
                 && p.blob_hashes.len() <= MAX_BLOB_HASHES
                 && p.raw_payload.len() <= MAX_CHUNK_PAYLOAD_LEN
         }
+        ServerPacket::SetActorData(p) => {
+            p.metadata.len() <= MAX_METADATA_ENTRIES
+                && p.metadata.entries().windows(2).all(|w| w[0].0 < w[1].0)
+                && p.metadata.entries().iter().all(|(_, v)| match v {
+                    MetadataValue::String(s) => s.len() <= MAX_METADATA_STRING_LEN,
+                    MetadataValue::Compound(c) => c.len() <= MAX_NBT_LEN,
+                    _ => true,
+                })
+                && p.properties.ints.len() <= MAX_ENTITY_PROPERTIES
+                && p.properties.floats.len() <= MAX_ENTITY_PROPERTIES
+        }
         ServerPacket::NetworkSettings(_)
+        | ServerPacket::UpdateBlock(_)
+        | ServerPacket::LevelEvent(_)
         | ServerPacket::PlayStatus(_)
         | ServerPacket::SetTime(_)
         | ServerPacket::ChunkRadiusUpdated(_)
@@ -1528,6 +1601,9 @@ fn server_ids() -> Vec<u32> {
         MovePlayer::ID,
         CorrectPlayerMovePrediction::ID,
         NetworkStackLatency::ID,
+        SetActorData::ID,
+        UpdateBlock::ID,
+        LevelEvent::ID,
     ]
 }
 

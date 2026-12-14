@@ -45,6 +45,8 @@ pub const CORRECTION_GRACE_TICKS: u64 = 4;
 pub const MAX_GRACE_TICKS: u64 = 200;
 pub const TELEPORT_RESEND: Duration = Duration::from_secs(2);
 pub const TELEPORT_TIMEOUT: Duration = Duration::from_secs(10);
+pub const BLOCK_REACH: f32 = 8.0;
+pub const CREATIVE_BLOCK_REACH: f32 = 14.0;
 
 const MIN_WINDOW: Duration = Duration::from_millis(100);
 
@@ -226,12 +228,37 @@ impl MovementConfig {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BlockConfig {
+    pub reach: f32,
+    pub creative_reach: f32,
+}
+
+impl Default for BlockConfig {
+    fn default() -> Self {
+        Self {
+            reach: BLOCK_REACH,
+            creative_reach: CREATIVE_BLOCK_REACH,
+        }
+    }
+}
+
+impl BlockConfig {
+    pub fn sanitized(self) -> Self {
+        Self {
+            reach: positive_or(self.reach, BLOCK_REACH),
+            creative_reach: positive_or(self.creative_reach, CREATIVE_BLOCK_REACH),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct GuardConfig {
     pub budgets: BudgetConfig,
     pub latency: LatencyConfig,
     pub recidivism: RecidivismConfig,
     pub movement: MovementConfig,
+    pub blocks: BlockConfig,
 }
 
 impl GuardConfig {
@@ -241,6 +268,7 @@ impl GuardConfig {
             latency: self.latency.sanitized(),
             recidivism: self.recidivism.sanitized(),
             movement: self.movement.sanitized(),
+            blocks: self.blocks.sanitized(),
         }
     }
 }
@@ -291,8 +319,13 @@ mod tests {
                 max_teleport_distance: f32::INFINITY,
                 ..MovementConfig::default()
             },
+            blocks: BlockConfig {
+                reach: f32::NAN,
+                creative_reach: -2.0,
+            },
         }
         .sanitized();
+        assert_eq!(config.blocks, BlockConfig::default());
         assert_eq!(config.budgets.packets_per_second, 1);
         assert_eq!(config.budgets.strikes_to_kick, WINDOW_CAPACITY as u32);
         assert_eq!(config.budgets.strike_window, MIN_WINDOW);

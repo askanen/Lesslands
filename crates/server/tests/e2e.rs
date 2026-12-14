@@ -19,10 +19,12 @@ use lesslands_proto::Writer;
 use lesslands_proto::batch::{self, BatchLimits};
 use lesslands_proto::compression;
 use lesslands_proto::packet::Packet;
-use lesslands_proto::packets::common::{Vec2, Vec3};
+use lesslands_proto::packets::actor::{MetadataValue, actor_flag, metadata_key};
+use lesslands_proto::packets::block::level_event;
+use lesslands_proto::packets::common::{BlockPos as WireBlockPos, Vec2, Vec3};
 use lesslands_proto::packets::login::{DisconnectReason, PlayStatusKind};
 use lesslands_proto::packets::player_auth_input::{
-    InputFlag, InputFlags, InputMode, InteractionModel, PlayMode,
+    InputFlag, InputFlags, InputMode, InteractionModel, PlayMode, PlayerAction, PlayerBlockAction,
 };
 use lesslands_proto::packets::resource_packs::PackResponse;
 use lesslands_proto::packets::{
@@ -32,10 +34,10 @@ use lesslands_proto::packets::{
     SetLocalPlayerAsInitialised, StartGame, UpdateAbilities, UpdateAttributes, VoxelShapes,
 };
 use lesslands_server::game::logins::LoginLimits;
-use lesslands_server::game::{Clock, Game, GameSetup, TICK, World};
+use lesslands_server::game::{Clock, Game, GameSetup, Mode, TICK, World};
 use lesslands_sim::movement::physics::{Body, Controls};
 use lesslands_sim::movement::{SolidBlocks, WorldView, step};
-use lesslands_types::ChunkPos;
+use lesslands_types::{BlockPos, ChunkPos};
 use lesslands_world::{BlockIdMode, BlockStates, FlatGenerator, Region, Vanilla};
 use p384::ecdsa::signature::Signer;
 use p384::ecdsa::{Signature, SigningKey};
@@ -315,6 +317,10 @@ struct Harness {
 
 impl Harness {
     fn connect() -> AnyResult<Self> {
+        Self::connect_in(Mode::Survival)
+    }
+
+    fn connect_in(game_mode: Mode) -> AnyResult<Self> {
         let now = Instant::now();
         let authority = Authority::new()?;
         let server = ServerIdentity::new(IdentityKey::generate()?, "self")?;
@@ -340,6 +346,7 @@ impl Harness {
         let game = Game::new(
             GameSetup {
                 name: "Lesslands test".into(),
+                game_mode,
                 max_players: 4,
                 view_distance: 4,
                 compression_threshold: 256,
@@ -823,6 +830,85 @@ impl ClientModel {
     }
 }
 
+impl ClientModel {
+    fn stand(&mut self, actions: &[(PlayerAction, BlockPos)]) -> PlayerAuthInput {
+        let controls = Controls::default();
+        let world = WorldView::new(&self.region, &self.solids);
+        step(&mut self.body, &controls, &world);
+        self.tick += 1;
+        let mut input = self.input(&controls);
+        if !actions.is_empty() {
+            input.input_flags.insert(InputFlag::PerformBlockActions);
+            input.block_actions = Some(
+                actions
+                    .iter()
+                    .map(|&(action, pos)| PlayerBlockAction {
+                        action,
+                        position: WireBlockPos {
+                            x: pos.x,
+                            y: pos.y,
+                            z: pos.z,
+                        },
+                        face: 1,
+                    })
+                    .collect(),
+            );
+        }
+        input
+    }
+}
+
+fn stand(
+    h: &mut Harness,
+    model: &mut ClientModel,
+    actions: &[(PlayerAction, BlockPos)],
+) -> TestResult {
+    let input = model.stand(actions);
+    h.send(&[input.into()])?;
+    h.wait(TICK)
+}
+
+fn joined(mode: Mode) -> AnyResult<(Harness, ClientModel)> {
+    let mut h = Harness::connect_in(mode)?;
+    h.spawn()?;
+    let mut model = ClientModel::new()?;
+    h.send(&[model.acknowledge().into()])?;
+    h.wait(TICK)?;
+    for _ in 0..3 {
+        stand(&mut h, &mut model, &[])?;
+    }
+    Ok((h, model))
+}
+
+fn block_updates(h: &Harness, pos: BlockPos) -> Vec<u32> {
+    h.received
+        .iter()
+        .filter_map(|p| match p {
+            ServerPacket::UpdateBlock(u)
+                if u.position
+                    == (WireBlockPos {
+                        x: pos.x,
+                        y: pos.y,
+                        z: pos.z,
+                    }) =>
+            {
+                Some(u.block_runtime_id)
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+fn level_events(h: &Harness, event: i32) -> usize {
+    h.count(|p| matches!(p, ServerPacket::LevelEvent(e) if e.event == event))
+}
+
+fn network_id(h: &Harness, name: &str) -> AnyResult<u32> {
+    h.game
+        .network_block_id(name)
+        .ok_or_else(|| format!("no {name}").into())
+}
+
 fn walk(h: &mut Harness, model: &mut ClientModel, ticks: usize) -> TestResult {
     for _ in 0..ticks {
         let input = model.walk(90.0);
@@ -1000,5 +1086,187 @@ fn idle_sessions_time_out_before_login() -> TestResult {
     h.run_until(|h| h.closed.is_some(), 2000)?;
     assert_eq!(h.closed, Some(NetReason::Requested));
     assert_eq!(h.game.sessions(), 0);
+    Ok(())
+}
+
+const BELOW: BlockPos = BlockPos::new(0, -61, 0);
+
+#[test]
+fn fresh_players_get_breathing_metadata() -> TestResult {
+    let mut h = Harness::connect()?;
+    let runtime_id = h.spawn()?;
+    h.wait(Duration::from_millis(100))?;
+    let data = h
+        .received
+        .iter()
+        .find_map(|p| match p {
+            ServerPacket::SetActorData(d) => Some(d.clone()),
+            _ => None,
+        })
+        .ok_or("no SetActorData")?;
+    assert_eq!(data.entity_runtime_id, runtime_id);
+    for flag in [
+        actor_flag::BREATHING,
+        actor_flag::HAS_GRAVITY,
+        actor_flag::HAS_COLLISION,
+        actor_flag::CLIMB,
+    ] {
+        assert!(data.metadata.flag(flag), "flag {flag} unset");
+    }
+    assert_eq!(
+        data.metadata.get(metadata_key::AIR_SUPPLY),
+        Some(&MetadataValue::Short(300))
+    );
+    assert_eq!(
+        data.metadata.get(metadata_key::AIR_SUPPLY_MAX),
+        Some(&MetadataValue::Short(300))
+    );
+    Ok(())
+}
+
+#[test]
+fn mining_the_block_below_turns_it_into_air_and_the_player_falls() -> TestResult {
+    let (mut h, mut model) = joined(Mode::Survival)?;
+    let session = h.session()?;
+    assert_eq!(h.game.block_name(BELOW), Some("minecraft:grass_block"));
+    stand(&mut h, &mut model, &[(PlayerAction::START_BREAK, BELOW)])?;
+    for _ in 0..16 {
+        stand(
+            &mut h,
+            &mut model,
+            &[(PlayerAction::CONTINUE_DESTROY_BLOCK, BELOW)],
+        )?;
+    }
+    stand(
+        &mut h,
+        &mut model,
+        &[
+            (PlayerAction::STOP_BREAK, BELOW),
+            (PlayerAction::PREDICT_DESTROY_BLOCK, BELOW),
+        ],
+    )?;
+    h.wait(Duration::from_millis(100))?;
+
+    assert_eq!(h.game.block_name(BELOW), Some("minecraft:air"));
+    assert_eq!(
+        block_updates(&h, BELOW),
+        vec![network_id(&h, "minecraft:air")?]
+    );
+    assert_eq!(level_events(&h, level_event::START_BLOCK_CRACKING), 1);
+    assert_eq!(level_events(&h, level_event::STOP_BLOCK_CRACKING), 1);
+    assert_eq!(level_events(&h, level_event::PARTICLES_DESTROY_BLOCK), 1);
+    let start = h
+        .received
+        .iter()
+        .find_map(|p| match p {
+            ServerPacket::LevelEvent(e) if e.event == level_event::START_BLOCK_CRACKING => Some(*e),
+            _ => None,
+        })
+        .ok_or("no crack")?;
+    assert_eq!(start.data, 65535 / 18);
+    assert_eq!(
+        start.position,
+        Vec3 {
+            x: 0.0,
+            y: -61.0,
+            z: 0.0
+        }
+    );
+
+    let (states, _) = flat_world()?;
+    model.region.set_block(BELOW, states.air())?;
+    for _ in 0..10 {
+        stand(&mut h, &mut model, &[])?;
+    }
+    h.wait(Duration::from_millis(100))?;
+    let feet = h.game.player_feet(session).ok_or("no player")?;
+    assert!(feet.y < -60.5, "the player did not fall: {feet:?}");
+    assert!(distance(feet, model.body.feet()) < 0.01);
+    assert_eq!(corrections(&h), 0);
+    assert_eq!(h.closed, None);
+    Ok(())
+}
+
+#[test]
+fn breaks_that_are_too_fast_far_or_unbreakable_are_refused() -> TestResult {
+    let (mut h, mut model) = joined(Mode::Survival)?;
+    let grass = network_id(&h, "minecraft:grass_block")?;
+    let bedrock = network_id(&h, "minecraft:bedrock")?;
+
+    stand(&mut h, &mut model, &[(PlayerAction::START_BREAK, BELOW)])?;
+    for _ in 0..4 {
+        stand(
+            &mut h,
+            &mut model,
+            &[(PlayerAction::CONTINUE_DESTROY_BLOCK, BELOW)],
+        )?;
+    }
+    stand(
+        &mut h,
+        &mut model,
+        &[(PlayerAction::PREDICT_DESTROY_BLOCK, BELOW)],
+    )?;
+
+    let far = BlockPos::new(12, -61, 0);
+    stand(&mut h, &mut model, &[(PlayerAction::START_BREAK, far)])?;
+    stand(
+        &mut h,
+        &mut model,
+        &[(PlayerAction::PREDICT_DESTROY_BLOCK, far)],
+    )?;
+
+    let floor = BlockPos::new(0, -64, 0);
+    stand(&mut h, &mut model, &[(PlayerAction::START_BREAK, floor)])?;
+    stand(
+        &mut h,
+        &mut model,
+        &[(PlayerAction::PREDICT_DESTROY_BLOCK, floor)],
+    )?;
+    h.wait(Duration::from_millis(100))?;
+
+    assert_eq!(h.game.block_name(BELOW), Some("minecraft:grass_block"));
+    assert_eq!(h.game.block_name(far), Some("minecraft:grass_block"));
+    assert_eq!(h.game.block_name(floor), Some("minecraft:bedrock"));
+    assert_eq!(block_updates(&h, BELOW), vec![grass]);
+    assert_eq!(block_updates(&h, far), vec![grass, grass]);
+    assert_eq!(block_updates(&h, floor), vec![bedrock, bedrock]);
+    assert_eq!(level_events(&h, level_event::PARTICLES_DESTROY_BLOCK), 0);
+    assert_eq!(h.closed, None);
+    Ok(())
+}
+
+#[test]
+fn creative_players_break_at_once() -> TestResult {
+    let (mut h, mut model) = joined(Mode::Creative)?;
+    let start = h
+        .received
+        .iter()
+        .find_map(|p| match p {
+            ServerPacket::StartGame(s) => Some(s.player_game_mode),
+            _ => None,
+        })
+        .ok_or("no StartGame")?;
+    assert_eq!(format!("{start:?}"), "Creative");
+    let floor = BlockPos::new(1, -64, 0);
+    stand(
+        &mut h,
+        &mut model,
+        &[
+            (PlayerAction::START_BREAK, BELOW),
+            (PlayerAction::PREDICT_DESTROY_BLOCK, BELOW),
+        ],
+    )?;
+    stand(
+        &mut h,
+        &mut model,
+        &[(PlayerAction::PREDICT_DESTROY_BLOCK, floor)],
+    )?;
+    h.wait(Duration::from_millis(100))?;
+    let air = network_id(&h, "minecraft:air")?;
+    assert_eq!(h.game.block_name(BELOW), Some("minecraft:air"));
+    assert_eq!(h.game.block_name(floor), Some("minecraft:air"));
+    assert_eq!(block_updates(&h, BELOW), vec![air]);
+    assert_eq!(block_updates(&h, floor), vec![air]);
+    assert_eq!(level_events(&h, level_event::START_BLOCK_CRACKING), 0);
     Ok(())
 }

@@ -1,0 +1,1355 @@
+{
+ "packet": "SetActorData",
+ "id": 39,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "010f0007078080c68080828003030000000404040553746576650701012c0108020200090000001a0000002603030000803f2a01012c013503039a99193f3603036666e63f510000015c07070081010000008301070700000000",
+   "fields": {
+    "entity_runtime_id": 1,
+    "floats": [],
+    "ints": [],
+    "metadata": [
+     {
+      "key": 0,
+      "type": "long",
+      "value": 844459290443776
+     },
+     {
+      "key": 3,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 4,
+      "type": "string",
+      "value": "Steve"
+     },
+     {
+      "key": 7,
+      "type": "short",
+      "value": 300
+     },
+     {
+      "key": 8,
+      "type": "int",
+      "value": 0
+     },
+     {
+      "key": 9,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 26,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 38,
+      "type": "float",
+      "value": 1065353216
+     },
+     {
+      "key": 42,
+      "type": "short",
+      "value": 300
+     },
+     {
+      "key": 53,
+      "type": "float",
+      "value": 1058642330
+     },
+     {
+      "key": 54,
+      "type": "float",
+      "value": 1072064102
+     },
+     {
+      "key": 81,
+      "type": "byte",
+      "value": 1
+     },
+     {
+      "key": 92,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 129,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 131,
+      "type": "long",
+      "value": 0
+     }
+    ],
+    "tick": 0
+   }
+  },
+  {
+   "body": "b8bcb5c6a6efaf1d03360404096230f09f9880e282acb701020246c7010707b6a8ce0401ffffffff07b00102c0012042a83a90010000807fd3e39f30",
+   "fields": {
+    "entity_runtime_id": 16536081114422840,
+    "floats": [
+     {
+      "index": 192,
+      "value": 984105504
+     },
+     {
+      "index": 144,
+      "value": 2139095040
+     }
+    ],
+    "ints": [
+     {
+      "index": 2147483647,
+      "value": 88
+     }
+    ],
+    "metadata": [
+     {
+      "key": 54,
+      "type": "string",
+      "value": "b0😀€"
+     },
+     {
+      "key": 183,
+      "type": "int",
+      "value": 35
+     },
+     {
+      "key": 199,
+      "type": "long",
+      "value": 4835867
+     }
+    ],
+    "tick": 101183955
+   }
+  },
+  {
+   "body": "8f0e0294010606e2c70d0e8401bb0100007202eef10c2a808001f492df190187322dfa95c2a537",
+   "fields": {
+    "entity_runtime_id": 1807,
+    "floats": [
+     {
+      "index": 6407,
+      "value": 3264608813
+     }
+    ],
+    "ints": [
+     {
+      "index": 211182,
+      "value": 21
+     },
+     {
+      "index": 16384,
+      "value": 26993850
+     }
+    ],
+    "metadata": [
+     {
+      "key": 148,
+      "type": "block_pos",
+      "value": [
+       111089,
+       7,
+       66
+      ]
+     },
+     {
+      "key": 187,
+      "type": "byte",
+      "value": 114
+     }
+    ],
+    "tick": 7077
+   }
+  },
+  {
+   "body": "b9c7e1c6c78fe70e0509070784011f040402305f6c05050a000806200963e282ac0661e282ac312f007f03030a5e1c40c3010101f9b0018e018ce0a7010196c10ac0a6da3d80808080808080808001",
+   "fields": {
+    "entity_runtime_id": 8334832741934009,
+    "floats": [
+     {
+      "index": 172182,
+      "value": 1037739712
+     }
+    ],
+    "ints": [
+     {
+      "index": 142,
+      "value": 1374214
+     }
+    ],
+    "metadata": [
+     {
+      "key": 9,
+      "type": "long",
+      "value": 66
+     },
+     {
+      "key": 31,
+      "type": "string",
+      "value": "0_"
+     },
+     {
+      "key": 108,
+      "type": "compound",
+      "value": "0a000806200963e282ac0661e282ac312f00"
+     },
+     {
+      "key": 127,
+      "type": "float",
+      "value": 1075600906
+     },
+     {
+      "key": 195,
+      "type": "short",
+      "value": -20231
+     }
+    ],
+    "tick": 9223372036854775808
+   }
+  },
+  {
+   "body": "0104200101488547080862ca1a3d1a42080d2c19b5424a05050a0003036331205000ad010303bf6dcfc20001b3bd8f057646aac1b50f",
+   "fields": {
+    "entity_runtime_id": 1,
+    "floats": [
+     {
+      "index": 10739379,
+      "value": 3249161846
+     }
+    ],
+    "ints": [],
+    "metadata": [
+     {
+      "key": 32,
+      "type": "short",
+      "value": -31416
+     },
+     {
+      "key": 71,
+      "type": "vec3",
+      "value": [
+       1025165922,
+       218645018,
+       1119164716
+      ]
+     },
+     {
+      "key": 74,
+      "type": "compound",
+      "value": "0a0003036331205000"
+     },
+     {
+      "key": 173,
+      "type": "float",
+      "value": 3268373951
+     }
+    ],
+    "tick": 1973
+   }
+  },
+  {
+   "body": "d5c3ead3d49fb2e31d025304040a2f20395f395c5839c3a9aa01060668808002040228dad201bbe2ee036401cf01472038be85cd9c84e7adc001",
+   "fields": {
+    "entity_runtime_id": 2145623262690451925,
+    "floats": [
+     {
+      "index": 207,
+      "value": 3191349319
+     }
+    ],
+    "ints": [
+     {
+      "index": 40,
+      "value": 13485
+     },
+     {
+      "index": 8106299,
+      "value": 50
+     }
+    ],
+    "metadata": [
+     {
+      "key": 83,
+      "type": "string",
+      "value": "/ 9_9\\X9é"
+     },
+     {
+      "key": 170,
+      "type": "block_pos",
+      "value": [
+       52,
+       16384,
+       2
+      ]
+     }
+    ],
+    "tick": 845998776067717
+   }
+  },
+  {
+   "body": "d56a025104041359625a61222df09f9880c3a95a393a0a5c5c2e5c04040bc3a9c3a95c5a39595f5c20019bb1f50398881c01ffffffff0fe2169a3ecf87d3caa3e1a777",
+   "fields": {
+    "entity_runtime_id": 13653,
+    "floats": [
+     {
+      "index": 4294967295,
+      "value": 1050285794
+     }
+    ],
+    "ints": [
+     {
+      "index": 8214683,
+      "value": 229900
+     }
+    ],
+    "metadata": [
+     {
+      "key": 81,
+      "type": "string",
+      "value": "YbZa\"-😀éZ9:\n\\\\."
+     },
+     {
+      "key": 92,
+      "type": "string",
+      "value": "éé\\Z9Y_\\ "
+     }
+    ],
+    "tick": 67165910717481935
+   }
+  },
+  {
+   "body": "89e9fb050001bff7b8129873023ea144c742d98dd809325acac3de8fd803",
+   "fields": {
+    "entity_runtime_id": 12514441,
+    "floats": [
+     {
+      "index": 62,
+      "value": 1120355489
+     },
+     {
+      "index": 20317913,
+      "value": 3284818482
+     }
+    ],
+    "ints": [
+     {
+      "index": 38681535,
+      "value": 7372
+     }
+    ],
+    "metadata": [],
+    "tick": 7735262
+   }
+  },
+  {
+   "body": "c78a800901c1010808ce623b0424ac15bca87b853a0235c0e0dc58d104e624028080808008e4ac1cbc74ae796bbb80e39ac897f6f0a007",
+   "fields": {
+    "entity_runtime_id": 18875719,
+    "floats": [
+     {
+      "index": 2147483648,
+      "value": 3155995876
+     },
+     {
+      "index": 116,
+      "value": 3144382894
+     }
+    ],
+    "ints": [
+     {
+      "index": 53,
+      "value": 93034528
+     },
+     {
+      "index": 593,
+      "value": 2355
+     }
+    ],
+    "metadata": [
+     {
+      "key": 193,
+      "type": "vec3",
+      "value": [
+       71000782,
+       3155536932,
+       981826472
+      ]
+     }
+    ],
+    "tick": 522914198758797696
+   }
+  },
+  {
+   "body": "01038a0104040d5a2e313062392e5f20613a2f6193010808ff2d79c19cbc19c4b82a153aa9010404212f2d20395c5a3a3a2d5c58623139620a30e282ac2d5a2d225a5f3a5af09f98805c0000b3bb88dc8688c201",
+   "fields": {
+    "entity_runtime_id": 1,
+    "floats": [],
+    "ints": [],
+    "metadata": [
+     {
+      "key": 138,
+      "type": "string",
+      "value": "Z.10b9._ a:/a"
+     },
+     {
+      "key": 147,
+      "type": "vec3",
+      "value": [
+       3245944319,
+       3290021020,
+       974465720
+      ]
+     },
+     {
+      "key": 169,
+      "type": "string",
+      "value": "/- 9\\Z::-\\Xb19b\n0€-Z-\"Z_:Z😀\\"
+     }
+    ],
+    "tick": 853497704750515
+   }
+  },
+  {
+   "body": "d1ab85a91f082105050a00030363616152004705050a000502592d27a12ac100610606b0a7f29806fe01a49d82c3056d0303f74b043c7705050a000504312f6159121f293c0088010707deaa9cb0f2339d01020282dacf03be01060690e3f0aa02feffffff0fe20101e501a8fc7302d4a8f6f801a9d4363a00b6baf9c086bcdcde92eaf8c905",
+   "fields": {
+    "entity_runtime_id": 8407569873,
+    "floats": [
+     {
+      "index": 522032212,
+      "value": 976671913
+     },
+     {
+      "index": 0,
+      "value": 3237591734
+     }
+    ],
+    "ints": [
+     {
+      "index": 229,
+      "value": 950036
+     }
+    ],
+    "metadata": [
+     {
+      "key": 33,
+      "type": "compound",
+      "value": "0a0003036361615200"
+     },
+     {
+      "key": 71,
+      "type": "compound",
+      "value": "0a000502592d27a12ac100"
+     },
+     {
+      "key": 97,
+      "type": "block_pos",
+      "value": [
+       831408600,
+       127,
+       741361490
+      ]
+     },
+     {
+      "key": 109,
+      "type": "float",
+      "value": 1006914551
+     },
+     {
+      "key": 119,
+      "type": "compound",
+      "value": "0a000504312f6159121f293c00"
+     },
+     {
+      "key": 136,
+      "type": "long",
+      "value": 891524713135
+     },
+     {
+      "key": 157,
+      "type": "int",
+      "value": 3798657
+     },
+     {
+      "key": 190,
+      "type": "block_pos",
+      "value": [
+       313399496,
+       2147483647,
+       113
+      ]
+     }
+    ],
+    "tick": 401914729533480454
+   }
+  },
+  {
+   "body": "d8ee05063d0303b080de3f5c0202fe0184010606808002c2ffc4f00292969512aa010303a6910e3fc1010808db60f4c46881653a08ada6bac5010606b6dfcc0fc00704000090bb8036",
+   "fields": {
+    "entity_runtime_id": 96088,
+    "floats": [],
+    "ints": [],
+    "metadata": [
+     {
+      "key": 61,
+      "type": "float",
+      "value": 1071546544
+     },
+     {
+      "key": 92,
+      "type": "int",
+      "value": 127
+     },
+     {
+      "key": 132,
+      "type": "block_pos",
+      "value": [
+       16384,
+       386441185,
+       19047817
+      ]
+     },
+     {
+      "key": 170,
+      "type": "float",
+      "value": 1057919398
+     },
+     {
+      "key": 193,
+      "type": "vec3",
+      "value": [
+       3304349915,
+       979730792,
+       3131485448
+      ]
+     },
+     {
+      "key": 197,
+      "type": "block_pos",
+      "value": [
+       16357339,
+       480,
+       2
+      ]
+     }
+    ],
+    "tick": 113253776
+   }
+  },
+  {
+   "body": "b8eca0a8010181010606a0993fb618fe0501efc9040000ffffffff0f",
+   "fields": {
+    "entity_runtime_id": 352859704,
+    "floats": [],
+    "ints": [
+     {
+      "index": 74991,
+      "value": 0
+     }
+    ],
+    "metadata": [
+     {
+      "key": 129,
+      "type": "block_pos",
+      "value": [
+       517712,
+       1563,
+       383
+      ]
+     }
+    ],
+    "tick": 4294967295
+   }
+  },
+  {
+   "body": "d4d006050d02029ef6f80835030321fb6bbd5105050a0009000404b2f6d7b30a02005702029607bf0100002601d0b9beba0986020186f11d50a3b840ecc4ccfadea6d68144",
+   "fields": {
+    "entity_runtime_id": 108628,
+    "floats": [
+     {
+      "index": 489606,
+      "value": 1085842256
+     }
+    ],
+    "ints": [
+     {
+      "index": 2538577104,
+      "value": 131
+     }
+    ],
+    "metadata": [
+     {
+      "key": 13,
+      "type": "int",
+      "value": 9379215
+     },
+     {
+      "key": 53,
+      "type": "float",
+      "value": 3177970465
+     },
+     {
+      "key": 81,
+      "type": "compound",
+      "value": "0a0009000404b2f6d7b30a0200"
+     },
+     {
+      "key": 87,
+      "type": "int",
+      "value": 459
+     },
+     {
+      "key": 191,
+      "type": "byte",
+      "value": 38
+     }
+    ],
+    "tick": 4900858907692573292
+   }
+  },
+  {
+   "body": "00052804040d31583163225f2dc3a90922612d580707d28d910f6e0202bc84b7dc058001060606e8c84a388a0103030000807f02ceaf014682580801880851638a40a628",
+   "fields": {
+    "entity_runtime_id": 0,
+    "floats": [
+     {
+      "index": 1032,
+      "value": 1082811217
+     }
+    ],
+    "ints": [
+     {
+      "index": 22478,
+      "value": 35
+     },
+     {
+      "index": 11266,
+      "value": 4
+     }
+    ],
+    "metadata": [
+     {
+      "key": 40,
+      "type": "string",
+      "value": "1X1c\"_-é\t\"a-"
+     },
+     {
+      "key": 88,
+      "type": "long",
+      "value": 15868777
+     },
+     {
+      "key": 110,
+      "type": "int",
+      "value": 768008478
+     },
+     {
+      "key": 128,
+      "type": "block_pos",
+      "value": [
+       3,
+       610868,
+       28
+      ]
+     },
+     {
+      "key": 138,
+      "type": "float",
+      "value": 2139095040
+     }
+    ],
+    "tick": 5158
+   }
+  },
+  {
+   "body": "c396839e030132030344c14a3f01beeef802b64900f6b4aaf3accd01",
+   "fields": {
+    "entity_runtime_id": 868272963,
+    "floats": [],
+    "ints": [
+     {
+      "index": 6174526,
+      "value": 4699
+     }
+    ],
+    "metadata": [
+     {
+      "key": 50,
+      "type": "float",
+      "value": 1061863748
+     }
+    ],
+    "tick": 7055799392886
+   }
+  },
+  {
+   "body": "26051f0303a6fbcf393f010159c55a0808f6c000429e9bfcba7404833e6102024cc40100009d028801a202010202ffffffff070000807fffffffff0f989594bbb890900c",
+   "fields": {
+    "entity_runtime_id": 38,
+    "floats": [
+     {
+      "index": 2147483647,
+      "value": 2139095040
+     },
+     {
+      "index": 4294967295,
+      "value": 3147077016
+     }
+    ],
+    "ints": [
+     {
+      "index": 136,
+      "value": 145
+     },
+     {
+      "index": 1,
+      "value": 1
+     }
+    ],
+    "metadata": [
+     {
+      "key": 31,
+      "type": "float",
+      "value": 969931686
+     },
+     {
+      "key": 63,
+      "type": "short",
+      "value": -15015
+     },
+     {
+      "key": 90,
+      "type": "vec3",
+      "value": [
+       1107345654,
+       3137117086,
+       1048773748
+      ]
+     },
+     {
+      "key": 97,
+      "type": "int",
+      "value": 38
+     },
+     {
+      "key": 196,
+      "type": "byte",
+      "value": 157
+     }
+    ],
+    "tick": 25430072
+   }
+  },
+  {
+   "body": "bdaac2e4f3080371000050aa0108085429233b180d2756f1bac5c2bb0105050a000a065a5f2ee282ac08065839095a300a02595a000001f51e82860100e3e8cdad01",
+   "fields": {
+    "entity_runtime_id": 305958786365,
+    "floats": [],
+    "ints": [
+     {
+      "index": 3957,
+      "value": 8577
+     }
+    ],
+    "metadata": [
+     {
+      "key": 113,
+      "type": "byte",
+      "value": 80
+     },
+     {
+      "key": 170,
+      "type": "vec3",
+      "value": [
+       992160084,
+       1445399832,
+       3267738353
+      ]
+     },
+     {
+      "key": 187,
+      "type": "compound",
+      "value": "0a000a065a5f2ee282ac08065839095a300a02595a0000"
+     }
+    ],
+    "tick": 364082275
+   }
+  },
+  {
+   "body": "8fde93e9a7903b061f010101bc4601011ff4610707bca9bae1d8878352660000507e00000fa70106060226e8c9c45f02afa4d129fe01fc3aac99bf1b000e",
+   "fields": {
+    "entity_runtime_id": 260045189476111,
+    "floats": [],
+    "ints": [
+     {
+      "index": 87314991,
+      "value": 127
+     },
+     {
+      "index": 7548,
+      "value": 28829270
+     }
+    ],
+    "metadata": [
+     {
+      "key": 31,
+      "type": "short",
+      "value": -17407
+     },
+     {
+      "key": 70,
+      "type": "short",
+      "value": -3041
+     },
+     {
+      "key": 97,
+      "type": "long",
+      "value": 23087677332474462
+     },
+     {
+      "key": 102,
+      "type": "byte",
+      "value": 80
+     },
+     {
+      "key": 126,
+      "type": "byte",
+      "value": 15
+     },
+     {
+      "key": 167,
+      "type": "block_pos",
+      "value": [
+       1,
+       19,
+       100176500
+      ]
+     }
+    ],
+    "tick": 14
+   }
+  },
+  {
+   "body": "c2e003081704041c2d2020e282ace282ac59200ac3a9c3a939e282acf09f9880312e626325030390c015ba480101bb3c610808a432b643ffff7f7f80d7e4bf850103030100c07f9d010808ec5264424bf5dbc22fb00fc19f0107079cbae397a0fcf402bf0104041a2e62305c312d20390a2ff09f98803a092d22f09f98803a22203a02b102aa90108c96fc01dad2f6030081abbfa0cf831c",
+   "fields": {
+    "entity_runtime_id": 61506,
+    "floats": [],
+    "ints": [
+     {
+      "index": 305,
+      "value": 132117
+     },
+     {
+      "index": 4131596,
+      "value": 4117677
+     }
+    ],
+    "metadata": [
+     {
+      "key": 23,
+      "type": "string",
+      "value": "-  €€Y \néé9€😀1.bc"
+     },
+     {
+      "key": 37,
+      "type": "float",
+      "value": 3121987728
+     },
+     {
+      "key": 72,
+      "type": "short",
+      "value": 15547
+     },
+     {
+      "key": 97,
+      "type": "vec3",
+      "value": [
+       1136013988,
+       2139095039,
+       3219445632
+      ]
+     },
+     {
+      "key": 133,
+      "type": "float",
+      "value": 2143289345
+     },
+     {
+      "key": 157,
+      "type": "vec3",
+      "value": [
+       1113871084,
+       3269195083,
+       3239030831
+      ]
+     },
+     {
+      "key": 159,
+      "type": "long",
+      "value": 820171274743438
+     },
+     {
+      "key": 191,
+      "type": "string",
+      "value": ".b0\\1- 9\n/😀:\t-\"😀:\" :"
+     }
+    ],
+    "tick": 123269656073601
+   }
+  },
+  {
+   "body": "e4f587d3caf594f7010536070782fffe014d0404152f612e302dc3a95c5ff09f98802e393a2d30225c309c010101912dae0105050a000a085c623131c3a9c3a90a04f09f988003062020f09f988002000000bd0104042620395f3a623a3a626131e282ac0a585ae282ac2e300a583031595fc3a92f5963302f393961390002d38f90d5014349f0c2751a26b942bb97b6b95a",
+   "fields": {
+    "entity_runtime_id": 139140639553092324,
+    "floats": [
+     {
+      "index": 446957523,
+      "value": 3270527299
+     },
+     {
+      "index": 117,
+      "value": 1119430170
+     }
+    ],
+    "ints": [],
+    "metadata": [
+     {
+      "key": 54,
+      "type": "long",
+      "value": 2088897
+     },
+     {
+      "key": 77,
+      "type": "string",
+      "value": "/a.0-é\\_😀.9:-0\"\\0"
+     },
+     {
+      "key": 156,
+      "type": "short",
+      "value": 11665
+     },
+     {
+      "key": 174,
+      "type": "compound",
+      "value": "0a000a085c623131c3a9c3a90a04f09f988003062020f09f988002000000"
+     },
+     {
+      "key": 189,
+      "type": "string",
+      "value": " 9_:b::ba1€\nXZ€.0\nX01Y_é/Yc0/99a9"
+     }
+    ],
+    "tick": 24279616443
+   }
+  },
+  {
+   "body": "f6d492d28cddfe98010526080859feb23f7ee14041c23ac5ba290101ed816702028e0294010606da8c873aca09fcb38b08b80105050a0008073a0a3af09f98800161000102c60d00c6a4e9b2d5a79fce01",
+   "fields": {
+    "entity_runtime_id": 86125745629604470,
+    "floats": [],
+    "ints": [
+     {
+      "index": 2,
+      "value": 867
+     }
+    ],
+    "metadata": [
+     {
+      "key": 38,
+      "type": "vec3",
+      "value": [
+       1068695129,
+       1094771070,
+       3133487810
+      ]
+     },
+     {
+      "key": 41,
+      "type": "short",
+      "value": -32275
+     },
+     {
+      "key": 103,
+      "type": "int",
+      "value": 135
+     },
+     {
+      "key": 148,
+      "type": "block_pos",
+      "value": [
+       60875565,
+       613,
+       8482046
+      ]
+     },
+     {
+      "key": 184,
+      "type": "compound",
+      "value": "0a0008073a0a3af09f9880016100"
+     }
+    ],
+    "tick": 116105392800027206
+   }
+  },
+  {
+   "body": "938101042f0404122d093a2d5a2d22202f2f2f09c3a9592dc3a950010144b59a010606e4ee51e6c7efd004fe01b3010707acb102000099a418",
+   "fields": {
+    "entity_runtime_id": 16531,
+    "floats": [],
+    "ints": [],
+    "metadata": [
+     {
+      "key": 47,
+      "type": "string",
+      "value": "-\t:-Z-\" ///\téY-é"
+     },
+     {
+      "key": 80,
+      "type": "short",
+      "value": -19132
+     },
+     {
+      "key": 154,
+      "type": "block_pos",
+      "value": [
+       670642,
+       621670899,
+       127
+      ]
+     },
+     {
+      "key": 179,
+      "type": "long",
+      "value": 19542
+     }
+    ],
+    "tick": 397849
+   }
+  },
+  {
+   "body": "ffffffff0f024c0707fe01b40105050a000a0231090306c3a95a302209cc01000002ce82b7ff02aa97f7af0ff604ee9dd02d029e015dab21be94014a2a09c3d0adb58486ccf979",
+   "fields": {
+    "entity_runtime_id": 4294967295,
+    "floats": [
+     {
+      "index": 158,
+      "value": 3189877597
+     },
+     {
+      "index": 148,
+      "value": 3272157770
+     }
+    ],
+    "ints": [
+     {
+      "index": 804110670,
+      "value": 2063525333
+     },
+     {
+      "index": 630,
+      "value": 47843191
+     }
+    ],
+    "metadata": [
+     {
+      "key": 76,
+      "type": "long",
+      "value": 127
+     },
+     {
+      "key": 180,
+      "type": "compound",
+      "value": "0a000a0231090306c3a95a302209cc010000"
+     }
+    ],
+    "tick": 68651720951813840
+   }
+  },
+  {
+   "body": "dffea6f4c6ad73026e00006a7c05050a00030861200909f09f98808cb00e0000002c",
+   "fields": {
+    "entity_runtime_id": 507340571393887,
+    "floats": [],
+    "ints": [],
+    "metadata": [
+     {
+      "key": 110,
+      "type": "byte",
+      "value": 106
+     },
+     {
+      "key": 124,
+      "type": "compound",
+      "value": "0a00030861200909f09f98808cb00e00"
+     }
+    ],
+    "tick": 44
+   }
+  },
+  {
+   "body": "87b51104050202fe0121040426625a092e0af09f98805f392f61316158c3a9202f0922f09f988022585a3109393063f09f9880810104041d5ff09f988022e282ac585c225c395fe282ac0a5a59222e205c312f5c5ab30108086064d9bff59f173a672ea9bc00020a1fa980bee802ff2ae7c4ffffffffffffffff7f",
+   "fields": {
+    "entity_runtime_id": 285319,
+    "floats": [
+     {
+      "index": 10,
+      "value": 3196102943
+     },
+     {
+      "index": 360,
+      "value": 3303484159
+     }
+    ],
+    "ints": [],
+    "metadata": [
+     {
+      "key": 5,
+      "type": "int",
+      "value": 127
+     },
+     {
+      "key": 33,
+      "type": "string",
+      "value": "bZ\t.\n😀_9/a1aXé /\t\"😀\"XZ1\t90c😀"
+     },
+     {
+      "key": 129,
+      "type": "string",
+      "value": "_😀\"€X\\\"\\9_€\nZY\". \\1/\\Z"
+     },
+     {
+      "key": 179,
+      "type": "vec3",
+      "value": [
+       3218695264,
+       974626805,
+       3165204071
+      ]
+     }
+    ],
+    "tick": 9223372036854775807
+   }
+  },
+  {
+   "body": "ffffa19fddf9b5e30107130707c0e7c08cdefacbb1012707078a9b8cd4af98fe642a040413f09f9880e282acc3a9312f615f2ee282ac22313c06060ae603386705050a000500d8cd2140009d010808cce095bd6effce39a93988bcb0010101807a02ee199a0896ed02f4c7e9980900ceb28fe3dbe7e208",
+   "fields": {
+    "entity_runtime_id": 128026918450135039,
+    "floats": [],
+    "ints": [
+     {
+      "index": 3310,
+      "value": 525
+     },
+     {
+      "index": 46742,
+      "value": 1233990138
+     }
+    ],
+    "metadata": [
+     {
+      "key": 19,
+      "type": "long",
+      "value": 49988106195573216
+     },
+     {
+      "key": 39,
+      "type": "long",
+      "value": 28424993314539205
+     },
+     {
+      "key": 42,
+      "type": "string",
+      "value": "😀€é1/a_.€\"1"
+     },
+     {
+      "key": 60,
+      "type": "block_pos",
+      "value": [
+       5,
+       243,
+       28
+      ]
+     },
+     {
+      "key": 103,
+      "type": "compound",
+      "value": "0a000500d8cd214000"
+     },
+     {
+      "key": 157,
+      "type": "vec3",
+      "value": [
+       3180716236,
+       969867118,
+       3163044265
+      ]
+     },
+     {
+      "key": 176,
+      "type": "short",
+      "value": 31360
+     }
+    ],
+    "tick": 4938171874007374
+   }
+  },
+  {
+   "body": "baf2a2e610060a0707eea6c6a1a4b8fde4011e0101d03c220000bb920104041062305c202e3a3922635fe282ac5c305c9c0105050a000301619e0100a40100008402ffffffff0ffeffffff0f223e01ffffffff07da261b41ccb792ffd704",
+   "fields": {
+    "entity_runtime_id": 4509448506,
+    "floats": [
+     {
+      "index": 2147483647,
+      "value": 1092298458
+     }
+    ],
+    "ints": [
+     {
+      "index": 4294967295,
+      "value": 2147483647
+     },
+     {
+      "index": 34,
+      "value": 31
+     }
+    ],
+    "metadata": [
+     {
+      "key": 10,
+      "type": "long",
+      "value": 64452139536665015
+     },
+     {
+      "key": 30,
+      "type": "short",
+      "value": 15568
+     },
+     {
+      "key": 34,
+      "type": "byte",
+      "value": 187
+     },
+     {
+      "key": 146,
+      "type": "string",
+      "value": "b0\\ .:9\"c_€\\0\\"
+     },
+     {
+      "key": 156,
+      "type": "compound",
+      "value": "0a000301619e0100"
+     },
+     {
+      "key": 164,
+      "type": "byte",
+      "value": 132
+     }
+    ],
+    "tick": 161059478476
+   }
+  },
+  {
+   "body": "dbf2e601071805050a0001015aa9002908087e5fd4ba258c083d379b8ee12e0101fc293a06068c010e018b0104040f22585c3963e282ac3959f09f98803a9a010606fcac14aef27102a50105050a000900040498eeebeab802040001da63eeb786bf0501e8d8fce702a0c3f2bf8fccc8bae1efc1c217",
+   "fields": {
+    "entity_runtime_id": 3783003,
+    "floats": [
+     {
+      "index": 754920552,
+      "value": 3220358048
+     }
+    ],
+    "ints": [
+     {
+      "index": 12762,
+      "value": 737201655
+     }
+    ],
+    "metadata": [
+     {
+      "key": 24,
+      "type": "compound",
+      "value": "0a0001015aa900"
+     },
+     {
+      "key": 41,
+      "type": "vec3",
+      "value": [
+       3134480254,
+       1023970341,
+       3784219447
+      ]
+     },
+     {
+      "key": 46,
+      "type": "short",
+      "value": 10748
+     },
+     {
+      "key": 58,
+      "type": "block_pos",
+      "value": [
+       70,
+       7,
+       -1
+      ]
+     },
+     {
+      "key": 139,
+      "type": "string",
+      "value": "\"X\\9c€9Y😀:"
+     },
+     {
+      "key": 154,
+      "type": "block_pos",
+      "value": [
+       166718,
+       933015,
+       1
+      ]
+     },
+     {
+      "key": 165,
+      "type": "compound",
+      "value": "0a000900040498eeebeab8020400"
+     }
+    ],
+    "tick": 1694769072913393167
+   }
+  },
+  {
+   "body": "ffffffffffffffffff0102af01060600f69c2606bc010808e3b53f3c2f028fbad4d360c20000e002",
+   "fields": {
+    "entity_runtime_id": 18446744073709551615,
+    "floats": [],
+    "ints": [],
+    "metadata": [
+     {
+      "key": 175,
+      "type": "block_pos",
+      "value": [
+       0,
+       313147,
+       3
+      ]
+     },
+     {
+      "key": 188,
+      "type": "vec3",
+      "value": [
+       1010808291,
+       3129934383,
+       3261125588
+      ]
+     }
+    ],
+    "tick": 352
+   }
+  }
+ ]
+}

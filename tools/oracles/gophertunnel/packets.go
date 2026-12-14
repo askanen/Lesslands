@@ -463,7 +463,128 @@ func builders() []builder {
 			pk := &packet.CorrectPlayerMovePrediction{PredictionType: uint8(g.intn(2)), Position: g.vec3(), Delta: g.vec3(), Rotation: g.vec2(), VehicleAngularVelocity: some(g, g.f32), OnGround: g.bool(), Tick: g.u64()}
 			return pk, obj{"prediction_type": pk.PredictionType, "position": vec3(pk.Position), "delta": vec3(pk.Delta), "rotation": vec2(pk.Rotation), "vehicle_angular_velocity": opt(pk.VehicleAngularVelocity, func(f float32) any { return f32b(f) }), "on_ground": pk.OnGround, "tick": pk.Tick}, ""
 		}},
+		{"SetActorData", "server", 30, setActorData},
+		{"UpdateBlock", "server", 30, func(g *gen, i int) (packet.Packet, obj, string) {
+			pk := &packet.UpdateBlock{Position: g.blockPos(), NewBlockRuntimeID: g.u32(), Flags: g.u32(), Layer: g.u32()}
+			if i == 0 {
+				pk = &packet.UpdateBlock{Position: protocol.BlockPos{-1, -61, 2}, NewBlockRuntimeID: 0xdbf44120, Flags: packet.BlockUpdateNetwork}
+			}
+			return pk, obj{"position": blockPos(pk.Position), "block_runtime_id": pk.NewBlockRuntimeID, "flags": pk.Flags, "layer": pk.Layer}, ""
+		}},
+		{"LevelEvent", "server", 30, func(g *gen, i int) (packet.Packet, obj, string) {
+			pk := &packet.LevelEvent{EventType: g.i32(), Position: g.vec3(), EventData: g.i32()}
+			if i < 4 {
+				pk.EventType = []int32{packet.LevelEventStartBlockCracking, packet.LevelEventStopBlockCracking, packet.LevelEventUpdateBlockCracking, packet.LevelEventParticlesDestroyBlock}[i]
+			}
+			return pk, obj{"event": pk.EventType, "position": vec3(pk.Position), "data": pk.EventData}, ""
+		}},
 	}
+}
+
+func freshPlayerMetadata() protocol.EntityMetadata {
+	m := protocol.NewEntityMetadata()
+	m[protocol.EntityDataKeyWidth] = float32(0.6)
+	m[protocol.EntityDataKeyHeight] = float32(1.8)
+	m[protocol.EntityDataKeyEffectColor] = int32(0)
+	m[protocol.EntityDataKeyEffectAmbience] = byte(0)
+	m[protocol.EntityDataKeyColorIndex] = byte(0)
+	m.SetFlag(protocol.EntityDataKeyFlags, protocol.EntityDataFlagHasGravity)
+	m.SetFlag(protocol.EntityDataKeyFlags, protocol.EntityDataFlagClimb)
+	m[protocol.EntityDataKeyAirSupply] = int16(300)
+	m[protocol.EntityDataKeyAirSupplyMax] = int16(300)
+	m.SetFlag(protocol.EntityDataKeyFlags, protocol.EntityDataFlagBreathing)
+	m.SetFlag(protocol.EntityDataKeyFlags, protocol.EntityDataFlagHasCollision)
+	m[protocol.EntityDataKeyScale] = float32(1)
+	m[protocol.EntityDataKeyName] = "Steve"
+	m[protocol.EntityDataKeyAlwaysShowNameTag] = byte(1)
+	m.SetFlag(protocol.EntityDataKeyFlags, protocol.EntityDataFlagShowName)
+	m.SetFlag(protocol.EntityDataKeyFlags, protocol.EntityDataFlagAlwaysShowName)
+	m[protocol.EntityDataKeyPlayerHasDied] = byte(0)
+	m[protocol.EntityDataKeyVisibleMobEffects] = int64(0)
+	return m
+}
+
+func (g *gen) metadataValue() any {
+	switch g.intn(9) {
+	case 0:
+		return g.u8()
+	case 1:
+		return g.i16()
+	case 2:
+		return g.i32()
+	case 3:
+		return g.f32()
+	case 4:
+		return g.str(40)
+	case 5:
+		return g.nbtMap(0)
+	case 6:
+		return g.blockPos()
+	case 7:
+		return g.i64()
+	default:
+		return g.vec3()
+	}
+}
+
+func metadataFields(m protocol.EntityMetadata) []obj {
+	keys := make([]int, 0, len(m))
+	for k := range m {
+		keys = append(keys, int(k))
+	}
+	slices.Sort(keys)
+	out := []obj{}
+	for _, k := range keys {
+		e := obj{"key": k}
+		switch v := m[uint32(k)].(type) {
+		case byte:
+			e["type"], e["value"] = "byte", v
+		case int16:
+			e["type"], e["value"] = "short", v
+		case int32:
+			e["type"], e["value"] = "int", v
+		case float32:
+			e["type"], e["value"] = "float", f32b(v)
+		case string:
+			e["type"], e["value"] = "string", v
+		case map[string]any:
+			e["type"], e["value"] = "compound", nbtHex(v)
+		case protocol.BlockPos:
+			e["type"], e["value"] = "block_pos", blockPos(v)
+		case int64:
+			e["type"], e["value"] = "long", v
+		case mgl32.Vec3:
+			e["type"], e["value"] = "vec3", vec3(v)
+		}
+		out = append(out, e)
+	}
+	return out
+}
+
+func setActorData(g *gen, i int) (packet.Packet, obj, string) {
+	pk := &packet.SetActorData{EntityRuntimeID: g.u64(), EntityMetadata: protocol.EntityMetadata{}, Tick: g.u64()}
+	if i == 0 {
+		pk.EntityRuntimeID, pk.Tick = 1, 0
+		pk.EntityMetadata = freshPlayerMetadata()
+	} else {
+		for n := g.intn(10); n > 0; n-- {
+			pk.EntityMetadata[uint32(g.intn(200))] = g.metadataValue()
+		}
+		for n := g.intn(3); n > 0; n-- {
+			pk.EntityProperties.IntegerProperties = append(pk.EntityProperties.IntegerProperties, protocol.IntegerEntityProperty{Index: g.u32(), Value: g.i32()})
+		}
+		for n := g.intn(3); n > 0; n-- {
+			pk.EntityProperties.FloatProperties = append(pk.EntityProperties.FloatProperties, protocol.FloatEntityProperty{Index: g.u32(), Value: g.f32()})
+		}
+	}
+	ints, floats := []obj{}, []obj{}
+	for _, p := range pk.EntityProperties.IntegerProperties {
+		ints = append(ints, obj{"index": p.Index, "value": p.Value})
+	}
+	for _, p := range pk.EntityProperties.FloatProperties {
+		floats = append(floats, obj{"index": p.Index, "value": f32b(p.Value)})
+	}
+	return pk, obj{"entity_runtime_id": pk.EntityRuntimeID, "metadata": metadataFields(pk.EntityMetadata), "ints": ints, "floats": floats, "tick": pk.Tick}, ""
 }
 
 func playerAuthInput(g *gen, i int) (packet.Packet, obj, string) {

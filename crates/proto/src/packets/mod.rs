@@ -1,3 +1,5 @@
+pub mod actor;
+pub mod block;
 pub mod chunk;
 pub mod common;
 pub mod diagnostics;
@@ -16,6 +18,8 @@ pub mod start_game;
 use crate::io::{DecodeError, EncodeError, Reader, Writer};
 use crate::packet::{Header, Packet, decode_body};
 
+pub use actor::SetActorData;
+pub use block::{LevelEvent, UpdateBlock};
 pub use chunk::{LevelChunk, NetworkChunkPublisherUpdate};
 pub use diagnostics::{NetworkStackLatency, PacketViolationWarning};
 pub use login::{ClientToServerHandshake, Disconnect, Login, PlayStatus, ServerToClientHandshake};
@@ -133,6 +137,9 @@ packet_enum!(ServerPacket {
     MovePlayer(MovePlayer),
     CorrectPlayerMovePrediction(CorrectPlayerMovePrediction),
     NetworkStackLatency(NetworkStackLatency),
+    SetActorData(SetActorData),
+    UpdateBlock(UpdateBlock),
+    LevelEvent(LevelEvent),
 });
 
 #[cfg(test)]
@@ -239,6 +246,9 @@ mod tests {
             MovePlayer::ID,
             CorrectPlayerMovePrediction::ID,
             NetworkStackLatency::ID,
+            SetActorData::ID,
+            UpdateBlock::ID,
+            LevelEvent::ID,
         ];
         for ids in [client.as_slice(), server.as_slice()] {
             for (i, a) in ids.iter().enumerate() {

@@ -16,8 +16,8 @@ use proptest::test_runner::Config;
 
 use crate::budget::Budgets;
 use crate::config::{
-    BudgetConfig, CLIENT_TICK, GuardConfig, LatencyConfig, MAX_TRACKED_ACCOUNTS, MovementConfig,
-    RecidivismConfig,
+    BlockConfig, BudgetConfig, CLIENT_TICK, GuardConfig, LatencyConfig, MAX_TRACKED_ACCOUNTS,
+    MovementConfig, RecidivismConfig,
 };
 use crate::latency::{LatencyTracker, Recidivism};
 use crate::movement::{MoveContext, MovementGuard, all_finite};
@@ -470,9 +470,16 @@ proptest! {
         latency in latency_config(),
         recidivism in recidivism_config(),
         movement in movement_config(),
+        reach in any::<f32>(),
+        creative_reach in any::<f32>(),
     ) {
-        let cfg = GuardConfig { budgets, latency, recidivism, movement };
+        let blocks = BlockConfig { reach, creative_reach };
+        let cfg = GuardConfig { budgets, latency, recidivism, movement, blocks };
         let once = cfg.sanitized();
+        prop_assert_eq!(once.blocks, once.blocks.sanitized());
+        for v in [once.blocks.reach, once.blocks.creative_reach] {
+            prop_assert!(v.is_finite() && v > 0.0);
+        }
         prop_assert_eq!(once.budgets, once.budgets.sanitized());
         prop_assert_eq!(once.latency, once.latency.sanitized());
         prop_assert_eq!(once.recidivism, once.recidivism.sanitized());

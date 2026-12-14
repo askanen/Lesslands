@@ -4,6 +4,10 @@ use std::fmt::Debug;
 
 use lesslands_proto::io::Writer;
 use lesslands_proto::packet::{Header, Packet, decode_body};
+use lesslands_proto::packets::actor::{
+    EntityMetadata, EntityProperties, MetadataValue, SetActorData, actor_flag, metadata_key,
+};
+use lesslands_proto::packets::block::{LevelEvent, UpdateBlock, level_event, update_flags};
 use lesslands_proto::packets::chunk::{LevelChunk, NetworkChunkPublisherUpdate};
 use lesslands_proto::packets::common::{BlockPos, ChunkPos, Uuid, Vec2, Vec3};
 use lesslands_proto::packets::diagnostics::{
@@ -970,5 +974,135 @@ fn start_game_matches_gophertunnel() {
             .list()
             .iter()
             .any(|c| !c.get("fields").get("server_join_information").is_null())
+    );
+}
+
+fn metadata_value(e: F<'_>) -> MetadataValue {
+    let v = e.get("value");
+    match e.get("type").s().as_str() {
+        "byte" => MetadataValue::Byte(v.u8()),
+        "short" => MetadataValue::Short(v.i16()),
+        "int" => MetadataValue::Int(v.i32()),
+        "float" => MetadataValue::Float(v.f()),
+        "string" => MetadataValue::String(v.s()),
+        "compound" => MetadataValue::Compound(v.hex()),
+        "block_pos" => MetadataValue::BlockPos(v.block_pos()),
+        "long" => MetadataValue::Long(v.i()),
+        "vec3" => MetadataValue::Vec3(v.vec3()),
+        other => panic!("metadata type {other}"),
+    }
+}
+
+#[test]
+fn actor_and_block_packets_match_gophertunnel() {
+    let report = run("SetActorData", |f| {
+        let mut metadata = EntityMetadata::new();
+        for e in f.get("metadata").list() {
+            metadata.set(e.get("key").u32(), metadata_value(e));
+        }
+        SetActorData {
+            entity_runtime_id: f.get("entity_runtime_id").u(),
+            metadata,
+            properties: EntityProperties {
+                ints: f
+                    .get("ints")
+                    .list()
+                    .into_iter()
+                    .map(|p| (p.get("index").u32(), p.get("value").i32()))
+                    .collect(),
+                floats: f
+                    .get("floats")
+                    .list()
+                    .into_iter()
+                    .map(|p| (p.get("index").u32(), p.get("value").f()))
+                    .collect(),
+            },
+            tick: f.get("tick").u(),
+        }
+    });
+    assert_eq!(report.cases, 30);
+    run("UpdateBlock", |f| UpdateBlock {
+        position: f.get("position").block_pos(),
+        block_runtime_id: f.get("block_runtime_id").u32(),
+        flags: f.get("flags").u32(),
+        layer: f.get("layer").u32(),
+    });
+    run("LevelEvent", |f| LevelEvent {
+        event: f.get("event").i32(),
+        position: f.get("position").vec3(),
+        data: f.get("data").i32(),
+    });
+}
+
+#[test]
+fn actor_and_block_constants_match_gophertunnel() {
+    let file = load("SetActorData");
+    let fresh = F(&file).get("cases").at(0).get("fields").get("metadata");
+    let keys: Vec<u32> = fresh
+        .list()
+        .into_iter()
+        .map(|e| e.get("key").u32())
+        .collect();
+    assert_eq!(
+        keys,
+        [
+            metadata_key::FLAGS,
+            metadata_key::COLOR_INDEX,
+            metadata_key::NAME,
+            metadata_key::AIR_SUPPLY,
+            metadata_key::EFFECT_COLOR,
+            metadata_key::EFFECT_AMBIENCE,
+            metadata_key::PLAYER_FLAGS,
+            metadata_key::SCALE,
+            metadata_key::AIR_SUPPLY_MAX,
+            metadata_key::WIDTH,
+            metadata_key::HEIGHT,
+            metadata_key::ALWAYS_SHOW_NAME_TAG,
+            metadata_key::FLAGS_TWO,
+            metadata_key::PLAYER_HAS_DIED,
+            metadata_key::VISIBLE_MOB_EFFECTS,
+        ]
+    );
+    let flags = fresh.at(0).get("value").i();
+    let expected = [
+        actor_flag::SHOW_NAME,
+        actor_flag::ALWAYS_SHOW_NAME,
+        actor_flag::CLIMB,
+        actor_flag::BREATHING,
+        actor_flag::HAS_COLLISION,
+        actor_flag::HAS_GRAVITY,
+    ]
+    .iter()
+    .fold(0i64, |acc, bit| acc | 1 << bit);
+    assert_eq!(flags, expected);
+    let events = load("LevelEvent");
+    let first: Vec<i32> = (0..4)
+        .map(|i| {
+            F(&events)
+                .get("cases")
+                .at(i)
+                .get("fields")
+                .get("event")
+                .i32()
+        })
+        .collect();
+    assert_eq!(
+        first,
+        [
+            level_event::START_BLOCK_CRACKING,
+            level_event::STOP_BLOCK_CRACKING,
+            level_event::UPDATE_BLOCK_CRACKING,
+            level_event::PARTICLES_DESTROY_BLOCK,
+        ]
+    );
+    let blocks = load("UpdateBlock");
+    assert_eq!(
+        F(&blocks)
+            .get("cases")
+            .at(0)
+            .get("fields")
+            .get("flags")
+            .u32(),
+        update_flags::NETWORK
     );
 }

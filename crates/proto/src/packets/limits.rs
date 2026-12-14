@@ -44,3 +44,7 @@ pub const MAX_SUB_CHUNKS: u32 = 64;
 pub const MAX_BLOB_HASHES: usize = 65;
 pub const MAX_CHUNK_PAYLOAD_LEN: usize = 4 * 1024 * 1024;
 pub const MAX_SAVED_CHUNKS: usize = 9216;
+
+pub const MAX_METADATA_ENTRIES: usize = 256;
+pub const MAX_METADATA_STRING_LEN: usize = 4096;
+pub const MAX_ENTITY_PROPERTIES: usize = 256;

@@ -108,6 +108,7 @@ pub fn run(config_path: &Path) -> Result<(), String> {
 
     let setup = GameSetup {
         name: config.server.name.clone(),
+        game_mode: config.server.game_mode,
         max_players: usize::try_from(config.server.max_players).unwrap_or(1),
         view_distance: config.server.view_distance,
         compression_threshold: n.compression_threshold,
