@@ -207,6 +207,14 @@ impl Entities {
         best
     }
 
+    pub fn max(&self) -> usize {
+        self.arena.max()
+    }
+
+    pub fn chunks(&self) -> impl Iterator<Item = ChunkPos> + '_ {
+        self.index.keys().copied()
+    }
+
     pub fn indexed_chunks(&self) -> usize {
         self.index.len()
     }

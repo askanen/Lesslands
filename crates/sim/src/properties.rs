@@ -662,7 +662,11 @@ mod inventory_requests {
             return SlotRef {
                 container: FullContainerName::of(container::COMBINED_HOTBAR_AND_INVENTORY),
                 slot,
-                stack_network_id: if raw.id.is_multiple_of(16) { raw.noise } else { actual },
+                stack_network_id: if raw.id.is_multiple_of(16) {
+                    raw.noise
+                } else {
+                    actual
+                },
             };
         }
         let (container_id, size) = CONTAINERS[usize::from(raw.container) % CONTAINERS.len()];

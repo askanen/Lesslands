@@ -362,7 +362,7 @@ fn sweep<W: BlockQuery + ?Sized>(
     Some(v)
 }
 
-fn sweep_axes<W: BlockQuery + ?Sized>(
+pub(crate) fn sweep_axes<W: BlockQuery + ?Sized>(
     world: &W,
     start: Aabb,
     velocity: Vec3,
