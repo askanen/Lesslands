@@ -15,14 +15,19 @@ use super::framing::{
     unreliable_payload,
 };
 use super::http::{
-    HttpError, HttpLimits, MAX_BODY_CEILING, MAX_HEADER_BLOCK, MAX_HEADER_LINE, MAX_HEADERS,
-    MAX_NETWORK_ID_LEN, MAX_REQUEST_LINE, NetworkId, Progress, Request, RequestParser,
+    Forwarded, HttpError, HttpLimits, MAX_BODY_CEILING, MAX_HEADER_BLOCK, MAX_HEADER_LINE,
+    MAX_HEADERS, MAX_NETWORK_ID_LEN, MAX_REQUEST_LINE, NetworkId, Progress, Request, RequestParser,
 };
 use super::json::push_string;
+use super::proxy::{
+    Cidr, ForwardingHeader, MAX_FORWARDED_ADDRESS_LEN, MAX_PROXY_V2_HEADER, MAX_TRUSTED_PROXIES,
+    PROXY_V2_FIXED_LEN, PROXY_V2_SIGNATURE, ProxyProgress, ProxySource, TrustedProxies,
+    last_forwarded_address, parse_proxy_v2,
+};
 use super::sdp::{
-    Answer, Candidate, CandidateKind, DEFAULT_REMOTE_MAX_MESSAGE_SIZE, Fingerprint, ICE_PWD_LEN,
-    ICE_UFRAG_LEN, IceCredentials, MAX_FOUNDATION_LEN, MAX_MID_LEN, OUR_MAX_MESSAGE_SIZE, Offer,
-    SCTP_PORT, SdpError, SdpLimits, Setup,
+    self, Answer, Candidate, CandidateKind, DEFAULT_REMOTE_MAX_MESSAGE_SIZE, Fingerprint,
+    ICE_PWD_LEN, ICE_UFRAG_LEN, IceCredentials, MAX_FOUNDATION_LEN, MAX_MID_LEN,
+    OUR_MAX_MESSAGE_SIZE, Offer, SCTP_PORT, SdpError, SdpLimits, Setup,
 };
 use super::stun::{self, Class, MAGIC_COOKIE, MAX_USERNAME_LEN, TRANSACTION_LEN};
 
@@ -537,12 +542,7 @@ fn usable_ip() -> impl Strategy<Value = IpAddr> {
         any::<u32>().prop_map(|v| IpAddr::V4(Ipv4Addr::from(v))),
         any::<u128>().prop_map(|v| IpAddr::V6(Ipv6Addr::from(v))),
     ]
-    .prop_filter("usable", |ip| {
-        !ip.is_unspecified()
-            && !ip.is_multicast()
-            && !ip.is_loopback()
-            && !matches!(ip, IpAddr::V4(v4) if v4.is_broadcast())
-    })
+    .prop_filter("usable", |ip| sdp::usable_address(*ip, false) == Some(*ip))
 }
 
 fn socket() -> impl Strategy<Value = SocketAddr> {
@@ -731,9 +731,11 @@ fn offer_is_bounded(offer: &Offer, limits: &SdpLimits) -> bool {
         && offer.candidates.iter().all(|c| {
             let ip = c.address.ip();
             c.address.port() != 0
+                && ip == ip.to_canonical()
                 && !ip.is_unspecified()
                 && !ip.is_multicast()
                 && (limits.allow_loopback || !ip.is_loopback())
+                && !matches!(ip, IpAddr::V4(v4) if v4.octets()[0] == 0 || v4.is_broadcast())
                 && !c.foundation.is_empty()
                 && c.foundation.len() <= MAX_FOUNDATION_LEN
                 && c.foundation
@@ -1033,6 +1035,156 @@ proptest! {
         let mutated = mutate(&datagram, &flips, cut, &insert);
         if let Some(info) = stun::inspect(&mutated) {
             prop_assert!(info.username.is_none_or(|u| u.len() <= MAX_USERNAME_LEN));
+        }
+    }
+}
+
+fn proxy_v2_header(source: IpAddr, command: u8, transport: u8, tlvs: &[u8]) -> Vec<u8> {
+    let (family, mut block) = match source {
+        IpAddr::V4(v4) => (
+            0x10,
+            [v4.octets().to_vec(), vec![192, 0, 2, 1, 1, 2, 3, 4]].concat(),
+        ),
+        IpAddr::V6(v6) => (
+            0x20,
+            [
+                v6.octets().to_vec(),
+                Ipv6Addr::LOCALHOST.octets().to_vec(),
+                vec![1, 2, 3, 4],
+            ]
+            .concat(),
+        ),
+    };
+    block.extend_from_slice(tlvs);
+    let mut out = PROXY_V2_SIGNATURE.to_vec();
+    out.push(0x20 | command);
+    out.push(family | transport);
+    out.extend_from_slice(&u16::try_from(block.len()).unwrap().to_be_bytes());
+    out.extend_from_slice(&block);
+    out
+}
+
+fn bounded_progress(data: &[u8]) -> Result<(), TestCaseError> {
+    match parse_proxy_v2(data) {
+        Ok(ProxyProgress::Complete { len, source }) => {
+            prop_assert!(
+                len >= PROXY_V2_FIXED_LEN && len <= data.len() && len <= MAX_PROXY_V2_HEADER
+            );
+            prop_assert!(data.starts_with(&PROXY_V2_SIGNATURE));
+            if let ProxySource::Client(ip) = source {
+                prop_assert_eq!(ip, ip.to_canonical());
+            }
+        }
+        Ok(ProxyProgress::NeedMore) => prop_assert!(data.len() < MAX_PROXY_V2_HEADER),
+        Ok(ProxyProgress::Absent) => {
+            let seen = data.len().min(PROXY_V2_SIGNATURE.len());
+            prop_assert_ne!(&data[..seen], &PROXY_V2_SIGNATURE[..seen]);
+        }
+        Err(_) => prop_assert!(data.len() >= PROXY_V2_FIXED_LEN),
+    }
+    Ok(())
+}
+
+proptest! {
+    #![proptest_config(config(512))]
+
+    #[test]
+    fn proxy_v2_parse_of_arbitrary_bytes_stays_within_its_bounds(data in blob(1200), signed in any::<bool>()) {
+        let data = if signed { [PROXY_V2_SIGNATURE.to_vec(), data].concat() } else { data };
+        bounded_progress(&data)?;
+    }
+
+    #[test]
+    fn proxy_v2_headers_round_trip_and_prefixes_need_more(
+        source in any::<IpAddr>(),
+        transport in 0u8..=2,
+        tlvs in blob(200),
+        trailing in blob(64),
+    ) {
+        let header = proxy_v2_header(source, 1, transport, &tlvs);
+        let whole = [header.clone(), trailing].concat();
+        prop_assert_eq!(
+            parse_proxy_v2(&whole),
+            Ok(ProxyProgress::Complete { source: ProxySource::Client(source.to_canonical()), len: header.len() })
+        );
+        for cut in 0..header.len() {
+            prop_assert_eq!(parse_proxy_v2(&header[..cut]), Ok(ProxyProgress::NeedMore));
+        }
+        let local = proxy_v2_header(source, 0, transport, &tlvs);
+        prop_assert_eq!(
+            parse_proxy_v2(&local),
+            Ok(ProxyProgress::Complete { source: ProxySource::Unknown, len: local.len() })
+        );
+    }
+
+    #[test]
+    fn proxy_v2_mutated_headers_stay_within_their_bounds(
+        source in any::<IpAddr>(),
+        tlvs in blob(40),
+        flips in flips(),
+        cut in any::<usize>(),
+        insert in blob(4),
+    ) {
+        let header = proxy_v2_header(source, 1, 1, &tlvs);
+        bounded_progress(&mutate(&header, &flips, cut, &insert))?;
+    }
+
+    #[test]
+    fn forwarded_for_returns_the_last_hop(
+        hops in prop::collection::vec(any::<IpAddr>(), 1..6),
+        pad in "[ \t]{0,2}",
+        port in prop::option::of(any::<u16>()),
+    ) {
+        let mut rendered: Vec<String> = hops.iter().map(ToString::to_string).collect();
+        let last = *hops.last().unwrap();
+        if let Some(port) = port {
+            *rendered.last_mut().unwrap() = SocketAddr::new(last, port).to_string();
+        }
+        let value = rendered.join(&format!(",{pad}"));
+        prop_assert_eq!(last_forwarded_address(value.as_bytes()), Some(last.to_canonical()));
+        let request = format!("GET /v1/join HTTP/1.1\r\nX-Forwarded-For: forged\r\nX-Forwarded-For: {value}\r\n\r\n");
+        let mut parser = RequestParser::new(HttpLimits::default());
+        prop_assert_eq!(parser.feed(request.as_bytes()), Ok(Progress::Complete(Request::Status)));
+        prop_assert_eq!(parser.forwarded_for(), Forwarded::Client(last.to_canonical()));
+    }
+
+    #[test]
+    fn forwarded_for_of_arbitrary_values_never_panics(data in blob(200)) {
+        if let Some(ip) = last_forwarded_address(&data) {
+            let last = data.rsplit(|&b| b == b',').next().unwrap().trim_ascii();
+            prop_assert!(!last.is_empty() && last.len() <= MAX_FORWARDED_ADDRESS_LEN);
+            prop_assert_eq!(ip, ip.to_canonical());
+        }
+    }
+
+    #[test]
+    fn cidr_matching_agrees_with_masking(network in any::<u32>(), prefix in 0u8..=32, probe in any::<u32>()) {
+        let cidr = Cidr::new(IpAddr::V4(Ipv4Addr::from(network)), prefix).unwrap();
+        let mask = if prefix == 0 { 0 } else { u32::MAX << (32 - u32::from(prefix)) };
+        prop_assert_eq!(cidr.contains(IpAddr::V4(Ipv4Addr::from(probe))), network & mask == probe & mask);
+        prop_assert!(cidr.contains(cidr.network()));
+        prop_assert!(cidr.contains(IpAddr::V6(Ipv4Addr::from(network).to_ipv6_mapped())));
+        prop_assert_eq!(cidr.to_string().parse::<Cidr>(), Ok(cidr));
+    }
+
+    #[test]
+    fn cidr_v6_matching_agrees_with_masking(network in any::<u128>(), prefix in 0u8..=128, probe in any::<u128>()) {
+        let address = Ipv6Addr::from(network);
+        prop_assume!(address.to_ipv4_mapped().is_none());
+        let cidr = Cidr::new(IpAddr::V6(address), prefix).unwrap();
+        let mask = if prefix == 0 { 0 } else { u128::MAX << (128 - u32::from(prefix)) };
+        let probe = Ipv6Addr::from(probe);
+        prop_assume!(probe.to_ipv4_mapped().is_none());
+        prop_assert_eq!(cidr.contains(IpAddr::V6(probe)), network & mask == probe.to_bits() & mask);
+    }
+
+    #[test]
+    fn trusted_proxy_lists_of_arbitrary_text_stay_bounded(text in "[0-9a-f:./, ]{0,300}") {
+        if let Ok(list) = TrustedProxies::parse(&text, ForwardingHeader::XForwardedFor) {
+            prop_assert!(list.ranges().len() <= MAX_TRUSTED_PROXIES);
+            for range in list.ranges() {
+                prop_assert!(range.contains(range.network()));
+            }
         }
     }
 }

@@ -519,12 +519,13 @@ fn parse_candidate(value: &str, allow_loopback: bool) -> Result<Option<Candidate
     if component != 1 || !transport.eq_ignore_ascii_case("udp") || port == 0 {
         return Ok(None);
     }
-    let Ok(ip) = address.parse::<IpAddr>() else {
+    let Some(ip) = address
+        .parse::<IpAddr>()
+        .ok()
+        .and_then(|ip| usable_address(ip, allow_loopback))
+    else {
         return Ok(None);
     };
-    if !usable_address(ip, allow_loopback) {
-        return Ok(None);
-    }
     let related = match (raddr.and_then(|a| a.parse::<IpAddr>().ok()), rport) {
         (Some(ip), Some(port)) => Some(SocketAddr::new(ip, port)),
         _ => None,
@@ -538,14 +539,19 @@ fn parse_candidate(value: &str, allow_loopback: bool) -> Result<Option<Candidate
     }))
 }
 
-fn usable_address(ip: IpAddr, allow_loopback: bool) -> bool {
+pub fn usable_address(ip: IpAddr, allow_loopback: bool) -> Option<IpAddr> {
+    let ip = ip.to_canonical();
     if ip.is_unspecified() || ip.is_multicast() || (ip.is_loopback() && !allow_loopback) {
-        return false;
+        return None;
     }
-    match ip {
-        IpAddr::V4(v4) => !v4.is_broadcast(),
-        IpAddr::V6(_) => true,
-    }
+    let usable = match ip {
+        IpAddr::V4(v4) => !v4.is_broadcast() && v4.octets().first() != Some(&0),
+        IpAddr::V6(v6) => v6
+            .segments()
+            .get(..6)
+            .is_none_or(|head| head.iter().any(|s| *s != 0)),
+    };
+    usable.then_some(ip)
 }
 
 #[derive(Clone, PartialEq, Eq)]
@@ -1000,11 +1006,34 @@ a=max-message-size:262144\r\n"
             "a=candidate:12 1 udp 41885439 198.51.100.1 3478 typ relay raddr 0.0.0.0 rport 0",
             "a=candidate:13 1 udp 2122260223 192.168.1.101 0 typ host",
             "a=candidate:14 1 udp 2122260223 fe80::1%eth0 50009 typ host",
+            "a=candidate:15 1 udp 2122260223 ::ffff:127.0.0.1 50010 typ host",
+            "a=candidate:16 1 udp 2122260223 ::ffff:224.0.0.1 50011 typ host",
+            "a=candidate:17 1 udp 2122260223 ::ffff:0.0.0.0 50012 typ host",
+            "a=candidate:18 1 udp 2122260223 0.1.2.3 50013 typ host",
+            "a=candidate:19 1 udp 2122260223 ::127.0.0.1 50014 typ host",
+            "a=candidate:20 1 udp 2122260223 ff02::1 50015 typ host",
+            "a=candidate:21 1 udp 2122260223 ::ffff:10.0.0.5 50016 typ host",
+            "a=candidate:22 1 udp 2122260223 fe80::1 50017 typ host",
+            "a=candidate:23 1 udp 2122260223 169.254.1.1 50018 typ host",
         ]
         .join("\r\n");
         let offer = parse(&with("a=ice-ufrag", &format!("{extra}\r\na=ice-ufrag")))?;
-        assert_eq!(offer.candidates.len(), 3);
-        assert_eq!(offer.ignored_candidates, 11);
+        assert_eq!(offer.ignored_candidates, 17);
+        let kept: Vec<SocketAddr> = offer.candidates.iter().map(|c| c.address).collect();
+        assert_eq!(
+            kept,
+            [
+                "192.168.1.100:50000",
+                "[2001:db8::1]:50001",
+                "203.0.113.50:54321",
+                "10.0.0.5:50016",
+                "[fe80::1]:50017",
+                "169.254.1.1:50018",
+            ]
+            .map(|a| a.parse::<SocketAddr>())
+            .into_iter()
+            .collect::<Result<Vec<_>, _>>()?
+        );
 
         let loopback = Offer::parse(
             with("192.168.1.100 50000 typ host", "127.0.0.1 50000 typ host").as_bytes(),
@@ -1014,6 +1043,23 @@ a=max-message-size:262144\r\n"
             },
         )?;
         assert_eq!(loopback.candidates.len(), 3);
+        let mapped = Offer::parse(
+            with(
+                "192.168.1.100 50000 typ host",
+                "::ffff:127.0.0.1 50000 typ host",
+            )
+            .as_bytes(),
+            &SdpLimits {
+                allow_loopback: true,
+                ..SdpLimits::default()
+            },
+        )?;
+        assert!(
+            mapped
+                .candidates
+                .iter()
+                .any(|c| c.address == SocketAddr::from(([127, 0, 0, 1], 50000)))
+        );
 
         let many: String = (0..20)
             .map(|i| format!("a=candidate:{i} 1 udp 1 10.0.0.{i} 4000 typ host\r\n"))

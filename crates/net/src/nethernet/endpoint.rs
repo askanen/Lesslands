@@ -5,7 +5,7 @@ use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use lesslands_auth::{Jwks, VerifiedIdentity, verify_assertion};
+use lesslands_auth::{AuthError, Jwks, Part, VerifiedIdentity, verify_assertion};
 
 use super::cert::{CertificateError, DEFAULT_ROTATION, DtlsIdentity};
 use super::demux::{Demux, DemuxLimits, Route};
@@ -16,6 +16,7 @@ use super::limits::{
     JoinLimits, RateLimit, StrikeLimits, Strikes,
 };
 use super::peer::{Datagram, Peer, PeerEvent, PeerLimits, PeerSetup, SendError};
+use super::proxy::TrustedProxies;
 use super::sdp::{Answer, Fingerprint, IceCredentials, MAX_ANSWER_CANDIDATES, Offer, SdpLimits};
 use crate::session::{DisconnectReason, NetCommand, NetEvent, SessionId};
 
@@ -23,6 +24,12 @@ pub const DEFAULT_MAX_SESSIONS: usize = 1024;
 pub const HOUSEKEEPING_INTERVAL: Duration = Duration::from_secs(1);
 pub const DEFAULT_WORK_PER_SEC: Duration = Duration::from_millis(100);
 pub const DEFAULT_WORK_BURST: Duration = Duration::from_secs(1);
+pub const ENDED_SESSION_MEMORY: usize = 4096;
+pub const ENDED_SESSION_TTL: Duration = Duration::from_secs(60);
+pub const DEFAULT_MAX_QUEUED_EVENTS: usize = 16_384;
+pub const DEFAULT_MAX_QUEUED_EVENT_BYTES: usize = 64 * 1024 * 1024;
+pub const DEFAULT_MAX_TOTAL_SEND_QUEUE: usize = 256 * 1024 * 1024;
+pub const EVENT_OVERHEAD: usize = 64;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct WorkBudget {
@@ -53,6 +60,10 @@ pub struct EndpointConfig {
     pub max_sessions: usize,
     pub certificate_rotation: Duration,
     pub work_budget: Option<WorkBudget>,
+    pub trusted_proxies: TrustedProxies,
+    pub max_queued_events: usize,
+    pub max_queued_event_bytes: usize,
+    pub max_total_send_queue: usize,
 }
 
 impl EndpointConfig {
@@ -70,6 +81,10 @@ impl EndpointConfig {
             max_sessions: DEFAULT_MAX_SESSIONS,
             certificate_rotation: DEFAULT_ROTATION,
             work_budget: Some(WorkBudget::default()),
+            trusted_proxies: TrustedProxies::default(),
+            max_queued_events: DEFAULT_MAX_QUEUED_EVENTS,
+            max_queued_event_bytes: DEFAULT_MAX_QUEUED_EVENT_BYTES,
+            max_total_send_queue: DEFAULT_MAX_TOTAL_SEND_QUEUE,
         }
     }
 }
@@ -148,12 +163,71 @@ impl WorkMeter {
 #[derive(Debug)]
 struct Session {
     peer: Peer,
-    ip: IpAddr,
+    signaling: IpAddr,
     half_open: Option<HalfOpenId>,
     identity: Option<Box<VerifiedIdentity>>,
     connected: bool,
     timer: Option<Instant>,
     work: Option<WorkMeter>,
+    queued_send: usize,
+}
+
+impl Session {
+    fn proven_address(&self) -> IpAddr {
+        self.peer
+            .remote_address()
+            .map_or(self.signaling, |a| a.ip().to_canonical())
+    }
+}
+
+#[derive(Debug, Default)]
+struct EndedSessions {
+    addresses: HashMap<SessionId, IpAddr>,
+    order: VecDeque<(Instant, SessionId)>,
+}
+
+fn verified_a_signature(error: &AuthError) -> bool {
+    matches!(
+        error,
+        AuthError::BadSignature(_)
+            | AuthError::WrongIssuer
+            | AuthError::WrongAudience
+            | AuthError::Expired
+            | AuthError::NotYetValid
+            | AuthError::IssuedInFuture
+            | AuthError::InvalidClientKey
+            | AuthError::MalformedJws(Part::Assertion)
+            | AuthError::AlgorithmRefused(Part::Assertion)
+            | AuthError::CriticalHeader(Part::Assertion)
+    )
+}
+
+impl EndedSessions {
+    fn remember(&mut self, session: SessionId, ip: IpAddr, now: Instant) {
+        self.expire(now);
+        while self.order.len() >= ENDED_SESSION_MEMORY {
+            if let Some((_, old)) = self.order.pop_front() {
+                self.addresses.remove(&old);
+            }
+        }
+        if self.addresses.insert(session, ip).is_none() {
+            self.order.push_back((now, session));
+        }
+    }
+
+    fn get(&self, session: SessionId) -> Option<IpAddr> {
+        self.addresses.get(&session).copied()
+    }
+
+    fn expire(&mut self, now: Instant) {
+        while let Some(&(at, session)) = self.order.front() {
+            if now.saturating_duration_since(at) < ENDED_SESSION_TTL {
+                break;
+            }
+            self.order.pop_front();
+            self.addresses.remove(&session);
+        }
+    }
 }
 
 #[derive(Debug)]
@@ -169,9 +243,13 @@ pub struct Endpoint {
     strikes: Strikes,
     demux: Demux,
     sessions: HashMap<SessionId, Session>,
+    ended: EndedSessions,
     half_open: HashMap<HalfOpenId, SessionId>,
     timers: BinaryHeap<Reverse<(Instant, SessionId)>>,
     events: VecDeque<NetEvent>,
+    event_bytes: usize,
+    event_backlog: HashMap<SessionId, usize>,
+    send_queued: usize,
     transmits: VecDeque<Datagram>,
     next_session: u64,
     connected: usize,
@@ -202,9 +280,13 @@ impl Endpoint {
             assertion: None,
             jwks: None,
             sessions: HashMap::new(),
+            ended: EndedSessions::default(),
             half_open: HashMap::new(),
             timers: BinaryHeap::new(),
             events: VecDeque::new(),
+            event_bytes: 0,
+            event_backlog: HashMap::new(),
+            send_queued: 0,
             transmits: VecDeque::new(),
             next_session: 1,
             connected: 0,
@@ -232,14 +314,21 @@ impl Endpoint {
         self.strikes.is_blocked(ip.to_canonical(), now)
     }
 
+    pub fn trusted_proxies(&self) -> &TrustedProxies {
+        &self.config.trusted_proxies
+    }
+
     pub fn strike(&mut self, ip: IpAddr, now: Instant) {
         let ip = ip.to_canonical();
+        if self.config.trusted_proxies.contains(ip) {
+            return;
+        }
         if self.strikes.strike(ip, now) {
             let key = AddressKey::from(ip);
             let blocked: Vec<SessionId> = self
                 .sessions
                 .iter()
-                .filter(|(_, s)| AddressKey::from(s.ip) == key)
+                .filter(|(_, s)| AddressKey::from(s.proven_address()) == key)
                 .map(|(&id, _)| id)
                 .collect();
             for id in blocked {
@@ -260,16 +349,25 @@ impl Endpoint {
             return Reply::Silent;
         }
         match request {
-            Request::Status => {
-                let mut motd = self.config.motd.clone();
-                motd.players = u32::try_from(self.connected).unwrap_or(u32::MAX);
-                Reply::Respond(http::status_response(&motd))
-            }
+            Request::Status => Reply::Respond(http::status_response(&self.status())),
             Request::Join { offer, .. } => match self.join(client, &offer, now, now_unix) {
                 Ok(answer) => Reply::Respond(http::answer_response(&answer)),
                 Err(status) => Reply::Respond(http::error_response(status)),
             },
         }
+    }
+
+    pub fn handle_unattributed_request(&mut self, request: Request) -> Reply {
+        match request {
+            Request::Status => Reply::Respond(http::status_response(&self.status())),
+            Request::Join { .. } => Reply::Respond(http::error_response(StatusCode::BadRequest)),
+        }
+    }
+
+    fn status(&self) -> Motd {
+        let mut motd = self.config.motd.clone();
+        motd.players = u32::try_from(self.connected).unwrap_or(u32::MAX);
+        motd
     }
 
     fn join(
@@ -297,7 +395,7 @@ impl Endpoint {
         now: Instant,
         now_unix: u64,
     ) -> Result<String, StatusCode> {
-        if self.sessions.len() >= self.config.max_sessions || !self.joins.try_take(now) {
+        if self.sessions.len() >= self.config.max_sessions {
             return Err(StatusCode::ServiceUnavailable);
         }
         let Ok(offer) = Offer::parse(raw_offer, &self.config.sdp) else {
@@ -309,16 +407,28 @@ impl Endpoint {
             self.strike(client, now);
             return Err(StatusCode::Forbidden);
         };
+        if self.limiter.certificate_account_full(&offer.fingerprint.0) {
+            return Err(StatusCode::TooManyRequests);
+        }
+        if !self.joins.try_take(now) {
+            return Err(StatusCode::ServiceUnavailable);
+        }
         let payload = identity::fingerprint_payload(&[offer.fingerprint]);
         let verified = match verify_assertion(assertion, payload.as_bytes(), &jwks, now_unix) {
             Ok(v) => v,
             Err(e) => {
-                if !e.is_likely_benign() {
+                if !verified_a_signature(&e) {
+                    self.joins.refund();
+                }
+                if matches!(e, AuthError::UnknownKeyId) || !e.is_likely_benign() {
                     self.strike(client, now);
                 }
                 return Err(StatusCode::Forbidden);
             }
         };
+        self.limiter
+            .bind_account(half_open, verified.xuid, offer.fingerprint.0)
+            .map_err(|r| r.status())?;
 
         if self
             .dtls
@@ -360,7 +470,7 @@ impl Endpoint {
         let (peer, sdp) = match answer {
             Ok(v) => v,
             Err(status) => {
-                self.demux.remove(session, &ice.ufrag, now);
+                self.demux.remove(session, &ice.ufrag);
                 return Err(status);
             }
         };
@@ -371,12 +481,13 @@ impl Endpoint {
             session,
             Session {
                 peer,
-                ip: client,
+                signaling: client,
                 half_open: Some(half_open),
                 identity: Some(Box::new(verified)),
                 connected: false,
                 timer: None,
                 work,
+                queued_send: 0,
             },
         );
         self.service(session, now);
@@ -417,29 +528,20 @@ impl Endpoint {
         if self.strikes.is_blocked(source.ip(), now) {
             return;
         }
-        let session = match self.demux.route(source, datagram, now) {
-            Route::Ignore => return,
-            Route::Strike => {
-                self.strike(source.ip(), now);
-                return;
-            }
-            Route::Peer(session) => session,
+        let Route::Peer(session) = self.demux.route(source, datagram, now) else {
+            return;
         };
         let Some(s) = self.sessions.get_mut(&session) else {
             return;
         };
         let started = s.work.as_ref().map(|_| Instant::now());
-        let result = s.peer.handle_input(source, datagram, now);
+        let _ = s.peer.handle_input(source, datagram, now);
         let within_budget = match (s.work.as_mut(), started) {
             (Some(meter), Some(started)) => meter.charge(started.elapsed(), now),
             _ => true,
         };
-        if result.is_err() {
-            self.strike(source.ip(), now);
-        }
         if !within_budget {
             self.drop_session(session, DisconnectReason::Overloaded, now);
-            self.strike(source.ip(), now);
             return;
         }
         self.service(session, now);
@@ -455,7 +557,10 @@ impl Endpoint {
                     return;
                 }
                 match s.peer.send(&message, now) {
-                    Ok(()) | Err(SendError::NotOpen) => self.service(session, now),
+                    Ok(()) | Err(SendError::NotOpen) => {
+                        self.service(session, now);
+                        self.enforce_send_limit(now);
+                    }
                     Err(SendError::QueueFull | SendError::Invalid) => {
                         self.close_session(session, None, DisconnectReason::Overloaded, now);
                     }
@@ -465,11 +570,17 @@ impl Endpoint {
                 self.close_session(session, farewell, DisconnectReason::Requested, now);
             }
             NetCommand::Silence { session } => {
-                let Some(ip) = self.sessions.get(&session).map(|s| s.ip) else {
-                    return;
-                };
                 self.drop_session(session, DisconnectReason::Silenced, now);
-                self.strike(ip, now);
+            }
+            NetCommand::Strike { session } => {
+                let ip = self
+                    .sessions
+                    .get(&session)
+                    .map(Session::proven_address)
+                    .or_else(|| self.ended.get(session));
+                if let Some(ip) = ip {
+                    self.strike(ip, now);
+                }
             }
         }
     }
@@ -538,7 +649,65 @@ impl Endpoint {
     }
 
     pub fn poll_event(&mut self) -> Option<NetEvent> {
-        self.events.pop_front()
+        let event = self.events.pop_front()?;
+        if let NetEvent::Message { session, message } = &event {
+            let size = message.len().saturating_add(EVENT_OVERHEAD);
+            self.event_bytes = self.event_bytes.saturating_sub(size);
+            if let Some(backlog) = self.event_backlog.get_mut(session) {
+                *backlog = backlog.saturating_sub(size);
+                if *backlog == 0 {
+                    self.event_backlog.remove(session);
+                }
+            }
+        }
+        Some(event)
+    }
+
+    pub fn has_events(&self) -> bool {
+        !self.events.is_empty()
+    }
+
+    pub fn queued_events(&self) -> usize {
+        self.events.len()
+    }
+
+    pub fn queued_send_bytes(&self) -> usize {
+        self.send_queued
+    }
+
+    fn enforce_event_limits(&mut self, now: Instant) {
+        while self.events.len() > self.config.max_queued_events
+            || self.event_bytes > self.config.max_queued_event_bytes
+        {
+            let Some(victim) = self
+                .event_backlog
+                .iter()
+                .max_by_key(|(_, bytes)| **bytes)
+                .map(|(id, _)| *id)
+            else {
+                break;
+            };
+            self.events
+                .retain(|e| !matches!(e, NetEvent::Message { session, .. } if *session == victim));
+            let freed = self.event_backlog.remove(&victim).unwrap_or(0);
+            self.event_bytes = self.event_bytes.saturating_sub(freed);
+            self.drop_session(victim, DisconnectReason::Overloaded, now);
+        }
+    }
+
+    fn enforce_send_limit(&mut self, now: Instant) {
+        while self.send_queued > self.config.max_total_send_queue {
+            let Some(victim) = self
+                .sessions
+                .iter()
+                .filter(|(_, s)| s.queued_send > 0)
+                .max_by_key(|(_, s)| s.queued_send)
+                .map(|(id, _)| *id)
+            else {
+                break;
+            };
+            self.drop_session(victim, DisconnectReason::Overloaded, now);
+        }
     }
 
     fn close_session(
@@ -579,6 +748,8 @@ impl Endpoint {
         let Some(s) = self.sessions.remove(&session) else {
             return;
         };
+        self.ended.remember(session, s.proven_address(), now);
+        self.send_queued = self.send_queued.saturating_sub(s.queued_send);
         if let Some(id) = s.half_open {
             self.limiter.release(id);
             self.half_open.remove(&id);
@@ -590,7 +761,7 @@ impl Endpoint {
                 reason: DisconnectReason::Closed,
             });
         }
-        self.demux.remove(session, s.peer.local_ufrag(), now);
+        self.demux.remove(session, s.peer.local_ufrag());
     }
 
     fn service(&mut self, session: SessionId, now: Instant) {
@@ -619,7 +790,7 @@ impl Endpoint {
                         let address = s
                             .peer
                             .remote_address()
-                            .unwrap_or_else(|| SocketAddr::new(s.ip, 0));
+                            .unwrap_or_else(|| SocketAddr::new(s.signaling, 0));
                         self.events.push_back(NetEvent::Connected {
                             session,
                             address,
@@ -628,13 +799,17 @@ impl Endpoint {
                     }
                     PeerEvent::Message(message) => {
                         if s.connected {
+                            let size = message.len().saturating_add(EVENT_OVERHEAD);
+                            self.event_bytes = self.event_bytes.saturating_add(size);
+                            let backlog = self.event_backlog.entry(session).or_insert(0);
+                            *backlog = backlog.saturating_add(size);
                             self.events
                                 .push_back(NetEvent::Message { session, message });
                         }
                     }
                     PeerEvent::Closed(reason) => {
-                        if reason == DisconnectReason::ProtocolError {
-                            protocol_error = Some(s.ip);
+                        if reason == DisconnectReason::ProtocolError && s.peer.misbehaved() {
+                            protocol_error = Some(s.proven_address());
                         }
                         if s.connected {
                             s.connected = false;
@@ -645,6 +820,12 @@ impl Endpoint {
                     }
                 }
             }
+            let queued = s.peer.queued_bytes();
+            self.send_queued = self
+                .send_queued
+                .saturating_sub(s.queued_send)
+                .saturating_add(queued);
+            s.queued_send = queued;
             if !s.peer.is_finished() {
                 let next = s.peer.poll_timeout();
                 if next != s.timer {
@@ -665,5 +846,6 @@ impl Endpoint {
         if let Some(ip) = protocol_error {
             self.strike(ip, now);
         }
+        self.enforce_event_limits(now);
     }
 }

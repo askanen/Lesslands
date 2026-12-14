@@ -258,7 +258,7 @@ impl Rig {
                     };
                     self.seen.entry(session).or_default().farewell = Some(packets);
                 }
-                NetCommand::Silence { .. } => {}
+                NetCommand::Silence { .. } | NetCommand::Strike { .. } => {}
             }
         }
         Ok(())

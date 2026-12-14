@@ -1,7 +1,9 @@
 use std::fmt;
+use std::net::IpAddr;
 use std::time::Duration;
 
 use super::json;
+use super::proxy;
 
 pub const MAX_REQUEST_LINE: usize = 256;
 pub const MAX_HEADER_LINE: usize = 1024;
@@ -11,6 +13,7 @@ pub const DEFAULT_MAX_BODY: usize = 32 * 1024;
 pub const MAX_BODY_CEILING: usize = 1024 * 1024;
 pub const MAX_CONTENT_LENGTH_DIGITS: usize = 7;
 pub const MAX_NETWORK_ID_LEN: usize = 64;
+pub const FIRST_BYTE_TIMEOUT: Duration = Duration::from_secs(2);
 pub const HEADER_TIMEOUT: Duration = Duration::from_secs(5);
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
 
@@ -84,6 +87,13 @@ pub enum Request {
         network_id: NetworkId,
         offer: Vec<u8>,
     },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Forwarded {
+    Absent,
+    Client(IpAddr),
+    Invalid,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -271,6 +281,8 @@ pub struct RequestParser {
     line: Vec<u8>,
     header_bytes: usize,
     header_count: usize,
+    headers_done: bool,
+    forwarded: Forwarded,
     target: Option<Target>,
     content_length: Option<usize>,
     body: Vec<u8>,
@@ -284,6 +296,8 @@ impl RequestParser {
             line: Vec::new(),
             header_bytes: 0,
             header_count: 0,
+            headers_done: false,
+            forwarded: Forwarded::Absent,
             target: None,
             content_length: None,
             body: Vec::new(),
@@ -293,6 +307,18 @@ impl RequestParser {
     #[cfg(test)]
     pub(crate) fn retained(&self) -> (usize, usize, usize) {
         (self.line.len(), self.body.len(), self.header_count)
+    }
+
+    pub fn headers_complete(&self) -> bool {
+        self.headers_done
+    }
+
+    pub fn forwarded_for(&self) -> Forwarded {
+        if self.headers_done {
+            self.forwarded
+        } else {
+            Forwarded::Absent
+        }
     }
 
     pub fn feed(&mut self, input: &[u8]) -> Result<Progress, HttpError> {
@@ -340,6 +366,7 @@ impl RequestParser {
                             return Err(HttpError::HeaderBlockTooLarge);
                         }
                         if content.is_empty() {
+                            self.headers_done = true;
                             if let Some(request) = self.end_of_headers()? {
                                 return self.complete(request, input);
                             }
@@ -411,6 +438,10 @@ impl RequestParser {
         let value = value.trim_ascii();
         if name.eq_ignore_ascii_case(b"transfer-encoding") {
             return Err(HttpError::TransferEncoding);
+        }
+        if name.eq_ignore_ascii_case(b"x-forwarded-for") {
+            self.forwarded =
+                proxy::last_forwarded_address(value).map_or(Forwarded::Invalid, Forwarded::Client);
         }
         if name.eq_ignore_ascii_case(b"content-length") {
             if self.content_length.is_some() {
