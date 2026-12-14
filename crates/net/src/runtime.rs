@@ -1,24 +1,27 @@
-use std::collections::HashMap;
 use std::io;
 use std::net::{IpAddr, SocketAddr};
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use lesslands_auth::Jwks;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream, UdpSocket};
-use tokio::sync::{OwnedSemaphorePermit, Semaphore, mpsc, oneshot, watch};
-use tokio::task::JoinHandle;
+use tokio::sync::{mpsc, oneshot, watch};
+use tokio::task::{AbortHandle, JoinHandle};
 use tokio::time::timeout_at;
 
 use crate::nethernet::endpoint::{Endpoint, EndpointConfig, Reply};
-use crate::nethernet::http::{HttpLimits, Progress, REQUEST_TIMEOUT, Request, RequestParser};
+use crate::nethernet::http::{
+    FIRST_BYTE_TIMEOUT, HEADER_TIMEOUT, HttpLimits, Progress, REQUEST_TIMEOUT, Request,
+    RequestParser,
+};
 use crate::nethernet::identity::ServerIdentity;
-use crate::nethernet::limits::AddressKey;
 use crate::session::{NetCommand, NetEvent};
+use crate::slots::{Admitted, SlotId, SlotLimits, Slots};
 
 pub const DEFAULT_MAX_SIGNALING_CONNECTIONS: usize = 256;
 pub const DEFAULT_MAX_SIGNALING_PER_ADDRESS: usize = 4;
+pub const DEFAULT_MAX_SIGNALING_PER_PREFIX48: usize = 16;
 pub const DEFAULT_INBOX: usize = 4096;
 pub const RECEIVE_BUFFER: usize = 2048;
 const READ_CHUNK: usize = 4096;
@@ -29,6 +32,7 @@ pub struct RuntimeConfig {
     pub http: HttpLimits,
     pub max_signaling_connections: usize,
     pub max_signaling_per_address: usize,
+    pub max_signaling_per_prefix48: usize,
     pub inbox: usize,
 }
 
@@ -39,6 +43,7 @@ impl RuntimeConfig {
             http: HttpLimits::default(),
             max_signaling_connections: DEFAULT_MAX_SIGNALING_CONNECTIONS,
             max_signaling_per_address: DEFAULT_MAX_SIGNALING_PER_ADDRESS,
+            max_signaling_per_prefix48: DEFAULT_MAX_SIGNALING_PER_PREFIX48,
             inbox: DEFAULT_INBOX,
         }
     }
@@ -122,8 +127,11 @@ pub async fn run(
         tokio::spawn(accept_signaling(
             sockets.signaling,
             config.http,
-            config.max_signaling_connections,
-            config.max_signaling_per_address,
+            SlotLimits {
+                total: config.max_signaling_connections,
+                per_address: config.max_signaling_per_address,
+                per_prefix48: config.max_signaling_per_prefix48,
+            },
             inbox_tx.clone(),
         )),
         tokio::spawn(forward_commands(commands, inbox_tx.clone())),
@@ -233,71 +241,54 @@ async fn watch_jwks(mut jwks: watch::Receiver<Option<Arc<Jwks>>>, inbox: mpsc::S
     }
 }
 
-struct AddressSlot {
-    key: AddressKey,
-    table: Arc<Mutex<HashMap<AddressKey, usize>>>,
+type SharedSlots = Arc<Mutex<Slots<AbortHandle>>>;
+
+fn lock(slots: &SharedSlots) -> MutexGuard<'_, Slots<AbortHandle>> {
+    slots.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-impl AddressSlot {
-    fn take(
-        table: &Arc<Mutex<HashMap<AddressKey, usize>>>,
-        ip: IpAddr,
-        max: usize,
-    ) -> Option<Self> {
-        let key = AddressKey::from(ip.to_canonical());
-        let mut guard = table.lock().unwrap_or_else(PoisonError::into_inner);
-        let count = guard.entry(key).or_insert(0);
-        if *count >= max {
-            return None;
-        }
-        *count = count.saturating_add(1);
-        Some(Self {
-            key,
-            table: Arc::clone(table),
-        })
+struct SlotGuard {
+    id: SlotId,
+    slots: SharedSlots,
+}
+
+impl SlotGuard {
+    fn headers_read(&self) {
+        lock(&self.slots).headers_read(self.id);
     }
 }
 
-impl Drop for AddressSlot {
+impl Drop for SlotGuard {
     fn drop(&mut self) {
-        let mut guard = self.table.lock().unwrap_or_else(PoisonError::into_inner);
-        if let Some(count) = guard.get_mut(&self.key) {
-            *count = count.saturating_sub(1);
-            if *count == 0 {
-                guard.remove(&self.key);
-            }
-        }
+        lock(&self.slots).release(self.id);
     }
 }
 
 async fn accept_signaling(
     listener: TcpListener,
     limits: HttpLimits,
-    max_connections: usize,
-    max_per_address: usize,
+    slot_limits: SlotLimits,
     inbox: mpsc::Sender<Inbox>,
 ) {
-    let permits = Arc::new(Semaphore::new(max_connections));
-    let per_address = Arc::new(Mutex::new(HashMap::new()));
+    let slots: SharedSlots = Arc::new(Mutex::new(Slots::new(slot_limits)));
     loop {
         let Ok((stream, peer)) = listener.accept().await else {
             tokio::task::yield_now().await;
             continue;
         };
-        let Ok(permit) = Arc::clone(&permits).try_acquire_owned() else {
+        let admitted = lock(&slots).admit(Some(peer.ip()), Instant::now());
+        let Some(Admitted { id, evicted }) = admitted else {
             continue;
         };
-        let Some(slot) = AddressSlot::take(&per_address, peer.ip(), max_per_address) else {
-            continue;
+        if let Some(evicted) = evicted {
+            evicted.abort();
+        }
+        let guard = SlotGuard {
+            id,
+            slots: Arc::clone(&slots),
         };
-        tokio::spawn(serve(
-            stream,
-            peer.ip(),
-            limits,
-            inbox.clone(),
-            permit,
-            slot,
-        ));
+        let task = tokio::spawn(serve(stream, peer.ip(), limits, inbox.clone(), guard));
+        lock(&slots).set_handle(id, task.abort_handle());
     }
 }
 
@@ -306,22 +297,42 @@ async fn serve(
     client: IpAddr,
     limits: HttpLimits,
     inbox: mpsc::Sender<Inbox>,
-    _permit: OwnedSemaphorePermit,
-    _slot: AddressSlot,
+    slot: SlotGuard,
 ) {
-    let deadline = tokio::time::Instant::now() + REQUEST_TIMEOUT;
+    let opened = tokio::time::Instant::now();
+    let first_byte = opened + FIRST_BYTE_TIMEOUT;
+    let headers = opened + HEADER_TIMEOUT;
+    let deadline = opened + REQUEST_TIMEOUT;
     let mut parser = RequestParser::new(limits);
     let mut buf = [0u8; READ_CHUNK];
+    let mut received = false;
     let request = loop {
-        let len = match timeout_at(deadline, stream.read(&mut buf)).await {
+        let wait = if !received {
+            first_byte
+        } else if !parser.headers_complete() {
+            headers
+        } else {
+            deadline
+        };
+        let len = match timeout_at(wait, stream.read(&mut buf)).await {
             Ok(Ok(len)) if len > 0 => len,
             _ => return,
         };
-        match parser.feed(buf.get(..len).unwrap_or_default()) {
+        received = true;
+        let progress = parser.feed(buf.get(..len).unwrap_or_default());
+        if parser.headers_complete() {
+            slot.headers_read();
+        }
+        match progress {
             Ok(Progress::NeedMore) => {}
             Ok(Progress::Complete(request)) => break request,
             Err(error) => {
-                if error.is_strike() && inbox.send(Inbox::Strike(client)).await.is_err() {
+                if error.is_strike()
+                    && !matches!(
+                        timeout_at(deadline, inbox.send(Inbox::Strike(client))).await,
+                        Ok(Ok(()))
+                    )
+                {
                     return;
                 }
                 if let Some(response) = error.response() {
@@ -338,7 +349,7 @@ async fn serve(
         request,
         reply: reply_tx,
     };
-    if inbox.send(message).await.is_err() {
+    if !matches!(timeout_at(deadline, inbox.send(message)).await, Ok(Ok(()))) {
         return;
     }
     if let Ok(Ok(Reply::Respond(response))) = timeout_at(deadline, reply_rx).await {

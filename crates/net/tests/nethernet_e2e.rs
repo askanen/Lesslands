@@ -916,3 +916,164 @@ fn runtime_over_local_sockets() -> TestResult {
     assert!(shutdown);
     Ok(())
 }
+
+struct LocalRuntime {
+    signaling: SocketAddr,
+    commands: Option<tokio::sync::mpsc::Sender<NetCommand>>,
+    server: Option<std::thread::JoinHandle<std::io::Result<()>>>,
+    drain: Option<std::thread::JoinHandle<()>>,
+}
+
+impl LocalRuntime {
+    fn start(
+        configure: impl FnOnce(&mut lesslands_net::runtime::RuntimeConfig) + Send + 'static,
+    ) -> Result<Self, Box<dyn std::error::Error>> {
+        use lesslands_net::runtime::{self, Channels, RuntimeConfig, Sockets};
+        use tokio::sync::{mpsc, watch};
+
+        let authority = Authority::new()?;
+        let (address_tx, address_rx) = std::sync::mpsc::channel();
+        let (command_tx, command_rx) = mpsc::channel(64);
+        let (event_tx, mut event_rx) = mpsc::channel(4096);
+        let jwks = Some(Arc::clone(&authority.jwks));
+        let server = std::thread::spawn(move || -> std::io::Result<()> {
+            let rt = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()?;
+            rt.block_on(async move {
+                let (_jwks_tx, jwks_rx) = watch::channel(jwks);
+                let loopback = SocketAddr::from(([127, 0, 0, 1], 0));
+                let sockets = Sockets::bind(loopback, loopback).await?;
+                let udp = sockets.udp_address()?;
+                let _ = address_tx.send(sockets.signaling_address()?);
+                let mut endpoint = endpoint_config();
+                endpoint.advertised = vec![udp];
+                endpoint.sdp.allow_loopback = true;
+                let mut config = RuntimeConfig::new(endpoint);
+                configure(&mut config);
+                let key = IdentityKey::generate().map_err(std::io::Error::other)?;
+                let identity = ServerIdentity::new(key, "self").map_err(std::io::Error::other)?;
+                let channels = Channels {
+                    commands: command_rx,
+                    events: event_tx,
+                    jwks: jwks_rx,
+                };
+                runtime::run(config, sockets, identity, channels).await
+            })
+        });
+        let drain = std::thread::spawn(move || while event_rx.blocking_recv().is_some() {});
+        let signaling = address_rx.recv_timeout(Duration::from_secs(10))?;
+        Ok(Self {
+            signaling,
+            commands: Some(command_tx),
+            server: Some(server),
+            drain: Some(drain),
+        })
+    }
+}
+
+impl Drop for LocalRuntime {
+    fn drop(&mut self) {
+        self.commands = None;
+        if let Some(server) = self.server.take() {
+            let _ = server.join();
+        }
+        if let Some(drain) = self.drain.take() {
+            let _ = drain.join();
+        }
+    }
+}
+
+async fn connect_from(
+    source: IpAddr,
+    target: SocketAddr,
+) -> std::io::Result<tokio::net::TcpStream> {
+    let socket = tokio::net::TcpSocket::new_v4()?;
+    socket.bind(SocketAddr::new(source, 0))?;
+    socket.connect(target).await
+}
+
+async fn status_from(source: IpAddr, target: SocketAddr) -> std::io::Result<Vec<u8>> {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let mut stream = connect_from(source, target).await?;
+    stream
+        .write_all(b"GET /v1/join HTTP/1.1\r\nHost: x\r\n\r\n")
+        .await?;
+    let mut out = Vec::new();
+    let _ = tokio::time::timeout(Duration::from_secs(3), stream.read_to_end(&mut out)).await;
+    Ok(out)
+}
+
+async fn closed_after(stream: &mut tokio::net::TcpStream, limit: Duration) -> Option<Duration> {
+    use tokio::io::AsyncReadExt;
+    let started = Instant::now();
+    let mut buf = [0u8; 64];
+    match tokio::time::timeout(limit, stream.read(&mut buf)).await {
+        Ok(Ok(0) | Err(_)) => Some(started.elapsed()),
+        _ => None,
+    }
+}
+
+#[test]
+#[ignore = "binds sockets on 127.0.0.0/8"]
+fn idle_and_slow_signaling_connections_cannot_hold_the_slots() -> TestResult {
+    use tokio::io::AsyncWriteExt;
+
+    let server = LocalRuntime::start(|_| {})?;
+    let signaling = server.signaling;
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?;
+    rt.block_on(async {
+        let before = status_from([127, 0, 0, 5].into(), signaling).await?;
+        assert!(split_response(&before).is_some_and(|(s, _)| s == 200));
+
+        let mut idle = Vec::new();
+        for i in 0..64u8 {
+            for _ in 0..4 {
+                idle.push(connect_from([127, 4, 0, i + 1].into(), signaling).await?);
+            }
+        }
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        let started = Instant::now();
+        let during = status_from([127, 0, 0, 6].into(), signaling).await?;
+        assert!(split_response(&during).is_some_and(|(s, _)| s == 200));
+        assert!(started.elapsed() < Duration::from_secs(1));
+        drop(idle);
+
+        let mut silent = connect_from([127, 0, 0, 7].into(), signaling).await?;
+        let closed = closed_after(&mut silent, Duration::from_secs(4)).await;
+        assert!(
+            closed.is_some_and(|d| d < Duration::from_secs(3)),
+            "{closed:?}"
+        );
+
+        let mut slow = connect_from([127, 0, 0, 8].into(), signaling).await?;
+        let started = Instant::now();
+        let mut cut = None;
+        for byte in b"GET /v1/join HTTP/1.1\r\nHost: slow-loris.example\r\n"
+            .iter()
+            .cycle()
+            .take(40)
+        {
+            if slow.write_all(std::slice::from_ref(byte)).await.is_err() {
+                cut = Some(started.elapsed());
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(250)).await;
+        }
+        let cut = match cut {
+            Some(cut) => Some(cut),
+            None => closed_after(&mut slow, Duration::from_secs(1))
+                .await
+                .map(|_| started.elapsed()),
+        };
+        assert!(
+            cut.is_some_and(|d| d < Duration::from_secs(7)),
+            "slow request still open: {cut:?}"
+        );
+        Ok::<(), Box<dyn std::error::Error>>(())
+    })?;
+    drop(server);
+    Ok(())
+}
