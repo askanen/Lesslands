@@ -28,6 +28,25 @@ impl Default for Hunger {
 }
 
 impl Hunger {
+    pub fn restored(food: u8, saturation: f32, exhaustion: f32) -> Self {
+        let food = food.min(MAX_FOOD);
+        let saturation = if saturation.is_finite() {
+            saturation.clamp(0.0, f32::from(food))
+        } else {
+            0.0
+        };
+        let exhaustion = if (0.0..EXHAUSTION_PER_POINT).contains(&exhaustion) {
+            exhaustion
+        } else {
+            0.0
+        };
+        Self {
+            food,
+            saturation,
+            exhaustion,
+        }
+    }
+
     pub fn food(&self) -> u8 {
         self.food
     }
