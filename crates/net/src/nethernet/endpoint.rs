@@ -23,6 +23,8 @@ pub const DEFAULT_MAX_SESSIONS: usize = 1024;
 pub const HOUSEKEEPING_INTERVAL: Duration = Duration::from_secs(1);
 pub const DEFAULT_WORK_PER_SEC: Duration = Duration::from_millis(100);
 pub const DEFAULT_WORK_BURST: Duration = Duration::from_secs(1);
+pub const ENDED_SESSION_MEMORY: usize = 4096;
+pub const ENDED_SESSION_TTL: Duration = Duration::from_secs(60);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct WorkBudget {
@@ -148,12 +150,54 @@ impl WorkMeter {
 #[derive(Debug)]
 struct Session {
     peer: Peer,
-    ip: IpAddr,
+    signaling: IpAddr,
     half_open: Option<HalfOpenId>,
     identity: Option<Box<VerifiedIdentity>>,
     connected: bool,
     timer: Option<Instant>,
     work: Option<WorkMeter>,
+}
+
+impl Session {
+    fn proven_address(&self) -> IpAddr {
+        self.peer
+            .remote_address()
+            .map_or(self.signaling, |a| a.ip().to_canonical())
+    }
+}
+
+#[derive(Debug, Default)]
+struct EndedSessions {
+    addresses: HashMap<SessionId, IpAddr>,
+    order: VecDeque<(Instant, SessionId)>,
+}
+
+impl EndedSessions {
+    fn remember(&mut self, session: SessionId, ip: IpAddr, now: Instant) {
+        self.expire(now);
+        while self.order.len() >= ENDED_SESSION_MEMORY {
+            if let Some((_, old)) = self.order.pop_front() {
+                self.addresses.remove(&old);
+            }
+        }
+        if self.addresses.insert(session, ip).is_none() {
+            self.order.push_back((now, session));
+        }
+    }
+
+    fn get(&self, session: SessionId) -> Option<IpAddr> {
+        self.addresses.get(&session).copied()
+    }
+
+    fn expire(&mut self, now: Instant) {
+        while let Some(&(at, session)) = self.order.front() {
+            if now.saturating_duration_since(at) < ENDED_SESSION_TTL {
+                break;
+            }
+            self.order.pop_front();
+            self.addresses.remove(&session);
+        }
+    }
 }
 
 #[derive(Debug)]
@@ -169,6 +213,7 @@ pub struct Endpoint {
     strikes: Strikes,
     demux: Demux,
     sessions: HashMap<SessionId, Session>,
+    ended: EndedSessions,
     half_open: HashMap<HalfOpenId, SessionId>,
     timers: BinaryHeap<Reverse<(Instant, SessionId)>>,
     events: VecDeque<NetEvent>,
@@ -202,6 +247,7 @@ impl Endpoint {
             assertion: None,
             jwks: None,
             sessions: HashMap::new(),
+            ended: EndedSessions::default(),
             half_open: HashMap::new(),
             timers: BinaryHeap::new(),
             events: VecDeque::new(),
@@ -239,7 +285,7 @@ impl Endpoint {
             let blocked: Vec<SessionId> = self
                 .sessions
                 .iter()
-                .filter(|(_, s)| AddressKey::from(s.ip) == key)
+                .filter(|(_, s)| AddressKey::from(s.signaling) == key)
                 .map(|(&id, _)| id)
                 .collect();
             for id in blocked {
@@ -371,7 +417,7 @@ impl Endpoint {
             session,
             Session {
                 peer,
-                ip: client,
+                signaling: client,
                 half_open: Some(half_open),
                 identity: Some(Box::new(verified)),
                 connected: false,
@@ -465,11 +511,21 @@ impl Endpoint {
                 self.close_session(session, farewell, DisconnectReason::Requested, now);
             }
             NetCommand::Silence { session } => {
-                let Some(ip) = self.sessions.get(&session).map(|s| s.ip) else {
+                let Some(ip) = self.sessions.get(&session).map(|s| s.signaling) else {
                     return;
                 };
                 self.drop_session(session, DisconnectReason::Silenced, now);
                 self.strike(ip, now);
+            }
+            NetCommand::Strike { session } => {
+                let ip = self
+                    .sessions
+                    .get(&session)
+                    .map(Session::proven_address)
+                    .or_else(|| self.ended.get(session));
+                if let Some(ip) = ip {
+                    self.strike(ip, now);
+                }
             }
         }
     }
@@ -579,6 +635,7 @@ impl Endpoint {
         let Some(s) = self.sessions.remove(&session) else {
             return;
         };
+        self.ended.remember(session, s.proven_address(), now);
         if let Some(id) = s.half_open {
             self.limiter.release(id);
             self.half_open.remove(&id);
@@ -619,7 +676,7 @@ impl Endpoint {
                         let address = s
                             .peer
                             .remote_address()
-                            .unwrap_or_else(|| SocketAddr::new(s.ip, 0));
+                            .unwrap_or_else(|| SocketAddr::new(s.signaling, 0));
                         self.events.push_back(NetEvent::Connected {
                             session,
                             address,
@@ -634,7 +691,7 @@ impl Endpoint {
                     }
                     PeerEvent::Closed(reason) => {
                         if reason == DisconnectReason::ProtocolError {
-                            protocol_error = Some(s.ip);
+                            protocol_error = Some(s.signaling);
                         }
                         if s.connected {
                             s.connected = false;

@@ -288,11 +288,11 @@ struct Harness {
 }
 
 impl Harness {
-    fn join() -> Result<Self, Box<dyn std::error::Error>> {
+    fn join_with(config: EndpointConfig) -> Result<Self, Box<dyn std::error::Error>> {
         let now = Instant::now();
         let authority = Authority::new()?;
         let server = ServerIdentity::new(IdentityKey::generate()?, "self")?;
-        let mut endpoint = Endpoint::new(endpoint_config(), server, now)?;
+        let mut endpoint = Endpoint::new(config, server, now)?;
         endpoint.set_jwks(Some(Arc::clone(&authority.jwks)));
 
         let client_dtls = DtlsIdentity::generate(now)?;
@@ -463,11 +463,23 @@ impl Harness {
     }
 
     fn connect() -> Result<(Self, SessionId), Box<dyn std::error::Error>> {
-        let mut h = Self::join()?;
+        Self::connect_with(endpoint_config())
+    }
+
+    fn connect_with(
+        config: EndpointConfig,
+    ) -> Result<(Self, SessionId), Box<dyn std::error::Error>> {
+        let mut h = Self::join_with(config)?;
         h.run_until(|h| h.connected().is_some() && h.opened.len() == 2, 2000)?;
         let session = h.connected().ok_or("not connected")?;
         Ok((h, session))
     }
+}
+
+fn strict_strikes() -> EndpointConfig {
+    let mut config = endpoint_config();
+    config.strikes.threshold = 1;
+    config
 }
 
 #[test]
@@ -589,6 +601,26 @@ fn silence_sends_nothing_more() -> TestResult {
 }
 
 #[test]
+fn strike_command_blocks_the_proven_address() -> TestResult {
+    let (mut h, session) = Harness::connect()?;
+    for _ in 1..16 {
+        h.endpoint
+            .handle_command(NetCommand::Strike { session }, h.now);
+    }
+    assert!(!h.endpoint.is_blocked(client_address().ip(), h.now));
+    assert_eq!(h.endpoint.sessions(), 1);
+    h.endpoint
+        .handle_command(NetCommand::Strike { session }, h.now);
+    assert!(h.endpoint.is_blocked(client_address().ip(), h.now));
+    h.collect_server()?;
+    assert_eq!(h.disconnected(), Some(DisconnectReason::Blocked));
+    assert_eq!(h.endpoint.sessions(), 0);
+    h.endpoint
+        .handle_command(NetCommand::Strike { session }, h.now);
+    Ok(())
+}
+
+#[test]
 fn join_refusals() -> TestResult {
     let now = Instant::now();
     let authority = Authority::new()?;
@@ -662,6 +694,24 @@ fn unknown_datagrams_strike_until_blocked() {
     assert!(endpoint.is_blocked(source.ip(), now));
     assert!(!endpoint.is_blocked(client_address().ip(), now));
     assert!(endpoint.poll_transmit().is_none());
+}
+
+#[test]
+fn strike_after_the_session_ended_still_counts() -> TestResult {
+    let (mut h, session) = Harness::connect_with(strict_strikes())?;
+    h.endpoint.handle_command(
+        NetCommand::Disconnect {
+            session,
+            farewell: None,
+        },
+        h.now,
+    );
+    h.run_until(|h| h.endpoint.sessions() == 0, 2000)?;
+    assert!(!h.endpoint.is_blocked(client_address().ip(), h.now));
+    h.endpoint
+        .handle_command(NetCommand::Strike { session }, h.now);
+    assert!(h.endpoint.is_blocked(client_address().ip(), h.now));
+    Ok(())
 }
 
 #[test]
