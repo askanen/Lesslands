@@ -1,0 +1,647 @@
+{
+ "reference": "bds-b",
+ "candidate": "bds",
+ "chunks": 400,
+ "chunks_missing_in_reference": 0,
+ "biomes": {
+  "overall_levels": {
+   "total": 19200,
+   "agree": 19200,
+   "percent": 100,
+   "confusions": []
+  },
+  "levels": {
+   "15": {
+    "total": 6400,
+    "agree": 6400,
+    "percent": 100,
+    "confusions": []
+   },
+   "40": {
+    "total": 6400,
+    "agree": 6400,
+    "percent": 100,
+    "confusions": []
+   },
+   "-8": {
+    "total": 6400,
+    "agree": 6400,
+    "percent": 100,
+    "confusions": []
+   }
+  },
+  "surface_own_heights": {
+   "total": 6400,
+   "agree": 6400,
+   "percent": 100,
+   "confusions": []
+  },
+  "surface_at_reference_height": null
+ },
+ "heights": {
+  "null_columns_skipped": 0,
+  "all": {
+   "columns": 6400,
+   "exact_percent": 100,
+   "within_1_percent": 100,
+   "within_2_percent": 100,
+   "within_4_percent": 100,
+   "within_8_percent": 100,
+   "mean": 0,
+   "median": 0,
+   "p1": 0,
+   "p5": 0,
+   "p95": 0,
+   "p99": 0,
+   "histogram": [
+    [
+     "< -32",
+     0
+    ],
+    [
+     "-32..-17",
+     0
+    ],
+    [
+     "-16..-9",
+     0
+    ],
+    [
+     "-8",
+     0
+    ],
+    [
+     "-7",
+     0
+    ],
+    [
+     "-6",
+     0
+    ],
+    [
+     "-5",
+     0
+    ],
+    [
+     "-4",
+     0
+    ],
+    [
+     "-3",
+     0
+    ],
+    [
+     "-2",
+     0
+    ],
+    [
+     "-1",
+     0
+    ],
+    [
+     "0",
+     6400
+    ],
+    [
+     "1",
+     0
+    ],
+    [
+     "2",
+     0
+    ],
+    [
+     "3",
+     0
+    ],
+    [
+     "4",
+     0
+    ],
+    [
+     "5",
+     0
+    ],
+    [
+     "6",
+     0
+    ],
+    [
+     "7",
+     0
+    ],
+    [
+     "8",
+     0
+    ],
+    [
+     "9..16",
+     0
+    ],
+    [
+     "17..32",
+     0
+    ],
+    [
+     "> 32",
+     0
+    ]
+   ]
+  },
+  "dry": {
+   "columns": 4011,
+   "exact_percent": 100,
+   "within_1_percent": 100,
+   "within_2_percent": 100,
+   "within_4_percent": 100,
+   "within_8_percent": 100,
+   "mean": 0,
+   "median": 0,
+   "p1": 0,
+   "p5": 0,
+   "p95": 0,
+   "p99": 0,
+   "histogram": [
+    [
+     "< -32",
+     0
+    ],
+    [
+     "-32..-17",
+     0
+    ],
+    [
+     "-16..-9",
+     0
+    ],
+    [
+     "-8",
+     0
+    ],
+    [
+     "-7",
+     0
+    ],
+    [
+     "-6",
+     0
+    ],
+    [
+     "-5",
+     0
+    ],
+    [
+     "-4",
+     0
+    ],
+    [
+     "-3",
+     0
+    ],
+    [
+     "-2",
+     0
+    ],
+    [
+     "-1",
+     0
+    ],
+    [
+     "0",
+     4011
+    ],
+    [
+     "1",
+     0
+    ],
+    [
+     "2",
+     0
+    ],
+    [
+     "3",
+     0
+    ],
+    [
+     "4",
+     0
+    ],
+    [
+     "5",
+     0
+    ],
+    [
+     "6",
+     0
+    ],
+    [
+     "7",
+     0
+    ],
+    [
+     "8",
+     0
+    ],
+    [
+     "9..16",
+     0
+    ],
+    [
+     "17..32",
+     0
+    ],
+    [
+     "> 32",
+     0
+    ]
+   ]
+  },
+  "wet": {
+   "columns": 2389,
+   "exact_percent": 100,
+   "within_1_percent": 100,
+   "within_2_percent": 100,
+   "within_4_percent": 100,
+   "within_8_percent": 100,
+   "mean": 0,
+   "median": 0,
+   "p1": 0,
+   "p5": 0,
+   "p95": 0,
+   "p99": 0,
+   "histogram": [
+    [
+     "< -32",
+     0
+    ],
+    [
+     "-32..-17",
+     0
+    ],
+    [
+     "-16..-9",
+     0
+    ],
+    [
+     "-8",
+     0
+    ],
+    [
+     "-7",
+     0
+    ],
+    [
+     "-6",
+     0
+    ],
+    [
+     "-5",
+     0
+    ],
+    [
+     "-4",
+     0
+    ],
+    [
+     "-3",
+     0
+    ],
+    [
+     "-2",
+     0
+    ],
+    [
+     "-1",
+     0
+    ],
+    [
+     "0",
+     2389
+    ],
+    [
+     "1",
+     0
+    ],
+    [
+     "2",
+     0
+    ],
+    [
+     "3",
+     0
+    ],
+    [
+     "4",
+     0
+    ],
+    [
+     "5",
+     0
+    ],
+    [
+     "6",
+     0
+    ],
+    [
+     "7",
+     0
+    ],
+    [
+     "8",
+     0
+    ],
+    [
+     "9..16",
+     0
+    ],
+    [
+     "17..32",
+     0
+    ],
+    [
+     "> 32",
+     0
+    ]
+   ]
+  },
+  "dry_same_surface_biome": {
+   "columns": 4011,
+   "exact_percent": 100,
+   "within_1_percent": 100,
+   "within_2_percent": 100,
+   "within_4_percent": 100,
+   "within_8_percent": 100,
+   "mean": 0,
+   "median": 0,
+   "p1": 0,
+   "p5": 0,
+   "p95": 0,
+   "p99": 0,
+   "histogram": [
+    [
+     "< -32",
+     0
+    ],
+    [
+     "-32..-17",
+     0
+    ],
+    [
+     "-16..-9",
+     0
+    ],
+    [
+     "-8",
+     0
+    ],
+    [
+     "-7",
+     0
+    ],
+    [
+     "-6",
+     0
+    ],
+    [
+     "-5",
+     0
+    ],
+    [
+     "-4",
+     0
+    ],
+    [
+     "-3",
+     0
+    ],
+    [
+     "-2",
+     0
+    ],
+    [
+     "-1",
+     0
+    ],
+    [
+     "0",
+     4011
+    ],
+    [
+     "1",
+     0
+    ],
+    [
+     "2",
+     0
+    ],
+    [
+     "3",
+     0
+    ],
+    [
+     "4",
+     0
+    ],
+    [
+     "5",
+     0
+    ],
+    [
+     "6",
+     0
+    ],
+    [
+     "7",
+     0
+    ],
+    [
+     "8",
+     0
+    ],
+    [
+     "9..16",
+     0
+    ],
+    [
+     "17..32",
+     0
+    ],
+    [
+     "> 32",
+     0
+    ]
+   ]
+  },
+  "outside_frozen_oceans": {
+   "columns": 5757,
+   "exact_percent": 100,
+   "within_1_percent": 100,
+   "within_2_percent": 100,
+   "within_4_percent": 100,
+   "within_8_percent": 100,
+   "mean": 0,
+   "median": 0,
+   "p1": 0,
+   "p5": 0,
+   "p95": 0,
+   "p99": 0,
+   "histogram": [
+    [
+     "< -32",
+     0
+    ],
+    [
+     "-32..-17",
+     0
+    ],
+    [
+     "-16..-9",
+     0
+    ],
+    [
+     "-8",
+     0
+    ],
+    [
+     "-7",
+     0
+    ],
+    [
+     "-6",
+     0
+    ],
+    [
+     "-5",
+     0
+    ],
+    [
+     "-4",
+     0
+    ],
+    [
+     "-3",
+     0
+    ],
+    [
+     "-2",
+     0
+    ],
+    [
+     "-1",
+     0
+    ],
+    [
+     "0",
+     5757
+    ],
+    [
+     "1",
+     0
+    ],
+    [
+     "2",
+     0
+    ],
+    [
+     "3",
+     0
+    ],
+    [
+     "4",
+     0
+    ],
+    [
+     "5",
+     0
+    ],
+    [
+     "6",
+     0
+    ],
+    [
+     "7",
+     0
+    ],
+    [
+     "8",
+     0
+    ],
+    [
+     "9..16",
+     0
+    ],
+    [
+     "17..32",
+     0
+    ],
+    [
+     "> 32",
+     0
+    ]
+   ]
+  },
+  "outliers_over_8": []
+ },
+ "meta": {
+  "generator": "tools/oracles/bds-golden/compare.mjs",
+  "label": "BDS 1.26.70.3 seed 12345, second run against the first",
+  "bds": {
+   "12345": {
+    "timing": {
+     "batch": 50,
+     "bds_version": "1.26.70.3",
+     "console_log_lines": 3883,
+     "copy_and_boot_s": 1,
+     "gamerules": "randomtickspeed 0, domobspawning false, doweathercycle false, dofiretick false, weather clear",
+     "generation_s": 243.9,
+     "stop_s": 0.5
+    },
+    "level_dat": {
+     "BiomeOverride": "",
+     "FlatWorldLayers": "{\"biome_id\":1,\"block_layers\":[{\"block_name\":\"minecraft:bedrock\",\"count\":1},{\"block_name\":\"minecraft:dirt\",\"count\":2},{\"block_name\":\"minecraft:grass_block\",\"count\":1}],\"encoding_version\":6,\"structure_options\":null,\"world_version\":\"version.post_1_18\"}\n",
+     "Generator": 1,
+     "InventoryVersion": "1.26.70",
+     "NetworkVersion": 2259,
+     "RandomSeed": 12345,
+     "StorageVersion": 10,
+     "lastOpenedWithVersion": [
+      1,
+      26,
+      70,
+      3,
+      0
+     ]
+    }
+   }
+  },
+  "bds_b": {
+   "12345": {
+    "timing": {
+     "batch": 50,
+     "bds_version": "1.26.70.3",
+     "console_log_lines": 4028,
+     "copy_and_boot_s": 1,
+     "gamerules": "randomtickspeed 0, domobspawning false, doweathercycle false, dofiretick false, weather clear",
+     "generation_s": 254.1,
+     "stop_s": 0.5
+    },
+    "level_dat": {
+     "BiomeOverride": "",
+     "FlatWorldLayers": "{\"biome_id\":1,\"block_layers\":[{\"block_name\":\"minecraft:bedrock\",\"count\":1},{\"block_name\":\"minecraft:dirt\",\"count\":2},{\"block_name\":\"minecraft:grass_block\",\"count\":1}],\"encoding_version\":6,\"structure_options\":null,\"world_version\":\"version.post_1_18\"}\n",
+     "Generator": 1,
+     "InventoryVersion": "1.26.70",
+     "NetworkVersion": 2259,
+     "RandomSeed": 12345,
+     "StorageVersion": 10,
+     "lastOpenedWithVersion": [
+      1,
+      26,
+      70,
+      3,
+      0
+     ]
+    }
+   }
+  }
+ }
+}

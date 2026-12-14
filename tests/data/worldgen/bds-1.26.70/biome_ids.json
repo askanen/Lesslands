@@ -1,0 +1,461 @@
+{
+ "biomes": [
+  {
+   "id": 0,
+   "bedrock": "ocean",
+   "java": "ocean"
+  },
+  {
+   "id": 1,
+   "bedrock": "plains",
+   "java": "plains"
+  },
+  {
+   "id": 2,
+   "bedrock": "desert",
+   "java": "desert"
+  },
+  {
+   "id": 3,
+   "bedrock": "extreme_hills",
+   "java": "windswept_hills"
+  },
+  {
+   "id": 4,
+   "bedrock": "forest",
+   "java": "forest"
+  },
+  {
+   "id": 5,
+   "bedrock": "taiga",
+   "java": "taiga"
+  },
+  {
+   "id": 6,
+   "bedrock": "swampland",
+   "java": "swamp"
+  },
+  {
+   "id": 7,
+   "bedrock": "river",
+   "java": "river"
+  },
+  {
+   "id": 8,
+   "bedrock": "hell",
+   "java": "nether_wastes"
+  },
+  {
+   "id": 9,
+   "bedrock": "the_end",
+   "java": "the_end"
+  },
+  {
+   "id": 10,
+   "bedrock": "legacy_frozen_ocean",
+   "java": "legacy_frozen_ocean"
+  },
+  {
+   "id": 11,
+   "bedrock": "frozen_river",
+   "java": "frozen_river"
+  },
+  {
+   "id": 12,
+   "bedrock": "ice_plains",
+   "java": "snowy_plains"
+  },
+  {
+   "id": 13,
+   "bedrock": "ice_mountains",
+   "java": "snowy_mountains"
+  },
+  {
+   "id": 14,
+   "bedrock": "mushroom_island",
+   "java": "mushroom_fields"
+  },
+  {
+   "id": 15,
+   "bedrock": "mushroom_island_shore",
+   "java": "mushroom_field_shore"
+  },
+  {
+   "id": 16,
+   "bedrock": "beach",
+   "java": "beach"
+  },
+  {
+   "id": 17,
+   "bedrock": "desert_hills",
+   "java": "desert_hills"
+  },
+  {
+   "id": 18,
+   "bedrock": "forest_hills",
+   "java": "wooded_hills"
+  },
+  {
+   "id": 19,
+   "bedrock": "taiga_hills",
+   "java": "taiga_hills"
+  },
+  {
+   "id": 20,
+   "bedrock": "extreme_hills_edge",
+   "java": "mountain_edge"
+  },
+  {
+   "id": 21,
+   "bedrock": "jungle",
+   "java": "jungle"
+  },
+  {
+   "id": 22,
+   "bedrock": "jungle_hills",
+   "java": "jungle_hills"
+  },
+  {
+   "id": 23,
+   "bedrock": "jungle_edge",
+   "java": "sparse_jungle"
+  },
+  {
+   "id": 24,
+   "bedrock": "deep_ocean",
+   "java": "deep_ocean"
+  },
+  {
+   "id": 25,
+   "bedrock": "stone_beach",
+   "java": "stony_shore"
+  },
+  {
+   "id": 26,
+   "bedrock": "cold_beach",
+   "java": "snowy_beach"
+  },
+  {
+   "id": 27,
+   "bedrock": "birch_forest",
+   "java": "birch_forest"
+  },
+  {
+   "id": 28,
+   "bedrock": "birch_forest_hills",
+   "java": "birch_forest_hills"
+  },
+  {
+   "id": 29,
+   "bedrock": "roofed_forest",
+   "java": "dark_forest"
+  },
+  {
+   "id": 30,
+   "bedrock": "cold_taiga",
+   "java": "snowy_taiga"
+  },
+  {
+   "id": 31,
+   "bedrock": "cold_taiga_hills",
+   "java": "snowy_taiga_hills"
+  },
+  {
+   "id": 32,
+   "bedrock": "mega_taiga",
+   "java": "old_growth_pine_taiga"
+  },
+  {
+   "id": 33,
+   "bedrock": "mega_taiga_hills",
+   "java": "giant_tree_taiga_hills"
+  },
+  {
+   "id": 34,
+   "bedrock": "extreme_hills_plus_trees",
+   "java": "windswept_forest"
+  },
+  {
+   "id": 35,
+   "bedrock": "savanna",
+   "java": "savanna"
+  },
+  {
+   "id": 36,
+   "bedrock": "savanna_plateau",
+   "java": "savanna_plateau"
+  },
+  {
+   "id": 37,
+   "bedrock": "mesa",
+   "java": "badlands"
+  },
+  {
+   "id": 38,
+   "bedrock": "mesa_plateau_stone",
+   "java": "wooded_badlands"
+  },
+  {
+   "id": 39,
+   "bedrock": "mesa_plateau",
+   "java": "badlands_plateau"
+  },
+  {
+   "id": 40,
+   "bedrock": "warm_ocean",
+   "java": "warm_ocean"
+  },
+  {
+   "id": 41,
+   "bedrock": "deep_warm_ocean",
+   "java": "deep_warm_ocean"
+  },
+  {
+   "id": 42,
+   "bedrock": "lukewarm_ocean",
+   "java": "lukewarm_ocean"
+  },
+  {
+   "id": 43,
+   "bedrock": "deep_lukewarm_ocean",
+   "java": "deep_lukewarm_ocean"
+  },
+  {
+   "id": 44,
+   "bedrock": "cold_ocean",
+   "java": "cold_ocean"
+  },
+  {
+   "id": 45,
+   "bedrock": "deep_cold_ocean",
+   "java": "deep_cold_ocean"
+  },
+  {
+   "id": 46,
+   "bedrock": "frozen_ocean",
+   "java": "frozen_ocean"
+  },
+  {
+   "id": 47,
+   "bedrock": "deep_frozen_ocean",
+   "java": "deep_frozen_ocean"
+  },
+  {
+   "id": 48,
+   "bedrock": "bamboo_jungle",
+   "java": "bamboo_jungle"
+  },
+  {
+   "id": 49,
+   "bedrock": "bamboo_jungle_hills",
+   "java": "bamboo_jungle_hills"
+  },
+  {
+   "id": 129,
+   "bedrock": "sunflower_plains",
+   "java": "sunflower_plains"
+  },
+  {
+   "id": 130,
+   "bedrock": "desert_mutated",
+   "java": "desert_lakes"
+  },
+  {
+   "id": 131,
+   "bedrock": "extreme_hills_mutated",
+   "java": "windswept_gravelly_hills"
+  },
+  {
+   "id": 132,
+   "bedrock": "flower_forest",
+   "java": "flower_forest"
+  },
+  {
+   "id": 133,
+   "bedrock": "taiga_mutated",
+   "java": "taiga_mountains"
+  },
+  {
+   "id": 134,
+   "bedrock": "swampland_mutated",
+   "java": "swamp_hills"
+  },
+  {
+   "id": 140,
+   "bedrock": "ice_plains_spikes",
+   "java": "ice_spikes"
+  },
+  {
+   "id": 149,
+   "bedrock": "jungle_mutated",
+   "java": "modified_jungle"
+  },
+  {
+   "id": 151,
+   "bedrock": "jungle_edge_mutated",
+   "java": "modified_jungle_edge"
+  },
+  {
+   "id": 155,
+   "bedrock": "birch_forest_mutated",
+   "java": "old_growth_birch_forest"
+  },
+  {
+   "id": 156,
+   "bedrock": "birch_forest_hills_mutated",
+   "java": "tall_birch_hills"
+  },
+  {
+   "id": 157,
+   "bedrock": "roofed_forest_mutated",
+   "java": "dark_forest_hills"
+  },
+  {
+   "id": 158,
+   "bedrock": "cold_taiga_mutated",
+   "java": "snowy_taiga_mountains"
+  },
+  {
+   "id": 160,
+   "bedrock": "redwood_taiga_mutated",
+   "java": "old_growth_spruce_taiga"
+  },
+  {
+   "id": 161,
+   "bedrock": "redwood_taiga_hills_mutated",
+   "java": "giant_spruce_taiga_hills"
+  },
+  {
+   "id": 162,
+   "bedrock": "extreme_hills_plus_trees_mutated",
+   "java": "gravelly_mountains_plus"
+  },
+  {
+   "id": 163,
+   "bedrock": "savanna_mutated",
+   "java": "windswept_savanna"
+  },
+  {
+   "id": 164,
+   "bedrock": "savanna_plateau_mutated",
+   "java": "shattered_savanna_plateau"
+  },
+  {
+   "id": 165,
+   "bedrock": "mesa_bryce",
+   "java": "eroded_badlands"
+  },
+  {
+   "id": 166,
+   "bedrock": "mesa_plateau_stone_mutated",
+   "java": "modified_wooded_badlands_plateau"
+  },
+  {
+   "id": 167,
+   "bedrock": "mesa_plateau_mutated",
+   "java": "modified_badlands_plateau"
+  },
+  {
+   "id": 178,
+   "bedrock": "soulsand_valley",
+   "java": "soul_sand_valley"
+  },
+  {
+   "id": 179,
+   "bedrock": "crimson_forest",
+   "java": "crimson_forest"
+  },
+  {
+   "id": 180,
+   "bedrock": "warped_forest",
+   "java": "warped_forest"
+  },
+  {
+   "id": 181,
+   "bedrock": "basalt_deltas",
+   "java": "basalt_deltas"
+  },
+  {
+   "id": 182,
+   "bedrock": "jagged_peaks",
+   "java": "jagged_peaks"
+  },
+  {
+   "id": 183,
+   "bedrock": "frozen_peaks",
+   "java": "frozen_peaks"
+  },
+  {
+   "id": 184,
+   "bedrock": "snowy_slopes",
+   "java": "snowy_slopes"
+  },
+  {
+   "id": 185,
+   "bedrock": "grove",
+   "java": "grove"
+  },
+  {
+   "id": 186,
+   "bedrock": "meadow",
+   "java": "meadow"
+  },
+  {
+   "id": 187,
+   "bedrock": "lush_caves",
+   "java": "lush_caves"
+  },
+  {
+   "id": 188,
+   "bedrock": "dripstone_caves",
+   "java": "dripstone_caves"
+  },
+  {
+   "id": 189,
+   "bedrock": "stony_peaks",
+   "java": "stony_peaks"
+  },
+  {
+   "id": 190,
+   "bedrock": "deep_dark",
+   "java": "deep_dark"
+  },
+  {
+   "id": 191,
+   "bedrock": "mangrove_swamp",
+   "java": "mangrove_swamp"
+  },
+  {
+   "id": 192,
+   "bedrock": "cherry_grove",
+   "java": "cherry_grove"
+  },
+  {
+   "id": 193,
+   "bedrock": "pale_garden",
+   "java": "pale_garden"
+  },
+  {
+   "id": 194,
+   "bedrock": "sulfur_caves",
+   "java": "sulfur_caves"
+  },
+  {
+   "id": 195,
+   "bedrock": "dappled_forest",
+   "java": "dappled_forest"
+  },
+  {
+   "id": 196,
+   "bedrock": "ice_caves",
+   "java": "ice_caves"
+  }
+ ],
+ "meta": {
+  "bedrock": "Bedrock identifier, from String",
+  "generator": "tools/oracles/bds-golden",
+  "id": "Bedrock biome id, from EncodeBiome",
+  "java": "Java name: the Go type name in snake case, except End, JungleEdge and WoodedBadlandsPlateau, renamed the_end, sparse_jungle and wooded_badlands (Java 1.18 names); names without a Java counterpart are kept as they come",
+  "source": "Dragonfly's biome registry (github.com/df-mc/dragonfly server/world/biome, MIT), version pinned in go.mod"
+ }
+}
