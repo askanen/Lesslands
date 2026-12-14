@@ -18,8 +18,20 @@ pub enum Reload {
     Missing(JwksFileError),
 }
 
+fn load(path: &Path) -> Result<Jwks, JwksFileError> {
+    let metadata = std::fs::metadata(path).map_err(|e| JwksFileError::Io(e.kind()))?;
+    if !metadata.is_file() {
+        return Err(JwksFileError::NotAFile);
+    }
+    Jwks::from_file(path)
+}
+
+pub fn writable_by_others(path: &Path) -> bool {
+    std::fs::metadata(path).is_ok_and(|m| crate::key_file::shared_with_others(&m, 0o022))
+}
+
 pub fn reload(path: &Path, current: &JwksSender) -> Reload {
-    match Jwks::from_file(path) {
+    match load(path) {
         Ok(set) => {
             let keys = set.len();
             current.send_replace(Some(Arc::new(set)));
@@ -34,7 +46,15 @@ pub fn reload_and_log(path: &Path, current: &JwksSender) -> Reload {
     let outcome = reload(path, current);
     let shown = path.display();
     match &outcome {
-        Reload::Loaded(keys) => crate::info!("loaded {keys} authentication keys from {shown}"),
+        Reload::Loaded(keys) => {
+            crate::info!("loaded {keys} authentication keys from {shown}");
+            if writable_by_others(path) {
+                crate::warn!(
+                    "{shown} is writable by other users, who could then log in as any player; \
+                     run chmod go-w on it"
+                );
+            }
+        }
         Reload::Kept(e) => {
             crate::warn!("cannot reload {shown}: {e}; keeping the previous authentication keys");
         }
@@ -95,6 +115,51 @@ mod tests {
                 .map(|s| s.key_ids().collect::<Vec<_>>()),
             Some(vec!["K1"])
         );
+        Ok(())
+    }
+
+    #[test]
+    fn a_folder_is_refused() {
+        let (tx, _rx) = watch::channel(None);
+        let dir = std::env::temp_dir();
+        assert_eq!(reload(&dir, &tx), Reload::Missing(JwksFileError::NotAFile));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn audit_pas05_a_fifo_is_refused_without_blocking() -> Result<(), Box<dyn std::error::Error>> {
+        let fifo = temp("fifo.json");
+        let _ = std::fs::remove_file(&fifo);
+        let made = std::process::Command::new("mkfifo").arg(&fifo).status();
+        if !made.is_ok_and(|s| s.success()) {
+            eprintln!("mkfifo is unavailable; skipped");
+            return Ok(());
+        }
+        let (done_tx, done_rx) = std::sync::mpsc::channel();
+        let path = fifo.clone();
+        std::thread::spawn(move || {
+            let (tx, _rx) = watch::channel(None);
+            let _ = done_tx.send(reload(&path, &tx));
+        });
+        let outcome = done_rx.recv_timeout(Duration::from_secs(5));
+        std::fs::remove_file(&fifo)?;
+        assert_eq!(outcome?, Reload::Missing(JwksFileError::NotAFile));
+        Ok(())
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_key_set_writable_by_others_is_reported() -> Result<(), Box<dyn std::error::Error>> {
+        use std::os::unix::fs::PermissionsExt;
+        let path = temp("mode.json");
+        std::fs::write(&path, crate::test_keys::jwks_json()?)?;
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o666))?;
+        let open = writable_by_others(&path);
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644))?;
+        let closed = writable_by_others(&path);
+        std::fs::remove_file(&path)?;
+        assert!(open);
+        assert!(!closed);
         Ok(())
     }
 
