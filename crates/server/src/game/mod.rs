@@ -957,7 +957,16 @@ impl Game {
             if !within(pos, view.center, i64::from(view.radius)) || view.sent.contains(&pos) {
                 continue;
             }
-            let chunk = match self.region.load_or_generate(pos, &self.generator) {
+            let loaded = match self.region.restore(pos) {
+                Ok(Some(_)) => Ok(()),
+                Ok(None) => self.region.adopt(self.generator.generate(pos)).map(|_| ()),
+                Err(e) => Err(e),
+            };
+            let chunk = match loaded.and_then(|()| {
+                self.region
+                    .chunk(pos)
+                    .ok_or(lesslands_world::RegionError::NotLoaded(pos))
+            }) {
                 Ok(chunk) => chunk,
                 Err(e) => {
                     if !self.region_full {

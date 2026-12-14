@@ -49,9 +49,7 @@ static FIELD: LazyLock<Option<Field>> = LazyLock::new(|| {
     let mut region = Region::whole_world(4096);
     for x in -3..=3 {
         for z in -3..=3 {
-            region
-                .load_or_generate(ChunkPos::new(x, z), &generator)
-                .ok()?;
+            region.adopt(generator.generate(ChunkPos::new(x, z))).ok()?;
         }
     }
     Some(Field {

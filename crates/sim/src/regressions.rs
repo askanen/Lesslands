@@ -36,7 +36,7 @@ static FIELD: LazyLock<Field> = LazyLock::new(|| {
     for x in -4..=12 {
         for z in -4..=4 {
             region
-                .load_or_generate(ChunkPos::new(x, z), &generator)
+                .adopt(generator.generate(ChunkPos::new(x, z)))
                 .unwrap();
         }
     }

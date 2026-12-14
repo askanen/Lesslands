@@ -28,7 +28,7 @@ static FIXTURE: LazyLock<Fixture> = LazyLock::new(|| {
     for x in -2..=2 {
         for z in -2..=2 {
             region
-                .load_or_generate(ChunkPos::new(x, z), &generator)
+                .adopt(generator.generate(ChunkPos::new(x, z)))
                 .expect("chunk");
         }
     }

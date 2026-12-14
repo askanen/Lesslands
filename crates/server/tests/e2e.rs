@@ -761,7 +761,7 @@ impl ClientModel {
         let mut region = Region::whole_world(256);
         for x in -3..=3 {
             for z in -3..=3 {
-                region.load_or_generate(ChunkPos::new(x, z), &generator)?;
+                region.adopt(generator.generate(ChunkPos::new(x, z)))?;
             }
         }
         let spawn = generator.spawn();
