@@ -14,36 +14,88 @@ pub enum Shape {
     Box(Aabb),
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Medium {
+    #[default]
+    Air,
+    Water,
+    Climbable,
+}
+
 pub trait BlockQuery {
     fn shape(&self, pos: BlockPos) -> Option<Shape>;
+
+    fn medium(&self, _pos: BlockPos) -> Option<Medium> {
+        Some(Medium::Air)
+    }
 }
+
+pub const WATER_BLOCKS: [&str; 2] = ["minecraft:water", "minecraft:flowing_water"];
+pub const CLIMBABLE_BLOCKS: [&str; 8] = [
+    "minecraft:ladder",
+    "minecraft:vine",
+    "minecraft:scaffolding",
+    "minecraft:twisting_vines",
+    "minecraft:weeping_vines",
+    "minecraft:cave_vines",
+    "minecraft:cave_vines_body_with_berries",
+    "minecraft:cave_vines_head_with_berries",
+];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SolidBlocks {
     bits: Vec<u64>,
+    water: Vec<u64>,
+    climbable: Vec<u64>,
+}
+
+fn has_bit(bits: &[u64], id: StateId) -> bool {
+    let n = id.get() as usize;
+    bits.get(n / 64)
+        .is_some_and(|word| word >> (n % 64) & 1 == 1)
 }
 
 impl SolidBlocks {
     pub fn from_states(states: &BlockStates) -> Self {
         let len = states.len();
         let mut bits = vec![0u64; len.div_ceil(64)];
+        let mut water = vec![0u64; len.div_ceil(64)];
+        let mut climbable = vec![0u64; len.div_ceil(64)];
         for n in 0..len {
             let Ok(raw) = u32::try_from(n) else { break };
-            let solid = states
-                .from_network_id(raw, BlockIdMode::Sequential)
-                .is_some_and(|id| states.is_solid(id));
-            if let (true, Some(word)) = (solid, bits.get_mut(n / 64)) {
-                *word |= 1 << (n % 64);
+            let Some(id) = states.from_network_id(raw, BlockIdMode::Sequential) else {
+                continue;
+            };
+            let name = states.state(id).map_or("", |s| &*s.name);
+            for (set, table) in [
+                (states.is_solid(id), &mut bits),
+                (WATER_BLOCKS.contains(&name), &mut water),
+                (CLIMBABLE_BLOCKS.contains(&name), &mut climbable),
+            ] {
+                if let (true, Some(word)) = (set, table.get_mut(n / 64)) {
+                    *word |= 1 << (n % 64);
+                }
             }
         }
-        Self { bits }
+        Self {
+            bits,
+            water,
+            climbable,
+        }
     }
 
     pub fn is_solid(&self, id: StateId) -> bool {
-        let n = id.get() as usize;
-        self.bits
-            .get(n / 64)
-            .is_some_and(|word| word >> (n % 64) & 1 == 1)
+        has_bit(&self.bits, id)
+    }
+
+    pub fn medium(&self, id: StateId) -> Medium {
+        if has_bit(&self.water, id) {
+            Medium::Water
+        } else if has_bit(&self.climbable, id) {
+            Medium::Climbable
+        } else {
+            Medium::Air
+        }
     }
 }
 
@@ -82,6 +134,15 @@ impl BlockQuery for WorldView<'_> {
             .block(pos.local_x(), pos.y, pos.local_z())
             .is_some_and(|state| self.solids.is_solid(state));
         Some(if solid { Shape::Full } else { Shape::Empty })
+    }
+
+    fn medium(&self, pos: BlockPos) -> Option<Medium> {
+        let chunk = self.chunk(pos.chunk())?;
+        Some(
+            chunk
+                .block(pos.local_x(), pos.y, pos.local_z())
+                .map_or(Medium::Air, |state| self.solids.medium(state)),
+        )
     }
 }
 
@@ -143,6 +204,18 @@ mod tests {
         }
         let water = states.default_state("minecraft:water").ok_or("water")?;
         assert!(!solids.is_solid(water));
+        assert_eq!(solids.medium(water), Medium::Water);
+        for name in WATER_BLOCKS {
+            let id = states.default_state(name).ok_or(name)?;
+            assert_eq!(solids.medium(id), Medium::Water, "{name}");
+        }
+        for name in CLIMBABLE_BLOCKS {
+            let id = states.default_state(name).ok_or(name)?;
+            assert_eq!(solids.medium(id), Medium::Climbable, "{name}");
+        }
+        let stone = states.default_state("minecraft:stone").ok_or("stone")?;
+        assert_eq!(solids.medium(stone), Medium::Air);
+        assert_eq!(solids.medium(states.air()), Medium::Air);
         Ok(())
     }
 

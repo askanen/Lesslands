@@ -1,0 +1,138 @@
+use crate::movement::aabb::{horizontal_sq, sub};
+use crate::movement::constants::{JUMP_DELAY_TICKS, MAX_AXIS_VELOCITY};
+use crate::movement::physics::Body;
+use crate::movement::world::{BlockQuery, Medium};
+
+use super::fall::{FallTracker, medium_of};
+use super::hunger::{JUMP_EXHAUSTION, SPRINT_EXHAUSTION_PER_BLOCK, SPRINT_JUMP_EXHAUSTION};
+
+pub const MAX_PENDING_DISTANCE: f32 = 1.0e4;
+
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct Motion {
+    pub sprinted: f32,
+    pub jumps: u32,
+    pub sprint_jumps: u32,
+    pub landing: Option<f32>,
+    pub in_water: bool,
+}
+
+impl Motion {
+    pub fn exhaustion(&self) -> f32 {
+        self.sprinted * SPRINT_EXHAUSTION_PER_BLOCK
+            + self.jumps as f32 * JUMP_EXHAUSTION
+            + self.sprint_jumps as f32 * SPRINT_JUMP_EXHAUSTION
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct MotionTracker {
+    fall: FallTracker,
+    pending: Motion,
+}
+
+impl MotionTracker {
+    pub fn record<W: BlockQuery + ?Sized>(&mut self, before: &Body, after: &Body, world: &W) {
+        let medium = medium_of(world, &after.bounds);
+        let p = &mut self.pending;
+        if after.jump_delay == JUMP_DELAY_TICKS.saturating_sub(1) && JUMP_DELAY_TICKS > 0 {
+            if after.sprinting {
+                p.sprint_jumps = p.sprint_jumps.saturating_add(1);
+            } else {
+                p.jumps = p.jumps.saturating_add(1);
+            }
+        }
+        if after.sprinting && after.on_ground {
+            let moved = horizontal_sq(sub(after.feet(), before.feet())).sqrt();
+            if moved.is_finite() {
+                p.sprinted =
+                    (p.sprinted + moved.min(2.0 * MAX_AXIS_VELOCITY)).min(MAX_PENDING_DISTANCE);
+            }
+        }
+        p.in_water |= medium == Medium::Water;
+        if let Some(distance) =
+            self.fall
+                .observe(before.feet().y, after.feet().y, after.on_ground, medium)
+        {
+            p.landing = Some(p.landing.map_or(distance, |d| d.max(distance)));
+        }
+    }
+
+    pub fn fall_distance(&self, feet_y: f32) -> f32 {
+        self.fall.distance(feet_y)
+    }
+
+    pub fn reset_fall(&mut self) {
+        self.fall.reset();
+        self.pending.landing = None;
+    }
+
+    pub fn reset(&mut self) {
+        *self = Self::default();
+    }
+
+    pub fn take(&mut self) -> Motion {
+        std::mem::take(&mut self.pending)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::movement::aabb::vec3;
+    use crate::movement::physics::{Controls, step};
+    use crate::movement::testkit::TestWorld;
+
+    fn run(tracker: &mut MotionTracker, body: &mut Body, controls: &Controls, world: &TestWorld) {
+        let before = *body;
+        let _ = step(body, controls, world);
+        tracker.record(&before, body, world);
+    }
+
+    #[test]
+    fn falling_ten_blocks_lands_ten_blocks() {
+        let world = TestWorld::flat();
+        let mut body = Body::at_feet(vec3(0.5, 10.0, 0.5));
+        let mut tracker = MotionTracker::default();
+        for _ in 0..60 {
+            run(&mut tracker, &mut body, &Controls::default(), &world);
+        }
+        assert!(body.on_ground);
+        let motion = tracker.take();
+        assert_eq!(motion.landing, Some(10.0));
+        assert_eq!(super::super::fall_damage(10.0), 7.0);
+        assert_eq!(tracker.take(), Motion::default());
+    }
+
+    #[test]
+    fn jumps_and_sprints_are_counted() {
+        let world = TestWorld::flat();
+        let mut body = Body::at_feet(vec3(0.5, 0.0, 0.5));
+        body.on_ground = true;
+        let mut tracker = MotionTracker::default();
+        let jump = Controls {
+            jump_start: true,
+            jump_held: true,
+            ..Controls::default()
+        };
+        run(&mut tracker, &mut body, &jump, &world);
+        for _ in 0..20 {
+            run(&mut tracker, &mut body, &Controls::default(), &world);
+        }
+        let motion = tracker.take();
+        assert_eq!((motion.jumps, motion.sprint_jumps), (1, 0));
+        assert!(motion.landing.is_some_and(|d| d < 1.3));
+        let sprint = Controls {
+            raw_move: lesslands_proto::packets::common::Vec2 { x: 0.0, y: 1.0 },
+            sprint_start: true,
+            ..Controls::default()
+        };
+        for _ in 0..40 {
+            run(&mut tracker, &mut body, &sprint, &world);
+        }
+        let motion = tracker.take();
+        assert!(motion.sprinted > 5.0, "{}", motion.sprinted);
+        assert_eq!(motion.jumps, 0);
+        assert!((motion.exhaustion() - motion.sprinted * 0.1).abs() < 1e-5);
+    }
+}
