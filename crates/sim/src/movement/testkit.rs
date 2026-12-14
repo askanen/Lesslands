@@ -158,7 +158,7 @@ pub fn input_for(body: &Body, c: &Controls, tick: u64) -> PlayerAuthInput {
         raw_move_vector: c.raw_move,
         move_vector: c.raw_move,
         analogue_move_vector: c.raw_move,
-        ..base_input(body.eye(), tick)
+        ..base_input(body.network_position(), tick)
     }
 }
 

@@ -778,7 +778,7 @@ impl ClientModel {
         PlayerAuthInput {
             pitch: 0.0,
             yaw: controls.yaw,
-            position: self.body.eye(),
+            position: self.body.network_position(),
             move_vector: controls.raw_move,
             head_yaw: controls.yaw,
             input_flags: flags,

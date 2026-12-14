@@ -2,6 +2,7 @@ use lesslands_proto::packets::common::{Vec2, Vec3};
 use lesslands_proto::packets::movement::{CorrectPlayerMovePrediction, PredictionType};
 
 use super::aabb::{length, sub, vec3};
+use super::constants::PLAYER_HEIGHT_OFFSET;
 use super::physics::Body;
 
 pub const POSITION_TOLERANCE: f32 = 0.3;
@@ -57,8 +58,8 @@ pub struct Divergence {
 }
 
 impl Divergence {
-    pub fn measure(body: &Body, client_eye: Vec3, client_delta: Vec3) -> Self {
-        let client_feet = sub(client_eye, vec3(0.0, body.eye_height(), 0.0));
+    pub fn measure(body: &Body, client_position: Vec3, client_delta: Vec3) -> Self {
+        let client_feet = sub(client_position, vec3(0.0, PLAYER_HEIGHT_OFFSET, 0.0));
         Self {
             position: length(sub(client_feet, body.feet())),
             velocity: length(sub(client_delta, body.velocity)),
@@ -73,11 +74,32 @@ impl Divergence {
 pub fn correction(body: &Body, pitch: f32, yaw: f32, tick: u64) -> CorrectPlayerMovePrediction {
     CorrectPlayerMovePrediction {
         prediction_type: PredictionType::Player,
-        position: body.eye(),
+        position: body.network_position(),
         delta: body.velocity,
         rotation: Vec2 { x: pitch, y: yaw },
         vehicle_angular_velocity: None,
         on_ground: body.on_ground,
         tick,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::movement::aabb::add;
+    use crate::movement::constants::SNEAKING_HEIGHT;
+
+    #[test]
+    fn the_network_position_ignores_the_pose() {
+        let feet = vec3(3.5, -60.0, 7.25);
+        let mut body = Body::at_feet(feet);
+        let standing = body.network_position();
+        assert_eq!(standing, add(feet, vec3(0.0, PLAYER_HEIGHT_OFFSET, 0.0)));
+        body.sneaking = true;
+        body.bounds.max.y = body.bounds.min.y + SNEAKING_HEIGHT;
+        assert_eq!(body.network_position(), standing);
+        let divergence = Divergence::measure(&body, standing, body.velocity);
+        assert_eq!(divergence.position, 0.0);
+        assert_eq!(correction(&body, 0.0, 0.0, 9).position, standing);
     }
 }

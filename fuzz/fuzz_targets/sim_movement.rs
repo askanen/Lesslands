@@ -102,11 +102,11 @@ fn synthetic(body: &[u8], player: &Player, tick: u64) -> PlayerAuthInput {
             flags.insert(flag);
         }
     }
-    let eye = player.eye();
+    let server = player.network_position();
     let position = Vec3 {
-        x: eye.x + b.pick(raw(0)),
-        y: eye.y + b.pick(raw(0)),
-        z: eye.z + b.pick(raw(0)),
+        x: server.x + b.pick(raw(0)),
+        y: server.y + b.pick(raw(0)),
+        z: server.z + b.pick(raw(0)),
     };
     let raw_move = Vec2 {
         x: b.pick(raw(1)),

@@ -230,11 +230,36 @@ fn sneaking_keeps_the_player_on_a_ledge() {
         b.feet().x
     );
     assert!(b.feet().x > 1.0);
-    assert_eq!(b.eye().y, 10.0 + SNEAKING_EYE_HEIGHT);
+    assert_eq!(b.network_position().y, 10.0 + PLAYER_HEIGHT_OFFSET);
 
     let mut b = settle(&world, vec3(0.5, 10.0, 0.5));
     run(&mut b, &walk(-90.0), &world, 30);
     assert!(b.feet().y < 10.0);
+}
+
+#[test]
+fn a_removed_floor_block_drops_the_player_standing_or_sneaking() {
+    for sneak in [false, true] {
+        let mut world = TestWorld::flat();
+        let pose = Controls {
+            sneak_start: sneak,
+            sneak_down: sneak,
+            ..Controls::default()
+        };
+        let mut b = settle(&world, vec3(0.5, 0.0, 0.5));
+        run(&mut b, &pose, &world, 2);
+        assert!(b.on_ground);
+        assert_eq!(b.sneaking, sneak);
+        world.set(0, -1, 0, Shape::Empty);
+        run(&mut b, &pose, &world, 1);
+        assert!(!b.on_ground, "sneaking {sneak}");
+        assert!(b.feet().y < 0.0, "sneaking {sneak}");
+        run(&mut b, &pose, &world, 20);
+        assert!(b.on_ground, "sneaking {sneak}");
+        assert_eq!(b.feet().y, -1.0, "sneaking {sneak}");
+        assert_eq!(b.feet().x, 0.5);
+        assert_eq!(b.feet().z, 0.5);
+    }
 }
 
 #[test]

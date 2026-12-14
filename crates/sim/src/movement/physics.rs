@@ -79,16 +79,8 @@ impl Body {
         )
     }
 
-    pub fn eye_height(&self) -> f32 {
-        if self.sneaking {
-            SNEAKING_EYE_HEIGHT
-        } else {
-            STANDING_EYE_HEIGHT
-        }
-    }
-
-    pub fn eye(&self) -> Vec3 {
-        add(self.feet(), vec3(0.0, self.eye_height(), 0.0))
+    pub fn network_position(&self) -> Vec3 {
+        add(self.feet(), vec3(0.0, PLAYER_HEIGHT_OFFSET, 0.0))
     }
 
     fn set_height(&mut self, height: f32) {
