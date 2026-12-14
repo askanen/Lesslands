@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use lesslands_auth::Jwks;
+use socket2::{Domain, Protocol, Socket, Type};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::net::{TcpListener, UdpSocket};
 use tokio::sync::mpsc::error::TrySendError;
@@ -30,6 +31,9 @@ pub const DEFAULT_INBOX: usize = 4096;
 pub const RECEIVE_BUFFER: usize = 2048;
 const READ_CHUNK: usize = 4096;
 const EVENT_RETRY: Duration = Duration::from_millis(5);
+const LISTEN_BACKLOG: i32 = 1024;
+const ACCEPT_BACKOFF_MIN: Duration = Duration::from_millis(10);
+const ACCEPT_BACKOFF_MAX: Duration = Duration::from_millis(100);
 
 #[derive(Debug, Clone)]
 pub struct RuntimeConfig {
@@ -63,8 +67,8 @@ pub struct Sockets {
 impl Sockets {
     pub async fn bind(udp: SocketAddr, signaling: SocketAddr) -> io::Result<Self> {
         Ok(Self {
-            udp: UdpSocket::bind(udp).await?,
-            signaling: TcpListener::bind(signaling).await?,
+            udp: bind_udp(udp)?,
+            signaling: bind_tcp(signaling)?,
         })
     }
 
@@ -74,6 +78,55 @@ impl Sockets {
 
     pub fn signaling_address(&self) -> io::Result<SocketAddr> {
         self.signaling.local_addr()
+    }
+}
+
+fn open_socket(address: SocketAddr, kind: Type, protocol: Protocol) -> io::Result<Socket> {
+    let socket = Socket::new(Domain::for_address(address), kind, Some(protocol))?;
+    if address.is_ipv6() {
+        socket.set_only_v6(false)?;
+    }
+    socket.set_nonblocking(true)?;
+    Ok(socket)
+}
+
+fn bind_udp(address: SocketAddr) -> io::Result<UdpSocket> {
+    let socket = open_socket(address, Type::DGRAM, Protocol::UDP)?;
+    socket.bind(&address.into())?;
+    UdpSocket::from_std(socket.into())
+}
+
+fn bind_tcp(address: SocketAddr) -> io::Result<TcpListener> {
+    let socket = open_socket(address, Type::STREAM, Protocol::TCP)?;
+    #[cfg(not(windows))]
+    socket.set_reuse_address(true)?;
+    socket.bind(&address.into())?;
+    socket.listen(LISTEN_BACKLOG)?;
+    TcpListener::from_std(socket.into())
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Backoff {
+    delay: Duration,
+}
+
+impl Backoff {
+    const fn new() -> Self {
+        Self {
+            delay: Duration::ZERO,
+        }
+    }
+
+    fn failed(&mut self) -> Duration {
+        self.delay = self
+            .delay
+            .saturating_mul(2)
+            .clamp(ACCEPT_BACKOFF_MIN, ACCEPT_BACKOFF_MAX);
+        self.delay
+    }
+
+    fn succeeded(&mut self) {
+        self.delay = Duration::ZERO;
     }
 }
 
@@ -307,11 +360,13 @@ async fn accept_signaling(
     inbox: mpsc::Sender<Inbox>,
 ) {
     let slots: SharedSlots = Arc::new(Mutex::new(Slots::new(slot_limits)));
+    let mut backoff = Backoff::new();
     loop {
         let Ok((stream, peer)) = listener.accept().await else {
-            tokio::task::yield_now().await;
+            tokio::time::sleep(backoff.failed()).await;
             continue;
         };
+        backoff.succeeded();
         let peer = peer.ip().to_canonical();
         let origin = Origin {
             peer,
@@ -522,6 +577,48 @@ mod tests {
 
     fn get(extra: &str) -> Vec<u8> {
         format!("GET /v1/join HTTP/1.1\r\nHost: x\r\n{extra}\r\n").into_bytes()
+    }
+
+    #[test]
+    fn accept_errors_back_off_up_to_a_ceiling() {
+        let mut backoff = Backoff::new();
+        let delays: Vec<u64> = (0..6)
+            .map(|_| u64::try_from(backoff.failed().as_millis()).unwrap_or(u64::MAX))
+            .collect();
+        assert_eq!(delays, [10, 20, 40, 80, 100, 100]);
+        backoff.succeeded();
+        assert_eq!(backoff.failed(), ACCEPT_BACKOFF_MIN);
+    }
+
+    #[test]
+    #[ignore = "binds UDP and TCP sockets on every interface"]
+    fn ipv6_sockets_are_dual_stack() -> TestResult {
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()?;
+        rt.block_on(async {
+            let any = SocketAddr::from((std::net::Ipv6Addr::UNSPECIFIED, 0));
+            if std::net::UdpSocket::bind("[::1]:0").is_err() {
+                return Ok(());
+            }
+            let sockets = Sockets::bind(any, any).await?;
+            assert!(!socket2::SockRef::from(&sockets.udp).only_v6()?);
+            assert!(!socket2::SockRef::from(&sockets.signaling).only_v6()?);
+            let port = sockets.udp_address()?.port();
+            let probe = std::net::UdpSocket::bind("127.0.0.1:0")?;
+            probe.send_to(b"v4", ("127.0.0.1", port))?;
+            let mut buf = [0u8; 8];
+            let (len, from) = tokio::time::timeout(
+                std::time::Duration::from_secs(2),
+                sockets.udp.recv_from(&mut buf),
+            )
+            .await??;
+            assert_eq!(buf.get(..len), Some(&b"v4"[..]));
+            assert_eq!(from.ip().to_canonical(), IpAddr::from([127, 0, 0, 1]));
+            let tcp = sockets.signaling_address()?.port();
+            assert!(std::net::TcpStream::connect(("127.0.0.1", tcp)).is_ok());
+            Ok(())
+        })
     }
 
     #[test]

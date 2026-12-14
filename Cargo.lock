@@ -590,6 +590,7 @@ dependencies = [
  "p384",
  "proptest",
  "rsa",
+ "socket2",
  "str0m",
  "tokio",
 ]
