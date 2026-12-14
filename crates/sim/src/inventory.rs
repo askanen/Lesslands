@@ -605,6 +605,9 @@ impl Inventory {
         {
             refs.push((*slot, place));
         }
+        if place == Place::Created {
+            return;
+        }
         let net_id = self.get(place).map_or(0, |s| s.net_id);
         match self
             .history
