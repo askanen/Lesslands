@@ -207,6 +207,28 @@ proptest! {
     }
 }
 
+proptest! {
+    #![proptest_config(config(3))]
+
+    #[test]
+    fn decorated_chunks_do_not_depend_on_threads_or_order(
+        spots in prop::collection::btree_set((-6i32..6, -6i32..6), 1..14)
+            .prop_map(|set| set.into_iter().map(|(x, z)| ChunkPos::new(x, z)).collect::<Vec<_>>())
+            .prop_shuffle(),
+        threads in 2usize..7,
+    ) {
+        let generator = crate::vanilla::features::hills::Hills::shared().unwrap();
+        let mut sorted = spots.clone();
+        sorted.sort();
+        let alone = generate_with(Static(generator), 1, 0, &sorted).unwrap();
+        let crowd = generate_with(Static(generator), threads, 32 << 20, &spots).unwrap();
+        prop_assert!(alone == crowd);
+        let first = spots[0];
+        let fresh = crate::pipeline::alone(generator, first).unwrap();
+        prop_assert_eq!(&alone[&first], &ChunkReady::Generated(fresh));
+    }
+}
+
 #[test]
 fn shuffled_operations_deliver_the_same_chunks() {
     let generator = patterned().unwrap();

@@ -5,7 +5,6 @@ use std::time::Instant;
 
 use lesslands_types::ChunkPos;
 use lesslands_world::BlockStates;
-use lesslands_worldgen::Generator;
 use lesslands_worldgen::density::Precision;
 use lesslands_worldgen::vanilla::VanillaGenerator;
 
@@ -53,8 +52,8 @@ fn vanilla_chunk_cost() {
         measure(&format!("{precision:?} quart biomes"), 64, |pos| {
             black_box(generator.quart_biomes(pos).expect("biomes"));
         });
-        measure(&format!("{precision:?} whole chunk"), 64, |pos| {
-            black_box(generator.generate(pos).expect("chunk"));
+        measure(&format!("{precision:?} terrain chunk"), 64, |pos| {
+            black_box(generator.terrain_chunk(pos).expect("chunk"));
         });
     }
 }

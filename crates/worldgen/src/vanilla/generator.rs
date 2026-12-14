@@ -1,5 +1,5 @@
 use std::fmt;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use lesslands_types::{BlockPos, ChunkPos};
 use lesslands_world::chunk::SECTION_COUNT;
@@ -9,10 +9,12 @@ use lesslands_world::{
 };
 
 use super::biomes::{BIOMES, Biome};
+use super::features::Features;
 use super::{BiomeList, CLIMATE, OVERWORLD, Overworld, ROUTER};
 use crate::climate::{TreeError, Warm};
 use crate::density::{CompileError, EvalError, Evaluator, GraphError, Grid, Instance, Precision};
 use crate::generator::{GenerateError, Generator};
+use crate::pipeline::{self, Staged};
 
 pub const QUARTS_Y: usize = (OVERWORLD.height / 4) as usize;
 pub const SPAWN_SEARCH_CHUNKS: i32 = 32;
@@ -23,6 +25,7 @@ pub enum VanillaError {
     Compile(CompileError),
     Tree(TreeError),
     MissingBlock(&'static str),
+    Feature(&'static str),
 }
 
 impl fmt::Display for VanillaError {
@@ -32,6 +35,7 @@ impl fmt::Display for VanillaError {
             Self::Compile(e) => write!(f, "overworld program: {e}"),
             Self::Tree(e) => write!(f, "overworld biome list: {e}"),
             Self::MissingBlock(name) => write!(f, "block data lacks {name}"),
+            Self::Feature(why) => write!(f, "feature data: {why}"),
         }
     }
 }
@@ -82,6 +86,7 @@ pub struct VanillaGenerator {
     climate: Instance,
     biomes: BiomeList<i64>,
     blocks: Blocks,
+    features: Arc<Features>,
     pool: Mutex<Vec<Scratch>>,
 }
 
@@ -109,6 +114,7 @@ impl VanillaGenerator {
             climate: Instance::new(climate, seed),
             biomes: BiomeList::quantized().map_err(VanillaError::Tree)?,
             blocks: Blocks::find(states)?,
+            features: Arc::new(Features::new(states)?),
             pool: Mutex::new(Vec::new()),
         })
     }
@@ -121,6 +127,7 @@ impl VanillaGenerator {
             climate: Instance::new(self.climate.program().clone(), seed),
             biomes: self.biomes.clone(),
             blocks: self.blocks,
+            features: Arc::clone(&self.features),
             pool: Mutex::new(Vec::new()),
         }
     }
@@ -131,6 +138,17 @@ impl VanillaGenerator {
 
     pub fn precision(&self) -> Precision {
         self.precision
+    }
+
+    pub fn features(&self) -> &Features {
+        &self.features
+    }
+
+    pub fn terrain_chunk(&self, pos: ChunkPos) -> Result<Chunk, GenerateError> {
+        let mut scratch = self.scratch();
+        let result = self.build(&mut scratch, pos);
+        self.recycle(scratch);
+        result
     }
 
     fn scratch(&self) -> Scratch {
@@ -385,10 +403,11 @@ impl VanillaGenerator {
 
 impl Generator for VanillaGenerator {
     fn generate(&self, pos: ChunkPos) -> Result<Chunk, GenerateError> {
-        let mut scratch = self.scratch();
-        let result = self.build(&mut scratch, pos);
-        self.recycle(scratch);
-        result
+        pipeline::alone(self, pos)
+    }
+
+    fn staged(&self) -> Option<&dyn Staged> {
+        Some(self)
     }
 }
 

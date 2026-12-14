@@ -1,7 +1,9 @@
 pub mod biomes;
 pub mod dsl;
+pub mod features;
 mod generator;
 pub mod noises;
+pub mod placement;
 pub mod router;
 pub mod settings;
 
