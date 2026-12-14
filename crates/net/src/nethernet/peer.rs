@@ -141,6 +141,7 @@ pub struct Peer {
     transmits: VecDeque<Datagram>,
     events: VecDeque<PeerEvent>,
     rtc_timeout: Option<Instant>,
+    misbehaved: bool,
 }
 
 impl fmt::Debug for Peer {
@@ -206,6 +207,7 @@ impl Peer {
             transmits: VecDeque::new(),
             events: VecDeque::new(),
             rtc_timeout: None,
+            misbehaved: false,
         };
 
         let mut answer = Vec::with_capacity(setup.local.len());
@@ -289,6 +291,10 @@ impl Peer {
 
     pub fn queued_bytes(&self) -> usize {
         self.pending_bytes
+    }
+
+    pub fn misbehaved(&self) -> bool {
+        self.misbehaved
     }
 
     pub fn handle_input(
@@ -585,7 +591,7 @@ impl Peer {
                 _ => false,
             };
         if !accepted {
-            self.finish(DisconnectReason::ProtocolError);
+            self.violation();
             return;
         }
         if label == RELIABLE_LABEL {
@@ -613,7 +619,7 @@ impl Peer {
                 Ok(Some(message)) => message.into_owned(),
                 Ok(None) => return,
                 Err(_) => {
-                    self.finish(DisconnectReason::ProtocolError);
+                    self.violation();
                     return;
                 }
             }
@@ -621,7 +627,7 @@ impl Peer {
             match framing::unreliable_payload(data, &self.limits.framing) {
                 Ok(payload) => payload.to_vec(),
                 Err(_) => {
-                    self.finish(DisconnectReason::ProtocolError);
+                    self.violation();
                     return;
                 }
             }
@@ -635,7 +641,7 @@ impl Peer {
                 if self.early.len() >= self.limits.max_early_messages
                     || bytes > self.limits.framing.max_message()
                 {
-                    self.finish(DisconnectReason::ProtocolError);
+                    self.violation();
                     return;
                 }
                 self.early_bytes = bytes;
@@ -643,6 +649,13 @@ impl Peer {
             }
             State::Draining { .. } | State::Closed => {}
         }
+    }
+
+    fn violation(&mut self) {
+        if self.state != State::Closed {
+            self.misbehaved = true;
+        }
+        self.finish(DisconnectReason::ProtocolError);
     }
 
     fn finish(&mut self, reason: DisconnectReason) {

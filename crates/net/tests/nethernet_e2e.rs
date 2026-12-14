@@ -275,6 +275,7 @@ fn endpoint_config() -> EndpointConfig {
 struct Harness {
     now: Instant,
     endpoint: Endpoint,
+    server_ufrag: String,
     client: Rtc,
     client_timeout: Instant,
     to_server: VecDeque<(SocketAddr, Vec<u8>)>,
@@ -324,6 +325,7 @@ impl Harness {
         let mut harness = Self {
             now,
             endpoint,
+            server_ufrag: answer.ice_ufrag.clone(),
             client,
             client_timeout: now,
             to_server: VecDeque::new(),
@@ -480,6 +482,22 @@ fn strict_strikes() -> EndpointConfig {
     let mut config = endpoint_config();
     config.strikes.threshold = 1;
     config
+}
+
+fn stun_request(username: &str, transaction: u8) -> Vec<u8> {
+    let name = username.as_bytes();
+    let mut body = 0x0006u16.to_be_bytes().to_vec();
+    body.extend_from_slice(&u16::try_from(name.len()).unwrap_or(0).to_be_bytes());
+    body.extend_from_slice(name);
+    while !body.len().is_multiple_of(4) {
+        body.push(0);
+    }
+    let mut out = 0x0001u16.to_be_bytes().to_vec();
+    out.extend_from_slice(&u16::try_from(body.len()).unwrap_or(0).to_be_bytes());
+    out.extend_from_slice(&[0x21, 0x12, 0xA4, 0x42]);
+    out.extend_from_slice(&[transaction; 12]);
+    out.extend_from_slice(&body);
+    out
 }
 
 #[test]
@@ -676,24 +694,65 @@ fn join_refusals() -> TestResult {
 }
 
 #[test]
-fn unknown_datagrams_strike_until_blocked() {
-    let now = Instant::now();
-    let Ok(key) = IdentityKey::generate() else {
-        return;
-    };
-    let Ok(server) = ServerIdentity::new(key, "self") else {
-        return;
-    };
-    let Ok(mut endpoint) = Endpoint::new(endpoint_config(), server, now) else {
-        return;
-    };
-    let source = SocketAddr::from(([203, 0, 113, 99], 4000));
-    for _ in 0..64 {
-        endpoint.handle_datagram(source, &[0x80, 0x60, 0, 1], now);
+fn unroutable_datagrams_never_strike() -> TestResult {
+    let (mut h, session) = Harness::connect_with(strict_strikes())?;
+    let victim = client_address().ip();
+    let routed_to_peer = stun_request(&format!("{}:{CLIENT_UFRAG}", h.server_ufrag), 7);
+    let unknown_peer = stun_request("nobody:client", 8);
+    let garbage: [&[u8]; 6] = [
+        &[0xFF],
+        &[0x80, 0x60, 0, 1],
+        &[23, 0xFE, 0xFD, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+        &[],
+        &[0x42; 1600],
+        &unknown_peer,
+    ];
+    for port in 1..=1000u16 {
+        let source = SocketAddr::new(victim, port);
+        for datagram in garbage {
+            h.endpoint.handle_datagram(source, datagram, h.now);
+        }
+        h.endpoint.handle_datagram(source, &routed_to_peer, h.now);
     }
-    assert!(endpoint.is_blocked(source.ip(), now));
-    assert!(!endpoint.is_blocked(client_address().ip(), now));
-    assert!(endpoint.poll_transmit().is_none());
+    assert!(!h.endpoint.is_blocked(victim, h.now));
+    h.collect_server()?;
+    assert_eq!(h.disconnected(), None);
+    assert_eq!(h.endpoint.sessions(), 1);
+    h.client_send(h.reliable, b"still here")?;
+    h.run_until(|h| h.server_messages().contains(&&b"still here"[..]), 2000)?;
+    h.endpoint.handle_command(
+        NetCommand::Send {
+            session,
+            message: b"pong".to_vec(),
+        },
+        h.now,
+    );
+    h.collect_server()?;
+    h.run_until(|h| !h.received.is_empty(), 2000)?;
+    Ok(())
+}
+
+#[test]
+fn authenticated_violations_strike_the_proven_address() -> TestResult {
+    let (mut h, _) = Harness::connect_with(strict_strikes())?;
+    let mut ch = h.client.channel(h.unreliable).ok_or("channel")?;
+    assert!(ch.write(true, &[3, 1, 2, 3])?);
+    h.drain_client()?;
+    h.run_until(|h| h.disconnected().is_some(), 2000)?;
+    assert_eq!(h.disconnected(), Some(DisconnectReason::ProtocolError));
+    assert!(h.endpoint.is_blocked(client_address().ip(), h.now));
+    Ok(())
+}
+
+#[test]
+fn silence_does_not_strike() -> TestResult {
+    let (mut h, session) = Harness::connect_with(strict_strikes())?;
+    h.endpoint
+        .handle_command(NetCommand::Silence { session }, h.now);
+    h.collect_server()?;
+    assert_eq!(h.disconnected(), Some(DisconnectReason::Silenced));
+    assert!(!h.endpoint.is_blocked(client_address().ip(), h.now));
+    Ok(())
 }
 
 #[test]

@@ -285,7 +285,7 @@ impl Endpoint {
             let blocked: Vec<SessionId> = self
                 .sessions
                 .iter()
-                .filter(|(_, s)| AddressKey::from(s.signaling) == key)
+                .filter(|(_, s)| AddressKey::from(s.proven_address()) == key)
                 .map(|(&id, _)| id)
                 .collect();
             for id in blocked {
@@ -406,7 +406,7 @@ impl Endpoint {
         let (peer, sdp) = match answer {
             Ok(v) => v,
             Err(status) => {
-                self.demux.remove(session, &ice.ufrag, now);
+                self.demux.remove(session, &ice.ufrag);
                 return Err(status);
             }
         };
@@ -463,29 +463,20 @@ impl Endpoint {
         if self.strikes.is_blocked(source.ip(), now) {
             return;
         }
-        let session = match self.demux.route(source, datagram, now) {
-            Route::Ignore => return,
-            Route::Strike => {
-                self.strike(source.ip(), now);
-                return;
-            }
-            Route::Peer(session) => session,
+        let Route::Peer(session) = self.demux.route(source, datagram, now) else {
+            return;
         };
         let Some(s) = self.sessions.get_mut(&session) else {
             return;
         };
         let started = s.work.as_ref().map(|_| Instant::now());
-        let result = s.peer.handle_input(source, datagram, now);
+        let _ = s.peer.handle_input(source, datagram, now);
         let within_budget = match (s.work.as_mut(), started) {
             (Some(meter), Some(started)) => meter.charge(started.elapsed(), now),
             _ => true,
         };
-        if result.is_err() {
-            self.strike(source.ip(), now);
-        }
         if !within_budget {
             self.drop_session(session, DisconnectReason::Overloaded, now);
-            self.strike(source.ip(), now);
             return;
         }
         self.service(session, now);
@@ -511,11 +502,7 @@ impl Endpoint {
                 self.close_session(session, farewell, DisconnectReason::Requested, now);
             }
             NetCommand::Silence { session } => {
-                let Some(ip) = self.sessions.get(&session).map(|s| s.signaling) else {
-                    return;
-                };
                 self.drop_session(session, DisconnectReason::Silenced, now);
-                self.strike(ip, now);
             }
             NetCommand::Strike { session } => {
                 let ip = self
@@ -647,7 +634,7 @@ impl Endpoint {
                 reason: DisconnectReason::Closed,
             });
         }
-        self.demux.remove(session, s.peer.local_ufrag(), now);
+        self.demux.remove(session, s.peer.local_ufrag());
     }
 
     fn service(&mut self, session: SessionId, now: Instant) {
@@ -690,8 +677,8 @@ impl Endpoint {
                         }
                     }
                     PeerEvent::Closed(reason) => {
-                        if reason == DisconnectReason::ProtocolError {
-                            protocol_error = Some(s.signaling);
+                        if reason == DisconnectReason::ProtocolError && s.peer.misbehaved() {
+                            protocol_error = Some(s.proven_address());
                         }
                         if s.connected {
                             s.connected = false;

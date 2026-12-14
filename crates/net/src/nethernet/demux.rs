@@ -8,16 +8,12 @@ use crate::session::SessionId;
 pub const DEFAULT_MAX_ADDRESSES_PER_PEER: usize = 4;
 pub const DEFAULT_MAX_TRANSACTIONS: usize = 65_536;
 pub const DEFAULT_TRANSACTION_TTL: Duration = Duration::from_secs(16);
-pub const DEFAULT_MAX_TOMBSTONES: usize = 16_384;
-pub const DEFAULT_TOMBSTONE_TTL: Duration = Duration::from_secs(60);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DemuxLimits {
     pub max_addresses_per_peer: usize,
     pub max_transactions: usize,
     pub transaction_ttl: Duration,
-    pub max_tombstones: usize,
-    pub tombstone_ttl: Duration,
 }
 
 impl Default for DemuxLimits {
@@ -26,8 +22,6 @@ impl Default for DemuxLimits {
             max_addresses_per_peer: DEFAULT_MAX_ADDRESSES_PER_PEER,
             max_transactions: DEFAULT_MAX_TRANSACTIONS,
             transaction_ttl: DEFAULT_TRANSACTION_TTL,
-            max_tombstones: DEFAULT_MAX_TOMBSTONES,
-            tombstone_ttl: DEFAULT_TOMBSTONE_TTL,
         }
     }
 }
@@ -36,13 +30,6 @@ impl Default for DemuxLimits {
 pub enum Route {
     Peer(SessionId),
     Ignore,
-    Strike,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
-enum Tomb {
-    Ufrag(String),
-    Address(SocketAddr),
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -60,8 +47,6 @@ pub struct Demux {
     addresses: HashMap<SessionId, Vec<SocketAddr>>,
     transactions: HashMap<TransactionId, Transaction>,
     transaction_order: VecDeque<(Instant, TransactionId)>,
-    tombs: HashMap<Tomb, Instant>,
-    tomb_order: VecDeque<(Instant, Tomb)>,
 }
 
 impl Demux {
@@ -73,8 +58,6 @@ impl Demux {
             addresses: HashMap::new(),
             transactions: HashMap::new(),
             transaction_order: VecDeque::new(),
-            tombs: HashMap::new(),
-            tomb_order: VecDeque::new(),
         }
     }
 
@@ -86,10 +69,6 @@ impl Demux {
         self.transactions.len()
     }
 
-    pub fn tombstones(&self) -> usize {
-        self.tombs.len()
-    }
-
     pub fn addresses_of(&self, session: SessionId) -> &[SocketAddr] {
         self.addresses.get(&session).map_or(&[], Vec::as_slice)
     }
@@ -99,19 +78,16 @@ impl Demux {
             return false;
         }
         self.by_ufrag.insert(ufrag.to_string(), session);
-        self.tombs.remove(&Tomb::Ufrag(ufrag.to_string()));
         true
     }
 
-    pub fn remove(&mut self, session: SessionId, ufrag: &str, now: Instant) {
+    pub fn remove(&mut self, session: SessionId, ufrag: &str) {
         if self.by_ufrag.get(ufrag) == Some(&session) {
             self.by_ufrag.remove(ufrag);
-            self.bury(Tomb::Ufrag(ufrag.to_string()), now);
         }
         for address in self.addresses.remove(&session).unwrap_or_default() {
             if self.by_address.get(&address) == Some(&session) {
                 self.by_address.remove(&address);
-                self.bury(Tomb::Address(address), now);
             }
         }
     }
@@ -119,23 +95,14 @@ impl Demux {
     pub fn route(&mut self, source: SocketAddr, datagram: &[u8], now: Instant) -> Route {
         self.expire(now);
         if datagram.is_empty() || datagram.len() > stun::MAX_DATAGRAM {
-            return Route::Strike;
+            return Route::Ignore;
         }
         let found = match stun::kind(datagram) {
             Kind::Stun => match stun::inspect(datagram) {
-                Some(info) if info.class == Class::Request => {
-                    let ufrag = info.local_ufrag().and_then(|u| std::str::from_utf8(u).ok());
-                    match ufrag {
-                        Some(u) => match self.by_ufrag.get(u) {
-                            Some(&session) => return Route::Peer(session),
-                            None if self.tombs.contains_key(&Tomb::Ufrag(u.to_string())) => {
-                                return Route::Ignore;
-                            }
-                            None => None,
-                        },
-                        None => None,
-                    }
-                }
+                Some(info) if info.class == Class::Request => info
+                    .local_ufrag()
+                    .and_then(|u| std::str::from_utf8(u).ok())
+                    .and_then(|u| self.by_ufrag.get(u).copied()),
                 Some(info) => self
                     .transactions
                     .get(&info.transaction)
@@ -146,11 +113,7 @@ impl Demux {
             Kind::Dtls => self.by_address.get(&source).copied(),
             Kind::Other => None,
         };
-        match found {
-            Some(session) => Route::Peer(session),
-            None if self.tombs.contains_key(&Tomb::Address(source)) => Route::Ignore,
-            None => Route::Strike,
-        }
+        found.map_or(Route::Ignore, Route::Peer)
     }
 
     pub fn on_transmit(
@@ -210,19 +173,6 @@ impl Demux {
         }
         owned.push(destination);
         self.by_address.insert(destination, session);
-        self.tombs.remove(&Tomb::Address(destination));
-    }
-
-    fn bury(&mut self, tomb: Tomb, now: Instant) {
-        self.expire(now);
-        if self.tombs.len() >= self.limits.max_tombstones
-            || self.tomb_order.len() >= self.limits.max_tombstones.saturating_mul(2)
-        {
-            return;
-        }
-        let expires = now.checked_add(self.limits.tombstone_ttl).unwrap_or(now);
-        self.tombs.insert(tomb.clone(), expires);
-        self.tomb_order.push_back((expires, tomb));
     }
 
     fn expire(&mut self, now: Instant) {
@@ -237,16 +187,6 @@ impl Demux {
                 .is_some_and(|t| t.expires <= now)
             {
                 self.transactions.remove(&transaction);
-            }
-        }
-        while let Some((expires, _)) = self.tomb_order.front() {
-            if *expires > now {
-                break;
-            }
-            if let Some((_, tomb)) = self.tomb_order.pop_front()
-                && self.tombs.get(&tomb).is_some_and(|&e| e <= now)
-            {
-                self.tombs.remove(&tomb);
             }
         }
     }
@@ -293,13 +233,13 @@ mod tests {
         let req = stun(0x0001, 1, Some(b"bbbb:client"));
         assert_eq!(d.route(addr(1, 5000), &req, now), Route::Peer(B));
         let unknown = stun(0x0001, 1, Some(b"cccc:client"));
-        assert_eq!(d.route(addr(1, 5000), &unknown, now), Route::Strike);
+        assert_eq!(d.route(addr(1, 5000), &unknown, now), Route::Ignore);
         assert_eq!(
             d.route(addr(1, 5000), &[0x80, 0x60, 0, 0], now),
-            Route::Strike
+            Route::Ignore
         );
-        assert_eq!(d.route(addr(1, 5000), &[], now), Route::Strike);
-        assert_eq!(d.route(addr(1, 5000), &[0; 1501], now), Route::Strike);
+        assert_eq!(d.route(addr(1, 5000), &[], now), Route::Ignore);
+        assert_eq!(d.route(addr(1, 5000), &[0; 1501], now), Route::Ignore);
     }
 
     #[test]
@@ -315,9 +255,9 @@ mod tests {
         );
         let response = stun(0x0101, 9, None);
         assert_eq!(d.route(addr(1, 5000), &response, now), Route::Peer(A));
-        assert_eq!(d.route(addr(2, 5000), &response, now), Route::Strike);
+        assert_eq!(d.route(addr(2, 5000), &response, now), Route::Ignore);
         let later = now + DEFAULT_TRANSACTION_TTL;
-        assert_eq!(d.route(addr(1, 5000), &response, later), Route::Strike);
+        assert_eq!(d.route(addr(1, 5000), &response, later), Route::Ignore);
         assert_eq!(d.transactions(), 0);
     }
 
@@ -331,39 +271,32 @@ mod tests {
         d.insert(A, "aaaa");
         d.insert(B, "bbbb");
         let record = [22u8, 0xFE, 0xFD, 0, 0];
-        assert_eq!(d.route(addr(1, 1), &record, now), Route::Strike);
+        assert_eq!(d.route(addr(1, 1), &record, now), Route::Ignore);
         d.on_transmit(A, addr(1, 1), &stun(0x0101, 3, None), now);
         d.on_transmit(A, addr(1, 2), &record, now);
         d.on_transmit(A, addr(1, 3), &record, now);
         d.on_transmit(B, addr(1, 1), &record, now);
         assert_eq!(d.route(addr(1, 1), &record, now), Route::Peer(A));
         assert_eq!(d.route(addr(1, 2), &record, now), Route::Peer(A));
-        assert_eq!(d.route(addr(1, 3), &record, now), Route::Strike);
+        assert_eq!(d.route(addr(1, 3), &record, now), Route::Ignore);
         assert_eq!(d.addresses_of(A).len(), 2);
         assert!(d.addresses_of(B).is_empty());
     }
 
     #[test]
-    fn removed_peers_leave_bounded_tombstones() {
+    fn removed_peers_are_forgotten() {
         let now = Instant::now();
-        let mut d = Demux::new(DemuxLimits {
-            max_tombstones: 2,
-            ..DemuxLimits::default()
-        });
+        let mut d = Demux::new(DemuxLimits::default());
         d.insert(A, "aaaa");
         let record = [23u8, 0xFE, 0xFD];
         d.on_transmit(A, addr(1, 1), &record, now);
-        d.on_transmit(A, addr(1, 2), &record, now);
-        d.remove(A, "aaaa", now);
+        d.remove(A, "aaaa");
         assert_eq!(d.peers(), 0);
-        assert_eq!(d.tombstones(), 2);
+        assert!(d.addresses_of(A).is_empty());
         let req = stun(0x0001, 1, Some(b"aaaa:client"));
         assert_eq!(d.route(addr(1, 1), &record, now), Route::Ignore);
-        assert_eq!(d.route(addr(1, 2), &record, now), Route::Strike);
         assert_eq!(d.route(addr(1, 9), &req, now), Route::Ignore);
-        let later = now + DEFAULT_TOMBSTONE_TTL;
-        assert_eq!(d.route(addr(1, 1), &record, later), Route::Strike);
-        assert_eq!(d.tombstones(), 0);
+        assert!(d.insert(B, "aaaa"));
     }
 
     #[test]
