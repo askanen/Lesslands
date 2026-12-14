@@ -102,6 +102,13 @@ impl Budgets {
         }
     }
 
+    pub fn on_refused_action(&mut self, now: Duration) -> Verdict {
+        if let Some(reason) = self.kicked {
+            return Verdict::Kick(reason);
+        }
+        self.overrun(now, Reason::LifeState)
+    }
+
     fn overrun(&mut self, now: Duration, reason: Reason) -> Verdict {
         let debounced = self
             .last_strike
@@ -260,6 +267,31 @@ mod tests {
             }
         }
         assert_eq!(verdict, Verdict::Kick(Reason::ActionsPerTick));
+    }
+
+    #[test]
+    fn refused_life_actions_strike_then_kick() {
+        let mut b = Budgets::new(&BudgetConfig::default(), Duration::ZERO);
+        assert_eq!(
+            b.on_refused_action(Duration::ZERO),
+            Verdict::Rollback(Reason::LifeState)
+        );
+        assert_eq!(
+            b.on_refused_action(TICK),
+            Verdict::Rollback(Reason::LifeState)
+        );
+        let mut verdict = Verdict::Accept;
+        for step in 1..=10u32 {
+            verdict = b.on_refused_action(Duration::from_millis(300) * step);
+            if matches!(verdict, Verdict::Kick(_)) {
+                break;
+            }
+        }
+        assert_eq!(verdict, Verdict::Kick(Reason::LifeState));
+        assert_eq!(
+            b.on_packet(Duration::from_secs(5)),
+            Verdict::Kick(Reason::LifeState)
+        );
     }
 
     #[test]
