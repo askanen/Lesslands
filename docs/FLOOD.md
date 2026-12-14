@@ -60,6 +60,8 @@ Type `tps` in the server console as soon as the tool prints `flood finished`, an
 | `game-unknown` | batches of unknown packet ids | 2000, `--clients 8 --sources 8` |
 | `game-oversized` | packets and batches on both sides of the size and count limits | 100, `--clients 4 --sources 4` |
 | `game-bomb` | 1 KiB messages that inflate to 1 MiB, then a 64 MiB bomb after 10 s | 2000, `--clients 8 --sources 8` |
+| `game-inflate` | messages of a few KiB holding a period-2 byte pattern, slow to inflate, up to 1 MiB each | 1000, `--clients 8 --sources 8` |
+| `game-login-inflate` | the same pattern up to 2 MiB, sent instead of `Login` right after `RequestNetworkSettings` | 1000, `--clients 8 --sources 8` |
 | `game-input` | `PlayerAuthInput` with teleports, ticks far ahead, out-of-range values, NaN | 2000, `--clients 8 --sources 8` |
 | `game-clients` | as many joined clients as the limits allow | `--clients 30 --sources 8` |
 | `udp`, `http`, `game` | the scenarios of the group mixed (`game` gives one kind per client) | |

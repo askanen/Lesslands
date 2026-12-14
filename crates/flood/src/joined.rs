@@ -14,6 +14,7 @@ use crate::legit;
 use crate::util::{Pacer, Rng, Tally};
 
 pub const PLAY_LIMIT: usize = 1024 * 1024;
+pub const LOGIN_LIMIT: usize = 2 * 1024 * 1024;
 pub const MAX_PACKETS_PER_BATCH: usize = 812;
 pub const UNKNOWN_ID: u32 = 0x3FE;
 pub const BOMB_AFTER: Duration = Duration::from_secs(10);
@@ -22,6 +23,8 @@ const BOMB_SIZE: usize = 64 * 1024 * 1024;
 pub struct Payloads {
     near_bomb: Vec<u8>,
     bomb: Vec<u8>,
+    slow_play: Vec<u8>,
+    slow_login: Vec<u8>,
     just_under: Vec<u8>,
     just_over: Vec<u8>,
     max_batch: Vec<u8>,
@@ -33,6 +36,13 @@ fn unknown_packet(len: usize) -> Vec<u8> {
     w.var_u32(UNKNOWN_ID);
     let mut out = w.into_inner();
     out.resize(len.max(out.len()), 0);
+    out
+}
+
+fn period_two_packet(len: usize) -> Vec<u8> {
+    let mut out = unknown_packet(0);
+    let body = len.saturating_sub(out.len());
+    out.extend([0x5Au8, 0xA5].iter().copied().cycle().take(body));
     out
 }
 
@@ -65,6 +75,8 @@ impl Payloads {
         Ok(Self {
             near_bomb: deflated(&near),
             bomb: deflated(&bomb),
+            slow_play: deflated(&batch_of(&[period_two_packet(PLAY_LIMIT - 16)])?),
+            slow_login: deflated(&batch_of(&[period_two_packet(LOGIN_LIMIT - 16)])?),
             just_under: raw(&under),
             just_over: raw(&over),
             max_batch: deflated(&batch_of(&vec![tiny.clone(); MAX_PACKETS_PER_BATCH])?),
@@ -198,6 +210,14 @@ fn session(
                 "near bomb (1 KiB inflating to 1 MiB)",
                 payloads.near_bomb.clone(),
             ),
+            Game::Inflate => (
+                "period-2 pattern inflating to 1 MiB",
+                payloads.slow_play.clone(),
+            ),
+            Game::LoginInflate => (
+                "period-2 pattern inflating to 2 MiB before Login",
+                payloads.slow_login.clone(),
+            ),
             Game::Input | Game::Clients | Game::Mix => hostile_input(rng, client, n, base),
         };
         match client.send_raw(&message) {
@@ -242,7 +262,14 @@ fn attacker(
             opts.udp(),
             &mut rng,
         )
-        .and_then(|mut c| c.spawn(&authority, &player).map(|()| c));
+        .and_then(|mut c| {
+            if kind == Game::LoginInflate {
+                c.settings()
+            } else {
+                c.spawn(&authority, &player)
+            }
+            .map(|()| c)
+        });
         match joined {
             Ok(mut client) => {
                 tally.bump("joined");
@@ -264,6 +291,8 @@ pub fn run(opts: &Options, mode: Game, tally: &Tally) -> Result<(), AnyError> {
         Game::Unknown,
         Game::Oversized,
         Game::Bomb,
+        Game::Inflate,
+        Game::LoginInflate,
         Game::Input,
     ];
     let mut threads = Vec::new();
@@ -307,6 +336,11 @@ mod tests {
         let inflated = compression::decompress(&p.near_bomb, PLAY_LIMIT)?;
         assert!(inflated.len() <= PLAY_LIMIT);
         assert!(compression::decompress(&p.bomb, PLAY_LIMIT).is_err());
+        assert!(p.slow_play.len() < 8 * 1024);
+        assert!(p.slow_login.len() < 16 * 1024);
+        assert!(compression::decompress(&p.slow_play, PLAY_LIMIT).is_ok());
+        assert!(compression::decompress(&p.slow_login, LOGIN_LIMIT).is_ok());
+        assert!(compression::decompress(&p.slow_login, PLAY_LIMIT).is_err());
         assert!(p.just_under.len() <= PLAY_LIMIT + 1);
         assert!(p.just_over.len() > PLAY_LIMIT + 1);
         Ok(())

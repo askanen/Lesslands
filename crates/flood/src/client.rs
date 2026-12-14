@@ -480,16 +480,20 @@ impl Client {
         Ok(())
     }
 
-    pub fn spawn(&mut self, authority: &Authority, player: &Player) -> Result<(), JoinError> {
-        let failed = |stage: &'static str| move |_| JoinError::Stalled(stage, None);
+    pub fn settings(&mut self) -> Result<(), JoinError> {
         self.send(&[RequestNetworkSettings {
             client_protocol: PROTOCOL_VERSION,
         }
         .into()])
-            .map_err(failed("network settings"))?;
+            .map_err(|_| JoinError::Stalled("network settings", None))?;
         self.wait_for("network settings", Duration::from_secs(10), |c| {
             c.seen.settings
-        })?;
+        })
+    }
+
+    pub fn spawn(&mut self, authority: &Authority, player: &Player) -> Result<(), JoinError> {
+        let failed = |stage: &'static str| move |_| JoinError::Stalled(stage, None);
+        self.settings()?;
         let request = authority.connection_request(player).map_err(setup)?;
         self.send(&[Login {
             client_protocol: PROTOCOL_VERSION,
