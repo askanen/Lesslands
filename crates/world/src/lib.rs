@@ -17,3 +17,6 @@ pub use chunk::{BiomeId, Chunk, SubChunk};
 pub use flat::{FlatGenerator, Layer};
 pub use region::{Region, RegionBounds, RegionId};
 pub use storage::{Bits, LocalPos, PalettedStorage};
+
+#[cfg(test)]
+mod properties;
