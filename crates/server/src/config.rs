@@ -136,7 +136,10 @@ impl Config {
     }
 
     pub fn generator_settings(&self) -> String {
-        join_layers(&self.world.flat_layers)
+        match self.world.generator {
+            GeneratorKind::Flat => join_layers(&self.world.flat_layers),
+            GeneratorKind::Vanilla => String::new(),
+        }
     }
 
     pub fn autosave(&self) -> Option<Duration> {

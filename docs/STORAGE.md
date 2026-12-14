@@ -36,7 +36,14 @@ The file is written to `level.lsw.tmp`, synced, renamed over `level.lsw`, then t
 
 At startup the server compares the metadata with its configuration:
 
-- A different **seed**, **generator** (`flat` today) or **generator settings** (for `flat`, the normalised `flat_layers` string) refuses to start with a message that names the field and both values. A world is never regenerated under another seed or layer list by accident; move or delete the folder, or set `[storage] path`, to start another world.
+- A different **seed**, **generator** or **generator settings** refuses to start with a message that names the field and both values. A world is never regenerated under another seed or layer list by accident; move or delete the folder, or set `[storage] path`, to start another world.
+
+| `[world] generator` | Generator id | Version | Settings |
+|---|---|---|---|
+| `flat` | `flat` | 1 | the normalised `flat_layers` string |
+| `vanilla` | `vanilla` | 1 (Java 26.3 overworld, single precision) | empty |
+
+The versions live in `server/src/persist.rs`. A change that alters the chunks a generator produces for a given seed and position bumps its version (D36).
 - A different **generator version** is accepted (D36): saved chunks keep the version they were generated with, new chunks get the new one, and a warning says seams may appear. The metadata is updated to the new version.
 - **Spawn** is chosen when the world is created and read from the metadata afterwards.
 

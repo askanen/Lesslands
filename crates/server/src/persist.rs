@@ -6,10 +6,12 @@ use lesslands_types::ChunkPos;
 use lesslands_world::Chunk;
 use lesslands_worldgen::{GenerateError, Generator};
 
-use crate::config::Config;
+use crate::config::{Config, GeneratorKind};
 
 pub const FLAT_GENERATOR: &str = "flat";
 pub const FLAT_VERSION: u32 = 1;
+pub const VANILLA_GENERATOR: &str = "vanilla";
+pub const VANILLA_VERSION: u32 = 1;
 
 pub struct Persisting<G: ?Sized> {
     inner: Arc<G>,
@@ -33,11 +35,15 @@ impl<G: Generator + ?Sized> Generator for Persisting<G> {
 }
 
 pub fn identity(config: &Config) -> lesslands_storage::Identity {
+    let (generator, generator_version) = match config.world.generator {
+        GeneratorKind::Flat => (FLAT_GENERATOR, FLAT_VERSION),
+        GeneratorKind::Vanilla => (VANILLA_GENERATOR, VANILLA_VERSION),
+    };
     lesslands_storage::Identity {
         seed: config.world.seed,
-        generator: FLAT_GENERATOR.into(),
+        generator: generator.into(),
         generator_settings: config.generator_settings(),
-        generator_version: FLAT_VERSION,
+        generator_version,
     }
 }
 
