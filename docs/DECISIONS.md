@@ -124,3 +124,21 @@ Binding for humans and agents. A decision is amended by a new entry, never rewri
 - **Decision**: a decoder is covered by property tests (arbitrary input never panics and stays within its bounds; encode then decode returns the same value), a fuzz target run briefly (a few minutes, until coverage stops growing) and a code review. Hour-long fuzz campaigns are no longer an exit criterion.
 - **Why**: on the first campaign, five of six targets reached their final coverage within 6 minutes; the remaining time repeated the same paths. Only the WebRTC peer target kept growing.
 - **Consequences**: `tools/fuzz-campaign.sh` stays for occasional deep runs (the WebRTC peer, a rewritten decoder). Property tests run in `tools/verify.sh` with every other test.
+
+## Who gets blocked (D32) — approved on 14/12/2026
+- **Decision**: misbehaviour after login (movement kicks, budget kicks, recidivism) blocks the Xbox account (XUID). Abuse before login (UDP, signaling, malformed handshake or login packets) blocks the address: the IPv4 address or the IPv6 /64, for a short time. Amends D11 and D12 where they say "IP".
+- **Why**: an IP block after login also hits every player behind the same CGNAT, 4G box or /64, and a cheater changes address in seconds; the account is what the cheater cannot change cheaply.
+- **Consequences**: `guard` keeps two block lists (XUID, address). The address list only sees pre-login events. Behind a reverse proxy, the address is the client address the proxy reports, never the proxy's own (phase 0 audit WSG-01).
+
+## Latency spikes are relative (D33) — approved on 14/12/2026
+- **Decision**: a latency spike is a round trip more than 500 ms above the player's own recent median. A separate absolute ceiling (default 1,500 ms, configurable) still counts as a spike. Kick rule of D12 unchanged (5–10 spikes in the window). Amends D12.
+- **Why**: a stable 600 ms player (satellite, another continent) was kicked about 12 s after every join (audit WSG-08).
+
+## Movement checks log before they kick (D34) — approved on 14/12/2026
+- **Decision**: `[guard] movement = "log" | "enforce"`, default `"log"` until a real-client capture and the differential tests validate the physics. In `"log"` mode, position corrections stay active; only movement kicks and their strikes are replaced by a log line.
+- **Why**: the physics has never met a real client; a small systematic gap would kick every player within seconds (audit WSG-04).
+
+## Flight follows the client (D35) — approved on 14/12/2026
+- **Decision**: a player allowed to fly (creative, operator) is not checked: the server follows the client position.
+- **Why**: maintainer's choice; server-side flight simulation comes later.
+- **Consequences**: granting flight is granting free movement, teleport included. Only grant it to trusted players.
