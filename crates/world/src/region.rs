@@ -1,10 +1,11 @@
-use std::collections::HashMap;
 use std::collections::hash_map::Entry;
+use std::collections::{HashMap, HashSet};
 use std::fmt;
 
-use lesslands_types::ChunkPos;
+use lesslands_types::{BlockPos, ChunkPos};
 
-use crate::chunk::Chunk;
+use crate::block_states::StateId;
+use crate::chunk::{Chunk, ChunkError};
 use crate::flat::FlatGenerator;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -31,6 +32,9 @@ impl RegionBounds {
 pub enum RegionError {
     NotOwned { region: RegionId, pos: ChunkPos },
     Full { region: RegionId, max: usize },
+    NotLoaded(ChunkPos),
+    EditLimit { region: RegionId, max: usize },
+    Block(ChunkError),
 }
 
 impl fmt::Display for RegionError {
@@ -44,6 +48,11 @@ impl fmt::Display for RegionError {
             Self::Full { region, max } => {
                 write!(f, "region {} already holds {max} chunks", region.0)
             }
+            Self::NotLoaded(pos) => write!(f, "chunk {},{} is not loaded", pos.x, pos.z),
+            Self::EditLimit { region, max } => {
+                write!(f, "region {} already keeps {max} edited chunks", region.0)
+            }
+            Self::Block(e) => e.fmt(f),
         }
     }
 }
@@ -56,6 +65,9 @@ pub struct Region {
     bounds: RegionBounds,
     max_chunks: usize,
     chunks: HashMap<ChunkPos, Chunk>,
+    max_edited: usize,
+    edited: HashSet<ChunkPos>,
+    parked: HashMap<ChunkPos, Chunk>,
 }
 
 impl Region {
@@ -65,7 +77,64 @@ impl Region {
             bounds,
             max_chunks,
             chunks: HashMap::new(),
+            max_edited: max_chunks,
+            edited: HashSet::new(),
+            parked: HashMap::new(),
         }
+    }
+
+    pub fn set_max_edited(&mut self, max: usize) {
+        self.max_edited = max;
+    }
+
+    pub fn edited(&self) -> usize {
+        self.edited.len()
+    }
+
+    pub fn is_edited(&self, pos: ChunkPos) -> bool {
+        self.edited.contains(&pos)
+    }
+
+    pub fn block(&self, pos: BlockPos) -> Option<StateId> {
+        self.chunks
+            .get(&pos.chunk())?
+            .block(pos.local_x(), pos.y, pos.local_z())
+    }
+
+    pub fn set_block(&mut self, pos: BlockPos, state: StateId) -> Result<StateId, RegionError> {
+        let chunk_pos = pos.chunk();
+        let fresh = !self.edited.contains(&chunk_pos);
+        if fresh && self.edited.len() >= self.max_edited {
+            return Err(RegionError::EditLimit {
+                region: self.id,
+                max: self.max_edited,
+            });
+        }
+        let chunk = self
+            .chunks
+            .get_mut(&chunk_pos)
+            .ok_or(RegionError::NotLoaded(chunk_pos))?;
+        let (x, z) = (pos.local_x(), pos.local_z());
+        let old = chunk
+            .block(x, pos.y, z)
+            .ok_or(RegionError::Block(ChunkError::OutOfRange(pos.y)))?;
+        chunk
+            .set_block(x, pos.y, z, state)
+            .map_err(RegionError::Block)?;
+        if fresh {
+            self.edited.insert(chunk_pos);
+        }
+        Ok(old)
+    }
+
+    pub fn evict(&mut self, pos: ChunkPos) -> bool {
+        let Some(chunk) = self.chunks.remove(&pos) else {
+            return false;
+        };
+        if self.edited.contains(&pos) {
+            self.parked.insert(pos, chunk);
+        }
+        true
     }
 
     pub fn whole_world(max_chunks: usize) -> Self {
@@ -142,11 +211,19 @@ impl Region {
                 region: self.id,
                 max: self.max_chunks,
             }),
-            Entry::Vacant(e) => Ok(e.insert(generator.generate(pos))),
+            Entry::Vacant(e) => {
+                let chunk = self
+                    .parked
+                    .remove(&pos)
+                    .unwrap_or_else(|| generator.generate(pos));
+                Ok(e.insert(chunk))
+            }
         }
     }
 
     pub fn unload(&mut self, pos: ChunkPos) -> Option<Chunk> {
+        self.edited.remove(&pos);
+        self.parked.remove(&pos);
         self.chunks.remove(&pos)
     }
 }
@@ -198,6 +275,53 @@ mod tests {
         assert!(region.unload(ChunkPos::new(0, 0)).is_some());
         assert!(region.chunk(ChunkPos::new(0, 0)).is_none());
         assert!(region.chunk(ChunkPos::new(-1, 1)).is_some());
+        Ok(())
+    }
+
+    #[test]
+    fn edits_survive_eviction_and_are_capped() -> TestResult {
+        let states = BlockStates::vanilla()?;
+        let generator = FlatGenerator::vanilla(&states)?;
+        let mut region = Region::whole_world(16);
+        region.set_max_edited(1);
+        let grass = BlockPos::new(-3, -61, 5);
+        let air = states.air();
+        assert_eq!(
+            region.set_block(grass, air),
+            Err(RegionError::NotLoaded(grass.chunk()))
+        );
+        region.load_or_generate(grass.chunk(), &generator)?;
+        let before = region.block(grass);
+        assert_eq!(region.set_block(grass, air)?, before.ok_or("no block")?);
+        assert_eq!(region.block(grass), Some(air));
+        assert!(region.is_edited(grass.chunk()));
+        assert!(matches!(
+            region.set_block(BlockPos::new(-3, 400, 5), air),
+            Err(RegionError::Block(_))
+        ));
+
+        let other = BlockPos::new(40, -61, 0);
+        region.load_or_generate(other.chunk(), &generator)?;
+        assert!(matches!(
+            region.set_block(other, air),
+            Err(RegionError::EditLimit { max: 1, .. })
+        ));
+        assert_eq!(region.block(other), before);
+
+        assert!(region.evict(grass.chunk()));
+        assert!(region.evict(other.chunk()));
+        assert!(!region.evict(other.chunk()));
+        assert_eq!(region.block(grass), None);
+        assert_eq!(region.len(), 0);
+        region.load_or_generate(grass.chunk(), &generator)?;
+        assert_eq!(region.block(grass), Some(air));
+        region.load_or_generate(other.chunk(), &generator)?;
+        assert_eq!(region.block(other), before);
+
+        assert!(region.unload(grass.chunk()).is_some());
+        assert_eq!(region.edited(), 0);
+        region.load_or_generate(grass.chunk(), &generator)?;
+        assert_eq!(region.block(grass), before);
         Ok(())
     }
 
