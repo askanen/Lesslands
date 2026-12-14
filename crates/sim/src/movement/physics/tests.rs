@@ -238,6 +238,31 @@ fn sneaking_keeps_the_player_on_a_ledge() {
 }
 
 #[test]
+fn a_removed_floor_block_drops_the_player_standing_or_sneaking() {
+    for sneak in [false, true] {
+        let mut world = TestWorld::flat();
+        let pose = Controls {
+            sneak_start: sneak,
+            sneak_down: sneak,
+            ..Controls::default()
+        };
+        let mut b = settle(&world, vec3(0.5, 0.0, 0.5));
+        run(&mut b, &pose, &world, 2);
+        assert!(b.on_ground);
+        assert_eq!(b.sneaking, sneak);
+        world.set(0, -1, 0, Shape::Empty);
+        run(&mut b, &pose, &world, 1);
+        assert!(!b.on_ground, "sneaking {sneak}");
+        assert!(b.feet().y < 0.0, "sneaking {sneak}");
+        run(&mut b, &pose, &world, 20);
+        assert!(b.on_ground, "sneaking {sneak}");
+        assert_eq!(b.feet().y, -1.0, "sneaking {sneak}");
+        assert_eq!(b.feet().x, 0.5);
+        assert_eq!(b.feet().z, 0.5);
+    }
+}
+
+#[test]
 fn standing_up_needs_head_room() {
     let mut world = TestWorld::flat();
     let crouch = Controls {
