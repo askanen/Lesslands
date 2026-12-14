@@ -1,0 +1,316 @@
+{
+ "packet": "ResourcePacksInfo",
+ "id": 6,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "010100005e993ab11872ec45e29f9b2f914721c10d622ee282ace282ace282ac5c2d02cb50977d81ff4d4677744ebb5d9534d50909c3a95c0a58c3a930cf021c16000000001c395f3a3158616130c3a9610a0a623909f09f988020c3a95962092d30035c392008e282ac312f585a0a0001010663c3a95a5c0a8fd663f4835349193cfbf5053cae2ece035f2e395f0f00000000000012620a31220a5839c3a92d093a5c2d223a395a045958310a015901010033096239f09f9880e282ac630a63223a3a5f392dc3a9625c20582f313a2f303059222e20f09f9880612ec3a958615c0a303a202d",
+   "fields": {
+    "force_disable_vibrant_visuals": false,
+    "has_addons": true,
+    "has_scripts": false,
+    "texture_pack_required": true,
+    "texture_packs": [
+     {
+      "addon_pack": true,
+      "content_identity": "€1/XZ\n",
+      "content_key": "9_:1Xaa0éa\n\nb9\t😀 éYb\t-0",
+      "download_url": "céZ\\\n",
+      "has_scripts": false,
+      "rtx_enabled": true,
+      "size": 370934479,
+      "sub_pack_name": "\\9 ",
+      "uuid": "464dff817d9750cbd534955dbb4e7477",
+      "version": "\té\\\nXé0"
+     },
+     {
+      "addon_pack": true,
+      "content_identity": "Y",
+      "content_key": "b\n1\"\nX9é-\t:\\-\":9Z",
+      "download_url": "\tb9😀€c\nc\"::_9-éb\\ X/1:/00Y\". 😀a.éXa\\\n0: -",
+      "has_scripts": true,
+      "rtx_enabled": false,
+      "size": 3935,
+      "sub_pack_name": "YX1\n",
+      "uuid": "19495383f463d68fce2eae3c05f5fb3c",
+      "version": "_.9"
+     }
+    ],
+    "world_template_uuid": "45ec7218b13a995ec12147912f9b9fe2",
+    "world_template_version": "b.€€€\\-"
+   }
+  },
+  {
+   "body": "000101019b50d4d8688171fb8b6b69df021177000f200af09f98805ae282ac22583a5c620338172f0c0d7e0ecf9cb02113320211b7053a223a5f5fce1441b909b73f00145c5c5a30c3a9092df09f98803a0a2ff09f98805a02303a0220310100004159585a2d306331205c625f310a225a315f22395a390a22612e30095c20f09f988063e282ac0ae282ac222d61f09f9880220a095f5861f09f9880312022f09f9880aeeaca398fef5de2926107161e96afa7092062e282ac595cc3a95a00000000000000072e305ff09f98800013e282ac5a092e5f30f09f9880202f5f302d615800010010e282ac2f225909395a22633a5f2e0a5c8fb4e98fd46ff494d66d715aaaa5099309595f5f585f22e282acffffffffffffff7f1f5a615ce282ac0a620a225809c3a93063e282acf09f988063096139f09f98800a2f0958635a623058595a11615859e282ac22625a300a6120f09f98800100010d2262395f59f09f98805a3a3130",
+   "fields": {
+    "force_disable_vibrant_visuals": true,
+    "has_addons": true,
+    "has_scripts": true,
+    "texture_pack_required": false,
+    "texture_packs": [
+     {
+      "addon_pack": false,
+      "content_identity": " 1",
+      "content_key": "\\\\Z0é\t-😀:\n/😀Z",
+      "download_url": "YXZ-0c1 \\b_1\n\"Z1_\"9Z9\n\"a.0\t\\ 😀c€\n€\"-a😀\"\n\t_Xa😀1 \"😀",
+      "has_scripts": true,
+      "rtx_enabled": false,
+      "size": 17934175923410126,
+      "sub_pack_name": "0:",
+      "uuid": "cf0e7e0d0c2f1738b71102321321b09c",
+      "version": ":\":__"
+     },
+     {
+      "addon_pack": true,
+      "content_identity": "€Z\t._0😀 /_0-aX",
+      "content_key": ".0_😀",
+      "download_url": "€/\"Y\t9Z\"c:_.\n\\",
+      "has_scripts": false,
+      "rtx_enabled": false,
+      "size": 90,
+      "sub_pack_name": "",
+      "uuid": "e25def8f39caeaaea7af961e16076192",
+      "version": " b€Y\\é"
+     },
+     {
+      "addon_pack": false,
+      "content_identity": "aXY€\"bZ0\na 😀",
+      "content_key": "Za\\€\nb\n\"X\té0c€😀c\ta9😀",
+      "download_url": "\"b9_Y😀Z:10",
+      "has_scripts": true,
+      "rtx_enabled": true,
+      "size": 9223372036854775807,
+      "sub_pack_name": "/\tXcZb0XYZ",
+      "uuid": "94f46fd48fe9b48f9309a5aa5a716dd6",
+      "version": "Y__X_\"€"
+     }
+    ],
+    "world_template_uuid": "fb718168d8d4509b00771102df696b8b",
+    "world_template_version": " \n😀Z€\"X:\\b"
+   }
+  },
+  {
+   "body": "0100010078edf07164d41c93ac09cf5f6e8080ec033a395c014ab7b11094576c43fd59be573802541100f7a01a00000000000b6261c3a95863622263620a03e282ac11f09f98803920312f2f3a2e2e2d5c620a610000012e5cf09f9880e282ac5c2f200a0a59e282ac30625a5c5c2d2d09f09f9880632d2e5a2e5a09e282ac2d59632e59c3a9",
+   "fields": {
+    "force_disable_vibrant_visuals": false,
+    "has_addons": false,
+    "has_scripts": true,
+    "texture_pack_required": true,
+    "texture_packs": [
+     {
+      "addon_pack": false,
+      "content_identity": "😀9 1//:..-\\b\na",
+      "content_key": "baéXcb\"cb\n",
+      "download_url": "\\😀€\\/ \n\nY€0bZ\\\\--\t😀c-.Z.Z\t€-Yc.Yé",
+      "has_scripts": false,
+      "rtx_enabled": true,
+      "size": 1745143,
+      "sub_pack_name": "€",
+      "uuid": "436c579410b1b74a1154023857be59fd",
+      "version": ""
+     }
+    ],
+    "world_template_uuid": "931cd46471f0ed78ec80806e5fcf09ac",
+    "world_template_version": ":9\\"
+   }
+  },
+  {
+   "body": "000000017da1d3645bdf5c06d2878efd2420524b0fe282ac31625cc3a9393130f09f9880019613810973d85a5a184bd744def66d92050a20202f30e200000000000000143a5a2d5920f09f98805c5f393a2d5931f09f988004f09f988009090a6158092d62092d0101003dc3a9582258632ff09f9880092d3a0a2d62633a2e20615f636130622e393a2f0a31586120390931c3a9c3a962202f2d5f3a3a0a2d5f0a315f09f09f9880",
+   "fields": {
+    "force_disable_vibrant_visuals": true,
+    "has_addons": false,
+    "has_scripts": false,
+    "texture_pack_required": false,
+    "texture_packs": [
+     {
+      "addon_pack": true,
+      "content_identity": "\t\naX\t-b\t-",
+      "content_key": ":Z-Y 😀\\_9:-Y1😀",
+      "download_url": "éX\"Xc/😀\t-:\n-bc:. a_ca0b.9:/\n1Xa 9\t1ééb /-_::\n-_\n1_\t😀",
+      "has_scripts": true,
+      "rtx_enabled": false,
+      "size": 226,
+      "sub_pack_name": "😀",
+      "uuid": "5a5ad87309811396926df6de44d74b18",
+      "version": "\n  /0"
+     }
+    ],
+    "world_template_uuid": "065cdf5b64d3a17d4b522024fd8e87d2",
+    "world_template_version": "€1b\\é910😀"
+   }
+  },
+  {
+   "body": "0000000104f1124bfadea198e2a2e281cce18d75076209616259c3a9011f5d96016bef88f900078452f0712e01042d5fc3a9ffffffffffffffff075c2f22f09f988004635a2e310c5a0af09f98800a31395f092f010000092ee282ac2f3909095c",
+   "fields": {
+    "force_disable_vibrant_visuals": true,
+    "has_addons": false,
+    "has_scripts": false,
+    "texture_pack_required": false,
+    "texture_packs": [
+     {
+      "addon_pack": false,
+      "content_identity": "Z\n😀\n19_\t/",
+      "content_key": "\\/\"😀",
+      "download_url": ".€/9\t\t\\",
+      "has_scripts": true,
+      "rtx_enabled": false,
+      "size": 18446744073709551615,
+      "sub_pack_name": "cZ.1",
+      "uuid": "f988ef6b01965d1f012e71f052840700",
+      "version": "-_é"
+     }
+    ],
+    "world_template_uuid": "98a1defa4b12f104758de1cc81e2a2e2",
+    "world_template_version": "b\tabYé"
+   }
+  },
+  {
+   "body": "010101008a47b43c9e02226ad4ca628da90e37430df09f98805c3a2e31e282ac226100",
+   "fields": {
+    "force_disable_vibrant_visuals": false,
+    "has_addons": true,
+    "has_scripts": true,
+    "texture_pack_required": true,
+    "texture_packs": [],
+    "world_template_uuid": "6a22029e3cb4478a43370ea98d62cad4",
+    "world_template_version": "😀\\:.1€\"a"
+   }
+  },
+  {
+   "body": "0100000079f5f3ea5599d20b8c888af1e1b2319107203a5a625a3a610132258fbaa6a8bd677bbc3b2392f5ade8073131582e2ec3a90000000000000080032e225a04632e5f5c0d2f6263592e635a622222635f5c00010128592e2d63590a2d303122592e392f2ef09f9880592ff09f9880315c5a0a2d592062e282ac5ce282ac",
+   "fields": {
+    "force_disable_vibrant_visuals": false,
+    "has_addons": false,
+    "has_scripts": false,
+    "texture_pack_required": true,
+    "texture_packs": [
+     {
+      "addon_pack": true,
+      "content_identity": "/bcY.cZb\"\"c_\\",
+      "content_key": ".\"Z",
+      "download_url": "Y.-cY\n-01\"Y.9/.😀Y/😀1\\Z\n-Y b€\\€",
+      "has_scripts": false,
+      "rtx_enabled": true,
+      "size": 9223372036854775808,
+      "sub_pack_name": "c._\\",
+      "uuid": "67bda8a6ba8f2532e8adf592233bbc7b",
+      "version": "11X..é"
+     }
+    ],
+    "world_template_uuid": "0bd29955eaf3f5799131b2e1f18a888c",
+    "world_template_version": " :ZbZ:a"
+   }
+  },
+  {
+   "body": "010100014b54389b6dd9c7d340eee64c76ec3aff04f09f988002e2d927e10f17a8f900de4491cabf661102205cb1d1134592340000132039222e223931583a3a305a22f09f98803a2e082ef09f98805c585c0561f09f9880000100632d3163f09f98802f31636161593a0a39f09f98802e5f305820205f20f09f98802d635859f09f988039c3a96362095cc3a962622e59f09f98805c5ce282acc3a922590a5a58395a592e613963e282ac09f09f988062315f0a093a2f6230612ec3a9620ad0a8345854b07894d19b8c7a4c377c04095cc3a92d5931093963d2773c0c0000000012625c5f3931580a622e0a5c2f092ef09f988007595c2df09f9880095909615a585f5f2f2f000000412e39223a203022092f22c3a96262396222200a2f61e282ac3a2d30202df09f9880e282ac586259090a2f22205a0a09623959392e5ff09f9880c3a9222e5c5a5c20",
+   "fields": {
+    "force_disable_vibrant_visuals": true,
+    "has_addons": true,
+    "has_scripts": false,
+    "texture_pack_required": true,
+    "texture_packs": [
+     {
+      "addon_pack": true,
+      "content_identity": "a😀",
+      "content_key": " 9\".\"91X::0Z\"😀:.",
+      "download_url": "-1c😀/1caaY:\n9😀._0X  _ 😀-cXY😀9écb\t\\ébb.Y😀\\\\€é\"Y\nZX9ZY.a9c€\t😀b1_\n\t:/b0a.éb\n",
+      "has_scripts": false,
+      "rtx_enabled": false,
+      "size": 57802828796337,
+      "sub_pack_name": ".😀\\X\\",
+      "uuid": "f9a8170fe127d9e21166bfca9144de00",
+      "version": " \\"
+     },
+     {
+      "addon_pack": false,
+      "content_identity": "Y\taZX__//",
+      "content_key": "b\\_91X\nb.\n\\/\t.😀",
+      "download_url": ".9\": 0\"\t/\"ébb9b\" \n/a€:-0 -😀€XbY\t\n/\" Z\n\tb9Y9._😀é\".\\Z\\ ",
+      "has_scripts": false,
+      "rtx_enabled": false,
+      "size": 205289426,
+      "sub_pack_name": "Y\\-😀",
+      "uuid": "9478b0545834a8d0047c374c7a8c9bd1",
+      "version": "\\é-Y1\t9c"
+     }
+    ],
+    "world_template_uuid": "d3c7d96d9b38544bff3aec764ce6ee40",
+    "world_template_version": "😀"
+   }
+  },
+  {
+   "body": "00010101c410b7e3b9c2bd7de43b627689490eaf08e282ac2f5c2f3009013dcc18fef50a12129e95f62124fea88a0530f09f9880aa83949f7ab93b001039583a2f090a0af09f988059f09f98800509f09f98800ec3a95c0a2220e282ac225922613a01010102c3a9",
+   "fields": {
+    "force_disable_vibrant_visuals": true,
+    "has_addons": true,
+    "has_scripts": true,
+    "texture_pack_required": false,
+    "texture_packs": [
+     {
+      "addon_pack": true,
+      "content_identity": "é\\\n\" €\"Y\"a:",
+      "content_key": "9X:/\t\n\n😀Y😀",
+      "download_url": "é",
+      "has_scripts": true,
+      "rtx_enabled": true,
+      "size": 16810959940387754,
+      "sub_pack_name": "\t😀",
+      "uuid": "12120af5fe18cc3d8aa8fe2421f6959e",
+      "version": "0😀"
+     }
+    ],
+    "world_template_uuid": "7dbdc2b9e3b710c4af0e498976623be4",
+    "world_template_version": "€/\\/0\t"
+   }
+  },
+  {
+   "body": "000001002bd7a8859ab64748ffd8a27d0e6656b7100962092e625a096239310a0a590ac3a90326492f6527cb595653df688f9e50aa720422313022413c26ba3d0388001e22f09f9880393ae282ac58f09f98802e5a615a2f2de282ace282ac393a30015907e282acf09f98800000003d2d5a6359393a30613a612f2d595959200a2e31225c5f62c3a92f62200a5a3a5f620920622f31310a220922c3a9595c2e5cf09f9880c3a922313a39592f5b2936175c6af4322e65c02d7b24331504396358093a000000000000000f3a5a6139632dc3a92f0a623a2e585c05582de282ac0b0a0a0a31c3a93af09f988001010013f09f9880f09f98805f6339583a3a2ff09f988009c2965700c54a511ee15c0e3c15649a032d635fbf9c5f28000000000d59c3a959392e62315a310a622d07092d5959635830045a6263300101003c62c3a9616359e282ac5a0939c3a95c5c615c5c623a310a30205c5c635f200a6339595a3a613a305c58626322f09f98802e5c222d5a20313a2e612e39",
+   "fields": {
+    "force_disable_vibrant_visuals": false,
+    "has_addons": false,
+    "has_scripts": true,
+    "texture_pack_required": false,
+    "texture_packs": [
+     {
+      "addon_pack": false,
+      "content_identity": "€😀",
+      "content_key": "\"😀9:€X😀.ZaZ/-€€9:0",
+      "download_url": "-ZcY9:0a:a/-YYY \n.1\"\\_bé/b \nZ:_b\t b/11\n\"\t\"éY\\.\\😀é\"1:9Y/",
+      "has_scripts": false,
+      "rtx_enabled": false,
+      "size": 38284160483605569,
+      "sub_pack_name": "Y",
+      "uuid": "5659cb27652f492672aa509e8f68df53",
+      "version": "\"10\""
+     },
+     {
+      "addon_pack": true,
+      "content_identity": "\n\n\n1é:😀",
+      "content_key": ":Za9c-é/\nb:.X\\",
+      "download_url": "😀😀_c9X::/😀",
+      "has_scripts": true,
+      "rtx_enabled": false,
+      "size": 58,
+      "sub_pack_name": "X-€",
+      "uuid": "32f46a5c1736295b1533247b2dc0652e",
+      "version": "9cX\t"
+     },
+     {
+      "addon_pack": true,
+      "content_identity": "Zbc0",
+      "content_key": "YéY9.b1Z1\nb-",
+      "download_url": "béacY€Z\t9é\\\\a\\\\b:1\n0 \\\\c_ \nc9YZ:a:0\\Xbc\"😀.\\\"-Z 1:.a.9",
+      "has_scripts": true,
+      "rtx_enabled": false,
+      "size": 677354687,
+      "sub_pack_name": "\t-YYcX0",
+      "uuid": "514ac5005796c2099a64153c0e5ce11e",
+      "version": "-c_"
+     }
+    ],
+    "world_template_uuid": "4847b69a85a8d72bb756660e7da2d8ff",
+    "world_template_version": "\tb\t.bZ\tb91\n\nY\né"
+   }
+  }
+ ]
+}

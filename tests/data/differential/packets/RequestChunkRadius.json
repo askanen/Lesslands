@@ -1,0 +1,217 @@
+{
+ "packet": "RequestChunkRadius",
+ "id": 69,
+ "direction": "client",
+ "cases": [
+  {
+   "body": "0430",
+   "fields": {
+    "chunk_radius": 2,
+    "max_chunk_radius": 48
+   }
+  },
+  {
+   "body": "04ff",
+   "fields": {
+    "chunk_radius": 2,
+    "max_chunk_radius": 255
+   }
+  },
+  {
+   "body": "ccd9072c",
+   "fields": {
+    "chunk_radius": 63078,
+    "max_chunk_radius": 44
+   }
+  },
+  {
+   "body": "80027c",
+   "fields": {
+    "chunk_radius": 128,
+    "max_chunk_radius": 124
+   }
+  },
+  {
+   "body": "8ca70b79",
+   "fields": {
+    "chunk_radius": 92614,
+    "max_chunk_radius": 121
+   }
+  },
+  {
+   "body": "cea13441",
+   "fields": {
+    "chunk_radius": 428135,
+    "max_chunk_radius": 65
+   }
+  },
+  {
+   "body": "2aa9",
+   "fields": {
+    "chunk_radius": 21,
+    "max_chunk_radius": 169
+   }
+  },
+  {
+   "body": "fef5156b",
+   "fields": {
+    "chunk_radius": 179583,
+    "max_chunk_radius": 107
+   }
+  },
+  {
+   "body": "d401a7",
+   "fields": {
+    "chunk_radius": 106,
+    "max_chunk_radius": 167
+   }
+  },
+  {
+   "body": "b00117",
+   "fields": {
+    "chunk_radius": 88,
+    "max_chunk_radius": 23
+   }
+  },
+  {
+   "body": "b4050f",
+   "fields": {
+    "chunk_radius": 346,
+    "max_chunk_radius": 15
+   }
+  },
+  {
+   "body": "feff0183",
+   "fields": {
+    "chunk_radius": 16383,
+    "max_chunk_radius": 131
+   }
+  },
+  {
+   "body": "8080026c",
+   "fields": {
+    "chunk_radius": 16384,
+    "max_chunk_radius": 108
+   }
+  },
+  {
+   "body": "0e24",
+   "fields": {
+    "chunk_radius": 7,
+    "max_chunk_radius": 36
+   }
+  },
+  {
+   "body": "8002fb",
+   "fields": {
+    "chunk_radius": 128,
+    "max_chunk_radius": 251
+   }
+  },
+  {
+   "body": "088c",
+   "fields": {
+    "chunk_radius": 4,
+    "max_chunk_radius": 140
+   }
+  },
+  {
+   "body": "9ae8d1d9015c",
+   "fields": {
+    "chunk_radius": 228211213,
+    "max_chunk_radius": 92
+   }
+  },
+  {
+   "body": "0101",
+   "fields": {
+    "chunk_radius": -1,
+    "max_chunk_radius": 1
+   }
+  },
+  {
+   "body": "028a",
+   "fields": {
+    "chunk_radius": 1,
+    "max_chunk_radius": 138
+   }
+  },
+  {
+   "body": "01fb",
+   "fields": {
+    "chunk_radius": -1,
+    "max_chunk_radius": 251
+   }
+  },
+  {
+   "body": "f7f8edbc02e6",
+   "fields": {
+    "chunk_radius": -332250684,
+    "max_chunk_radius": 230
+   }
+  },
+  {
+   "body": "fe01de",
+   "fields": {
+    "chunk_radius": 127,
+    "max_chunk_radius": 222
+   }
+  },
+  {
+   "body": "d8ca0b93",
+   "fields": {
+    "chunk_radius": 94892,
+    "max_chunk_radius": 147
+   }
+  },
+  {
+   "body": "ccb32b71",
+   "fields": {
+    "chunk_radius": 355558,
+    "max_chunk_radius": 113
+   }
+  },
+  {
+   "body": "b6b8dd8b0a42",
+   "fields": {
+    "chunk_radius": 1354477083,
+    "max_chunk_radius": 66
+   }
+  },
+  {
+   "body": "a41742",
+   "fields": {
+    "chunk_radius": 1490,
+    "max_chunk_radius": 66
+   }
+  },
+  {
+   "body": "74a9",
+   "fields": {
+    "chunk_radius": 58,
+    "max_chunk_radius": 169
+   }
+  },
+  {
+   "body": "82d91700",
+   "fields": {
+    "chunk_radius": 194113,
+    "max_chunk_radius": 0
+   }
+  },
+  {
+   "body": "f0abfbc606ed",
+   "fields": {
+    "chunk_radius": 879717112,
+    "max_chunk_radius": 237
+   }
+  },
+  {
+   "body": "9815bc",
+   "fields": {
+    "chunk_radius": 1356,
+    "max_chunk_radius": 188
+   }
+  }
+ ]
+}

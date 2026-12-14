@@ -1,0 +1,668 @@
+{
+ "packet": "StartGame",
+ "id": 11,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "9ab98dca5099c00802c14b243a9d4c61cf0a44c1bdad195e3d1abd9519010000000000000001000139020a020104ea030cb8bf03000401012ab6030201065a63303130593029893f0000807f0100000002000105085f6230202fe282ac000339b651bb0731302f5c2d610900010104612030580103b5c76d441c62c3a9315a2e39c3a9610959c3a9f09f98802f2f0a613063612d3a300101001009625c31620a5a2d0a092ec3a92d3a2e01000100000013595a58c3a9225c3958625c3930096320390a300100000001ab08000001010000000100000101072ff09f9880610a1504000001000000011009612d3131e282ac62c3a9c3a9e282ac0758f09f98805f62000201e691d508001363f09f9880305f5c5f2e2e093920613a590a6219596320205f315f592f595ac3a9622f6358625862c3a9c3a95f062f315ce282ac01a003000000000000000000caefe0e501021b0a30f09f98802e200a22092fc3a95f200a5f5f3020f09f988063090a0001072e39f09f98800a8c000b5f3058f09f9880f09f98800a000a0009070a0a5f59313939040484cf94a12a0000000d300a393a5ff09f98805c0a3a300107312e32362e37300a000504f09f9880bf7bc43b00ec15ad982c000000e54cfcca231c40fa299b8bb5737548fc00010100015900130a615f39635af09f98805863c3a92f5ce282ac052d0ae282ac",
+   "fields": {
+    "base_game_version": "/😀a\n",
+    "block_network_ids_are_hashes": true,
+    "blocks": [
+     {
+      "name": "\n0😀. \n\"\t/é_ \n__0 😀c\t",
+      "properties": "0a0001072e39f09f98800a8c00"
+     },
+     {
+      "name": "_0X😀😀",
+      "properties": "0a000a0009070a0a5f59313939040484cf94a12a000000"
+     }
+    ],
+    "bools": [
+     true,
+     false,
+     true,
+     true,
+     true,
+     true,
+     false,
+     false,
+     false,
+     true,
+     false,
+     false,
+     false,
+     true,
+     true,
+     false,
+     false,
+     false,
+     true,
+     false,
+     false,
+     true,
+     true,
+     true,
+     true,
+     false,
+     true,
+     true,
+     false,
+     true
+    ],
+    "chat_restriction_level": 2,
+    "day_cycle_lock_time": 219,
+    "difficulty": 2,
+    "dimension": 1,
+    "editor_level_migration_version": 42,
+    "editor_world_type": 2,
+    "education_edition_offer": 2,
+    "education_product_id": "Zc010Y",
+    "education_shared_resource_uri": {
+     "button_name": "\ta-11€béé€",
+     "link_uri": "X😀_b"
+    },
+    "enchantment_seed": 240917477,
+    "entity_runtime_id": 139289,
+    "entity_unique_id": 10815123021,
+    "experiments": [
+     {
+      "enabled": true,
+      "name": "YZXé\"\\9Xb\\90\tc 9\n0"
+     }
+    ],
+    "force_experimental_gameplay": null,
+    "game_rules": [
+     {
+      "editable": false,
+      "name": "_b0 /€",
+      "value": {
+       "float": 3142694457
+      }
+     },
+     {
+      "editable": false,
+      "name": "10/\\-a\t",
+      "value": {
+       "bool": true
+      }
+     },
+     {
+      "editable": true,
+      "name": "a 0X",
+      "value": {
+       "float": 1148045237
+      }
+     },
+     {
+      "editable": true,
+      "name": "bé1Z.9éa\tYé😀//\na0ca-:0",
+      "value": {
+       "bool": false
+      }
+     },
+     {
+      "editable": true,
+      "name": "\tb\\1b\nZ-\n\t.é-:.",
+      "value": null
+     }
+    ],
+    "game_version": "1.26.70",
+    "generator": 5,
+    "hardcore": true,
+    "level_id": "c😀0_\\_..\t9 a:Y\nb",
+    "lightning_level": 2139095040,
+    "limited_world_depth": 1,
+    "limited_world_width": 1045,
+    "multiplayer_correlation_id": "0\n9:_😀\\\n:0",
+    "owner_id": "-\n€",
+    "pitch": 1029577133,
+    "platform_broadcast_mode": 1,
+    "player_game_mode": 1,
+    "player_permissions": 1,
+    "player_position": [
+     975457217,
+     3479260317,
+     3183559690
+    ],
+    "property_data": "0a000504f09f9880bf7bc43b00",
+    "rain_level": 1065953584,
+    "rewind_history_size": 208,
+    "scenario_id": "",
+    "server_authoritative_block_breaking": false,
+    "server_block_state_checksum": 191540041196,
+    "server_chunk_tick_radius": 2219,
+    "server_editor_connection_policy": 9086067,
+    "server_id": "Y",
+    "server_join_information": null,
+    "spawn_biome_type": 1,
+    "template_content_identity": "/1\\€",
+    "time": 0,
+    "user_defined_biome_name": "9",
+    "world_game_mode": 1,
+    "world_id": "\na_9cZ😀Xcé/\\€",
+    "world_name": "Yc  _1_Y/YZéb/cXbXbéé_",
+    "world_seed": 1,
+    "world_spawn": [
+     245,
+     6,
+     28636
+    ],
+    "world_template_id": "fa401c23cafc4ce5fc487573b58b9b29",
+    "xbl_broadcast_mode": 0,
+    "yaw": 429243674
+   }
+  },
+  {
+   "body": "f0f2f1aadf0984caf6f1dcd73808c536c0bdd471873b0f564bc24c4bb7a73805e142f745983f90020000000002582f020a0c0104a48794e0043eee92b018000000000bf8f4e6de0101000f205f2f31f09f988063622f09205c20b4ce39bb41cf1dc300010104020000060462e282ac010101095a633109615863c3a90003493e2b400e20092039c3a9222d5ce282ac625801026227d9070e0909f09f98803058c3a92d2d0a5c01000d5f615a2d0af09f9880623ac3a900010104f09f98800002432f00000000000000010003392a3b0001000000000101010101050a0a2f5839d3010000240000000100383a22c3a958f09f9880310a62622f635cc3a9093a61593039635a2d22625c5f5c3a095a2f61592d202e5a62206320392f5a202209585c3022010001000001125c2e635ff09f98800af09f98800a393a31221662220a583009583a2e2f5f5a202fe282ac22615cc3a90e5f225c0a59302e5a0a5a305a2d5a0082941e00d200a81c00000000feffffff0f04125a5a2d31205f5c2ee282ac20095f3031c3a90a0008033a5f610d09c3a95ac3a90a5a5a612d615a0018582e5af09f9880c3a95f6322315ff09f98805c5a595963200a000a0009033020310404bcb3f005f485ddc7cf5900001b205963306331633063305c0959595a2d3920f09f98805ae282ac2e0a000a06202ff09f988008000f222e3a5f5f2e632ef09f9880633a20000012582f0958202f2d0930092f22f09f9880c3a90a0009065cc3a9312e09040402f2f9d5dfaea7d71700092f6358c3a92e2e22200007312e32362e37300a000303635962000004678ec10500000090815da4855cfe0c1fbd0243289f24140101010101188c74b10cb47e0a4d309a4165be4e05012d0001000358c3a900010a3a315a59636222e282ac000108e282ac2f3a222220062f58613a5c20000006593961c3a95a0a2e0a225c2ef09f98800a063a6258585939142ec3a9305ce282acf09f9880f09f9880f09f9880",
+   "fields": {
+    "base_game_version": "\n\n/X9",
+    "block_network_ids_are_hashes": true,
+    "blocks": [
+     {
+      "name": "ZZ-1 _\\.€ \t_01é",
+      "properties": "0a0008033a5f610d09c3a95ac3a90a5a5a612d615a00"
+     },
+     {
+      "name": "X.Z😀é_c\"1_😀\\ZYYc ",
+      "properties": "0a000a0009033020310404bcb3f005f485ddc7cf590000"
+     },
+     {
+      "name": " Yc0c1c0c0\\\tYYZ-9 😀Z€.",
+      "properties": "0a000a06202ff09f988008000f222e3a5f5f2e632ef09f9880633a200000"
+     },
+     {
+      "name": "X/\tX /-\t0\t/\"😀é",
+      "properties": "0a0009065cc3a9312e09040402f2f9d5dfaea7d71700"
+     }
+    ],
+    "bools": [
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     true,
+     false,
+     false,
+     false,
+     true,
+     false,
+     true,
+     false,
+     false,
+     false,
+     false,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     false,
+     true,
+     false,
+     false,
+     true,
+     true
+    ],
+    "chat_restriction_level": 1,
+    "day_cycle_lock_time": 233626940,
+    "difficulty": 2,
+    "dimension": 1,
+    "editor_level_migration_version": 11,
+    "editor_world_type": 0,
+    "education_edition_offer": 1,
+    "education_product_id": " _/1😀cb/\t \\ ",
+    "education_shared_resource_uri": {
+     "button_name": "",
+     "link_uri": ":\"éX😀1\nbb/c\\é\t:aY09cZ-\"b\\_\\:\tZ/aY- .Zb c 9/Z \"\tX\\0\""
+    },
+    "enchantment_seed": 2147483647,
+    "entity_runtime_id": 249304836842756,
+    "entity_unique_id": 167414480056,
+    "experiments": [],
+    "force_experimental_gameplay": false,
+    "game_rules": [
+     {
+      "editable": true,
+      "name": "b€",
+      "value": {
+       "bool": true
+      }
+     },
+     {
+      "editable": false,
+      "name": "Zc1\taXcé",
+      "value": {
+       "float": 1076575817
+      }
+     },
+     {
+      "editable": true,
+      "name": " \t 9é\"-\\€bX",
+      "value": {
+       "int": 131671906
+      }
+     },
+     {
+      "editable": true,
+      "name": "\t\t😀0Xé--\n\\",
+      "value": null
+     },
+     {
+      "editable": false,
+      "name": "_aZ-\n😀b:é",
+      "value": {
+       "bool": true
+      }
+     },
+     {
+      "editable": false,
+      "name": "😀",
+      "value": {
+       "int": 12099
+      }
+     }
+    ],
+    "game_version": "1.26.70",
+    "generator": 5,
+    "hardcore": true,
+    "level_id": "\\.c_😀\n😀\n9:1\"",
+    "lightning_level": 3273510721,
+    "limited_world_depth": 36,
+    "limited_world_width": 467,
+    "multiplayer_correlation_id": "/cXé..\" ",
+    "owner_id": ".é0\\€😀😀😀",
+    "pitch": 2813807436,
+    "platform_broadcast_mode": 1,
+    "player_game_mode": 4,
+    "player_permissions": 3,
+    "player_position": [
+     3183490757,
+     998732244,
+     3259717135
+    ],
+    "property_data": "0a0003036359620000",
+    "rain_level": 3141127860,
+    "rewind_history_size": 247041,
+    "scenario_id": ".\n\"\\.😀\n",
+    "server_authoritative_block_breaking": false,
+    "server_block_state_checksum": 24722171652,
+    "server_chunk_tick_radius": 3877433,
+    "server_editor_connection_policy": 0,
+    "server_id": "Y9aéZ",
+    "server_join_information": {
+     "gathering": {
+      "creator_id": "Xé",
+      "experience_id": "0a7eb40cb1748c18054ebe65419a304d",
+      "experience_name": "-",
+      "experience_world_id": null,
+      "experience_world_name": "",
+      "scenario_id": ":1ZYcb\"€",
+      "server_id": null,
+      "target_id": null
+     },
+     "managed_chat_enabled": null,
+     "presence": null,
+     "store_entry_point": {
+      "store_id": "€/:\"\" ",
+      "store_name": "/Xa:\\ "
+     }
+    },
+    "spawn_biome_type": 0,
+    "template_content_identity": "_\"\\\nY0.Z\nZ0Z-Z",
+    "time": 480772306,
+    "user_defined_biome_name": "X/",
+    "world_game_mode": 6,
+    "world_id": ":bXXY9",
+    "world_name": "b\"\nX0\tX:./_Z /€\"a\\é",
+    "world_seed": 2818565490167,
+    "world_spawn": [
+     637698514,
+     31,
+     25560247
+    ],
+    "world_template_id": "0cfe5c85a45d819014249f284302bd1f",
+    "xbl_broadcast_mode": 2,
+    "yaw": 1122043192
+   }
+  },
+  {
+   "body": "feffffffffffffffff018080808080808080800104f32f97c48d9d8cbe190769bf50595651fa618639e2841b5471fd020001000d222f31592e0ae282ace282ac5902020201028e0fb2e0d402240102000135a6fa0202000c3a63f09f98805f225f2ec3a9390eadb995d98b4400000106080101050d636258580a3022090a3a2d2f2d0000125839315ac3a9f09f98803a5a3061f09f98800000033a206101010019c3a90a5831585a2e59312f206158e282ac2e222d6158595a580001001d3a2e3039f09f98802f3120615a3159c3a9f09f9880312d5c58c3a9592f01020a000000020000000d2e612f5c62610a2f39f09f9880010f2f20615c2f59590a39582d2d315c2d00010001007f00000001000001010001010101092ff09f98802d59202e750000004d4f240200006f63092f09635a5c2d632d20c3a931e282ac22390ae282ac625f5fc3a9e282ac2dc3a9c3a92e396159f09f9880c3a90a302f58f09f98802e2de282ac315c622d0a39312e5c626222c3a92d2f63223159302d2f2f205a635961633a30393020582d595c5f312e2f3163302e2ef09f988001010001d203011331e282ace282acf09f988039e282ac59e282ac1ae282ac305c592e5c5c2d3a5f09c3a93930225f2e6239f09f988013093158582f5a615c5c0a59f09f9880615cc3a90180020055c11d1a00000000b6949b0f03032e302f0a0005015a8f6df8bf0019f09f98802e0920205f5f635cc3a90931392ef09f98802d625a0a000806c3a93120c3a90f622e22f09f9880c3a9f09f98800a5c00062f59e282ac590a000105635ce282aca4000563305c30220107312e32362e37300a000a052e390a0a3a0506c3a9620a585f0000807f0000ffffffffffffff7f094a2478119c60385781ccf7f6f06c190100000013610a5963393a2d200a30635c5c62f09f988020020a2d103a3158580a5f0a2e206162202063200a05622e2e2259",
+   "fields": {
+    "base_game_version": "/😀-Y .",
+    "block_network_ids_are_hashes": false,
+    "blocks": [
+     {
+      "name": ".0/",
+      "properties": "0a0005015a8f6df8bf00"
+     },
+     {
+      "name": "😀.\t  __c\\é\t19.😀-bZ",
+      "properties": "0a000806c3a93120c3a90f622e22f09f9880c3a9f09f98800a5c00"
+     },
+     {
+      "name": "/Y€Y",
+      "properties": "0a000105635ce282aca400"
+     }
+    ],
+    "bools": [
+     true,
+     true,
+     false,
+     true,
+     false,
+     false,
+     false,
+     true,
+     true,
+     true,
+     true,
+     false,
+     true,
+     true,
+     false,
+     false,
+     true,
+     true,
+     false,
+     true,
+     true,
+     true,
+     true,
+     false,
+     true,
+     true,
+     true,
+     true,
+     true,
+     false
+    ],
+    "chat_restriction_level": 0,
+    "day_cycle_lock_time": 24211,
+    "difficulty": 1,
+    "dimension": 1,
+    "editor_level_migration_version": 53,
+    "editor_world_type": 1,
+    "education_edition_offer": 2,
+    "education_product_id": ":c😀_\"_.é",
+    "education_shared_resource_uri": {
+     "button_name": "",
+     "link_uri": "c\t/\tcZ\\-c- é1€\"9\n€b__é€-éé.9aY😀é\n0/X😀.-€1\\b-\n91.\\bb\"é-/c\"1Y0-// ZcYac:090 X-Y\\_1./1c0..😀"
+    },
+    "enchantment_seed": 15951131,
+    "entity_runtime_id": 9223372036854775808,
+    "entity_unique_id": 9223372036854775807,
+    "experiments": [
+     {
+      "enabled": true,
+      "name": ".a/\\ba\n/9😀"
+     },
+     {
+      "enabled": false,
+      "name": "/ a\\/YY\n9X--1\\-"
+     }
+    ],
+    "force_experimental_gameplay": true,
+    "game_rules": [
+     {
+      "editable": false,
+      "name": "cbXX\n0\"\t\n:-/-",
+      "value": null
+     },
+     {
+      "editable": false,
+      "name": "X91Zé😀:Z0a😀",
+      "value": null
+     },
+     {
+      "editable": true,
+      "name": ": a",
+      "value": {
+       "bool": false
+      }
+     },
+     {
+      "editable": false,
+      "name": "é\nX1XZ.Y1/ aX€.\"-aXYZX",
+      "value": {
+       "bool": false
+      }
+     },
+     {
+      "editable": true,
+      "name": ":.09😀/1 aZ1Yé😀1-\\XéY/",
+      "value": {
+       "int": 10
+      }
+     }
+    ],
+    "game_version": "1.26.70",
+    "generator": 1,
+    "hardcore": true,
+    "level_id": "1€€😀9€Y€",
+    "lightning_level": 1150015893,
+    "limited_world_depth": 35934029,
+    "limited_world_width": 117,
+    "multiplayer_correlation_id": "c0\\0\"",
+    "owner_id": "b..\"Y",
+    "pitch": 1364613456,
+    "platform_broadcast_mode": 4,
+    "player_game_mode": 2,
+    "player_permissions": 0,
+    "player_position": [
+     3298242547,
+     3196886413,
+     3211331353
+    ],
+    "property_data": "0a000a052e390a0a3a0506c3a9620a585f0000807f0000",
+    "rain_level": 3115126329,
+    "rewind_history_size": 128,
+    "scenario_id": "\n-",
+    "server_authoritative_block_breaking": false,
+    "server_block_state_checksum": 9223372036854775807,
+    "server_chunk_tick_radius": 127,
+    "server_editor_connection_policy": 233,
+    "server_id": "a\nYc9:- \n0c\\\\b😀 ",
+    "server_join_information": null,
+    "spawn_biome_type": 1,
+    "template_content_identity": "\t1XX/Za\\\\\nY😀a\\é",
+    "time": 438157653,
+    "user_defined_biome_name": "\"/1Y.\n€€Y",
+    "world_game_mode": 1,
+    "world_id": ":1XX\n_\n. ab  c \n",
+    "world_name": "€0\\Y.\\\\-:_\té90\"_.b9😀",
+    "world_seed": 841613137642722,
+    "world_spawn": [
+     967,
+     2791449,
+     18
+    ],
+    "world_template_id": "38609c1178244a09196cf0f6f7cc8157",
+    "xbl_broadcast_mode": 3,
+    "yaw": 965108218
+   }
+  },
+  {
+   "body": "c0fdd1e8e4e802f0e5badcfbc00100f95a9fb8067554e4bd0487bcddfc653f5b76feba58640f00000000000100052d5a622e0a0200060002a4c50502989c04010001012a01010112622d595f5af09f9880095f2f39093139c3a979491443d99b30430000000402000005063958f09f988000030c98a53b12302e395f2d5f302d5c09613a09592020616101030cd62dbe19595c223a2d30392f312d616258302de282ac20f09f9880c3a90102df0000000b612ef09f98805cf09f988000022029000007392e312dc3a930010101010000000d312e59206339e282ac3ae282ac010100010108050000000000010101000000000bc3a9595f5f5a3a31e282ac46ff4900ab985f06001059f09f9880f09f98805c6330f09f98804b5c2f622e095820e282ac5a5a61635831225c3163203a5822225c6258205f093ac3a93130595a2d2d62e282ac2e0a632f590a392209c3a95c5f3a3063310a0a5ac3a92e2220092f61592d5801010100b402001122c3a9590a095c6163f09f98803930615a1b633ac3a9c3a95c5ae282ac3a612e5cf09f98800958395a20622d31090a20305a313a0ac3a90092be0601db382ed4580100000005155c2ff09f98802d305c2222092058613022f09f98800a000906625f202e225c0404bc91a6a9b2d2c846a8f5d2b8e5db75001630392f622f5c3a633061630a3ae282ac302f305f58300a000a065cf09f988030080658583963c3a90cf09f9880392d30635c59c3a9000017f09f988039612d0a2f5c3963c3a963612e5af09f9880090a00080461e282ac0ce282ac2dc3a93a585a59c3a90019305959c3a96322615909595a312d5a5f2239e282ac2f5a31300a000507590a59635f3a5cafa818bf00162230e282ac202e2e2dc3a939f09f9880205c300a5c2f0a00030720315c61582f5ae4bbe314001c6362c3a909613a5f5f5f5a09632f62220a305831f09f9880f09f98800007312e32362e37300a000a05e282ac305a03032d390984060000683f0400000000004abc231d3958ab8febf37dc735e58e8e0001000101766f8ed3b73e71000c00010f525c192f072e09f09f9880090145769ed240f293144ab3b39446ebcd7a000a61e282ac63f09f9880590000010ac3a9c3a9c3a95a5c623100000014592f22e282ac5c5f20092e22f09f9880f09f98801322625a5f2d2e2f0922583963302e2ff09f98800a5f3a095c632d200a2d5a0731f09f98800963",
+   "fields": {
+    "base_game_version": "éY__Z:1€",
+    "block_network_ids_are_hashes": true,
+    "blocks": [
+     {
+      "name": "\\/😀-0\\\"\"\t Xa0\"😀",
+      "properties": "0a000906625f202e225c0404bc91a6a9b2d2c846a8f5d2b8e5db7500"
+     },
+     {
+      "name": "09/b/\\:c0ac\n:€0/0_X0",
+      "properties": "0a000a065cf09f988030080658583963c3a90cf09f9880392d30635c59c3a90000"
+     },
+     {
+      "name": "😀9a-\n/\\9céca.Z😀\t",
+      "properties": "0a00080461e282ac0ce282ac2dc3a93a585a59c3a900"
+     },
+     {
+      "name": "0YYéc\"aY\tYZ1-Z_\"9€/Z10",
+      "properties": "0a000507590a59635f3a5cafa818bf00"
+     },
+     {
+      "name": "\"0€ ..-é9😀 \\0\n\\/",
+      "properties": "0a00030720315c61582f5ae4bbe31400"
+     }
+    ],
+    "bools": [
+     false,
+     true,
+     true,
+     true,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false,
+     true,
+     false,
+     false,
+     false,
+     true,
+     true,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "chat_restriction_level": 1,
+    "day_cycle_lock_time": -1,
+    "difficulty": 1,
+    "dimension": 1,
+    "editor_level_migration_version": 42,
+    "editor_world_type": 0,
+    "education_edition_offer": 1,
+    "education_product_id": "b-Y_Z😀\t_/9\t19é",
+    "education_shared_resource_uri": {
+     "button_name": "Y😀😀\\c0😀",
+     "link_uri": "\\/b.\tX €ZZacX1\"\\1c :X\"\"\\bX _\t:é10YZ--b€.\nc/Y\n9\"\té\\_:0c1\n\nZé.\" \t/aY-X"
+    },
+    "enchantment_seed": 0,
+    "entity_runtime_id": 6630281229040,
+    "entity_unique_id": 6198284402528,
+    "experiments": [
+     {
+      "enabled": true,
+      "name": "1.Y c9€:€"
+     }
+    ],
+    "force_experimental_gameplay": true,
+    "game_rules": [
+     {
+      "editable": false,
+      "name": "9X😀",
+      "value": {
+       "float": 1000708108
+      }
+     },
+     {
+      "editable": true,
+      "name": "0.9_-_0-\\\ta:\tY  aa",
+      "value": {
+       "float": 3190674956
+      }
+     },
+     {
+      "editable": true,
+      "name": "Y\\\":-09/1-abX0-€ 😀é",
+      "value": {
+       "int": 223
+      }
+     },
+     {
+      "editable": false,
+      "name": "a.😀\\😀",
+      "value": {
+       "int": 10528
+      }
+     },
+     {
+      "editable": true,
+      "name": "9.1-é0",
+      "value": {
+       "bool": true
+      }
+     }
+    ],
+    "game_version": "1.26.70",
+    "generator": 0,
+    "hardcore": false,
+    "level_id": "\"éY\n\t\\ac😀90aZ",
+    "lightning_level": 1127259097,
+    "limited_world_depth": 106928299,
+    "limited_world_width": 4849478,
+    "multiplayer_correlation_id": "cbé\ta:___Z\tc/b\"\n0X1😀😀",
+    "owner_id": "1😀\tc",
+    "pitch": 1063648477,
+    "platform_broadcast_mode": 1,
+    "player_game_mode": 0,
+    "player_permissions": 1,
+    "player_position": [
+     3097451257,
+     3830740230,
+     3162965181
+    ],
+    "property_data": "0a000a05e282ac305a03032d390984060000",
+    "rain_level": 1125403001,
+    "rewind_history_size": 53129,
+    "scenario_id": "\"bZ_-./\t\"X9c0./😀",
+    "server_authoritative_block_breaking": true,
+    "server_block_state_checksum": 278376,
+    "server_chunk_tick_radius": 1288,
+    "server_editor_connection_policy": 154,
+    "server_id": "Y/\"€\\_ \t.\"😀😀",
+    "server_join_information": {
+     "gathering": {
+      "creator_id": "a€c😀Y",
+      "experience_id": "00713eb7d38e6f762f195c520f01000c",
+      "experience_name": ".\t😀\t",
+      "experience_world_id": "1493f240d29e76457acdeb4694b3b34a",
+      "experience_world_name": null,
+      "scenario_id": null,
+      "server_id": "éééZ\\b1",
+      "target_id": null
+     },
+     "managed_chat_enabled": null,
+     "presence": null,
+     "store_entry_point": null
+    },
+    "spawn_biome_type": 1,
+    "template_content_identity": "\n 0Z1:\né",
+    "time": 1481028548827,
+    "user_defined_biome_name": "-Zb.\n",
+    "world_game_mode": 3,
+    "world_id": "_:\t\\c- \n-Z",
+    "world_name": "c:éé\\Z€:a.\\😀\tX9Z b-1",
+    "world_seed": 1008728,
+    "world_spawn": [
+     45394,
+     1,
+     34572
+    ],
+    "world_template_id": "8fab58391d23bc4a8e8ee535c77df3eb",
+    "xbl_broadcast_mode": 2,
+    "yaw": 3137238619
+   }
+  }
+ ]
+}

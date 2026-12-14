@@ -490,6 +490,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "httparse"
+version = "1.10.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6dbf3de79e51f3d586ab4cb9d5c3e2c14aa28ed23d180cf89b4df0454a69cc87"
+
+[[package]]
 name = "hybrid-array"
 version = "0.4.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -523,6 +529,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "itoa"
+version = "1.0.19"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
+
+[[package]]
 name = "keccak"
 version = "0.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -552,6 +564,7 @@ dependencies = [
  "p384",
  "proptest",
  "rsa",
+ "serde_json",
 ]
 
 [[package]]
@@ -584,12 +597,14 @@ dependencies = [
  "base64ct",
  "dimpl",
  "getrandom",
+ "httparse",
  "lesslands-auth",
  "lesslands-proto",
  "lesslands-types",
  "p384",
  "proptest",
  "rsa",
+ "serde_json",
  "str0m",
  "tokio",
 ]
@@ -601,6 +616,8 @@ dependencies = [
  "lesslands-types",
  "miniz_oxide",
  "proptest",
+ "serde_json",
+ "zune-inflate",
 ]
 
 [[package]]
@@ -630,6 +647,7 @@ dependencies = [
  "lesslands-types",
  "lesslands-world",
  "proptest",
+ "serde_json",
 ]
 
 [[package]]
@@ -1047,6 +1065,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "serde_json"
+version = "1.0.157"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
+dependencies = [
+ "itoa",
+ "memchr",
+ "serde",
+ "serde_core",
+ "zmij",
+]
+
+[[package]]
 name = "serdect"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1421,3 +1452,15 @@ name = "zeroize"
 version = "1.9.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "85ccff8a4805aba1eaa4cd4afcd49f7557dd2cf5fd79ffc37f8959466effc5aa"
+
+[[package]]
+name = "zmij"
+version = "1.0.23"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
+
+[[package]]
+name = "zune-inflate"
+version = "0.2.54"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "73ab332fe2f6680068f3582b16a24f90ad7096d5d39b974d1c0aff0125116f02"

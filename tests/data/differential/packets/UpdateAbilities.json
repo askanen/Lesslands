@@ -1,0 +1,452 @@
+{
+ "packet": "UpdateAbilities",
+ "id": 187,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "9d0900000000000001050203003a3671020b3801001db966c02c69b439dbc30dc4040080a9830f35000000b971ff3f73c5b03c00000000",
+   "fields": {
+    "command_permissions": 5,
+    "entity_unique_id": 2461,
+    "layers": [
+     {
+      "abilities": 40973882,
+      "floats": [
+       3227957533,
+       968124716,
+       3289236443
+      ],
+      "layer_type": 3,
+      "values": 79883
+     },
+     {
+      "abilities": 260286848,
+      "floats": [
+       1073705401,
+       1018217843,
+       0
+      ],
+      "layer_type": 4,
+      "values": 53
+     }
+    ],
+    "player_permissions": 1
+   }
+  },
+  {
+   "body": "5b0e00000000000002000104004c010000673a030066b7263aef9ad7b99092633e",
+   "fields": {
+    "command_permissions": 0,
+    "entity_unique_id": 3675,
+    "layers": [
+     {
+      "abilities": 332,
+      "floats": [
+       975615846,
+       3117914863,
+       1046712976
+      ],
+      "layer_type": 4,
+      "values": 211559
+     }
+    ],
+    "player_permissions": 2
+   }
+  },
+  {
+   "body": "d8c1000000000000020201000001000000a500000096186fc27e30034107a1063b",
+   "fields": {
+    "command_permissions": 2,
+    "entity_unique_id": 49624,
+    "layers": [
+     {
+      "abilities": 1,
+      "floats": [
+       3262060694,
+       1090728062,
+       990290183
+      ],
+      "layer_type": 0,
+      "values": 165
+     }
+    ],
+    "player_permissions": 2
+   }
+  },
+  {
+   "body": "1c290500000000000303010000d00900004d232b1500000080b7baaf3f00000000",
+   "fields": {
+    "command_permissions": 3,
+    "entity_unique_id": 338204,
+    "layers": [
+     {
+      "abilities": 2512,
+      "floats": [
+       2147483648,
+       1068481207,
+       0
+      ],
+      "layer_type": 0,
+      "values": 355148621
+     }
+    ],
+    "player_permissions": 3
+   }
+  },
+  {
+   "body": "7f00000000000000030000",
+   "fields": {
+    "command_permissions": 0,
+    "entity_unique_id": 127,
+    "layers": [],
+    "player_permissions": 3
+   }
+  },
+  {
+   "body": "ae35000000000000000500",
+   "fields": {
+    "command_permissions": 5,
+    "entity_unique_id": 13742,
+    "layers": [],
+    "player_permissions": 0
+   }
+  },
+  {
+   "body": "1181c196193b0000010202030080000000d1a01bba77d02cbe4c118bc00000008004007fc127066c13f90011b266c0a6437b3cfb13e742",
+   "fields": {
+    "command_permissions": 2,
+    "entity_unique_id": 64981089485073,
+    "layers": [
+     {
+      "abilities": 128,
+      "floats": [
+       3190607991,
+       3230339404,
+       2147483648
+      ],
+      "layer_type": 3,
+      "values": 3122372817
+     },
+     {
+      "abilities": 103268735,
+      "floats": [
+       3227955729,
+       1014711206,
+       1122440187
+      ],
+      "layer_type": 4,
+      "values": 16323436
+     }
+    ],
+    "player_permissions": 1
+   }
+  },
+  {
+   "body": "6fe56d0a00000000000100",
+   "fields": {
+    "command_permissions": 1,
+    "entity_unique_id": 174974319,
+    "layers": [],
+    "player_permissions": 0
+   }
+  },
+  {
+   "body": "cc1500000000000003030100000c9cacc7ffffffff4750143a76b7133d90820344",
+   "fields": {
+    "command_permissions": 3,
+    "entity_unique_id": 5580,
+    "layers": [
+     {
+      "abilities": 3349978124,
+      "floats": [
+       974409799,
+       1024702326,
+       1141080720
+      ],
+      "layer_type": 0,
+      "values": 4294967295
+     }
+    ],
+    "player_permissions": 3
+   }
+  },
+  {
+   "body": "b10000000000000001010101000d000000ae000000b6bd2a3bed8aa5bfb0843c5c",
+   "fields": {
+    "command_permissions": 1,
+    "entity_unique_id": 177,
+    "layers": [
+     {
+      "abilities": 13,
+      "floats": [
+       992656822,
+       3215297261,
+       1547470000
+      ],
+      "layer_type": 1,
+      "values": 174
+     }
+    ],
+    "player_permissions": 1
+   }
+  },
+  {
+   "body": "b5de24c2fb30042d0101010000b701000030300000773d90c2d23b0dc00c16483d",
+   "fields": {
+    "command_permissions": 1,
+    "entity_unique_id": 3243771489465720501,
+    "layers": [
+     {
+      "abilities": 439,
+      "floats": [
+       3264232823,
+       3222092754,
+       1028134412
+      ],
+      "layer_type": 0,
+      "values": 12336
+     }
+    ],
+    "player_permissions": 1
+   }
+  },
+  {
+   "body": "1a85be62713a1700010400",
+   "fields": {
+    "command_permissions": 4,
+    "entity_unique_id": 6538183126713626,
+    "layers": [],
+    "player_permissions": 1
+   }
+  },
+  {
+   "body": "65fc6402dd060000030102040008293600ff00000004429142e7baa1bab23d5c3b04007f000000e21e0000000080ffa45b13c1fa578c44",
+   "fields": {
+    "command_permissions": 1,
+    "entity_unique_id": 7546297711717,
+    "layers": [
+     {
+      "abilities": 3549448,
+      "floats": [
+       1116815876,
+       3131161319,
+       995900850
+      ],
+      "layer_type": 4,
+      "values": 255
+     },
+     {
+      "abilities": 127,
+      "floats": [
+       4286578688,
+       3239271332,
+       1150048250
+      ],
+      "layer_type": 4,
+      "values": 7906
+     }
+    ],
+    "player_permissions": 3
+   }
+  },
+  {
+   "body": "846340fa010000000205010500712b3a092b83500531d02ec27f68d8c0e651f640",
+   "fields": {
+    "command_permissions": 5,
+    "entity_unique_id": 8493491076,
+    "layers": [
+     {
+      "abilities": 154807153,
+      "floats": [
+       3257847857,
+       3235407999,
+       1089884646
+      ],
+      "layer_type": 5,
+      "values": 89162539
+     }
+    ],
+    "player_permissions": 2
+   }
+  },
+  {
+   "body": "b9eb3f2f5b000000000303020077f40b00d7615f00165aa739000080ff000000800100591800007f0000006467a6398745e83effff7f7f0400ff3f0000e2000000e39126baa338f6b91e4915bf",
+   "fields": {
+    "command_permissions": 3,
+    "entity_unique_id": 391634742201,
+    "layers": [
+     {
+      "abilities": 783479,
+      "floats": [
+       967268886,
+       4286578688,
+       2147483648
+      ],
+      "layer_type": 2,
+      "values": 6250967
+     },
+     {
+      "abilities": 6233,
+      "floats": [
+       967206756,
+       1055409543,
+       2139095039
+      ],
+      "layer_type": 1,
+      "values": 127
+     },
+     {
+      "abilities": 16383,
+      "floats": [
+       3123089891,
+       3119921315,
+       3205843230
+      ],
+      "layer_type": 4,
+      "values": 226
+     }
+    ],
+    "player_permissions": 0
+   }
+  },
+  {
+   "body": "49a65fc4bf926d00010300",
+   "fields": {
+    "command_permissions": 3,
+    "entity_unique_id": 30842124792473161,
+    "layers": [],
+    "player_permissions": 1
+   }
+  },
+  {
+   "body": "00000000000000000302020100ffffff7f5a55a7146a7b9642a7867a3fb597444403008bc20c1400b0f005ce26d6c3ce8362433523377b",
+   "fields": {
+    "command_permissions": 2,
+    "entity_unique_id": 0,
+    "layers": [
+     {
+      "abilities": 2147483647,
+      "floats": [
+       1117158250,
+       1064994471,
+       1145345973
+      ],
+      "layer_type": 1,
+      "values": 346510682
+     },
+     {
+      "abilities": 336380555,
+      "floats": [
+       3285591758,
+       1130529742,
+       2067211061
+      ],
+      "layer_type": 3,
+      "values": 99659776
+     }
+    ],
+    "player_permissions": 3
+   }
+  },
+  {
+   "body": "0000000000000080030001040002000000d2000000378862390100c07f781565c4",
+   "fields": {
+    "command_permissions": 0,
+    "entity_unique_id": -9223372036854775808,
+    "layers": [
+     {
+      "abilities": 2,
+      "floats": [
+       962758711,
+       2143289345,
+       3294958968
+      ],
+      "layer_type": 4,
+      "values": 210
+     }
+    ],
+    "player_permissions": 3
+   }
+  },
+  {
+   "body": "b9ac3c00000000000100030400307a1c0015000000ab1c97c13296b0b95cf2a2c10100ffffff7f10e5e875b9f1103dbb882c3f84bae5420400e48992348c090000d6388ac09fb90bff07bb48f1",
+   "fields": {
+    "command_permissions": 0,
+    "entity_unique_id": 3976377,
+    "layers": [
+     {
+      "abilities": 1866288,
+      "floats": [
+       3247905963,
+       3115357746,
+       3248681564
+      ],
+      "layer_type": 4,
+      "values": 21
+     },
+     {
+      "abilities": 2147483647,
+      "floats": [
+       1024520633,
+       1059883195,
+       1122351748
+      ],
+      "layer_type": 1,
+      "values": 1978197264
+     },
+     {
+      "abilities": 882018788,
+      "floats": [
+       3230283990,
+       4278958495,
+       4048075527
+      ],
+      "layer_type": 4,
+      "values": 2444
+     }
+    ],
+    "player_permissions": 1
+   }
+  },
+  {
+   "body": "b17e40465642cd000101030200475ddb001d5428008ab0b3c008c7d6bc8e60abc003000700000080000000b2bfab423c207c3fade269be0400b85300007f000000672a25be1f69c6bb52bf1a43",
+   "fields": {
+    "command_permissions": 1,
+    "entity_unique_id": 57775308538937009,
+    "layers": [
+     {
+      "abilities": 14376263,
+      "floats": [
+       3233001610,
+       3168192264,
+       3232456846
+      ],
+      "layer_type": 2,
+      "values": 2642973
+     },
+     {
+      "abilities": 7,
+      "floats": [
+       1118551986,
+       1065099324,
+       3194610349
+      ],
+      "layer_type": 3,
+      "values": 128
+     },
+     {
+      "abilities": 21432,
+      "floats": [
+       3190106727,
+       3150342431,
+       1125826386
+      ],
+      "layer_type": 4,
+      "values": 127
+     }
+    ],
+    "player_permissions": 1
+   }
+  }
+ ]
+}

@@ -1,0 +1,187 @@
+{
+ "packet": "SetLocalPlayerAsInitialised",
+ "id": 113,
+ "direction": "client",
+ "cases": [
+  {
+   "body": "3a",
+   "fields": {
+    "entity_runtime_id": 58
+   }
+  },
+  {
+   "body": "9f8faf06",
+   "fields": {
+    "entity_runtime_id": 13354911
+   }
+  },
+  {
+   "body": "57",
+   "fields": {
+    "entity_runtime_id": 87
+   }
+  },
+  {
+   "body": "f2c8fff5e4d501",
+   "fields": {
+    "entity_runtime_id": 7345715274866
+   }
+  },
+  {
+   "body": "f8fed0f703",
+   "fields": {
+    "entity_runtime_id": 1056194424
+   }
+  },
+  {
+   "body": "dde8a5da03",
+   "fields": {
+    "entity_runtime_id": 994669661
+   }
+  },
+  {
+   "body": "8107",
+   "fields": {
+    "entity_runtime_id": 897
+   }
+  },
+  {
+   "body": "9b86dadcd090e5df0b",
+   "fields": {
+    "entity_runtime_id": 846558554114917147
+   }
+  },
+  {
+   "body": "d29ca4e6f0c1bdea01",
+   "fields": {
+    "entity_runtime_id": 132000833600032338
+   }
+  },
+  {
+   "body": "f9a9f20e",
+   "fields": {
+    "entity_runtime_id": 31233273
+   }
+  },
+  {
+   "body": "03",
+   "fields": {
+    "entity_runtime_id": 3
+   }
+  },
+  {
+   "body": "9baeedae8d0f",
+   "fields": {
+    "entity_runtime_id": 518983997211
+   }
+  },
+  {
+   "body": "c49287ae9b24",
+   "fields": {
+    "entity_runtime_id": 1244294924612
+   }
+  },
+  {
+   "body": "80c472",
+   "fields": {
+    "entity_runtime_id": 1876480
+   }
+  },
+  {
+   "body": "aaf332",
+   "fields": {
+    "entity_runtime_id": 833962
+   }
+  },
+  {
+   "body": "948988ada8dce3ab01",
+   "fields": {
+    "entity_runtime_id": 96703020567495828
+   }
+  },
+  {
+   "body": "eff5b2d462",
+   "fields": {
+    "entity_runtime_id": 26483669743
+   }
+  },
+  {
+   "body": "99b501",
+   "fields": {
+    "entity_runtime_id": 23193
+   }
+  },
+  {
+   "body": "d69c0f",
+   "fields": {
+    "entity_runtime_id": 249430
+   }
+  },
+  {
+   "body": "b2a1e9ff2c",
+   "fields": {
+    "entity_runtime_id": 12079222962
+   }
+  },
+  {
+   "body": "98e1b38c16",
+   "fields": {
+    "entity_runtime_id": 5931593880
+   }
+  },
+  {
+   "body": "d4a407",
+   "fields": {
+    "entity_runtime_id": 119380
+   }
+  },
+  {
+   "body": "cfbd9aafafd0cc07",
+   "fields": {
+    "entity_runtime_id": 4277662703328975
+   }
+  },
+  {
+   "body": "ffffffff0f",
+   "fields": {
+    "entity_runtime_id": 4294967295
+   }
+  },
+  {
+   "body": "fdbc9c9eeccbd7e105",
+   "fields": {
+    "entity_runtime_id": 415279351752760957
+   }
+  },
+  {
+   "body": "01",
+   "fields": {
+    "entity_runtime_id": 1
+   }
+  },
+  {
+   "body": "caa29097d505",
+   "fields": {
+    "entity_runtime_id": 194664206666
+   }
+  },
+  {
+   "body": "dbafa98d06",
+   "fields": {
+    "entity_runtime_id": 1638553563
+   }
+  },
+  {
+   "body": "cad7def9cbe1e2ac04",
+   "fields": {
+    "entity_runtime_id": 313434535942925258
+   }
+  },
+  {
+   "body": "8e9c8fd690c3f28804",
+   "fields": {
+    "entity_runtime_id": 293237659659390478
+   }
+  }
+ ]
+}

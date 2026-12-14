@@ -1,0 +1,147 @@
+{
+ "packet": "ServerboundLoadingScreen",
+ "id": 312,
+ "direction": "client",
+ "cases": [
+  {
+   "body": "0400",
+   "fields": {
+    "loading_screen_id": null,
+    "screen_type": 2
+   }
+  },
+  {
+   "body": "0201ef530000",
+   "fields": {
+    "loading_screen_id": 21487,
+    "screen_type": 1
+   }
+  },
+  {
+   "body": "0400",
+   "fields": {
+    "loading_screen_id": null,
+    "screen_type": 2
+   }
+  },
+  {
+   "body": "000197000000",
+   "fields": {
+    "loading_screen_id": 151,
+    "screen_type": 0
+   }
+  },
+  {
+   "body": "0000",
+   "fields": {
+    "loading_screen_id": null,
+    "screen_type": 0
+   }
+  },
+  {
+   "body": "02017d030000",
+   "fields": {
+    "loading_screen_id": 893,
+    "screen_type": 1
+   }
+  },
+  {
+   "body": "020100400000",
+   "fields": {
+    "loading_screen_id": 16384,
+    "screen_type": 1
+   }
+  },
+  {
+   "body": "0200",
+   "fields": {
+    "loading_screen_id": null,
+    "screen_type": 1
+   }
+  },
+  {
+   "body": "0000",
+   "fields": {
+    "loading_screen_id": null,
+    "screen_type": 0
+   }
+  },
+  {
+   "body": "0201fe0d0000",
+   "fields": {
+    "loading_screen_id": 3582,
+    "screen_type": 1
+   }
+  },
+  {
+   "body": "0200",
+   "fields": {
+    "loading_screen_id": null,
+    "screen_type": 1
+   }
+  },
+  {
+   "body": "02010b000000",
+   "fields": {
+    "loading_screen_id": 11,
+    "screen_type": 1
+   }
+  },
+  {
+   "body": "0201147c9337",
+   "fields": {
+    "loading_screen_id": 932412436,
+    "screen_type": 1
+   }
+  },
+  {
+   "body": "0400",
+   "fields": {
+    "loading_screen_id": null,
+    "screen_type": 2
+   }
+  },
+  {
+   "body": "0000",
+   "fields": {
+    "loading_screen_id": null,
+    "screen_type": 0
+   }
+  },
+  {
+   "body": "000100320000",
+   "fields": {
+    "loading_screen_id": 12800,
+    "screen_type": 0
+   }
+  },
+  {
+   "body": "0400",
+   "fields": {
+    "loading_screen_id": null,
+    "screen_type": 2
+   }
+  },
+  {
+   "body": "0001b1add822",
+   "fields": {
+    "loading_screen_id": 584625585,
+    "screen_type": 0
+   }
+  },
+  {
+   "body": "040105000000",
+   "fields": {
+    "loading_screen_id": 5,
+    "screen_type": 2
+   }
+  },
+  {
+   "body": "0001569afa00",
+   "fields": {
+    "loading_screen_id": 16423510,
+    "screen_type": 0
+   }
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "packet": "ResourcePacksReadyForValidation",
+ "id": 340,
+ "direction": "client",
+ "cases": [
+  {
+   "body": "",
+   "fields": {}
+  }
+ ]
+}

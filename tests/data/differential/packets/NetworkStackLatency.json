@@ -1,0 +1,217 @@
+{
+ "packet": "NetworkStackLatency",
+ "id": 115,
+ "direction": "both",
+ "cases": [
+  {
+   "body": "45bcfa4200e21c0001",
+   "fields": {
+    "needs_response": true,
+    "timestamp": 8129790099504197
+   }
+  },
+  {
+   "body": "6b8d4b760000000000",
+   "fields": {
+    "needs_response": false,
+    "timestamp": 1984662891
+   }
+  },
+  {
+   "body": "38c4c78ede06000001",
+   "fields": {
+    "needs_response": true,
+    "timestamp": 7552947962936
+   }
+  },
+  {
+   "body": "000000000000000001",
+   "fields": {
+    "needs_response": true,
+    "timestamp": 0
+   }
+  },
+  {
+   "body": "8e4402000000000001",
+   "fields": {
+    "needs_response": true,
+    "timestamp": 148622
+   }
+  },
+  {
+   "body": "d93500000000000001",
+   "fields": {
+    "needs_response": true,
+    "timestamp": 13785
+   }
+  },
+  {
+   "body": "c9d40ba32201000001",
+   "fields": {
+    "needs_response": true,
+    "timestamp": 1248275977417
+   }
+  },
+  {
+   "body": "935c3da1618d8a5100",
+   "fields": {
+    "needs_response": false,
+    "timestamp": 5875664114314730643
+   }
+  },
+  {
+   "body": "4cf6a08dc4a1010000",
+   "fields": {
+    "needs_response": false,
+    "timestamp": 459340538508876
+   }
+  },
+  {
+   "body": "b1b4d10e0200000000",
+   "fields": {
+    "needs_response": false,
+    "timestamp": 8838558897
+   }
+  },
+  {
+   "body": "ffffffff0000000001",
+   "fields": {
+    "needs_response": true,
+    "timestamp": 4294967295
+   }
+  },
+  {
+   "body": "170700000000000000",
+   "fields": {
+    "needs_response": false,
+    "timestamp": 1815
+   }
+  },
+  {
+   "body": "34973db13918000000",
+   "fields": {
+    "needs_response": false,
+    "timestamp": 26636065806132
+   }
+  },
+  {
+   "body": "7c754b000000000000",
+   "fields": {
+    "needs_response": false,
+    "timestamp": 4945276
+   }
+  },
+  {
+   "body": "460f00000000000001",
+   "fields": {
+    "needs_response": true,
+    "timestamp": 3910
+   }
+  },
+  {
+   "body": "a0e8cb6b0000000000",
+   "fields": {
+    "needs_response": false,
+    "timestamp": 1808525472
+   }
+  },
+  {
+   "body": "a6266e000000000000",
+   "fields": {
+    "needs_response": false,
+    "timestamp": 7218854
+   }
+  },
+  {
+   "body": "6d4583e12b0fd96f01",
+   "fields": {
+    "needs_response": true,
+    "timestamp": 8059489689297700205
+   }
+  },
+  {
+   "body": "c32db5150e00000001",
+   "fields": {
+    "needs_response": true,
+    "timestamp": 60493737411
+   }
+  },
+  {
+   "body": "180000000000000001",
+   "fields": {
+    "needs_response": true,
+    "timestamp": 24
+   }
+  },
+  {
+   "body": "018ea9bb7f21000001",
+   "fields": {
+    "needs_response": true,
+    "timestamp": 36832493014529
+   }
+  },
+  {
+   "body": "28975d79c210000000",
+   "fields": {
+    "needs_response": false,
+    "timestamp": 18427445876520
+   }
+  },
+  {
+   "body": "b6187b020000000001",
+   "fields": {
+    "needs_response": true,
+    "timestamp": 41621686
+   }
+  },
+  {
+   "body": "b1dd75fd263e630001",
+   "fields": {
+    "needs_response": true,
+    "timestamp": 27934359876394417
+   }
+  },
+  {
+   "body": "0edebb4e45550d0000",
+   "fields": {
+    "needs_response": false,
+    "timestamp": 3752930859277838
+   }
+  },
+  {
+   "body": "f60100000000000000",
+   "fields": {
+    "needs_response": false,
+    "timestamp": 502
+   }
+  },
+  {
+   "body": "debf3fc20000000000",
+   "fields": {
+    "needs_response": false,
+    "timestamp": 3258957790
+   }
+  },
+  {
+   "body": "094f6f000000000001",
+   "fields": {
+    "needs_response": true,
+    "timestamp": 7294729
+   }
+  },
+  {
+   "body": "010000000000000001",
+   "fields": {
+    "needs_response": true,
+    "timestamp": 1
+   }
+  },
+  {
+   "body": "a7f4b9ceab13182501",
+   "fields": {
+    "needs_response": true,
+    "timestamp": 2672908007473018023
+   }
+  }
+ ]
+}

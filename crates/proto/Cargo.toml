@@ -12,6 +12,8 @@ lesslands-types = { path = "../types" }
 miniz_oxide = { version = "0.9.1", default-features = false, features = ["with-alloc"] }
 
 [dev-dependencies]
+serde_json = "1.0.157"
+zune-inflate = { version = "0.2.54", default-features = false }
 proptest.workspace = true
 
 [lints]

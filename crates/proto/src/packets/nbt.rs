@@ -111,6 +111,9 @@ impl Scan<'_, '_> {
             TAG_LIST => {
                 let depth = nested(depth)?;
                 let element = self.byte()?;
+                if element > TAG_LONG_ARRAY {
+                    return Err(DecodeError::InvalidValue("nbt tag"));
+                }
                 let n = self.length()?;
                 if element == TAG_END {
                     return match n {
@@ -235,6 +238,21 @@ mod tests {
         assert_eq!(
             scan(&nest(MAX_NBT_DEPTH), 4096),
             Err(DecodeError::InvalidValue("nbt depth"))
+        );
+    }
+
+    #[test]
+    fn empty_list_of_unknown_tag_is_rejected() {
+        assert_eq!(
+            scan(&[TAG_COMPOUND, 0, TAG_LIST, 0, 13, 0, TAG_END], 64),
+            Err(DecodeError::InvalidValue("nbt tag"))
+        );
+        assert!(
+            scan(
+                &[TAG_COMPOUND, 0, TAG_LIST, 0, TAG_LONG_ARRAY, 0, TAG_END],
+                64
+            )
+            .is_ok()
         );
     }
 
