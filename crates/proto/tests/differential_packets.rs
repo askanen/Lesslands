@@ -1508,3 +1508,143 @@ fn survival_packets_match_gophertunnel() {
         actor_event::DEATH
     );
 }
+
+fn recipe_input(f: F<'_>) -> lesslands_proto::packets::crafting::RecipeInput {
+    use lesslands_proto::packets::crafting::{RecipeDescriptor, RecipeInput};
+    let descriptor = match f.get("kind").s().as_str() {
+        "invalid" => RecipeDescriptor::Invalid,
+        "name" => RecipeDescriptor::Default {
+            name: f.get("name").s(),
+            metadata: f.get("metadata").i32(),
+        },
+        "item_tag" => RecipeDescriptor::ItemTag {
+            tag: f.get("tag").s(),
+        },
+        "tags" => RecipeDescriptor::MoLang {
+            expression: f.get("expression").s(),
+        },
+        other => panic!("descriptor kind {other}"),
+    };
+    RecipeInput {
+        descriptor,
+        count: f.get("count").i32(),
+    }
+}
+
+fn unlock(f: F<'_>) -> Option<lesslands_proto::packets::crafting::UnlockRequirement> {
+    f.opt()
+        .map(|u| lesslands_proto::packets::crafting::UnlockRequirement {
+            context: u.get("context").i32(),
+            ingredients: u
+                .get("ingredients")
+                .list()
+                .into_iter()
+                .map(recipe_input)
+                .collect(),
+        })
+}
+
+fn shapeless(f: F<'_>) -> lesslands_proto::packets::crafting::ShapelessRecipe {
+    lesslands_proto::packets::crafting::ShapelessRecipe {
+        recipe_id: f.get("recipe_id").s(),
+        input: f
+            .get("input")
+            .list()
+            .into_iter()
+            .map(recipe_input)
+            .collect(),
+        output: f.get("output").list().into_iter().map(item_stack).collect(),
+        uuid: f.get("uuid").uuid(),
+        block: f.get("block").s(),
+        priority: f.get("priority").i32(),
+        unlock: unlock(f.get("unlock")),
+        network_id: f.get("network_id").u32(),
+    }
+}
+
+#[test]
+fn crafting_packets_match_gophertunnel() {
+    use lesslands_proto::packets::crafting::{
+        ContainerSetData, CraftingData, MultiRecipe, ShapedRecipe, container_type,
+        furnace_container, furnace_data,
+    };
+    let report = run("CraftingData", |f| CraftingData {
+        shaped: f
+            .get("shaped")
+            .list()
+            .into_iter()
+            .map(|s| ShapedRecipe {
+                recipe_id: s.get("recipe_id").s(),
+                width: s.get("width").i32(),
+                height: s.get("height").i32(),
+                input: s
+                    .get("input")
+                    .list()
+                    .into_iter()
+                    .map(recipe_input)
+                    .collect(),
+                output: s.get("output").list().into_iter().map(item_stack).collect(),
+                uuid: s.get("uuid").uuid(),
+                block: s.get("block").s(),
+                priority: s.get("priority").i32(),
+                assume_symmetry: s.get("assume_symmetry").b(),
+                unlock: unlock(s.get("unlock")),
+                network_id: s.get("network_id").u32(),
+            })
+            .collect(),
+        shapeless: f
+            .get("shapeless")
+            .list()
+            .into_iter()
+            .map(shapeless)
+            .collect(),
+        multi: f
+            .get("multi")
+            .list()
+            .into_iter()
+            .map(|m| MultiRecipe {
+                uuid: m.get("uuid").uuid(),
+                network_id: m.get("network_id").u32(),
+            })
+            .collect(),
+        user_data_shapeless: f
+            .get("user_data_shapeless")
+            .list()
+            .into_iter()
+            .map(shapeless)
+            .collect(),
+        clear_recipes: f.get("clear_recipes").b(),
+    });
+    assert_eq!(report.cases, 24);
+    let report = run("ContainerSetData", |f| ContainerSetData {
+        window_id: f.get("window_id").u8(),
+        key: f.get("key").i32(),
+        value: f.get("value").i32(),
+    });
+    assert_eq!(report.cases, 16);
+    assert_eq!(
+        (
+            container_type::WORKBENCH,
+            container_type::FURNACE,
+            container_type::BLAST_FURNACE,
+            container_type::SMOKER
+        ),
+        (1, 2, 27, 28)
+    );
+    assert_eq!(
+        (
+            furnace_container::FUEL,
+            furnace_container::INGREDIENT,
+            furnace_container::RESULT
+        ),
+        (24, 25, 26)
+    );
+    assert_eq!(
+        (
+            furnace_data::COOK_TIME,
+            furnace_data::LIT_TIME,
+            furnace_data::LIT_DURATION
+        ),
+        (0, 1, 2)
+    );
+}

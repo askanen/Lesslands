@@ -18,6 +18,9 @@ use super::actor::{
 use super::block::{LevelEvent, UpdateBlock};
 use super::chunk::{LevelChunk, NetworkChunkPublisherUpdate};
 use super::common::{BlockPos, ChunkPos, Uuid, Vec2, Vec3};
+use super::crafting::{
+    ContainerSetData, CraftingData, MAX_RECIPE_INPUTS, MAX_RECIPE_OUTPUTS, MAX_RECIPES, RecipeInput,
+};
 use super::diagnostics::{
     NetworkStackLatency, PacketViolationWarning, ViolationSeverity, ViolationType,
 };
@@ -2112,7 +2115,31 @@ fn server_bounds(p: &ServerPacket) -> bool {
                     .as_ref()
                     .is_none_or(|m| m.len() <= MAX_TEXT_LEN)
         }
+        ServerPacket::CraftingData(p) => {
+            let inputs = |i: &[RecipeInput]| i.len() <= MAX_RECIPE_INPUTS;
+            let outputs = |o: &[ItemStack]| {
+                o.len() <= MAX_RECIPE_OUTPUTS
+                    && o.iter()
+                        .all(|i| i.user_data.len() <= MAX_ITEM_USER_DATA_LEN)
+            };
+            p.shaped.len() <= MAX_RECIPES
+                && p.shapeless.len() <= MAX_RECIPES
+                && p.multi.len() <= MAX_RECIPES
+                && p.user_data_shapeless.len() <= MAX_RECIPES
+                && p.shaped.iter().all(|r| {
+                    inputs(&r.input)
+                        && outputs(&r.output)
+                        && (1..=3).contains(&r.width)
+                        && (1..=3).contains(&r.height)
+                        && usize::try_from(r.width * r.height).ok() == Some(r.input.len())
+                })
+                && p.shapeless
+                    .iter()
+                    .chain(&p.user_data_shapeless)
+                    .all(|r| inputs(&r.input) && outputs(&r.output))
+        }
         ServerPacket::NetworkSettings(_)
+        | ServerPacket::ContainerSetData(_)
         | ServerPacket::Respawn(_)
         | ServerPacket::ActorEvent(_)
         | ServerPacket::RemoveActor(_)
@@ -2200,6 +2227,8 @@ fn server_ids() -> Vec<u32> {
         Respawn::ID,
         ActorEvent::ID,
         Text::ID,
+        CraftingData::ID,
+        ContainerSetData::ID,
     ]
 }
 
