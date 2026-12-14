@@ -1,0 +1,397 @@
+{
+ "packet": "UpdateBlock",
+ "id": 21,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "017904a082d1df0d0200",
+   "fields": {
+    "block_runtime_id": 3690217760,
+    "flags": 2,
+    "layer": 0,
+    "position": [
+     -1,
+     -61,
+     2
+    ]
+   }
+  },
+  {
+   "body": "d6eb01e08b26def906a0b30db3b3f53700",
+   "fields": {
+    "block_runtime_id": 219552,
+    "flags": 117266867,
+    "layer": 0,
+    "position": [
+     15083,
+     312048,
+     56943
+    ]
+   }
+  },
+  {
+   "body": "decf8d49d61706f49dbf19017f",
+   "fields": {
+    "block_runtime_id": 53464820,
+    "flags": 1,
+    "layer": 127,
+    "position": [
+     76657647,
+     1515,
+     3
+    ]
+   }
+  },
+  {
+   "body": "42010295ce091effffffff07",
+   "fields": {
+    "block_runtime_id": 157461,
+    "flags": 30,
+    "layer": 2147483647,
+    "position": [
+     33,
+     -1,
+     1
+    ]
+   }
+  },
+  {
+   "body": "caaab7321af003980193f8bbea0f8080808008",
+   "fields": {
+    "block_runtime_id": 152,
+    "flags": 4249811987,
+    "layer": 2147483648,
+    "position": [
+     52882085,
+     13,
+     248
+    ]
+   }
+  },
+  {
+   "body": "10c20292e8359dce88e4079197e520bba7c502",
+   "fields": {
+    "block_runtime_id": 2088904477,
+    "flags": 68766609,
+    "layer": 5329851,
+    "position": [
+     8,
+     161,
+     440841
+    ]
+   }
+  },
+  {
+   "body": "00eae12ba202bfa0fe0580800100",
+   "fields": {
+    "block_runtime_id": 12554303,
+    "flags": 16384,
+    "layer": 0,
+    "position": [
+     0,
+     358517,
+     145
+    ]
+   }
+  },
+  {
+   "body": "c201e008aa9e0c0dd04cd789b2f90e",
+   "fields": {
+    "block_runtime_id": 13,
+    "flags": 9808,
+    "layer": 4012672215,
+    "position": [
+     97,
+     560,
+     100245
+    ]
+   }
+  },
+  {
+   "body": "c0d61ab28d79b6e9802ee9fba60128c117",
+   "fields": {
+    "block_runtime_id": 2735593,
+    "flags": 40,
+    "layer": 3009,
+    "position": [
+     218528,
+     992089,
+     48241243
+    ]
+   }
+  },
+  {
+   "body": "01c4ce520a77fc8eaa01bd01",
+   "fields": {
+    "block_runtime_id": 119,
+    "flags": 2787196,
+    "layer": 189,
+    "position": [
+     -1,
+     676770,
+     5
+    ]
+   }
+  },
+  {
+   "body": "0614b88613ffffffff0700890c",
+   "fields": {
+    "block_runtime_id": 2147483647,
+    "flags": 0,
+    "layer": 1545,
+    "position": [
+     3,
+     10,
+     156060
+    ]
+   }
+  },
+  {
+   "body": "2ae8de05cff69ad80b02a99905f80e",
+   "fields": {
+    "block_runtime_id": 2,
+    "flags": 85161,
+    "layer": 1912,
+    "position": [
+     21,
+     47028,
+     -1568890280
+    ]
+   }
+  },
+  {
+   "body": "ae02c8ee02ec9f845ee001d001d501",
+   "fields": {
+    "block_runtime_id": 224,
+    "flags": 208,
+    "layer": 213,
+    "position": [
+     151,
+     23460,
+     98600950
+    ]
+   }
+  },
+  {
+   "body": "debd8404c204347ad7806ff412",
+   "fields": {
+    "block_runtime_id": 122,
+    "flags": 1818711,
+    "layer": 2420,
+    "position": [
+     4231023,
+     289,
+     26
+    ]
+   }
+  },
+  {
+   "body": "5890f108da0459a8bfcdc901c0db01",
+   "fields": {
+    "block_runtime_id": 89,
+    "flags": 422797224,
+    "layer": 28096,
+    "position": [
+     44,
+     72776,
+     301
+    ]
+   }
+  },
+  {
+   "body": "c4a2f40ce8ac11aaf5f4a40c01eb17a202",
+   "fields": {
+    "block_runtime_id": 1,
+    "flags": 3051,
+    "layer": 290,
+    "position": [
+     13535394,
+     142132,
+     1649319253
+    ]
+   }
+  },
+  {
+   "body": "cec302b2c7b18501f6fc2c80230400",
+   "fields": {
+    "block_runtime_id": 4480,
+    "flags": 4,
+    "layer": 0,
+    "position": [
+     20711,
+     139866585,
+     368443
+    ]
+   }
+  },
+  {
+   "body": "00d4029e03b284bbfa0281ad077f",
+   "fields": {
+    "block_runtime_id": 793690674,
+    "flags": 120449,
+    "layer": 127,
+    "position": [
+     0,
+     170,
+     207
+    ]
+   }
+  },
+  {
+   "body": "fc012e8002910b190d",
+   "fields": {
+    "block_runtime_id": 1425,
+    "flags": 25,
+    "layer": 13,
+    "position": [
+     126,
+     23,
+     128
+    ]
+   }
+  },
+  {
+   "body": "020cd0ce1cf20ee5999c03eec8eb02",
+   "fields": {
+    "block_runtime_id": 1906,
+    "flags": 6753509,
+    "layer": 5956718,
+    "position": [
+     1,
+     6,
+     234408
+    ]
+   }
+  },
+  {
+   "body": "ea9056b805961708869b01f7f8de9a05",
+   "fields": {
+    "block_runtime_id": 8,
+    "flags": 19846,
+    "layer": 1398258807,
+    "position": [
+     705589,
+     348,
+     1483
+    ]
+   }
+  },
+  {
+   "body": "90ba258a8380f20f88d7fa2d7fb406cd15",
+   "fields": {
+    "block_runtime_id": 127,
+    "flags": 820,
+    "layer": 2765,
+    "position": [
+     306824,
+     2132803781,
+     48190916
+    ]
+   }
+  },
+  {
+   "body": "0042dce50801aec428dc21",
+   "fields": {
+    "block_runtime_id": 1,
+    "flags": 664110,
+    "layer": 4316,
+    "position": [
+     0,
+     33,
+     72046
+    ]
+   }
+  },
+  {
+   "body": "8002bc0300d50a0ec8e9c807",
+   "fields": {
+    "block_runtime_id": 1365,
+    "flags": 14,
+    "layer": 15873224,
+    "position": [
+     128,
+     222,
+     0
+    ]
+   }
+  },
+  {
+   "body": "0096a4bc09ec9d1e019312808001",
+   "fields": {
+    "block_runtime_id": 1,
+    "flags": 2323,
+    "layer": 16384,
+    "position": [
+     0,
+     9931019,
+     247670
+    ]
+   }
+  },
+  {
+   "body": "88570298c3b0810cdfee1fdfa68cb607a2ee03",
+   "fields": {
+    "block_runtime_id": 522079,
+    "flags": 1992495967,
+    "layer": 63266,
+    "position": [
+     5572,
+     1,
+     1612058828
+    ]
+   }
+  },
+  {
+   "body": "8a0192c818b0ee9d029c3896fee0eb0201",
+   "fields": {
+    "block_runtime_id": 7196,
+    "flags": 762855190,
+    "layer": 1,
+    "position": [
+     69,
+     201225,
+     2341784
+    ]
+   }
+  },
+  {
+   "body": "fcf8a62cfeff01a402ffffffff0f8ef1e0a20216",
+   "fields": {
+    "block_runtime_id": 4294967295,
+    "flags": 609761422,
+    "layer": 22,
+    "position": [
+     46456382,
+     16383,
+     146
+    ]
+   }
+  },
+  {
+   "body": "0600027fbf068001",
+   "fields": {
+    "block_runtime_id": 127,
+    "flags": 831,
+    "layer": 128,
+    "position": [
+     3,
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "body": "fcd001808002888a3f35ff9cea9c0500",
+   "fields": {
+    "block_runtime_id": 53,
+    "flags": 1402637951,
+    "layer": 0,
+    "position": [
+     13374,
+     16384,
+     516740
+    ]
+   }
+  }
+ ]
+}
