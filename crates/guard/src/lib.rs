@@ -20,3 +20,6 @@ pub use latency::{LatencyTracker, Recidivism};
 pub use movement::{MoveContext, MovementGuard};
 pub use player::PlayerGuard;
 pub use verdict::{Reason, Verdict};
+
+#[cfg(test)]
+mod properties;
