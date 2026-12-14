@@ -21,6 +21,9 @@ use crate::chunk::{
 };
 use crate::nbt::{self, Encoding, TAG_END, Tag};
 use crate::storage::{Bits, LocalPos, PalettedStorage, VOLUME};
+use crate::vanilla::{
+    self, BIOME_DEFINITIONS, DATA_DRIVEN_BLOCKS, ENTITY_IDENTIFIERS, VANILLA_ITEMS, VOXEL_SHAPES,
+};
 
 fn config(cases: u32) -> Config {
     Config {
@@ -754,5 +757,32 @@ proptest! {
     #[test]
     fn random_bytes_never_panic_the_nbt_reader(data in blob(256), enc in encoding()) {
         let _ = nbt::read(&data, enc);
+    }
+}
+
+proptest! {
+    #![proptest_config(config(64))]
+
+    #[test]
+    fn vanilla_files_with_mutations_never_panic(
+        which in 0usize..5,
+        flips in flips(),
+        cut in any::<usize>(),
+    ) {
+        let source = [
+            VANILLA_ITEMS,
+            VOXEL_SHAPES,
+            DATA_DRIVEN_BLOCKS,
+            ENTITY_IDENTIFIERS,
+            BIOME_DEFINITIONS,
+        ][which];
+        let data = mutate(source, &flips, cut);
+        match which {
+            0 => drop(vanilla::items(&data)),
+            1 => drop(vanilla::voxel_shapes(&data)),
+            2 => drop(vanilla::data_driven_blocks(&data)),
+            3 => drop(vanilla::actor_identifiers(&data)),
+            _ => drop(vanilla::biomes(&data)),
+        }
     }
 }

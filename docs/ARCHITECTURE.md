@@ -25,7 +25,7 @@ Read [DECISIONS.md](DECISIONS.md) first. This document says how the decisions ar
 | `proto` | Internal packet model and the codec of the current protocol (`v2259`) | 0 |
 | `net` | NetherNet (HTTP signaling, WebRTC data channels) and RakNet adapters behind one session interface, per-IP rate limits, strikes and blackhole, batching, compression, encryption | 0 |
 | `auth` | Login verification: OIDC token, legacy chain, proxy mode | 0 |
-| `world` | Chunks, sub-chunks, palettes, block states, region ownership | 0 |
+| `world` | Chunks, sub-chunks, palettes, block states, embedded vanilla data (items, voxel shapes, data-driven blocks, actor identifiers, biomes) and its NBT reader, region ownership | 0 |
 | `sim` | Region scheduler, tick, physics, entities, redstone | 0 (flat world, players only) |
 | `guard` | Movement and combat validation, per-player budgets, latency tracking, rollback decisions | 0 |
 | `server` | Binary: config, startup, shutdown, logs | 0 |
