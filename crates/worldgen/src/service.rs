@@ -8,11 +8,12 @@ use std::time::Instant;
 
 use lesslands_types::ChunkPos;
 use lesslands_world::{
-    Chunk, ChunkReady, ChunkRequest, ChunkSource, RegionId, RequesterId, SourceBusy, Ticket,
+    ChunkReady, ChunkRequest, ChunkSource, RegionId, RequesterId, SourceBusy, Ticket,
 };
 
 use crate::admission::Admission;
-use crate::generator::{self, GenerateError, Generator};
+use crate::generator::{GenerateError, Generator};
+use crate::pipeline::{self, Job, Output};
 use crate::schedule::{Action, Scheduler};
 use crate::settings::{MAX_REQUESTERS, Settings};
 
@@ -25,7 +26,7 @@ enum Msg {
     Cancel(Ticket),
     Release(RequesterId),
     Drained(RegionId, usize),
-    Done(ChunkPos, Result<Chunk, GenerateError>),
+    Done(Job, Result<Output, GenerateError>),
     Wake,
     Stop,
 }
@@ -68,7 +69,7 @@ impl Service {
         let worker = {
             let shared = Arc::clone(&shared);
             let tx = tx.clone();
-            let core = Scheduler::new(&settings);
+            let core = Scheduler::with_stages(&settings, generator.staged().is_some());
             std::thread::Builder::new()
                 .name("worldgen".into())
                 .spawn(move || {
@@ -244,8 +245,8 @@ impl Worker {
             Msg::Cancel(ticket) => self.core.cancel(ticket),
             Msg::Release(requester) => self.core.release(requester),
             Msg::Drained(region, n) => self.core.drained(region, n),
-            Msg::Done(pos, result) => {
-                if let Some(action) = self.core.done(pos, result) {
+            Msg::Done(job, result) => {
+                if let Some(action) = self.core.done(job, result) {
                     self.actions.push(action);
                 }
             }
@@ -259,12 +260,12 @@ impl Worker {
         let actions = std::mem::take(&mut self.actions);
         for action in actions {
             match action {
-                Action::Run(pos) => {
+                Action::Run(work) => {
                     let generator = Arc::clone(&self.generator);
                     let tx = self.tx.clone();
                     self.pool.spawn(move || {
-                        let result = generator::checked(generator.as_ref(), pos);
-                        let _ = tx.send(Msg::Done(pos, result));
+                        let result = pipeline::run(generator.as_ref(), &work);
+                        let _ = tx.send(Msg::Done(work.job, result));
                     });
                 }
                 Action::Deliver {
@@ -301,7 +302,7 @@ impl Worker {
 mod tests {
     use super::*;
     use crate::testkit::{TestResult, flat};
-    use lesslands_world::{FlatGenerator, RefuseReason};
+    use lesslands_world::{Chunk, FlatGenerator, RefuseReason};
     use std::sync::Condvar;
     use std::sync::atomic::AtomicUsize;
     use std::time::Duration;
