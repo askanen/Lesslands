@@ -189,7 +189,14 @@ impl Rig {
             },
             World {
                 states,
-                generator,
+                spawn: generator.spawn(),
+                source: Box::new(lesslands_worldgen::Service::start(
+                    lesslands_worldgen::Settings {
+                        threads: 1,
+                        ..lesslands_worldgen::Settings::default()
+                    },
+                    Arc::new(generator),
+                )?),
                 vanilla: Vanilla::load()?,
             },
             jwks_rx,

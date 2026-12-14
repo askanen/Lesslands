@@ -658,6 +658,7 @@ dependencies = [
  "lesslands-sim",
  "lesslands-types",
  "lesslands-world",
+ "lesslands-worldgen",
  "p384",
  "rsa",
  "serde_json",

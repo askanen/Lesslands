@@ -2,7 +2,7 @@
 
 use std::collections::VecDeque;
 use std::net::SocketAddr;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use base64ct::{Base64, Base64UrlUnpadded, Encoding};
@@ -38,7 +38,11 @@ use lesslands_server::game::{Clock, Game, GameSetup, Mode, TICK, World};
 use lesslands_sim::movement::physics::{Body, Controls};
 use lesslands_sim::movement::{SolidBlocks, WorldView, step};
 use lesslands_types::{BlockPos, ChunkPos};
-use lesslands_world::{BlockIdMode, BlockStates, FlatGenerator, Region, Vanilla};
+use lesslands_world::{
+    BlockIdMode, BlockStates, ChunkReady, ChunkRequest, ChunkSource, FlatGenerator, Region,
+    RegionId, RequesterId, SourceBusy, Ticket, Vanilla,
+};
+use lesslands_worldgen::{Service, Settings};
 use p384::ecdsa::signature::Signer;
 use p384::ecdsa::{Signature, SigningKey};
 use rsa::sha2::{Digest, Sha256, Sha384};
@@ -313,6 +317,17 @@ struct Harness {
     net_events: Vec<String>,
     session: Option<SessionId>,
     closed: Option<NetReason>,
+    max_tick: Duration,
+}
+
+fn flat_source(generator: FlatGenerator) -> AnyResult<Box<dyn ChunkSource>> {
+    Ok(Box::new(Service::start(
+        Settings {
+            threads: 2,
+            ..Settings::default()
+        },
+        Arc::new(generator),
+    )?))
 }
 
 impl Harness {
@@ -321,6 +336,13 @@ impl Harness {
     }
 
     fn connect_in(game_mode: Mode) -> AnyResult<Self> {
+        Self::connect_with(game_mode, flat_source)
+    }
+
+    fn connect_with(
+        game_mode: Mode,
+        source: impl FnOnce(FlatGenerator) -> AnyResult<Box<dyn ChunkSource>>,
+    ) -> AnyResult<Self> {
         let now = Instant::now();
         let authority = Authority::new()?;
         let server = ServerIdentity::new(IdentityKey::generate()?, "self")?;
@@ -357,7 +379,8 @@ impl Harness {
             },
             World {
                 states,
-                generator,
+                spawn: generator.spawn(),
+                source: source(generator)?,
                 vanilla: Vanilla::load()?,
             },
             jwks_rx,
@@ -400,6 +423,7 @@ impl Harness {
             net_events: Vec::new(),
             session: None,
             closed: None,
+            max_tick: Duration::ZERO,
         };
         h.drain_client()?;
         h.collect_server()?;
@@ -530,15 +554,29 @@ impl Harness {
         Ok(())
     }
 
+    fn await_chunks(&mut self) -> TestResult {
+        let give_up = Instant::now() + Duration::from_secs(30);
+        while self.game.chunks_in_flight() > 0 {
+            if Instant::now() > give_up {
+                return Err("chunk generation never finished".into());
+            }
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        Ok(())
+    }
+
     fn advance_to(&mut self, next: Instant) -> TestResult {
         self.await_logins()?;
+        self.await_chunks()?;
         self.now = next;
         self.client.handle_input(Input::Timeout(self.now))?;
         self.drain_client()?;
         self.endpoint.handle_timeout(self.now);
         while self.now >= self.next_tick {
             let clock = self.clock();
+            let started = Instant::now();
             self.game.tick(clock);
+            self.max_tick = self.max_tick.max(started.elapsed());
             self.next_tick += TICK;
         }
         self.collect_server()
@@ -1268,5 +1306,158 @@ fn creative_players_break_at_once() -> TestResult {
     assert_eq!(block_updates(&h, BELOW), vec![air]);
     assert_eq!(block_updates(&h, floor), vec![air]);
     assert_eq!(level_events(&h, level_event::START_BLOCK_CRACKING), 0);
+    Ok(())
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Seen {
+    Interest(ChunkPos),
+    Admitted(ChunkPos),
+    Busy(SourceBusy),
+}
+
+struct Recorder {
+    inner: Service,
+    log: Arc<Mutex<Vec<(Instant, Seen)>>>,
+}
+
+impl Recorder {
+    fn note(&self, seen: Seen) {
+        if let Ok(mut log) = self.log.lock() {
+            log.push((Instant::now(), seen));
+        }
+    }
+}
+
+impl ChunkSource for Recorder {
+    fn request(&self, req: ChunkRequest) -> Result<Ticket, SourceBusy> {
+        let result = self.inner.request(req);
+        self.note(match result {
+            Ok(_) => Seen::Admitted(req.pos),
+            Err(e) => Seen::Busy(e),
+        });
+        result
+    }
+
+    fn update_interest(
+        &self,
+        requester: RequesterId,
+        center: ChunkPos,
+        heading: Option<(f32, f32)>,
+    ) {
+        self.note(Seen::Interest(center));
+        self.inner.update_interest(requester, center, heading);
+    }
+
+    fn cancel(&self, ticket: Ticket) {
+        self.inner.cancel(ticket);
+    }
+
+    fn release(&self, requester: RequesterId) {
+        self.inner.release(requester);
+    }
+
+    fn drain_ready(&self, region: RegionId, max: usize, out: &mut Vec<ChunkReady>) {
+        self.inner.drain_ready(region, max, out);
+    }
+
+    fn in_flight(&self) -> usize {
+        self.inner.in_flight()
+    }
+}
+
+#[test]
+fn fast_flight_gets_chunks_at_the_capped_rate_nearest_first() -> TestResult {
+    const RATE: u32 = 8;
+    const BURST: u32 = 32;
+    let log = Arc::new(Mutex::new(Vec::new()));
+    let recorder_log = Arc::clone(&log);
+    let mut h = Harness::connect_with(Mode::Creative, move |generator| {
+        Ok(Box::new(Recorder {
+            inner: Service::start(
+                Settings {
+                    threads: 2,
+                    per_player_rate: RATE,
+                    per_player_burst: BURST,
+                    ..Settings::default()
+                },
+                Arc::new(generator),
+            )?,
+            log: recorder_log,
+        }))
+    })?;
+    let started = Instant::now();
+    h.spawn()?;
+    let session = h.session()?;
+    let mut model = ClientModel::new()?;
+    h.send(&[model.acknowledge().into()])?;
+    h.wait(TICK)?;
+    let base = model.body.network_position();
+    let before = h.count(|p| matches!(p, ServerPacket::LevelChunk(_)));
+    let flight = 60;
+    for n in 1..=flight {
+        model.tick += 1;
+        let mut input = model.input(&Controls::default());
+        input.input_flags.insert(InputFlag::StartFlying);
+        input.position.x = base.x + 3.0 * n as f32;
+        h.send(&[input.into()])?;
+        h.wait(TICK)?;
+        std::thread::sleep(TICK);
+    }
+    let elapsed = started.elapsed().as_secs_f64();
+    let feet = h.game.player_feet(session).ok_or("no player")?;
+    assert!(
+        feet.x > base.x + 170.0,
+        "the server follows the flight: {feet:?}"
+    );
+    assert_eq!(h.closed, None);
+
+    let log = log.lock().map_err(|_| "log poisoned")?.clone();
+    let admitted = log
+        .iter()
+        .filter(|(_, s)| matches!(s, Seen::Admitted(_)))
+        .count();
+    let cap = f64::from(BURST) + f64::from(RATE) * elapsed + 1.0;
+    assert!(
+        (admitted as f64) <= cap,
+        "{admitted} chunks generated in {elapsed:.1} s"
+    );
+    assert!(
+        log.iter()
+            .any(|(_, s)| matches!(s, Seen::Busy(SourceBusy::Rate))),
+        "the flight hits the rate limit"
+    );
+    let mut center = ChunkPos::new(0, 0);
+    let mut last = 0i64;
+    for (_, seen) in &log {
+        match *seen {
+            Seen::Interest(c) => {
+                center = c;
+                last = 0;
+            }
+            Seen::Admitted(pos) => {
+                let dx = i64::from(pos.x - center.x);
+                let dz = i64::from(pos.z - center.z);
+                let d2 = dx * dx + dz * dz;
+                assert!(d2 >= last, "{pos:?} requested after a nearer chunk");
+                last = d2;
+            }
+            Seen::Busy(_) => {}
+        }
+    }
+    let during = h.count(|p| matches!(p, ServerPacket::LevelChunk(_))) - before;
+    assert!(
+        during > 0 && during <= admitted,
+        "{during} chunks sent during the flight"
+    );
+    let far = h.received.iter().any(
+        |p| matches!(p, ServerPacket::LevelChunk(c) if c.position.x >= ((feet.x as i32) >> 4) - 3),
+    );
+    assert!(far, "chunks reach the end of the flight");
+    assert!(
+        h.max_tick < Duration::from_millis(35),
+        "slowest tick {:?}",
+        h.max_tick
+    );
     Ok(())
 }
