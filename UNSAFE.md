@@ -72,3 +72,7 @@ The fuzz harness under `fuzz/` is not part of the server and is exempt: `libfuzz
 | `curve25519-dalek-derive` 0.1.1 | Build time only, target-feature macro of `curve25519-dalek` | Generates `unsafe fn` wrappers for `#[target_feature]` | Same as `proc-macro2` |
 | `rand` 0.10.5 | `dimpl` RNG wrapper; the seeded `StdRng` path is only enabled by `str0m`'s `_internal_test_exports` feature, which we never turn on | Thread-local generator access, buffer `transmute` | Review on each bump |
 | `semver` 1.0.28 | Build time only, `rustc_version` in the build script of `curve25519-dalek` | Packed small-string representation | Same as `proc-macro2` |
+| `serde_json` 1.0.157 | Dev-dependency only: JSON oracle and vector reader in the differential tests (`net`, `auth`, `proto`, `sim`); never in a server build | `RawValue` transmutes, unchecked UTF-8 on validated input | Tests only; review on each bump |
+| `itoa` 1.0.19 | Dev-dependency only: integer formatting in `serde_json` | Writes digits into `MaybeUninit` buffers | Same as `serde_json` |
+| `zmij` 1.0.23 | Dev-dependency only: float formatting in `serde_json` | SIMD digit generation, `MaybeUninit` buffers | Same as `serde_json` |
+| `httparse` 1.10.1 | Dev-dependency only: HTTP request oracle in the `net` differential tests; never in a server build | SSE4.2/AVX2/NEON scanning, unchecked buffer cursor | Tests only; review on each bump |

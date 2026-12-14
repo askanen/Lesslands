@@ -13,5 +13,8 @@ lesslands-proto = { path = "../proto" }
 lesslands-world = { path = "../world" }
 lesslands-guard = { path = "../guard" }
 
+[dev-dependencies]
+serde_json = "1.0.157"
+
 [lints]
 workspace = true
