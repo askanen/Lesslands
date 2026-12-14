@@ -1,21 +1,23 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BinaryHeap, HashMap, HashSet};
+use std::sync::Arc;
 
 use lesslands_types::ChunkPos;
-use lesslands_world::{
-    Chunk, ChunkReady, ChunkRequest, RefuseReason, RegionId, RequesterId, Ticket,
-};
+use lesslands_world::{ChunkReady, ChunkRequest, RefuseReason, RegionId, RequesterId, Ticket};
 
 use crate::cache::Cache;
+use crate::decorate::{Area, Logs, Snapshot, WriteLog, window};
 use crate::generator::GenerateError;
+use crate::pipeline::{Input, Job, Output, Stage, StageCache, Work};
 use crate::settings::{MAX_REQUESTERS, Settings};
 
 pub const NO_INTEREST: u128 = u128::MAX >> 8;
 pub const WEIGHT_SCALE: f64 = 1024.0;
+pub const PINNED_MIN_BYTES: usize = 32 << 20;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Action {
-    Run(ChunkPos),
+    Run(Work),
     Deliver {
         region: RegionId,
         ready: ChunkReady,
@@ -29,36 +31,65 @@ struct Interest {
     heading: Option<(f64, f64)>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+struct Key {
+    score: u128,
+    root: ChunkPos,
+}
+
+const NO_KEY: Key = Key {
+    score: u128::MAX,
+    root: ChunkPos::new(i32::MAX, i32::MAX),
+};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 enum State {
-    Queued { key: u128, version: u64 },
+    Waiting(u8),
+    Queued(u64),
     Running,
+    Done(Output),
+}
+
+#[derive(Debug)]
+struct Node {
+    state: State,
+    key: Key,
+    users: u32,
+    expanded: bool,
+    failed: bool,
 }
 
 #[derive(Debug)]
 struct Task {
     region: RegionId,
     tickets: Vec<(Ticket, RequesterId)>,
-    state: State,
 }
 
-type Entry = Reverse<(u128, ChunkPos, u64)>;
+type Entry = Reverse<(Key, u8, ChunkPos, u64)>;
+
+type Lanes = [BinaryHeap<Entry>; 3];
 
 #[derive(Debug)]
 pub struct Scheduler {
+    staged: bool,
     radius_limit: i64,
     outbox: usize,
     max_running: usize,
+    max_pinned: usize,
+    pinned_bytes: usize,
     running: usize,
+    pinned: usize,
     version: u64,
     dirty: bool,
     tasks: HashMap<ChunkPos, Task>,
+    nodes: HashMap<Job, Node>,
     tickets: HashMap<Ticket, (ChunkPos, RequesterId)>,
     owned: HashMap<RequesterId, HashSet<Ticket>>,
     interest: HashMap<RequesterId, Interest>,
-    heaps: BTreeMap<RegionId, BinaryHeap<Entry>>,
+    lanes: BTreeMap<Option<RegionId>, Lanes>,
     occupancy: BTreeMap<RegionId, usize>,
     cache: Cache,
+    stages: StageCache,
 }
 
 fn heading(raw: Option<(f32, f32)>) -> Option<(f64, f64)> {
@@ -85,31 +116,66 @@ fn score(interest: Option<&Interest>, pos: ChunkPos) -> u128 {
     d2.saturating_mul(weight)
 }
 
-fn is_current(tasks: &HashMap<ChunkPos, Task>, entry: &Entry) -> bool {
-    let Reverse((key, pos, version)) = *entry;
-    tasks
-        .get(&pos)
-        .is_some_and(|t| t.state == State::Queued { key, version })
+fn stage_of(rank: u8) -> Stage {
+    match rank {
+        0 => Stage::Finish,
+        1 => Stage::Decorate,
+        _ => Stage::Terrain,
+    }
+}
+
+fn terrain_of(output: &Output) -> Option<Arc<Snapshot>> {
+    match output {
+        Output::Terrain(s) => Some(Arc::clone(s)),
+        _ => None,
+    }
+}
+
+fn log_of(output: &Output) -> Option<Arc<WriteLog>> {
+    match output {
+        Output::Log(l) => Some(Arc::clone(l)),
+        _ => None,
+    }
 }
 
 impl Scheduler {
     pub fn new(settings: &Settings) -> Self {
+        Self::with_stages(settings, false)
+    }
+
+    pub fn with_stages(settings: &Settings, staged: bool) -> Self {
         let s = settings.sanitized();
+        let max_running = s.max_running();
+        let (chunks, stages) = if staged {
+            (s.cache_bytes / 4, s.cache_bytes - s.cache_bytes / 4)
+        } else {
+            (s.cache_bytes, 0)
+        };
         Self {
+            staged,
             radius_limit: i64::from(s.radius_limit),
             outbox: s.outbox,
-            max_running: s.max_running(),
+            max_running,
+            max_pinned: stages.max(PINNED_MIN_BYTES),
+            pinned_bytes: 0,
             running: 0,
+            pinned: 0,
             version: 0,
             dirty: false,
             tasks: HashMap::new(),
+            nodes: HashMap::new(),
             tickets: HashMap::new(),
             owned: HashMap::new(),
             interest: HashMap::new(),
-            heaps: BTreeMap::new(),
+            lanes: BTreeMap::new(),
             occupancy: BTreeMap::new(),
-            cache: Cache::new(s.cache_bytes),
+            cache: Cache::new(chunks),
+            stages: StageCache::new(stages),
         }
+    }
+
+    pub fn staged(&self) -> bool {
+        self.staged
     }
 
     pub fn running(&self) -> usize {
@@ -124,10 +190,36 @@ impl Scheduler {
         self.tasks.len()
     }
 
+    pub fn nodes(&self) -> usize {
+        self.nodes.len()
+    }
+
+    pub fn pinned(&self) -> usize {
+        self.pinned
+    }
+
+    pub fn max_pinned(&self) -> usize {
+        self.max_pinned
+    }
+
+    pub fn pinned_bytes(&self) -> usize {
+        self.pinned_bytes
+    }
+
+    fn pin(&mut self, output: &Output) {
+        self.pinned += 1;
+        self.pinned_bytes = self.pinned_bytes.saturating_add(output.bytes());
+    }
+
+    fn unpin(&mut self, output: &Output) {
+        self.pinned = self.pinned.saturating_sub(1);
+        self.pinned_bytes = self.pinned_bytes.saturating_sub(output.bytes());
+    }
+
     pub fn queued(&self) -> usize {
-        self.tasks
-            .values()
-            .filter(|t| matches!(t.state, State::Queued { .. }))
+        self.nodes
+            .iter()
+            .filter(|(j, n)| j.stage == Stage::Finish && matches!(n.state, State::Queued(_)))
             .count()
     }
 
@@ -147,6 +239,10 @@ impl Scheduler {
         self.cache.contains(pos)
     }
 
+    pub fn stage_cache(&self) -> &StageCache {
+        &self.stages
+    }
+
     pub fn priority(&self, requester: RequesterId, pos: ChunkPos) -> u128 {
         score(self.interest.get(&requester), pos)
     }
@@ -160,19 +256,150 @@ impl Scheduler {
         self.version
     }
 
-    fn task_key(&self, task: &Task, pos: ChunkPos) -> u128 {
-        task.tickets
-            .iter()
-            .map(|(_, r)| score(self.interest.get(r), pos))
-            .min()
-            .unwrap_or(NO_INTEREST)
+    fn task_key(&self, pos: ChunkPos) -> Key {
+        let score = self.tasks.get(&pos).map_or(NO_INTEREST, |task| {
+            task.tickets
+                .iter()
+                .map(|(_, r)| score(self.interest.get(r), pos))
+                .min()
+                .unwrap_or(NO_INTEREST)
+        });
+        Key { score, root: pos }
     }
 
-    fn enqueue(&mut self, region: RegionId, pos: ChunkPos, key: u128, version: u64) {
-        self.heaps
+    fn push(&mut self, job: Job) {
+        let version = self.next_version();
+        let Some(node) = self.nodes.get_mut(&job) else {
+            return;
+        };
+        node.state = State::Queued(version);
+        let rank = job.stage.rank();
+        let entry = Reverse((node.key, rank, job.pos, version));
+        let region = self.tasks.get(&node.key.root).map(|t| t.region);
+        if let Some(heap) = self
+            .lanes
             .entry(region)
             .or_default()
-            .push(Reverse((key, pos, version)));
+            .get_mut(usize::from(rank))
+        {
+            heap.push(entry);
+        }
+    }
+
+    fn expand(&mut self, job: Job, key: Key) -> u8 {
+        let mut missing = 0u8;
+        for dep in job.deps(self.staged) {
+            self.ensure(dep, key);
+            if !self
+                .nodes
+                .get(&dep)
+                .is_some_and(|n| matches!(n.state, State::Done(_)))
+            {
+                missing = missing.saturating_add(1);
+            }
+        }
+        missing
+    }
+
+    fn settle(&mut self, job: Job, missing: u8) {
+        if missing == 0 {
+            self.push(job);
+        } else if let Some(node) = self.nodes.get_mut(&job) {
+            node.state = State::Waiting(missing);
+        }
+    }
+
+    fn ensure(&mut self, job: Job, key: Key) {
+        if let Some(node) = self.nodes.get_mut(&job) {
+            node.users = node.users.saturating_add(1);
+            if key < node.key {
+                self.lower(job, key);
+            }
+            return;
+        }
+        if let Some(output) = self.stages.take(job) {
+            self.pin(&output);
+            self.nodes.insert(
+                job,
+                Node {
+                    state: State::Done(output),
+                    key,
+                    users: 1,
+                    expanded: false,
+                    failed: false,
+                },
+            );
+            return;
+        }
+        self.nodes.insert(
+            job,
+            Node {
+                state: State::Waiting(0),
+                key,
+                users: 1,
+                expanded: true,
+                failed: false,
+            },
+        );
+        let missing = self.expand(job, key);
+        self.settle(job, missing);
+    }
+
+    fn lower(&mut self, job: Job, key: Key) {
+        let Some(node) = self.nodes.get_mut(&job) else {
+            return;
+        };
+        if key >= node.key {
+            return;
+        }
+        node.key = key;
+        match node.state {
+            State::Queued(_) => self.push(job),
+            State::Waiting(_) if node.expanded => {
+                for dep in job.deps(self.staged) {
+                    self.lower(dep, key);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn release_user(&mut self, job: Job) {
+        let Some(node) = self.nodes.get_mut(&job) else {
+            return;
+        };
+        node.users = node.users.saturating_sub(1);
+        if node.users > 0 || node.state == State::Running {
+            return;
+        }
+        let Some(node) = self.nodes.remove(&job) else {
+            return;
+        };
+        match node.state {
+            State::Done(output) => {
+                self.unpin(&output);
+                self.stages.put(job, output);
+            }
+            State::Waiting(_) | State::Queued(_) if node.expanded => {
+                for dep in job.deps(self.staged) {
+                    self.release_user(dep);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn release_deps(&mut self, job: Job) {
+        let expanded = self.nodes.get_mut(&job).is_some_and(|n| {
+            let was = n.expanded;
+            n.expanded = false;
+            was
+        });
+        if expanded {
+            for dep in job.deps(self.staged) {
+                self.release_user(dep);
+            }
+        }
     }
 
     pub fn request(&mut self, ticket: Ticket, req: ChunkRequest) {
@@ -182,31 +409,50 @@ impl Scheduler {
         let pos = req.pos;
         self.tickets.insert(ticket, (pos, req.requester));
         self.owned.entry(req.requester).or_default().insert(ticket);
-        let key = score(self.interest.get(&req.requester), pos);
-        let version = self.next_version();
-        match self.tasks.get_mut(&pos) {
-            Some(task) => {
-                task.tickets.push((ticket, req.requester));
-                if let State::Queued { key: old, .. } = task.state
-                    && key < old
-                {
-                    task.state = State::Queued { key, version };
-                    let region = task.region;
-                    self.enqueue(region, pos, key, version);
-                }
-            }
-            None => {
-                self.tasks.insert(
-                    pos,
-                    Task {
-                        region: req.region,
-                        tickets: vec![(ticket, req.requester)],
-                        state: State::Queued { key, version },
-                    },
-                );
-                self.enqueue(req.region, pos, key, version);
-            }
+        let key = Key {
+            score: score(self.interest.get(&req.requester), pos),
+            root: pos,
+        };
+        let job = Job::new(Stage::Finish, pos);
+        if let Some(task) = self.tasks.get_mut(&pos) {
+            task.tickets.push((ticket, req.requester));
+            self.lower(job, key);
+            return;
         }
+        self.tasks.insert(
+            pos,
+            Task {
+                region: req.region,
+                tickets: vec![(ticket, req.requester)],
+            },
+        );
+        let bare = !self.staged || self.outside(pos) || self.cache.contains(pos);
+        self.nodes.insert(
+            job,
+            Node {
+                state: State::Waiting(0),
+                key,
+                users: 0,
+                expanded: !bare,
+                failed: false,
+            },
+        );
+        let missing = if bare { 0 } else { self.expand(job, key) };
+        self.settle(job, missing);
+    }
+
+    fn drop_finish(&mut self, pos: ChunkPos) {
+        let job = Job::new(Stage::Finish, pos);
+        if self
+            .nodes
+            .get(&job)
+            .is_some_and(|n| n.state == State::Running)
+        {
+            return;
+        }
+        self.release_deps(job);
+        self.nodes.remove(&job);
+        self.tasks.remove(&pos);
     }
 
     pub fn cancel(&mut self, ticket: Ticket) {
@@ -223,8 +469,8 @@ impl Scheduler {
             return;
         };
         task.tickets.retain(|(t, _)| *t != ticket);
-        if task.tickets.is_empty() && matches!(task.state, State::Queued { .. }) {
-            self.tasks.remove(&pos);
+        if task.tickets.is_empty() {
+            self.drop_finish(pos);
         }
     }
 
@@ -276,7 +522,8 @@ impl Scheduler {
         *self.occupancy.entry(region).or_default() += 1;
     }
 
-    fn finish(&mut self, pos: ChunkPos) -> Option<(RegionId, Vec<Ticket>)> {
+    fn close_task(&mut self, pos: ChunkPos) -> Option<(RegionId, Vec<Ticket>)> {
+        self.nodes.remove(&Job::new(Stage::Finish, pos));
         let task = self.tasks.remove(&pos)?;
         let mut done = Vec::with_capacity(task.tickets.len());
         for (ticket, requester) in task.tickets {
@@ -292,16 +539,91 @@ impl Scheduler {
         Some((task.region, done))
     }
 
-    pub fn done(&mut self, pos: ChunkPos, result: Result<Chunk, GenerateError>) -> Option<Action> {
-        if self.tasks.get(&pos).map(|t| t.state) != Some(State::Running) {
+    fn notify(&mut self, job: Job) {
+        for dependent in job.dependents() {
+            let ready = match self.nodes.get_mut(&dependent) {
+                Some(node) => match &mut node.state {
+                    State::Waiting(n) if node.expanded => {
+                        *n = n.saturating_sub(1);
+                        *n == 0
+                    }
+                    _ => false,
+                },
+                None => false,
+            };
+            if ready {
+                self.push(dependent);
+            }
+        }
+    }
+
+    fn fail(&mut self, job: Job) {
+        for dependent in job.dependents() {
+            let waiting = self
+                .nodes
+                .get(&dependent)
+                .is_some_and(|n| n.expanded && matches!(n.state, State::Waiting(_)));
+            if !waiting {
+                continue;
+            }
+            match dependent.stage {
+                Stage::Finish => {
+                    self.release_deps(dependent);
+                    if let Some(node) = self.nodes.get_mut(&dependent) {
+                        node.failed = true;
+                    }
+                    self.push(dependent);
+                }
+                _ => {
+                    self.release_deps(dependent);
+                    self.nodes.remove(&dependent);
+                    self.fail(dependent);
+                }
+            }
+        }
+    }
+
+    pub fn done(&mut self, job: Job, result: Result<Output, GenerateError>) -> Option<Action> {
+        if self.nodes.get(&job).map(|n| &n.state) != Some(&State::Running) {
             return None;
         }
         self.running = self.running.saturating_sub(1);
-        let chunk = result.ok().filter(|c| c.pos() == pos);
+        if job.stage != Stage::Finish {
+            let output = result.ok().filter(|o| match (o, job.stage) {
+                (Output::Terrain(s), Stage::Terrain) => s.pos() == job.pos,
+                (Output::Log(l), Stage::Decorate) => l.source() == job.pos,
+                _ => false,
+            });
+            match output {
+                Some(output) => {
+                    let unused = self.nodes.get(&job).is_none_or(|n| n.users == 0);
+                    if unused {
+                        self.nodes.remove(&job);
+                        self.stages.put(job, output);
+                    } else {
+                        self.pin(&output);
+                        if let Some(node) = self.nodes.get_mut(&job) {
+                            node.state = State::Done(output);
+                        }
+                        self.notify(job);
+                    }
+                }
+                None => {
+                    self.nodes.remove(&job);
+                    self.fail(job);
+                }
+            }
+            return None;
+        }
+        let pos = job.pos;
+        let chunk = match result {
+            Ok(Output::Chunk(c)) if c.pos() == pos => Some(c),
+            _ => None,
+        };
         if let Some(c) = &chunk {
             self.cache.put(c.clone());
         }
-        let (region, tickets) = self.finish(pos)?;
+        let (region, tickets) = self.close_task(pos)?;
         if tickets.is_empty() {
             self.drained(region, 1);
             return None;
@@ -318,387 +640,248 @@ impl Scheduler {
     }
 
     fn rebuild(&mut self) {
-        self.heaps.clear();
-        let positions: Vec<ChunkPos> = self
-            .tasks
-            .iter()
-            .filter(|(_, t)| matches!(t.state, State::Queued { .. }))
-            .map(|(p, _)| *p)
-            .collect();
-        for pos in positions {
-            let version = self.next_version();
-            let Some(task) = self.tasks.get(&pos) else {
+        self.lanes.clear();
+        for (job, node) in &mut self.nodes {
+            if job.stage != Stage::Finish {
+                node.key = NO_KEY;
+            }
+        }
+        let finishes: Vec<ChunkPos> = self.tasks.keys().copied().collect();
+        let mut waiting = Vec::new();
+        for pos in finishes {
+            let key = self.task_key(pos);
+            let job = Job::new(Stage::Finish, pos);
+            if let Some(node) = self.nodes.get_mut(&job) {
+                node.key = key;
+                if node.expanded && matches!(node.state, State::Waiting(_)) {
+                    waiting.push((job, key));
+                }
+            }
+        }
+        let mut decorations = Vec::new();
+        for (job, key) in waiting {
+            for dep in job.deps(self.staged) {
+                if let Some(node) = self.nodes.get_mut(&dep)
+                    && key < node.key
+                {
+                    node.key = key;
+                    if dep.stage == Stage::Decorate {
+                        decorations.push(dep);
+                    }
+                }
+            }
+        }
+        for job in decorations {
+            let Some(key) = self
+                .nodes
+                .get(&job)
+                .filter(|n| n.expanded && matches!(n.state, State::Waiting(_)))
+                .map(|n| n.key)
+            else {
                 continue;
             };
-            let key = self.task_key(task, pos);
-            let region = task.region;
-            if let Some(task) = self.tasks.get_mut(&pos) {
-                task.state = State::Queued { key, version };
+            for dep in job.deps(self.staged) {
+                if let Some(node) = self.nodes.get_mut(&dep)
+                    && key < node.key
+                {
+                    node.key = key;
+                }
             }
-            self.enqueue(region, pos, key, version);
+        }
+        let queued: Vec<Job> = self
+            .nodes
+            .iter()
+            .filter(|(_, n)| matches!(n.state, State::Queued(_)))
+            .map(|(j, _)| *j)
+            .collect();
+        for job in queued {
+            self.push(job);
         }
         self.dirty = false;
     }
 
-    fn best(&mut self) -> Option<(RegionId, ChunkPos)> {
-        let mut best: Option<(u128, ChunkPos, RegionId)> = None;
-        let mut empty = Vec::new();
-        for (region, heap) in &mut self.heaps {
-            if self.occupancy.get(region).copied().unwrap_or(0) >= self.outbox {
-                continue;
+    fn is_current(&self, entry: &Entry) -> bool {
+        let Reverse((_, rank, pos, version)) = *entry;
+        self.nodes
+            .get(&Job::new(stage_of(rank), pos))
+            .is_some_and(|n| n.state == State::Queued(version))
+    }
+
+    fn top(&mut self, region: Option<RegionId>, rank: usize) -> Option<Entry> {
+        loop {
+            let entry = *self.lanes.get(&region)?.get(rank)?.peek()?;
+            if self.is_current(&entry) {
+                return Some(entry);
             }
-            while let Some(top) = heap.peek() {
-                if is_current(&self.tasks, top) {
-                    break;
-                }
+            if let Some(heap) = self.lanes.get_mut(&region).and_then(|l| l.get_mut(rank)) {
                 heap.pop();
             }
-            match heap.peek() {
-                Some(Reverse((key, pos, _))) => {
-                    if best.is_none_or(|(k, p, _)| (*key, *pos) < (k, p)) {
-                        best = Some((*key, *pos, *region));
-                    }
+        }
+    }
+
+    fn best(&mut self) -> Option<(Option<RegionId>, usize, Job)> {
+        let ranks = if self.pinned_bytes < self.max_pinned || self.running < self.max_running / 2 {
+            3
+        } else {
+            2
+        };
+        let regions: Vec<Option<RegionId>> = self.lanes.keys().copied().collect();
+        let mut best: Option<(Entry, Option<RegionId>, usize)> = None;
+        for region in regions {
+            if region.is_some_and(|r| self.occupancy(r) >= self.outbox) {
+                continue;
+            }
+            for rank in 0..ranks {
+                if let Some(entry) = self.top(region, rank)
+                    && best.is_none_or(|(b, _, _)| entry > b)
+                {
+                    best = Some((entry, region, rank));
                 }
-                None => empty.push(*region),
+            }
+            if self
+                .lanes
+                .get(&region)
+                .is_some_and(|l| l.iter().all(BinaryHeap::is_empty))
+            {
+                self.lanes.remove(&region);
             }
         }
-        for region in empty {
-            self.heaps.remove(&region);
+        best.map(|(Reverse((_, rank, pos, _)), region, lane)| {
+            (region, lane, Job::new(stage_of(rank), pos))
+        })
+    }
+
+    fn pop(&mut self, region: Option<RegionId>, rank: usize) {
+        if let Some(heap) = self.lanes.get_mut(&region).and_then(|l| l.get_mut(rank)) {
+            heap.pop();
         }
-        best.map(|(_, pos, region)| (region, pos))
+    }
+
+    fn done_output<T>(&self, job: Job, get: fn(&Output) -> Option<T>) -> Option<T> {
+        match &self.nodes.get(&job)?.state {
+            State::Done(output) => get(output),
+            _ => None,
+        }
+    }
+
+    fn inputs(&self, job: Job) -> Option<Input> {
+        let expanded = self.nodes.get(&job)?.expanded;
+        if !expanded {
+            return (job.stage == Stage::Terrain || !self.staged).then_some(Input::None);
+        }
+        match job.stage {
+            Stage::Terrain => Some(Input::None),
+            Stage::Decorate => {
+                let area: Vec<Arc<Snapshot>> = window(job.pos)
+                    .into_iter()
+                    .map(|p| self.done_output(Job::new(Stage::Terrain, p), terrain_of))
+                    .collect::<Option<_>>()?;
+                let area: Area = area.try_into().ok()?;
+                Some(Input::Area(Box::new(area)))
+            }
+            Stage::Finish => {
+                let terrain = self.done_output(Job::new(Stage::Terrain, job.pos), terrain_of)?;
+                let logs: Vec<Arc<WriteLog>> = window(job.pos)
+                    .into_iter()
+                    .map(|p| self.done_output(Job::new(Stage::Decorate, p), log_of))
+                    .collect::<Option<_>>()?;
+                let logs: Logs = logs.try_into().ok()?;
+                Some(Input::Logs(terrain, Box::new(logs)))
+            }
+        }
+    }
+
+    fn dispatch(&mut self, job: Job) -> Option<Work> {
+        let input = self.inputs(job)?;
+        self.release_deps(job);
+        if let Some(node) = self.nodes.get_mut(&job) {
+            node.state = State::Running;
+        }
+        self.running += 1;
+        Some(Work { job, input })
+    }
+
+    fn deliver(&mut self, pos: ChunkPos, ready: ChunkReady, out: &mut Vec<Action>) {
+        self.release_deps(Job::new(Stage::Finish, pos));
+        if let Some((region, tickets)) = self.close_task(pos) {
+            self.occupy(region);
+            out.push(Action::Deliver {
+                region,
+                ready,
+                tickets,
+            });
+        }
     }
 
     pub fn pump(&mut self, out: &mut Vec<Action>) {
         if self.dirty {
             self.rebuild();
         }
-        while let Some((region, pos)) = self.best() {
-            let outside = self.outside(pos);
-            let cached = !outside && self.cache.contains(pos);
-            if !outside && !cached && self.running >= self.max_running {
+        while let Some((region, rank, job)) = self.best() {
+            let pos = job.pos;
+            let (failed, expanded) = self
+                .nodes
+                .get(&job)
+                .map_or((false, false), |n| (n.failed, n.expanded));
+            let finish = job.stage == Stage::Finish;
+            let outside = finish && self.outside(pos);
+            let cached = finish && !outside && self.cache.contains(pos);
+            let expand = finish && self.staged && !expanded && !failed && !outside && !cached;
+            let free = outside || failed || cached || expand;
+            if !free && self.running >= self.max_running {
                 break;
             }
-            if let Some(heap) = self.heaps.get_mut(&region) {
-                heap.pop();
-            }
-            if outside || cached {
-                let ready = if outside {
-                    ChunkReady::Refused(pos, RefuseReason::OutsideLimit)
-                } else {
-                    self.cache.get(pos).map_or(
-                        ChunkReady::Refused(pos, RefuseReason::Failed),
-                        ChunkReady::Generated,
-                    )
-                };
-                if let Some((region, tickets)) = self.finish(pos) {
-                    self.occupy(region);
-                    out.push(Action::Deliver {
-                        region,
-                        ready,
-                        tickets,
-                    });
+            self.pop(region, rank);
+            if outside {
+                self.deliver(
+                    pos,
+                    ChunkReady::Refused(pos, RefuseReason::OutsideLimit),
+                    out,
+                );
+            } else if failed {
+                self.deliver(pos, ChunkReady::Refused(pos, RefuseReason::Failed), out);
+            } else if cached {
+                let ready = self.cache.get(pos).map_or(
+                    ChunkReady::Refused(pos, RefuseReason::Failed),
+                    ChunkReady::Generated,
+                );
+                self.deliver(pos, ready, out);
+            } else if expand {
+                let key = self.nodes.get(&job).map_or(NO_KEY, |n| n.key);
+                if let Some(node) = self.nodes.get_mut(&job) {
+                    node.expanded = true;
                 }
-                continue;
-            }
-            if let Some(task) = self.tasks.get_mut(&pos) {
-                task.state = State::Running;
-                self.running += 1;
-                self.occupy(region);
-                out.push(Action::Run(pos));
+                let missing = self.expand(job, key);
+                self.settle(job, missing);
+            } else {
+                match self.dispatch(job) {
+                    Some(work) => {
+                        if let Some(region) = finish
+                            .then(|| self.tasks.get(&pos).map(|t| t.region))
+                            .flatten()
+                        {
+                            self.occupy(region);
+                        }
+                        out.push(Action::Run(work));
+                    }
+                    None => {
+                        if finish {
+                            if let Some(node) = self.nodes.get_mut(&job) {
+                                node.failed = true;
+                            }
+                            self.release_deps(job);
+                            self.push(job);
+                        } else {
+                            self.release_deps(job);
+                            self.nodes.remove(&job);
+                            self.fail(job);
+                        }
+                    }
+                }
             }
         }
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::testkit::{TestResult, chunk};
-
-    const R: RegionId = RegionId(0);
-
-    fn settings(threads: usize, outbox: usize) -> Settings {
-        Settings {
-            threads,
-            outbox,
-            cache_bytes: 1 << 20,
-            radius_limit: 1000,
-            ..Settings::default()
-        }
-    }
-
-    fn req(x: i32, z: i32, requester: u64) -> ChunkRequest {
-        ChunkRequest {
-            pos: ChunkPos::new(x, z),
-            requester: RequesterId(requester),
-            region: R,
-        }
-    }
-
-    fn pump(s: &mut Scheduler) -> Vec<Action> {
-        let mut out = Vec::new();
-        s.pump(&mut out);
-        out
-    }
-
-    fn runs(actions: &[Action]) -> Vec<ChunkPos> {
-        actions
-            .iter()
-            .filter_map(|a| match a {
-                Action::Run(p) => Some(*p),
-                Action::Deliver { .. } => None,
-            })
-            .collect()
-    }
-
-    fn complete(s: &mut Scheduler, pos: ChunkPos) -> Result<Option<Action>, &'static str> {
-        Ok(s.done(pos, Ok(chunk(pos).ok_or("no flat generator")?)))
-    }
-
-    #[test]
-    fn duplicate_requests_share_one_task() -> TestResult {
-        let mut s = Scheduler::new(&settings(1, 16));
-        s.interest(RequesterId(1), ChunkPos::new(0, 0), None);
-        s.request(Ticket(1), req(3, 3, 1));
-        s.request(Ticket(2), req(3, 3, 2));
-        s.request(Ticket(2), req(9, 9, 2));
-        assert_eq!(s.tasks(), 1);
-        assert_eq!(runs(&pump(&mut s)), vec![ChunkPos::new(3, 3)]);
-        assert!(pump(&mut s).is_empty());
-        let pos = ChunkPos::new(3, 3);
-        let Some(Action::Deliver { tickets, ready, .. }) = complete(&mut s, pos)? else {
-            return Err("no delivery".into());
-        };
-        assert_eq!(tickets, vec![Ticket(1), Ticket(2)]);
-        assert!(matches!(ready, ChunkReady::Generated(ref c) if c.pos() == pos));
-        assert_eq!((s.tasks(), s.tickets(), s.running()), (0, 0, 0));
-        assert_eq!(s.occupancy(R), 1);
-        s.drained(R, 1);
-        assert_eq!(s.occupancy(R), 0);
-        Ok(())
-    }
-
-    #[test]
-    fn cancelled_before_start_never_runs() {
-        let mut s = Scheduler::new(&settings(1, 16));
-        s.request(Ticket(1), req(0, 0, 1));
-        s.request(Ticket(2), req(0, 0, 2));
-        s.cancel(Ticket(1));
-        assert_eq!(s.tasks(), 1);
-        s.cancel(Ticket(2));
-        s.cancel(Ticket(2));
-        assert_eq!((s.tasks(), s.tickets()), (0, 0));
-        assert!(pump(&mut s).is_empty());
-        assert_eq!(s.occupancy(R), 0);
-    }
-
-    #[test]
-    fn cancelled_while_running_lands_in_the_cache() -> TestResult {
-        let mut s = Scheduler::new(&settings(1, 16));
-        let pos = ChunkPos::new(5, -5);
-        s.request(Ticket(1), req(5, -5, 1));
-        assert_eq!(runs(&pump(&mut s)), vec![pos]);
-        s.cancel(Ticket(1));
-        assert_eq!(s.tasks(), 1);
-        assert_eq!(complete(&mut s, pos)?, None);
-        assert_eq!((s.tasks(), s.running(), s.occupancy(R)), (0, 0, 0));
-        assert!(s.cached(pos));
-        s.request(Ticket(2), req(5, -5, 1));
-        let actions = pump(&mut s);
-        assert!(runs(&actions).is_empty());
-        assert!(matches!(
-            actions.as_slice(),
-            [Action::Deliver { ready: ChunkReady::Generated(c), tickets, .. }]
-                if c.pos() == pos && tickets == &[Ticket(2)]
-        ));
-        Ok(())
-    }
-
-    #[test]
-    fn failures_and_wrong_chunks_are_refused() -> TestResult {
-        let mut s = Scheduler::new(&settings(2, 16));
-        s.request(Ticket(1), req(1, 0, 1));
-        s.request(Ticket(2), req(2, 0, 1));
-        assert_eq!(runs(&pump(&mut s)).len(), 2);
-        assert!(matches!(
-            s.done(ChunkPos::new(1, 0), Err(GenerateError::Panicked)),
-            Some(Action::Deliver {
-                ready: ChunkReady::Refused(_, RefuseReason::Failed),
-                ..
-            })
-        ));
-        let wrong = chunk(ChunkPos::new(7, 7)).ok_or("no flat generator")?;
-        assert!(matches!(
-            s.done(ChunkPos::new(2, 0), Ok(wrong)),
-            Some(Action::Deliver {
-                ready: ChunkReady::Refused(_, RefuseReason::Failed),
-                ..
-            })
-        ));
-        assert!(!s.cached(ChunkPos::new(7, 7)));
-        assert_eq!(
-            s.done(ChunkPos::new(2, 0), Err(GenerateError::Panicked)),
-            None
-        );
-        assert_eq!(s.running(), 0);
-        Ok(())
-    }
-
-    #[test]
-    fn nearest_first_then_the_travel_direction() {
-        let mut s = Scheduler::new(&settings(64, 4096));
-        s.interest(RequesterId(1), ChunkPos::new(10, 10), None);
-        let mut n = 0;
-        for x in (0..=20).rev() {
-            for z in 0..=20 {
-                n += 1;
-                s.request(Ticket(n), req(x, z, 1));
-            }
-        }
-        let order = runs(&pump(&mut s));
-        assert_eq!(order.len(), 128);
-        let d2 = |p: &ChunkPos| (p.x - 10).pow(2) + (p.z - 10).pow(2);
-        assert!(
-            order
-                .windows(2)
-                .all(|w| matches!(w, [a, b] if d2(a) <= d2(b)))
-        );
-        assert_eq!(order.first(), Some(&ChunkPos::new(10, 10)));
-
-        let mut s = Scheduler::new(&settings(1, 4096));
-        s.interest(RequesterId(1), ChunkPos::new(0, 0), Some((1.0, 0.0)));
-        s.request(Ticket(1), req(-3, 0, 1));
-        s.request(Ticket(2), req(4, 0, 1));
-        s.request(Ticket(3), req(0, 3, 1));
-        assert!(
-            s.priority(RequesterId(1), ChunkPos::new(4, 0))
-                < s.priority(RequesterId(1), ChunkPos::new(-3, 0))
-        );
-        assert_eq!(
-            runs(&pump(&mut s)),
-            vec![ChunkPos::new(4, 0), ChunkPos::new(0, 3)]
-        );
-    }
-
-    #[test]
-    fn moving_re_keys_the_queue() -> TestResult {
-        let mut s = Scheduler::new(&settings(1, 4096));
-        s.interest(RequesterId(1), ChunkPos::new(0, 0), None);
-        for (n, x) in (0..10).enumerate() {
-            s.request(Ticket(n as u64), req(x * 10, 0, 1));
-        }
-        assert_eq!(
-            runs(&pump(&mut s)),
-            vec![ChunkPos::new(0, 0), ChunkPos::new(10, 0)]
-        );
-        s.interest(RequesterId(1), ChunkPos::new(90, 0), Some((1.0, 0.0)));
-        assert!(pump(&mut s).is_empty());
-        complete(&mut s, ChunkPos::new(0, 0))?;
-        assert_eq!(runs(&pump(&mut s)), vec![ChunkPos::new(90, 0)]);
-        complete(&mut s, ChunkPos::new(10, 0))?;
-        assert_eq!(runs(&pump(&mut s)), vec![ChunkPos::new(80, 0)]);
-        Ok(())
-    }
-
-    #[test]
-    fn a_nearer_requester_raises_a_shared_task() {
-        let mut s = Scheduler::new(&settings(1, 4096));
-        s.interest(RequesterId(1), ChunkPos::new(0, 0), None);
-        s.interest(RequesterId(2), ChunkPos::new(50, 0), None);
-        s.request(Ticket(1), req(48, 0, 1));
-        s.request(Ticket(2), req(5, 0, 1));
-        s.request(Ticket(3), req(48, 0, 2));
-        assert_eq!(
-            runs(&pump(&mut s)),
-            vec![ChunkPos::new(48, 0), ChunkPos::new(5, 0)]
-        );
-    }
-
-    #[test]
-    fn full_outboxes_hold_new_work() -> TestResult {
-        let mut s = Scheduler::new(&settings(8, 2));
-        for n in 0..5 {
-            s.request(Ticket(n), req(n as i32, 0, 1));
-        }
-        let first = runs(&pump(&mut s));
-        assert_eq!(first.len(), 2);
-        for pos in first {
-            assert!(matches!(
-                complete(&mut s, pos)?,
-                Some(Action::Deliver { .. })
-            ));
-        }
-        assert!(pump(&mut s).is_empty());
-        s.drained(R, 1);
-        assert_eq!(runs(&pump(&mut s)).len(), 1);
-        s.drained(R, 1);
-        assert_eq!(runs(&pump(&mut s)).len(), 1);
-        assert!(pump(&mut s).is_empty());
-        Ok(())
-    }
-
-    #[test]
-    fn the_radius_limit_refuses_at_once() {
-        let mut s = Scheduler::new(&settings(1, 16));
-        s.request(Ticket(1), req(1001, 0, 1));
-        s.request(Ticket(2), req(0, -1001, 1));
-        s.request(Ticket(3), req(1000, -1000, 1));
-        let actions = pump(&mut s);
-        let refused = actions
-            .iter()
-            .filter(|a| {
-                matches!(
-                    a,
-                    Action::Deliver {
-                        ready: ChunkReady::Refused(_, RefuseReason::OutsideLimit),
-                        ..
-                    }
-                )
-            })
-            .count();
-        assert_eq!(refused, 2);
-        assert_eq!(runs(&actions), vec![ChunkPos::new(1000, -1000)]);
-    }
-
-    #[test]
-    fn release_drops_every_ticket_of_a_requester() {
-        let mut s = Scheduler::new(&settings(1, 16));
-        s.interest(RequesterId(1), ChunkPos::new(0, 0), None);
-        for n in 0..4 {
-            s.request(Ticket(n), req(n as i32, 0, 1));
-        }
-        s.request(Ticket(9), req(3, 0, 2));
-        assert_eq!(
-            runs(&pump(&mut s)),
-            vec![ChunkPos::new(0, 0), ChunkPos::new(1, 0)]
-        );
-        s.release(RequesterId(1));
-        assert_eq!(s.tickets(), 1);
-        assert_eq!(s.tasks(), 3);
-        assert_eq!(s.priority(RequesterId(1), ChunkPos::new(0, 0)), NO_INTEREST);
-    }
-
-    #[test]
-    fn hostile_headings_are_ignored() {
-        let mut s = Scheduler::new(&settings(1, 16));
-        let pos = ChunkPos::new(3, 4);
-        s.interest(RequesterId(1), ChunkPos::new(0, 0), None);
-        let plain = s.priority(RequesterId(1), pos);
-        for heading in [
-            (f32::NAN, 1.0),
-            (f32::INFINITY, 0.0),
-            (0.0, 0.0),
-            (1e-30, 0.0),
-        ] {
-            s.interest(RequesterId(1), ChunkPos::new(0, 0), Some(heading));
-            assert_eq!(s.priority(RequesterId(1), pos), plain);
-        }
-        s.interest(
-            RequesterId(1),
-            ChunkPos::new(i32::MIN, i32::MIN),
-            Some((1.0, 1.0)),
-        );
-        let far = s.priority(RequesterId(1), ChunkPos::new(i32::MAX, i32::MAX));
-        assert!(far < NO_INTEREST);
-    }
-}
+mod tests;

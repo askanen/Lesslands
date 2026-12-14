@@ -4,7 +4,6 @@ use std::sync::OnceLock;
 
 use lesslands_types::ChunkPos;
 use lesslands_world::{BlockStates, Chunk};
-use lesslands_worldgen::Generator;
 use lesslands_worldgen::density::{Evaluator, Grid, Instance, Precision};
 use lesslands_worldgen::vanilla::{OVERWORLD, Overworld, ROUTER, VanillaGenerator};
 use proptest::prelude::*;
@@ -37,7 +36,7 @@ fn name(chunk: &Chunk, x: u8, y: i32, z: u8) -> String {
 fn chunks_have_a_bedrock_floor_sea_water_and_biomes() {
     let generator = VanillaGenerator::new(states(), 12345).expect("generator");
     let chunk = generator
-        .generate(ChunkPos::new(-160, -160))
+        .undecorated(ChunkPos::new(-160, -160))
         .expect("chunk");
     for x in [0u8, 7, 15] {
         for z in [0u8, 9, 15] {
@@ -66,7 +65,7 @@ fn spawn_is_on_land_above_sea_level() {
         Some(spawn.y - 1)
     );
     let chunk = generator
-        .generate(ChunkPos::new(spawn.x >> 4, spawn.z >> 4))
+        .undecorated(ChunkPos::new(spawn.x >> 4, spawn.z >> 4))
         .expect("chunk");
     let (x, z) = ((spawn.x & 15) as u8, (spawn.z & 15) as u8);
     assert_eq!(chunk.highest_block(x, z), Some(spawn.y - 1));
@@ -80,7 +79,7 @@ fn one_thread_equals_many() {
         .collect();
     let alone: Vec<Chunk> = positions
         .iter()
-        .map(|p| generator.generate(*p).expect("chunk"))
+        .map(|p| generator.undecorated(*p).expect("chunk"))
         .collect();
     let crowd: Vec<Chunk> = std::thread::scope(|scope| {
         let handles: Vec<_> = positions
@@ -89,7 +88,7 @@ fn one_thread_equals_many() {
             .map(|p| {
                 let generator = &generator;
                 let p = *p;
-                scope.spawn(move || generator.generate(p).expect("chunk"))
+                scope.spawn(move || generator.undecorated(p).expect("chunk"))
             })
             .collect();
         let mut out: Vec<Chunk> = handles
@@ -122,10 +121,10 @@ proptest! {
         let a = VanillaGenerator::new(states(), seed).expect("generator");
         let b = VanillaGenerator::new(states(), seed).expect("generator");
         let pos = ChunkPos::new(x, z);
-        let first = a.generate(pos).expect("chunk");
+        let first = a.undecorated(pos).expect("chunk");
         prop_assert_eq!(first.pos(), pos);
-        prop_assert!(first == b.generate(pos).expect("chunk"));
-        prop_assert!(first == a.generate(pos).expect("chunk"));
+        prop_assert!(first == b.undecorated(pos).expect("chunk"));
+        prop_assert!(first == a.undecorated(pos).expect("chunk"));
     }
 
     #[test]
@@ -156,7 +155,10 @@ fn a_reseeded_generator_equals_a_new_one() {
     let fresh = VanillaGenerator::new(states(), 8_675_309).expect("generator");
     let pos = ChunkPos::new(-17, 33);
     assert!(
-        template.reseeded(8_675_309).generate(pos).expect("chunk")
-            == fresh.generate(pos).expect("chunk")
+        template
+            .reseeded(8_675_309)
+            .undecorated(pos)
+            .expect("chunk")
+            == fresh.undecorated(pos).expect("chunk")
     );
 }

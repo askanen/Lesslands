@@ -3,6 +3,8 @@ use std::fmt;
 use lesslands_types::ChunkPos;
 use lesslands_world::{Chunk, FlatGenerator};
 
+use crate::pipeline::Staged;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GenerateError {
     Failed(&'static str),
@@ -24,6 +26,10 @@ impl std::error::Error for GenerateError {}
 
 pub trait Generator: Send + Sync {
     fn generate(&self, pos: ChunkPos) -> Result<Chunk, GenerateError>;
+
+    fn staged(&self) -> Option<&dyn Staged> {
+        None
+    }
 }
 
 impl Generator for FlatGenerator {
