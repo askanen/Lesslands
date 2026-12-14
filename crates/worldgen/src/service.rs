@@ -189,10 +189,9 @@ impl ChunkSource for Service {
     }
 
     fn in_flight(&self) -> usize {
-        let alive = lock(&self.shared.admission)
+        lock(&self.shared.admission)
             .as_ref()
-            .map_or(0, Admission::alive);
-        alive + self.ready()
+            .map_or(0, Admission::alive)
     }
 }
 
@@ -457,7 +456,7 @@ mod tests {
             }
             if n % 10 == 0 {
                 let mut sink = Vec::new();
-                wait_for(|| service.in_flight() == service.ready())?;
+                wait_for(|| service.in_flight() == 0)?;
                 service.drain_ready(R, usize::MAX, &mut sink);
             }
         }
