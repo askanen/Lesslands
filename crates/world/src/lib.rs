@@ -9,6 +9,7 @@
 pub mod block_states;
 pub mod chunk;
 pub mod flat;
+pub mod nbt;
 pub mod region;
 pub mod storage;
 
