@@ -679,6 +679,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "lesslands-storage"
+version = "0.1.0"
+dependencies = [
+ "lesslands-types",
+ "lesslands-world",
+ "miniz_oxide",
+ "proptest",
+]
+
+[[package]]
 name = "lesslands-types"
 version = "0.1.0"
 
