@@ -18,6 +18,7 @@ lesslands-auth = { path = "../crates/auth", features = ["fuzzing"] }
 lesslands-guard = { path = "../crates/guard" }
 lesslands-types = { path = "../crates/types" }
 lesslands-server = { path = "../crates/server" }
+lesslands-storage = { path = "../crates/storage" }
 str0m = { git = "https://github.com/algesten/str0m", rev = "c4459022b3982a115ac1b1049aa6dfb85f688f90", default-features = false, features = ["rust-crypto"] }
 
 [[bin]]
@@ -135,6 +136,20 @@ bench = false
 [[bin]]
 name = "worldgen_density"
 path = "fuzz_targets/worldgen_density.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "storage_region"
+path = "fuzz_targets/storage_region.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "storage_chunk"
+path = "fuzz_targets/storage_chunk.rs"
 test = false
 doc = false
 bench = false

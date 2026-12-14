@@ -666,6 +666,7 @@ dependencies = [
  "lesslands-net",
  "lesslands-proto",
  "lesslands-sim",
+ "lesslands-storage",
  "lesslands-types",
  "lesslands-world",
  "lesslands-worldgen",
@@ -687,6 +688,16 @@ dependencies = [
  "lesslands-world",
  "proptest",
  "serde_json",
+]
+
+[[package]]
+name = "lesslands-storage"
+version = "0.1.0"
+dependencies = [
+ "lesslands-types",
+ "lesslands-world",
+ "miniz_oxide",
+ "proptest",
 ]
 
 [[package]]

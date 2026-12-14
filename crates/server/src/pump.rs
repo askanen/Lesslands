@@ -26,6 +26,7 @@ pub trait Service {
     }
     fn shutdown(&mut self, clock: Clock);
     fn outbox(&mut self) -> &mut Outbox;
+    fn save_all(&mut self) {}
 }
 
 impl Service for Game {
@@ -51,6 +52,10 @@ impl Service for Game {
 
     fn outbox(&mut self) -> &mut Outbox {
         Game::outbox(self)
+    }
+
+    fn save_all(&mut self) {
+        Game::save_all(self);
     }
 }
 
@@ -110,6 +115,10 @@ pub fn run<S: Service>(service: &mut S, link: Link, tick: Duration) -> std::io::
                     Ok(done) => crate::info!("{done}"),
                     Err(problem) => crate::info!("give: {problem}"),
                 }
+                continue;
+            }
+            Ok(Control::SaveAll) => {
+                service.save_all();
                 continue;
             }
             Err(TryRecvError::Empty) => {}

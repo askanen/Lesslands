@@ -618,6 +618,7 @@ dependencies = [
  "lesslands-proto",
  "lesslands-server",
  "lesslands-sim",
+ "lesslands-storage",
  "lesslands-types",
  "lesslands-world",
  "lesslands-worldgen",
@@ -667,6 +668,7 @@ dependencies = [
  "lesslands-net",
  "lesslands-proto",
  "lesslands-sim",
+ "lesslands-storage",
  "lesslands-types",
  "lesslands-world",
  "lesslands-worldgen",
@@ -682,6 +684,15 @@ dependencies = [
  "lesslands-proto",
  "lesslands-types",
  "lesslands-world",
+]
+
+[[package]]
+name = "lesslands-storage"
+version = "0.1.0"
+dependencies = [
+ "lesslands-types",
+ "lesslands-world",
+ "miniz_oxide",
 ]
 
 [[package]]

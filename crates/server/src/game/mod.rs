@@ -5,6 +5,7 @@ mod health;
 mod inventory;
 pub mod logins;
 pub mod packets;
+mod saving;
 
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::net::SocketAddr;
@@ -217,6 +218,7 @@ pub struct Game {
     next_ticket: u64,
     logins: Pool,
     outbox: Outbox,
+    persistence: Option<saving::Persistence>,
     difficulty: lesslands_sim::survival::Difficulty,
 }
 
@@ -291,6 +293,7 @@ impl Game {
             next_ticket: 1,
             logins,
             outbox: Outbox::default(),
+            persistence: None,
             difficulty: lesslands_sim::survival::Difficulty::default(),
             setup,
         })
@@ -377,6 +380,7 @@ impl Game {
         if self.tick.is_multiple_of(UNLOAD_INTERVAL) {
             self.unload_far_chunks();
         }
+        self.tick_storage(clock.now);
     }
 
     pub fn shutdown(&mut self, now: Instant) {
@@ -391,6 +395,7 @@ impl Game {
                 );
             }
         }
+        self.save_everything();
     }
 
     pub fn take_commands(&mut self) -> Vec<NetCommand> {
@@ -1051,7 +1056,7 @@ impl Game {
             .filter_map(|s| s.view.as_ref())
             .map(|v| (v.center, i64::from(v.radius) + UNLOAD_MARGIN))
             .collect();
-        let keep = kept_chunks(&self.loaded, &views);
+        let mut keep = kept_chunks(&self.loaded, &views);
         if keep.len() == self.loaded.len() {
             return;
         }
@@ -1062,8 +1067,11 @@ impl Game {
             .filter(|pos| !keep.contains(pos))
             .collect();
         for pos in far {
-            self.region.evict(pos);
-            self.region_full = false;
+            if self.release_chunk(pos) {
+                self.region_full = false;
+            } else {
+                keep.insert(pos);
+            }
         }
         self.loaded = keep;
     }

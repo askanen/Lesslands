@@ -25,6 +25,7 @@ lesslands-worldgen = { path = "../worldgen" }
 lesslands-sim = { path = "../sim" }
 lesslands-guard = { path = "../guard" }
 lesslands-entity = { path = "../entity" }
+lesslands-storage = { path = "../storage" }
 tokio = { version = "1", default-features = false, features = ["rt", "sync", "time", "signal"] }
 
 [dev-dependencies]

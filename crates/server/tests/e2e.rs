@@ -39,8 +39,10 @@ use lesslands_proto::packets::{
 };
 use lesslands_server::game::logins::LoginLimits;
 use lesslands_server::game::{Clock, Game, GameSetup, Mode, TICK, World};
+use lesslands_server::persist::Persisting;
 use lesslands_sim::movement::physics::{Body, Controls};
 use lesslands_sim::movement::{SolidBlocks, WorldView, step};
+use lesslands_storage::{Blocks, Storage, WorldStore};
 use lesslands_types::{BlockPos, ChunkPos};
 use lesslands_world::chunk::PLAINS;
 use lesslands_world::{
@@ -974,7 +976,22 @@ fn joined(mode: Mode) -> AnyResult<(Harness, ClientModel)> {
 }
 
 fn joined_on(mode: Mode, ground: Ground) -> AnyResult<(Harness, ClientModel)> {
-    let mut h = Harness::connect_full(mode, ground, 0, flat_source)?;
+    joined_full(mode, ground, flat_source)
+}
+
+fn joined_with(
+    mode: Mode,
+    source: impl FnOnce(FlatGenerator) -> AnyResult<Box<dyn ChunkSource>>,
+) -> AnyResult<(Harness, ClientModel)> {
+    joined_full(mode, Ground::Grass, source)
+}
+
+fn joined_full(
+    mode: Mode,
+    ground: Ground,
+    source: impl FnOnce(FlatGenerator) -> AnyResult<Box<dyn ChunkSource>>,
+) -> AnyResult<(Harness, ClientModel)> {
+    let mut h = Harness::connect_full(mode, ground, 0, source)?;
     h.spawn()?;
     let mut model = ClientModel::on(ground)?;
     h.send(&[model.acknowledge().into()])?;
@@ -2154,5 +2171,210 @@ fn a_living_player_claiming_a_respawn_is_refused() -> TestResult {
         "a living player gets no respawn"
     );
     assert!(distance(model.body.feet(), before) < 0.01);
+    Ok(())
+}
+
+struct TempWorld(std::path::PathBuf);
+
+impl Drop for TempWorld {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn stored_source(
+    dir: &std::path::Path,
+    slot: &mut Option<Storage>,
+) -> impl FnOnce(FlatGenerator) -> AnyResult<Box<dyn ChunkSource>> {
+    move |generator| {
+        let states = BlockStates::vanilla()?;
+        let log: lesslands_storage::Log = Arc::new(|_, _| {});
+        let (store, _) = WorldStore::open(
+            dir,
+            &lesslands_storage::Identity {
+                seed: 7,
+                generator: "flat".into(),
+                generator_settings: "e2e".into(),
+                generator_version: 1,
+            },
+            generator.spawn(),
+            Arc::new(Blocks::new(&states)),
+            lesslands_storage::Options::default(),
+            Arc::clone(&log),
+        )?;
+        let storage = Storage::start(store, lesslands_storage::Settings::default(), log)?;
+        let generation = Service::start(
+            Settings {
+                threads: 2,
+                ..Settings::default()
+            },
+            Arc::new(Persisting::new(Arc::new(generator), storage.saver())),
+        )?;
+        let source = storage.source(Arc::new(generation));
+        *slot = Some(storage);
+        Ok(Box::new(source))
+    }
+}
+
+#[test]
+fn a_broken_block_stays_broken_after_a_restart() -> TestResult {
+    let dir =
+        TempWorld(std::env::temp_dir().join(format!("lesslands-e2e-world-{}", std::process::id())));
+    let _ = std::fs::remove_dir_all(&dir.0);
+    let beside = BlockPos::new(1, -61, 0);
+
+    let mut storage = None;
+    let (mut h, mut model) = joined_with(Mode::Creative, stored_source(&dir.0, &mut storage))?;
+    let first = storage.ok_or("no storage")?;
+    h.game.attach_storage(first.saver(), None, h.now);
+    let grass = h.game.block_name(beside).map(str::to_owned);
+    assert_eq!(grass.as_deref(), Some("minecraft:grass_block"));
+    stand(
+        &mut h,
+        &mut model,
+        &[
+            (PlayerAction::START_BREAK, BELOW),
+            (PlayerAction::PREDICT_DESTROY_BLOCK, BELOW),
+        ],
+    )?;
+    h.wait(Duration::from_millis(100))?;
+    assert_eq!(h.game.block_name(BELOW), Some("minecraft:air"));
+    assert_eq!(h.game.dirty_chunks(), 1);
+    h.game.shutdown(h.now);
+    assert_eq!(h.game.dirty_chunks(), 0);
+    drop(h);
+    let stats = first.close();
+    assert_eq!(stats.failed, 0);
+    assert!(stats.saved >= 1, "{stats:?}");
+    assert_eq!(stats.loaded, 0);
+
+    let mut storage = None;
+    let (h, _) = joined_with(Mode::Creative, stored_source(&dir.0, &mut storage))?;
+    let second = storage.ok_or("no storage")?;
+    assert_eq!(h.game.block_name(BELOW), Some("minecraft:air"));
+    assert_eq!(h.game.block_name(beside), grass.as_deref());
+    let stats = second.stats();
+    assert!(stats.loaded >= 1, "{stats:?}");
+    assert_eq!(
+        stats.generated, 0,
+        "every chunk near spawn was saved: {stats:?}"
+    );
+    drop(h);
+    second.close();
+    Ok(())
+}
+
+#[test]
+fn an_edited_chunk_left_behind_is_saved_and_comes_back_from_disk() -> TestResult {
+    let dir =
+        TempWorld(std::env::temp_dir().join(format!("lesslands-e2e-evict-{}", std::process::id())));
+    let _ = std::fs::remove_dir_all(&dir.0);
+    let mut storage = None;
+    let (mut h, mut model) = joined_with(Mode::Creative, stored_source(&dir.0, &mut storage))?;
+    let storage = storage.ok_or("no storage")?;
+    h.game.attach_storage(storage.saver(), None, h.now);
+    stand(
+        &mut h,
+        &mut model,
+        &[
+            (PlayerAction::START_BREAK, BELOW),
+            (PlayerAction::PREDICT_DESTROY_BLOCK, BELOW),
+        ],
+    )?;
+    h.wait(Duration::from_millis(100))?;
+    assert_eq!(h.game.block_name(BELOW), Some("minecraft:air"));
+    let base = model.body.network_position();
+    let fly = |h: &mut Harness, model: &mut ClientModel, offsets: &mut dyn Iterator<Item = f32>| {
+        for dx in offsets {
+            model.tick += 1;
+            let mut input = model.input(&Controls::default());
+            input.input_flags.insert(InputFlag::StartFlying);
+            input.position.x = base.x + dx;
+            h.send(&[input.into()])?;
+            h.wait(TICK)?;
+        }
+        TestResult::Ok(())
+    };
+    fly(&mut h, &mut model, &mut (1..=60).map(|n| 3.0 * n as f32))?;
+    fly(&mut h, &mut model, &mut std::iter::repeat_n(180.0, 120))?;
+    assert_eq!(h.game.block_name(BELOW), None, "the chunk was not unloaded");
+    assert_eq!(h.game.dirty_chunks(), 0);
+    let saver = storage.saver();
+    let give_up = Instant::now() + Duration::from_secs(20);
+    while saver.backlog() > 0 && Instant::now() < give_up {
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    fly(
+        &mut h,
+        &mut model,
+        &mut (0..60).rev().map(|n| 3.0 * n as f32),
+    )?;
+    fly(&mut h, &mut model, &mut std::iter::repeat_n(0.0, 40))?;
+    assert_eq!(h.game.block_name(BELOW), Some("minecraft:air"));
+    assert!(storage.stats().loaded >= 1, "{:?}", storage.stats());
+    drop(h);
+    assert_eq!(storage.close().failed, 0);
+    Ok(())
+}
+
+#[test]
+fn autosave_and_save_all_write_edits_while_the_server_runs() -> TestResult {
+    let dir = TempWorld(
+        std::env::temp_dir().join(format!("lesslands-e2e-autosave-{}", std::process::id())),
+    );
+    let _ = std::fs::remove_dir_all(&dir.0);
+    let mut storage = None;
+    let (mut h, mut model) = joined_with(Mode::Creative, stored_source(&dir.0, &mut storage))?;
+    let storage = storage.ok_or("no storage")?;
+    h.game
+        .attach_storage(storage.saver(), Some(Duration::from_secs(1)), h.now);
+    let saver = storage.saver();
+    let settle = |h: &mut Harness| -> TestResult {
+        let give_up = Instant::now() + Duration::from_secs(20);
+        while saver.backlog() > 0 && Instant::now() < give_up {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        h.wait(TICK)
+    };
+    settle(&mut h)?;
+    let before = storage.stats().saved;
+    stand(
+        &mut h,
+        &mut model,
+        &[
+            (PlayerAction::START_BREAK, BELOW),
+            (PlayerAction::PREDICT_DESTROY_BLOCK, BELOW),
+        ],
+    )?;
+    assert_eq!(h.game.dirty_chunks(), 1);
+    h.wait(Duration::from_millis(1100))?;
+    assert_eq!(h.game.dirty_chunks(), 0, "autosave did not run");
+    settle(&mut h)?;
+    let give_up = Instant::now() + Duration::from_secs(20);
+    while storage.stats().saved == before && Instant::now() < give_up {
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert!(storage.stats().saved > before);
+
+    let beside = BlockPos::new(1, -61, 0);
+    stand(
+        &mut h,
+        &mut model,
+        &[
+            (PlayerAction::START_BREAK, beside),
+            (PlayerAction::PREDICT_DESTROY_BLOCK, beside),
+        ],
+    )?;
+    assert_eq!(h.game.dirty_chunks(), 1);
+    h.game.save_all();
+    h.wait(TICK)?;
+    assert_eq!(
+        h.game.dirty_chunks(),
+        0,
+        "save-all did not snapshot the chunk"
+    );
+    drop(h);
+    let stats = storage.close();
+    assert_eq!(stats.failed, 0);
     Ok(())
 }

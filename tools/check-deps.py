@@ -11,6 +11,7 @@ ALLOWED = {
     "lesslands-world": {"lesslands-types"},
     "lesslands-worldgen": {"lesslands-types", "lesslands-world"},
     "lesslands-entity": {"lesslands-types", "lesslands-world"},
+    "lesslands-storage": {"lesslands-types", "lesslands-world"},
     "lesslands-guard": {"lesslands-types", "lesslands-proto"},
     "lesslands-net": {"lesslands-types", "lesslands-proto", "lesslands-auth"},
     "lesslands-sim": {

@@ -66,6 +66,7 @@ pub struct Region {
     max_edited: usize,
     edited: HashSet<ChunkPos>,
     parked: HashMap<ChunkPos, Chunk>,
+    dirty: HashSet<ChunkPos>,
 }
 
 impl Region {
@@ -78,6 +79,7 @@ impl Region {
             max_edited: max_chunks,
             edited: HashSet::new(),
             parked: HashMap::new(),
+            dirty: HashSet::new(),
         }
     }
 
@@ -91,6 +93,33 @@ impl Region {
 
     pub fn is_edited(&self, pos: ChunkPos) -> bool {
         self.edited.contains(&pos)
+    }
+
+    pub fn is_dirty(&self, pos: ChunkPos) -> bool {
+        self.dirty.contains(&pos)
+    }
+
+    pub fn dirty_count(&self) -> usize {
+        self.dirty.len()
+    }
+
+    pub fn dirty_chunks(&self) -> Vec<ChunkPos> {
+        let mut out: Vec<ChunkPos> = self.dirty.iter().copied().collect();
+        out.sort_unstable();
+        out
+    }
+
+    pub fn mark_dirty(&mut self, pos: ChunkPos) -> bool {
+        if !self.chunks.contains_key(&pos) && !self.parked.contains_key(&pos) {
+            return false;
+        }
+        self.dirty.insert(pos);
+        true
+    }
+
+    pub fn clean(&mut self, pos: ChunkPos) -> Option<&Chunk> {
+        let chunk = self.chunks.get(&pos)?;
+        self.dirty.remove(&pos).then_some(chunk)
     }
 
     pub fn block(&self, pos: BlockPos) -> Option<StateId> {
@@ -122,6 +151,7 @@ impl Region {
         if fresh {
             self.edited.insert(chunk_pos);
         }
+        self.dirty.insert(chunk_pos);
         Ok(old)
     }
 
@@ -131,6 +161,8 @@ impl Region {
         };
         if self.edited.contains(&pos) {
             self.parked.insert(pos, chunk);
+        } else {
+            self.dirty.remove(&pos);
         }
         true
     }
@@ -224,6 +256,7 @@ impl Region {
     pub fn unload(&mut self, pos: ChunkPos) -> Option<Chunk> {
         self.edited.remove(&pos);
         self.parked.remove(&pos);
+        self.dirty.remove(&pos);
         self.chunks.remove(&pos)
     }
 }
@@ -348,6 +381,50 @@ mod tests {
         assert!(region.restore(far)?.is_none());
         assert!(region.restore(grass.chunk())?.is_some());
         assert_eq!(region.block(grass), Some(air));
+        Ok(())
+    }
+
+    #[test]
+    fn edits_mark_chunks_dirty_until_cleaned() -> TestResult {
+        let states = BlockStates::vanilla()?;
+        let generator = FlatGenerator::vanilla(&states)?;
+        let mut region = Region::whole_world(8);
+        let air = states.air();
+        let a = BlockPos::new(1, -61, 1);
+        let b = BlockPos::new(-20, -61, 33);
+        region.adopt(generator.generate(a.chunk()))?;
+        region.adopt(generator.generate(b.chunk()))?;
+        assert_eq!(region.dirty_count(), 0);
+        assert!(region.clean(a.chunk()).is_none());
+        region.set_block(b, air)?;
+        region.set_block(a, air)?;
+        assert_eq!(region.dirty_chunks(), {
+            let mut v = vec![a.chunk(), b.chunk()];
+            v.sort_unstable();
+            v
+        });
+        let saved = region.clean(a.chunk()).cloned().ok_or("not dirty")?;
+        assert_eq!(saved.block(1, -61, 1), Some(air));
+        assert!(!region.is_dirty(a.chunk()));
+        assert!(region.is_edited(a.chunk()));
+        assert!(region.clean(a.chunk()).is_none());
+        assert!(region.mark_dirty(a.chunk()));
+        assert!(!region.mark_dirty(ChunkPos::new(500, 500)));
+
+        assert!(region.evict(b.chunk()));
+        assert!(region.is_dirty(b.chunk()));
+        assert!(region.clean(b.chunk()).is_none());
+        region.adopt(generator.generate(b.chunk()))?;
+        assert!(region.clean(b.chunk()).is_some());
+
+        let c = ChunkPos::new(7, 7);
+        region.adopt(generator.generate(c))?;
+        assert!(region.mark_dirty(c));
+        assert!(region.evict(c));
+        assert!(!region.is_dirty(c));
+
+        assert!(region.unload(a.chunk()).is_some());
+        assert_eq!(region.dirty_count(), 0);
         Ok(())
     }
 
