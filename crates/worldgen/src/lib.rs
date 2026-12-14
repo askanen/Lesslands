@@ -20,6 +20,7 @@ pub mod rng;
 pub mod schedule;
 pub mod service;
 pub mod settings;
+pub mod terrain;
 pub mod vanilla;
 
 pub use admission::Admission;

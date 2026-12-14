@@ -4,8 +4,9 @@ use crate::density::{
 };
 use crate::noise::BlendedParams;
 
-use super::noises;
 use super::router::Name;
+use super::{noises, surface_noises};
+use crate::noise::FbmParams;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum F {
@@ -69,6 +70,10 @@ pub struct P {
 pub enum V {
     Constant(f64),
     Spline(Box<S>),
+}
+
+pub fn noise_params(name: &str) -> Option<FbmParams> {
+    noises::params(name).or_else(|| surface_noises::params(name))
 }
 
 pub fn named(name: Name) -> F {
@@ -310,11 +315,11 @@ impl Lowering {
         if let Some(id) = self.graph.noise_id(name) {
             return Ok(id);
         }
-        let params = noises::params(name).ok_or(GraphError::UnknownNoise)?;
+        let params = noise_params(name).ok_or(GraphError::UnknownNoise)?;
         self.graph.add_noise(name, params)
     }
 
-    fn lower(&mut self, function: &F) -> Result<NodeId, GraphError> {
+    pub fn lower(&mut self, function: &F) -> Result<NodeId, GraphError> {
         let node = match function {
             F::Named(name) => return self.named(*name),
             F::Constant(value) => Node::Constant(*value),

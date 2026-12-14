@@ -51,7 +51,7 @@ Algorithms translated to Rust, not linked. Each upstream licence is kept unchang
 
 | Source | License | Ported into | Notice |
 |---|---|---|---|
-| deepslate 0.24.0 and 0.27.3 (misode/deepslate, npm) | MIT | `worldgen`: xoroshiro128++ and its seeding, positional and hashed forks, improved, octave, normal and blended noise, the density function semantics (bounds, splines, caches, interpolation); from 0.27.3 the fBm noise, the layered blended noise, `gradient`, `lerp` and `interval_select`, and the climate R-tree (`climate.rs`) | `crates/worldgen/LICENSE-deepslate` |
+| deepslate 0.24.0 and 0.27.3 (misode/deepslate, npm) | MIT | `worldgen`: xoroshiro128++ and its seeding, positional and hashed forks, improved, octave, normal and blended noise, the density function semantics (bounds, splines, caches, interpolation); from 0.27.3 the fBm noise, the layered blended noise, `gradient`, `lerp` and `interval_select`, and the climate R-tree (`climate.rs`); from 0.27.3 also the aquifer (`terrain/aquifer.rs`, with the corrections listed in `docs/WORLDGEN.md`) and the order in which the surface system walks a column (`terrain/surface.rs`, `terrain/mod.rs`) | `crates/worldgen/LICENSE-deepslate` |
 | cubiomes, commit e61f90580cbdd883214a8054670dacae655e59c0 | MIT | `worldgen`: single precision spline rounding, MD5 constants of the octave names used as test values | `crates/worldgen/LICENSE-cubiomes` |
 
 `java.util.Random` follows the Java SE API specification. MD5 follows RFC 1321. Where deepslate, cubiomes and the specification disagree: `docs/WORLDGEN.md`.

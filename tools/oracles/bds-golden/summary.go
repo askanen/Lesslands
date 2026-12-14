@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -56,6 +57,8 @@ type chunkSummary struct {
 	Levels    map[string][]int `json:"levels"`
 	Surface   []int            `json:"surface"`
 	Runs      [][]int          `json:"runs,omitempty"`
+	Bands     [][]int          `json:"bands,omitempty"`
+	Floor     []int            `json:"floor,omitempty"`
 }
 
 type quartStats struct {
@@ -69,6 +72,7 @@ type summarizer struct {
 	stride int
 	levels []int
 	runs   bool
+	bands  bool
 	blocks *palette
 	biomes *palette
 	names  map[int]string
@@ -140,7 +144,59 @@ func (s *summarizer) summarize(cx, cz int32) (*chunkSummary, error) {
 		}
 	}
 	s.quartUniformity(c)
+	if s.bands {
+		out.Bands, out.Floor = s.sectionCounts(c)
+	}
 	return out, nil
+}
+
+var underNames = map[string]bool{"air": true, "water": true, "flowing_water": true, "lava": true, "flowing_lava": true}
+
+const floorLevels = 8
+
+func (s *summarizer) sectionCounts(c *column) ([][]int, []int) {
+	floor := make([]int, floorLevels)
+	counts := make([]map[int]int, subChunks)
+	for i := range counts {
+		counts[i] = map[int]int{}
+	}
+	for z := range 16 {
+		for x := range 16 {
+			h, _, _, _ := s.scan(c, x, z)
+			top := minY - 1
+			if h != nil {
+				top = *h
+			}
+			for y := minY; y <= maxY; y++ {
+				id, ok := c.block(x, y, z, 0)
+				name := "air"
+				if ok {
+					name = s.w.names[id]
+				}
+				if y < top && underNames[name] {
+					name += "@under"
+				}
+				if name == "bedrock" && y < minY+floorLevels {
+					floor[y-minY]++
+				}
+				counts[(y-minY)>>4][s.blocks.id(name)]++
+			}
+		}
+	}
+	out := make([][]int, subChunks)
+	for i, m := range counts {
+		keys := make([]int, 0, len(m))
+		for k := range m {
+			keys = append(keys, k)
+		}
+		sort.Ints(keys)
+		row := make([]int, 0, 2*len(keys))
+		for _, k := range keys {
+			row = append(row, k, m[k])
+		}
+		out[i] = row
+	}
+	return out, floor
 }
 
 func (s *summarizer) scan(c *column, x, z int) (*int, int, int, int) {

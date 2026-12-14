@@ -5,11 +5,11 @@ import { writeJson } from './lib/format.mjs';
 import { noiseVectors } from './lib/noise.mjs';
 import { openContext } from './lib/pack.mjs';
 import { DEFAULT_SEEDS, randomVectors } from './lib/random.mjs';
-import { biomeVectors, heightVectors, routerVectors } from './lib/worldgen.mjs';
+import { biomeVectors, heightVectors, routerVectors, terrainVectors } from './lib/worldgen.mjs';
 
 const USAGE = `usage: node generate.mjs --out DIR [options]
 
-  --sections LIST      rng,noise,climate,router,biomes,height (default: all)
+  --sections LIST      rng,noise,climate,router,biomes,height,terrain (default: all but terrain)
   --seeds LIST         comma-separated signed 64-bit seeds
   --grid N --step S    N x N chunk grid with spacing S chunks, centred on the origin (default 20 and 16)
   --chunk-list FILE    JSON array of [cx, cz] instead of the grid
@@ -85,7 +85,7 @@ const rngCount = Number(options.get('rng-count') ?? (sample ? 8 : 16));
 const noisePoints = Number(options.get('noise-points') ?? (sample ? 10 : 24));
 const routerPoints = Number(options.get('router-points') ?? (sample ? 12 : 64));
 
-const needsPack = sections.some((name) => ['router', 'biomes', 'height'].includes(name));
+const needsPack = sections.some((name) => ['router', 'biomes', 'height', 'terrain'].includes(name));
 const context = needsPack
   ? openContext({
       pack: options.get('pack'),
@@ -94,6 +94,12 @@ const context = needsPack
     })
   : undefined;
 
+function settingsJson() {
+  const id = options.get('noise-settings') ?? 'minecraft:overworld';
+  const [namespace, path] = id.includes(':') ? id.split(':') : ['minecraft', id];
+  return JSON.parse(readFileSync(join(resolve(options.get('pack')), 'data', namespace, 'worldgen', 'noise_settings', `${path}.json`), 'utf8'));
+}
+
 const writers = {
   rng: () => randomVectors(seeds, rngCount, sample),
   noise: () => noiseVectors(seeds, noisePoints),
@@ -101,6 +107,7 @@ const writers = {
   router: () => routerVectors(context, seeds, routerPoints),
   biomes: () => biomeVectors(context, seeds, chunks, levels),
   height: () => heightVectors(context, seeds, chunks, stride),
+  terrain: () => terrainVectors(context, seeds, settingsJson(), routerPoints),
 };
 
 for (const name of sections) {

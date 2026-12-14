@@ -44,6 +44,7 @@ node compare.mjs --report out/agreement.json
 - `rng.json`: xoroshiro128++ for 8 seeds (including 0, -1 and the i64 limits): upgraded state, `nextLong`/`nextInt`/`nextFloat`/`nextDouble`, `fork`, `forkPositional`, `fromHashOf(name)` with the MD5 digest from `node:crypto`. Legacy section: `java.util.Random` values from the Java SE specification (reimplemented in `lib/random.mjs`) with a per-method verdict on deepslate.
 - `noise.json`: ImprovedNoise, PerlinNoise and NormalNoise for explicit xoroshiro states and for seed-derived named noises, and BlendedNoise (`old_blended_noise`). Octave parameters are test values chosen for coverage, not game data.
 - `climate.json`: the six climate noises of the 1.18+ overworld seeded from the world seed by name (`minecraft:temperature`...). Their first octaves and amplitudes come from cubiomes `biomenoise.c` (MIT), not from Mojang files.
+- `terrain.json` (`--sections terrain`, `DEEPSLATE=0.27` and a 26.3 pack only, not in the default list): the five aquifer functions of the noise settings (`barrier`, `fluid_level_floodedness`, `fluid_level_spread`, `lava`, `exclusion`) and the four ore vein functions (`copper_density`, `iron_density`, `richness`, `gap`) at block points with y in -64..64, plus 48 points where each vein density is positive (searched among 40,000 candidates for the first seed); `surface_level` = `aquifers.surface_level` (`find_top_surface`) at quart-aligned columns. Read by `crates/worldgen/tests/vectors_terrain.rs`.
 - `router.json`, `biomes.json`, `height.json`: noise router fields at block points, biome per quart (levels and surface) and the top solid block per column (highest y with `final_density > 0`, no aquifer, carver, surface rule or feature). They need a data pack and a biome list, see below; by default they run on the synthetic pack.
 
 Chunk positions: `--grid N --step S` (N x N chunks, S chunks apart, centred on the origin; default 20 and 16 = the 400 chunks of the W0 probe) or `--chunk-list FILE` (JSON array of `[cx, cz]`). Seeds: `--seeds`. `--height-stride 1` gives every column (slow with a real pack). `--help` lists the rest. Output is deterministic and independent of chunk order.
@@ -134,7 +135,7 @@ Found while writing it (BDS 1.26.70.3, Linux):
 - 400 ticking areas at once stall: after 5 minutes the chunks tested were still not loaded. 10 at a time loads in under 10 s, 50 in about 30 s. Raising `persistent-ticking-area-max-count` is accepted.
 - `testforblock` and `setblock` work from the console with `allow-cheats=false`.
 
-Summary format (`meta` in each file repeats it): per chunk, for the columns at `-height-stride 4` (the deepslate layout): `height` = highest y whose layer-0 block is a natural terrain material (stone and its variants, deepslate, tuff, calcite, dirt variants, grass, podzol, mycelium, mud, clay, sand, sandstone, gravel, snow block, powder snow, packed ice, terracotta, ores...), skipping air, liquids, ice, plants, logs, leaves and snow layers; `top` = that block; `cover` = the highest non-air block; `wet` = water, lava or ice above the terrain top. That is the closest observable to deepslate's `final_density > 0` (no aquifer, carver, surface rule or feature), but BDS output includes all of them, so: surface rules change the material, not the height; features above the terrain (trees, plants) are skipped; features made of terrain material (icebergs, boulders of stone) and carvers that open the surface show up as outliers. Biomes: the stored biome at the quart's corner block `(4 qx, 4 qy, 4 qz)` for the levels `-qy` (default 15, -8, 40) and at the surface (quart y = BDS height >> 2), names mapped from Bedrock ids with Dragonfly's biome registry (`biome_ids.json`: id from `EncodeBiome`, Java name from the Go type name in snake case, except End, JungleEdge and WoodedBadlandsPlateau, renamed the_end, sparse_jungle and wooded_badlands as in Java 1.18). `-runs` adds the biome at every quart y of each quart column (run-length encoded) so `compare.mjs` can also read BDS at deepslate's surface height. `-sample DIR` writes a copy without `runs` and `cover`. `-biome-offset dx,dy,dz` reads another block of the quart instead of the corner.
+Summary format (`meta` in each file repeats it): per chunk, for the columns at `-height-stride 4` (the deepslate layout): `height` = highest y whose layer-0 block is a natural terrain material (stone and its variants, deepslate, tuff, calcite, dirt variants, grass, podzol, mycelium, mud, clay, sand, sandstone, gravel, snow block, powder snow, packed ice, terracotta, ores...), skipping air, liquids, ice, plants, logs, leaves and snow layers; `top` = that block; `cover` = the highest non-air block; `wet` = water, lava or ice above the terrain top. That is the closest observable to deepslate's `final_density > 0` (no aquifer, carver, surface rule or feature), but BDS output includes all of them, so: surface rules change the material, not the height; features above the terrain (trees, plants) are skipped; features made of terrain material (icebergs, boulders of stone) and carvers that open the surface show up as outliers. Biomes: the stored biome at the quart's corner block `(4 qx, 4 qy, 4 qz)` for the levels `-qy` (default 15, -8, 40) and at the surface (quart y = BDS height >> 2), names mapped from Bedrock ids with Dragonfly's biome registry (`biome_ids.json`: id from `EncodeBiome`, Java name from the Go type name in snake case, except End, JungleEdge and WoodedBadlandsPlateau, renamed the_end, sparse_jungle and wooded_badlands as in Java 1.18). `-runs` adds the biome at every quart y of each quart column (run-length encoded) so `compare.mjs` can also read BDS at deepslate's surface height. `-bands` adds, per chunk, the block counts of each 16-block section (layer 0, all 256 columns; air, water and lava below the column's terrain height are named with an `@under` suffix: cave air and cave fluids) and `floor`, the bedrock count per y from -64 to -57. `-sample DIR` writes a copy without `runs`, `cover`, `bands` and `floor`. `-biome-offset dx,dy,dz` reads another block of the quart instead of the corner.
 
 ### Full 26.3 comparison (15/12/2026)
 
@@ -158,6 +159,36 @@ node compare.mjs --bds out/run1 --deepslate ../deepslate/out/lesslands-single --
 | heights outside frozen oceans, exact / within ±4 | 97.31 % / 99.09 % | same |
 
 The full 26.3 router changes no height against the 1.21.11 router, so the height residue of the W0 probe stays: it is not the router version. The remaining biome confusions are `ice_caves` (Bedrock only) and borders (`plains`/`river`, `forest`/`river`, `deep_lukewarm_ocean`/`lukewarm_ocean`). Single and double precision agree on every sampled height, so BDS cannot tell them apart here; the generator follows 26.3 (single).
+
+### W2 terrain against BDS (15/12/2026)
+
+```sh
+J=~/.cache/lesslands/java-data
+(cd tools/oracles/deepslate && DEEPSLATE=0.27 node generate.mjs --out out/terrain-26.3 --pack $J/26.3/gen --noise-settings minecraft:overworld \
+  --sections terrain --router-points 96 --seeds 12345,-4172144997902289642)
+cd tools/oracles/bds-golden
+go run . -out out/w2 -runs -bands -keep -work out/work -port 19230 -portv6 19231
+go run . -seeds 6 -chunk-list badlands.json -out out/badlands -runs -bands -port 19230 -portv6 19231
+cargo run --release -p lesslands-worldgen --example terrain_summary -- --out out/l-w2
+cargo run --release -p lesslands-worldgen --example terrain_summary -- --out out/l-before --stage before
+R=../../../tests/data/worldgen/bds-1.26.70
+node stats.mjs --bds out/w2 --lesslands out/l-before --label "..." --min-columns 10 --report $R/report-w2-before.json
+node stats.mjs --bds out/w2 --lesslands out/l-w2 --label "..." --min-columns 10 --report $R/report-w2.json
+```
+
+`badlands.json` holds the 256 chunks 82..97 × 38..53 (seed 6 has badlands and eroded badlands there; the default grid of the three seeds has 32 badlands columns). `examples/terrain_summary.rs` writes the generator's terrain in the bds-golden format (same `height`, `top`, `cover`, `wet`, `surface`, `bands`, `floor` definitions, Bedrock names); `--stage before` reproduces the generator before W2 (stone, water below sea level, one bedrock layer), `noise`, `surface` and `carvers` stop after that stage. `stats.mjs` (plain Node) pairs the columns and reports height agreement, top block agreement, the top block distribution per BDS surface biome (overlap = sum of the smaller shares), the open blocks below the terrain (air, water, lava) and the composition per 16-block section, and the bedrock floor per y. BDS output includes features, Lesslands' does not yet: ore and stone blobs, disks, trees and snow layers count against the agreement.
+
+| 3 seeds × 400 chunks | before W2 | W2 |
+|---|---|---|
+| heights exact / within 1 | 96.20 % / 97.20 % | 96.49 % / 97.91 % |
+| top block equal | 3.53 % | 86.75 % (88.21 % where heights are equal) |
+| top block distribution overlap per biome | 3.5 % | 90.5 % |
+| air below the terrain (BDS 2,235,583) | 58,894 | 2,198,913 |
+| water below the terrain (BDS 654,008) | 2,399,570 | 669,218 |
+| lava below the terrain (BDS 41,753) | 0 | 35,653 |
+| bedrock at y -63, -62, -61, -60 (BDS 1, 0.751, 0.5, 0.25) | 0, 0, 0, 0 | 1, 0.751, 0.501, 0.251 |
+
+Badlands probe (seed 6, 256 chunks): heights exact 92.50 % before, 93.99 % with W2 (eroded badlands 96.7 %); top block equal 0.85 % → 71.83 %, distribution overlap 0.9 % → 93.3 % (badlands 95 %, eroded badlands 92 %; the band colours are random in both, so the same column rarely has the same colour). Per-biome tables and the Bedrock cases: `report-w2*.json` and `docs/WORLDGEN.md`, section Terrain.
 
 ### Probe result (14/12/2026)
 
