@@ -200,9 +200,14 @@ function compareBiomes(dump, file, mc) {
   const tally = new Tally();
   const confusion = new Map();
   for (const sample of biomeSamples(file)) {
-    const other = dump(['points', '--mc', mc, '--seed', sample.seed, '--qpoints', sample.points.map((p) => p.join(':')).join(',')]);
+    const theirNames = [];
+    for (let start = 0; start < sample.points.length; start += 4096) {
+      const batch = sample.points.slice(start, start + 4096);
+      const other = dump(['points', '--mc', mc, '--seed', sample.seed, '--qpoints', batch.map((p) => p.join(':')).join(',')]);
+      for (const id of other.ids) theirNames.push(other.biome_names[id] ?? 'none');
+    }
     sample.points.forEach((_, i) => {
-      const theirs = other.biome_names[other.ids[i]] ?? 'none';
+      const theirs = theirNames[i];
       const equal = theirs === sample.expected[i];
       tally.add(sample.labels[i], equal);
       tally.add('all quarts', equal);
