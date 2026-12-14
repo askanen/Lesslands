@@ -12,8 +12,10 @@ Read [DECISIONS.md](DECISIONS.md) first. This document says how the decisions ar
   net ──────▶ auth        sim ◀──────── guard      plugin-host    panel
    │                       │                            │
    └──────▶ proto ◀────────┤                       plugin-api (MIT OR Apache-2.0)
-                           │
-                         world ──▶ leveldb
+                           ├──────▶ entity
+                           │          │
+                         world ◀──────┘
+                           └──▶ leveldb
                            ▲
               storage ──▶ worldgen (both behind world::ChunkSource)
                  all ──▶ types
@@ -27,6 +29,7 @@ Read [DECISIONS.md](DECISIONS.md) first. This document says how the decisions ar
 | `auth` | Login verification: OIDC token, legacy chain, proxy mode | 0 |
 | `world` | Chunks, sub-chunks, palettes, block states, embedded vanilla data (items, voxel shapes, data-driven blocks, actor identifiers, biomes) and its NBT reader, region ownership | 0 |
 | `sim` | Region scheduler, tick, physics, entities, redstone | 0 (flat world, players only) |
+| `entity` | Entity framework without AI (E0 of `docs/notes/mobs.md`): safe generational arena, server-wide runtime ids, chunk index and per-class counters, `EntityGate` with per-chunk soft and hard caps and the 3x3 neighbourhood cap, item entity state | 0 (items) |
 | `guard` | Movement and combat validation, per-player budgets, latency tracking, rollback decisions | 0 |
 | `server` | Binary: config, startup, shutdown, logs | 0 |
 | `leveldb` | Safe reader and writer for Mojang's LevelDB world format | 2 |
@@ -45,7 +48,7 @@ Read [DECISIONS.md](DECISIONS.md) first. This document says how the decisions ar
 | UDP socket | STUN, DTLS, SCTP (NetherNet); RakNet datagrams | `net` | Per-IP rate before login, DTLS and SCTP state per peer, NetherNet fragments ≤ 255, RakNet MTU 400–1492 and reassembly size, blackhole list |
 | Game packet | Decrypted, decompressed batch | `net` then `proto` | Decompressed size cap, packets per batch, string and list lengths, NBT depth |
 | Login | Tokens, client data | `auth` | Signature, issuer, audience, expiry; proxy IP and secret in proxy mode |
-| Player actions | Inputs, item requests, block actions | `guard` then `sim` | Per-player budgets, reach, speed, rewind window |
+| Player actions | Inputs, item requests, block actions | `guard` then `sim` | Per-player budgets, reach, speed, rewind window; item stack requests applied to a copy of the inventory and kept only when every action checks out (stack ids, counts, slots, stack sizes), 16 handled per packet, item drops 20/s (burst 40), item entities capped per chunk (`[entities]`, D37) |
 | Chunk requests | Positions a player's view asks to generate | `worldgen` admission | Per player 32 chunks/s, burst 64, 16 in flight; 4096 queued in total; 16,384 requesters; radius limit (1,875,000 chunks by default); bounded outbox per region. Over a limit the request is refused, never queued (D36) |
 | World files | LevelDB, level.dat, NBT; Lesslands `level.lsw` and region files | `leveldb`, `world`, `storage` | Same rules as network input. `storage`: CRC-32 on every table and record, record ≤ 8 MiB inflated under a hard cap, block table ≤ 65 536 keys, every palette index checked; a bad record is regenerated, a region file with no valid table is set aside (`docs/STORAGE.md`) |
 | Plugins | WASM calls into host functions | `plugin-host` | Memory limit, epoch deadline per call, host functions only |
@@ -91,6 +94,7 @@ Changed only by the integrator, on a written request (what, why, consumers affec
 - `proto` depends only on `types`. It knows nothing about sockets or the world.
 - `world` does not depend on `net`, `proto` or `sim`.
 - `worldgen` depends only on `types`, `world` and `rayon-core`. `world` and `sim` never depend on `worldgen`: generation is reached only through `world::ChunkSource`, and a chunk enters a region only through `Region::adopt`.
+- `entity` depends only on `types` and `world`; it never depends on `proto`, `net` or `sim`, so entity state stays testable without packets. `sim` depends on `entity` (physics, merge, pickup, network sync of entities).
 - `storage` depends only on `types`, `world` and `miniz_oxide`. It reaches generation only through the `world::ChunkSource` it wraps; `server` wires it in front of `worldgen`.
 - Only `server` depends on everything.
 - `plugin-api` has no dependency on the AGPL crates.

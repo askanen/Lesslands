@@ -247,6 +247,7 @@ fn auth_input(now: &Client, before: Option<&Client>) -> PlayerAuthInput {
         tick: now.tick,
         delta,
         item_interaction: None,
+        item_stack_request: None,
         block_actions: None,
         vehicle_rotation: None,
         client_predicted_vehicle: None,

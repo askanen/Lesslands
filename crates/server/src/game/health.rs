@@ -31,6 +31,10 @@ impl Health {
             respawned: None,
         }
     }
+
+    pub(super) fn alive(&self) -> bool {
+        self.vitals.is_alive()
+    }
 }
 
 fn attribute(name: &str, max: f32, default: f32, value: f32) -> Attribute {
@@ -95,6 +99,10 @@ impl Game {
 
     pub fn difficulty(&self) -> Difficulty {
         self.difficulty
+    }
+
+    pub fn set_keep_inventory(&mut self, keep: bool) {
+        self.keep_inventory = keep;
     }
 
     pub fn player_stats(&self, session: SessionId) -> Option<Stats> {
@@ -183,6 +191,7 @@ impl Game {
     }
 
     fn on_death(&mut self, s: &mut Session, cause: DamageSource) {
+        self.drop_inventory(s);
         let spawn = self.spawn_network_position();
         let Some(view) = s.view.as_mut() else {
             return;
@@ -295,7 +304,7 @@ impl Game {
         self.refuse_life_action(s, now)
     }
 
-    fn refuse_life_action(&mut self, s: &mut Session, now: Instant) -> Result<(), End> {
+    pub(super) fn refuse_life_action(&mut self, s: &mut Session, now: Instant) -> Result<(), End> {
         let elapsed = self.elapsed(now);
         let Some(view) = s.view.as_mut() else {
             return Ok(());
@@ -314,6 +323,7 @@ impl Game {
             return;
         }
         view.health.respawned = Some(tick);
+        view.resync = true;
         view.player.respawn(feet);
         let position = view.player.network_position();
         let rotation = view.player.rotation();

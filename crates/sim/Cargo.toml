@@ -12,6 +12,7 @@ lesslands-types = { path = "../types" }
 lesslands-proto = { path = "../proto" }
 lesslands-world = { path = "../world" }
 lesslands-guard = { path = "../guard" }
+lesslands-entity = { path = "../entity" }
 
 [dev-dependencies]
 serde_json = "1.0.157"

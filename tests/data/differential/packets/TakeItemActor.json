@@ -1,0 +1,147 @@
+{
+ "packet": "TakeItemActor",
+ "id": 17,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "79a287b1cec507",
+   "fields": {
+    "item_runtime_id": 121,
+    "taker_runtime_id": 259204596642
+   }
+  },
+  {
+   "body": "eabfbef50b80808080808080808001",
+   "fields": {
+    "item_runtime_id": 3199180778,
+    "taker_runtime_id": 9223372036854775808
+   }
+  },
+  {
+   "body": "d4c7b901aa9006",
+   "fields": {
+    "item_runtime_id": 3040212,
+    "taker_runtime_id": 100394
+   }
+  },
+  {
+   "body": "d2ef86f59abea89102dcfc9de9ce8ba4ee1f",
+   "fields": {
+    "item_runtime_id": 153863396673042386,
+    "taker_runtime_id": 2295868638842289756
+   }
+  },
+  {
+   "body": "c89c0bf2d59ba595b95f",
+   "fields": {
+    "item_runtime_id": 183880,
+    "taker_runtime_id": 419778638834418
+   }
+  },
+  {
+   "body": "ca9bdfede9ec98d403ebaefe8ec39620",
+   "fields": {
+    "item_runtime_id": 263569870585056714,
+    "taker_runtime_id": 141511419205483
+   }
+  },
+  {
+   "body": "afb692eb01e0f4eab0d3852a",
+   "fields": {
+    "item_runtime_id": 493132591,
+    "taker_runtime_id": 184912134716000
+   }
+  },
+  {
+   "body": "8001c0eb86a1f519",
+   "fields": {
+    "item_runtime_id": 128,
+    "taker_runtime_id": 890469725632
+   }
+  },
+  {
+   "body": "c778d3df890f",
+   "fields": {
+    "item_runtime_id": 15431,
+    "taker_runtime_id": 31616979
+   }
+  },
+  {
+   "body": "d1a2e19a0b9410",
+   "fields": {
+    "item_runtime_id": 3008909649,
+    "taker_runtime_id": 2068
+   }
+  },
+  {
+   "body": "b8fbfad7add501edec8b7c",
+   "fields": {
+    "item_runtime_id": 7330888334776,
+    "taker_runtime_id": 260241005
+   }
+  },
+  {
+   "body": "c59693c5cefa069ef31b",
+   "fields": {
+    "item_runtime_id": 30601250130757,
+    "taker_runtime_id": 457118
+   }
+  },
+  {
+   "body": "b7f8cbc23dc505",
+   "fields": {
+    "item_runtime_id": 16514219063,
+    "taker_runtime_id": 709
+   }
+  },
+  {
+   "body": "00b8d9fbd256",
+   "fields": {
+    "item_runtime_id": 0,
+    "taker_runtime_id": 23259442360
+   }
+  },
+  {
+   "body": "0001",
+   "fields": {
+    "item_runtime_id": 0,
+    "taker_runtime_id": 1
+   }
+  },
+  {
+   "body": "b5f4e19902e89af80d",
+   "fields": {
+    "item_runtime_id": 590903861,
+    "taker_runtime_id": 29232488
+   }
+  },
+  {
+   "body": "a5fca0c1b394e330a9baeaf8dfcd01",
+   "fields": {
+    "item_runtime_id": 27457705390652965,
+    "taker_runtime_id": 7069501136169
+   }
+  },
+  {
+   "body": "d888eacd93db898e01c6a5a7a9e0b0bd8406",
+   "fields": {
+    "item_runtime_id": 79981607804109912,
+    "taker_runtime_id": 434867320002302662
+   }
+  },
+  {
+   "body": "f59e83cd0283d9b601",
+   "fields": {
+    "item_runtime_id": 698404725,
+    "taker_runtime_id": 2993283
+   }
+  },
+  {
+   "body": "019684a705",
+   "fields": {
+    "item_runtime_id": 1,
+    "taker_runtime_id": 11125270
+   }
+  }
+ ]
+}

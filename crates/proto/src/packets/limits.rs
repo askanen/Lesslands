@@ -35,6 +35,14 @@ pub const MAX_LEGACY_SET_ITEM_SLOTS: usize = 16;
 pub const MAX_LEGACY_SLOTS_LEN: usize = 64;
 pub const MAX_INVENTORY_ACTIONS: usize = 64;
 pub const MAX_BLOCK_ACTIONS: usize = 100;
+pub const MAX_CONTAINER_SLOTS: usize = 1024;
+pub const MAX_STACK_REQUESTS: usize = 64;
+pub const MAX_STACK_ACTIONS: usize = 64;
+pub const MAX_FILTER_STRINGS: usize = 64;
+pub const MAX_STACK_INGREDIENTS: usize = 64;
+pub const MAX_STACK_RESULTS: usize = 64;
+pub const MAX_RESPONSE_CONTAINERS: usize = 64;
+pub const MAX_RESPONSE_SLOTS: usize = 256;
 
 pub const MAX_ATTRIBUTES: usize = 64;
 pub const MAX_ATTRIBUTE_MODIFIERS: usize = 64;

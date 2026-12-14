@@ -134,6 +134,7 @@ fn synthetic(body: &[u8], player: &Player, tick: u64) -> PlayerAuthInput {
         tick,
         delta,
         item_interaction: None,
+        item_stack_request: None,
         block_actions: None,
         vehicle_rotation: None,
         client_predicted_vehicle: None,

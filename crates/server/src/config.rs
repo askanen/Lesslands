@@ -6,6 +6,7 @@ use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use lesslands_entity::{Caps, ClassCaps};
 use lesslands_guard::GuardConfig;
 use lesslands_sim::survival::Difficulty;
 use lesslands_world::BlockIdMode;
@@ -27,6 +28,8 @@ pub const MAX_ADVERTISED: usize = 16;
 pub const MAX_FLAT_LAYERS: usize = 64;
 pub const MAX_WORLD_HEIGHT: u32 = 384;
 pub const MAX_PATH_LEN: usize = 512;
+pub const MAX_ENTITIES: u32 = 1 << 20;
+pub const DEFAULT_MAX_ENTITIES: u32 = 32_768;
 pub const MAX_LEVEL_NAME: usize = 64;
 pub const WORLDS_DIR: &str = "worlds";
 pub const DEFAULT_AUTOSAVE_SECONDS: u32 = 60;
@@ -42,7 +45,14 @@ pub struct Config {
     pub storage: StorageSection,
     pub paths: PathsSection,
     pub login: LoginSection,
+    pub entities: EntitiesSection,
     pub guard: GuardConfig,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EntitiesSection {
+    pub caps: Caps,
+    pub max_entities: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -52,6 +62,7 @@ pub struct ServerSection {
     pub view_distance: u32,
     pub game_mode: Mode,
     pub difficulty: Difficulty,
+    pub keep_inventory: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -189,6 +200,7 @@ impl Default for Config {
                 view_distance: 8,
                 game_mode: Mode::Survival,
                 difficulty: Difficulty::Normal,
+                keep_inventory: false,
             },
             network: NetworkSection {
                 bind: IpAddr::V4(Ipv4Addr::UNSPECIFIED),
@@ -235,6 +247,10 @@ impl Default for Config {
                     pending_per_address: u32::try_from(l.pending_per_address).unwrap_or(1),
                     pending_per_account: u32::try_from(l.pending_per_account).unwrap_or(1),
                 }
+            },
+            entities: EntitiesSection {
+                caps: Caps::default(),
+                max_entities: DEFAULT_MAX_ENTITIES,
             },
             guard: GuardConfig::default(),
         }
@@ -314,6 +330,15 @@ impl Config {
             })?;
         }
         config.guard = config.guard.sanitized();
+        if let Err(problem) = config.entities.caps.validate() {
+            let last = entries.iter().rev().find(|e| e.table == "entities");
+            return Err(Invalid::Value(ValueError {
+                line: last.map_or(0, |e| e.line),
+                table: "entities".into(),
+                key: last.map_or_else(String::new, |e| e.key.clone()),
+                problem: problem.into(),
+            }));
+        }
         Ok(config)
     }
 
@@ -381,6 +406,8 @@ impl Config {
              game_mode = {}\n\
              # \"peaceful\", \"easy\", \"normal\" or \"hard\".\n\
              difficulty = {}\n\
+             # true: players keep their items when they die; false: the items drop where they died.\n\
+             keep_inventory = {}\n\
              \n\
              [network]\n\
              bind = {}\n\
@@ -419,6 +446,7 @@ impl Config {
                 Mode::Creative => "creative",
             }),
             quote(s.difficulty.name()),
+            s.keep_inventory,
             quote(&n.bind.to_string()),
             n.udp_port,
             n.signaling_port,
@@ -608,6 +636,29 @@ impl Config {
             m.teleport_resend.as_millis(),
             m.teleport_timeout.as_millis(),
         );
+        let e = &self.entities;
+        let _ = write!(
+            out,
+            "\n[entities]\n\
+             # Item and experience orb caps per chunk. Past the soft cap only natural\n\
+             # sources are refused; past the hard cap block drops merge or replace the\n\
+             # oldest item and player drops stay in the inventory. Hard caps 1 to {}.\n\
+             item_soft_cap = {}\n\
+             item_hard_cap = {}\n\
+             xp_soft_cap = {}\n\
+             xp_hard_cap = {}\n\
+             # A 3x3 chunk square holds at most this many times the cap, 1 to 9.\n\
+             neighbourhood_factor = {}\n\
+             # Entities in the whole server, 1 to {MAX_ENTITIES}.\n\
+             max_entities = {}\n",
+            ClassCaps::MAX,
+            e.caps.item.soft,
+            e.caps.item.hard,
+            e.caps.xp.soft,
+            e.caps.xp.hard,
+            e.caps.neighbourhood_factor,
+            e.max_entities,
+        );
         let k = &g.blocks;
         let _ = write!(
             out,
@@ -695,6 +746,7 @@ fn apply(config: &mut Config, entry: &Entry) -> Result<(), String> {
                 "expected \"peaceful\", \"easy\", \"normal\" or \"hard\"".to_owned()
             })?;
         }
+        ("server", "keep_inventory") => c.server.keep_inventory = boolean(v)?,
         ("network", "bind") => {
             c.network.bind = string(v)?
                 .parse()
@@ -844,6 +896,23 @@ fn apply(config: &mut Config, entry: &Entry) -> Result<(), String> {
             match key {
                 "reach" => k.reach = positive(v)?,
                 "creative_reach" => k.creative_reach = positive(v)?,
+                _ => return Err("unknown key".into()),
+            }
+        }
+        ("entities", key) => {
+            let e = &mut c.entities;
+            let cap = |v: &Value| {
+                uint(v, 0, u32::from(ClassCaps::MAX)).map(|n| u16::try_from(n).unwrap_or(0))
+            };
+            match key {
+                "item_soft_cap" => e.caps.item.soft = cap(v)?,
+                "item_hard_cap" => e.caps.item.hard = cap(v)?,
+                "xp_soft_cap" => e.caps.xp.soft = cap(v)?,
+                "xp_hard_cap" => e.caps.xp.hard = cap(v)?,
+                "neighbourhood_factor" => {
+                    e.caps.neighbourhood_factor = u16::try_from(uint(v, 1, 9)?).unwrap_or(1);
+                }
+                "max_entities" => e.max_entities = uint(v, 1, MAX_ENTITIES)?,
                 _ => return Err("unknown key".into()),
             }
         }
@@ -1073,7 +1142,11 @@ mod tests {
         config.guard.blocks.reach = 6.5;
         config.guard.blocks.creative_reach = 12.0;
         config.server.game_mode = Mode::Creative;
+        config.entities.caps.item = ClassCaps { soft: 10, hard: 20 };
+        config.entities.caps.neighbourhood_factor = 2;
+        config.entities.max_entities = 500;
         config.server.difficulty = Difficulty::Hard;
+        config.server.keep_inventory = true;
         config.login = LoginSection {
             workers: 3,
             queue: 4096,
@@ -1130,6 +1203,12 @@ mod tests {
             "[network]\nadvertise = \"0.0.0.0\"",
             "[network]\nadvertise = \"example.com\"",
             "[network]\ncompression_threshold = -1",
+            "[entities]\nitem_soft_cap = 200",
+            "[entities]\nitem_hard_cap = 0",
+            "[entities]\nxp_hard_cap = 5000",
+            "[entities]\nneighbourhood_factor = 0",
+            "[entities]\nmax_entities = 0",
+            "[entities]\nmobs = 1",
             "[world]\nflat_layers = \"stone\"",
             "[world]\nflat_layers = \"0*minecraft:stone\"",
             "[world]\nflat_layers = \"400*minecraft:stone\"",
@@ -1174,6 +1253,7 @@ mod tests {
             "[server]\ngame_mode = \"adventure\"",
             "[server]\ndifficulty = \"insane\"",
             "[server]\ndifficulty = 2",
+            "[server]\nkeep_inventory = 1",
             "[server]\ngame_mode = 1",
             "[guard.blocks]\nreach = 0",
             "[guard.blocks]\nreach = -3.0",

@@ -11,7 +11,7 @@ use crate::args::{Game, Options};
 use crate::authority::{AnyError, Authority, Player};
 use crate::client::{self, Client};
 use crate::util::{Pacer, Rng, Tally};
-use crate::{elytra, legit};
+use crate::{elytra, items, legit};
 
 pub const PLAY_LIMIT: usize = 1024 * 1024;
 pub const LOGIN_LIMIT: usize = 2 * 1024 * 1024;
@@ -218,7 +218,7 @@ fn session(
                 "period-2 pattern inflating to 2 MiB before Login",
                 payloads.slow_login.clone(),
             ),
-            Game::Input | Game::Clients | Game::Elytra | Game::Mix => {
+            Game::Input | Game::Clients | Game::Elytra | Game::Items | Game::Mix => {
                 hostile_input(rng, client, n, base)
             }
         };
@@ -277,6 +277,18 @@ fn attacker(
                 tally.bump("joined");
                 elytra::session(&mut client, index, opts.clients, deadline, tally);
             }
+            Ok(mut client) if kind == Game::Items => {
+                tally.bump("joined");
+                items::session(
+                    &mut client,
+                    index,
+                    opts.clients,
+                    rate,
+                    deadline,
+                    tally,
+                    &mut rng,
+                );
+            }
             Ok(mut client) => {
                 tally.bump("joined");
                 session(kind, &mut client, payloads, rate, deadline, tally, &mut rng);
@@ -300,6 +312,7 @@ pub fn run(opts: &Options, mode: Game, tally: &Tally) -> Result<(), AnyError> {
         Game::Inflate,
         Game::LoginInflate,
         Game::Input,
+        Game::Items,
     ];
     let mut threads = Vec::new();
     for index in 0..opts.clients {

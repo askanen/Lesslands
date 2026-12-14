@@ -119,6 +119,7 @@ pub fn base_input(position: Vec3, tick: u64) -> PlayerAuthInput {
         tick,
         delta: Vec3::default(),
         item_interaction: None,
+        item_stack_request: None,
         block_actions: None,
         vehicle_rotation: None,
         client_predicted_vehicle: None,

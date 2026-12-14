@@ -3,20 +3,26 @@ use std::sync::mpsc::Sender;
 
 pub const MAX_LINE: usize = 256;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Control {
     Stop,
     List,
     Tps,
+    Give {
+        player: String,
+        item: String,
+        count: u32,
+    },
     SaveAll,
 }
 
-pub const HELP: &str = "commands: stop, list, tps, save-all";
+pub const HELP: &str = "commands: stop, list, tps, save-all, give <player> <item> [count]";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Command {
     Control(Control),
     Help,
+    Usage(&'static str),
     Unknown(String),
 }
 
@@ -25,6 +31,16 @@ pub fn parse(line: &str) -> Option<Command> {
     if word.is_empty() {
         return None;
     }
+    let mut parts = word.split_whitespace();
+    let first = parts.next().unwrap_or("");
+    if first == "give" {
+        let args: Vec<&str> = parts.collect();
+        return Some(match args.as_slice() {
+            [player, item] => give(player, item, "1"),
+            [player, item, count] => give(player, item, count),
+            _ => Command::Usage("give <player> <item> [count]"),
+        });
+    }
     Some(match word {
         "stop" => Command::Control(Control::Stop),
         "list" => Command::Control(Control::List),
@@ -32,6 +48,25 @@ pub fn parse(line: &str) -> Option<Command> {
         "save-all" => Command::Control(Control::SaveAll),
         "help" | "?" => Command::Help,
         other => Command::Unknown(crate::log::printable(other, 32)),
+    })
+}
+
+fn give(player: &str, item: &str, count: &str) -> Command {
+    let Ok(count) = count.parse::<u32>() else {
+        return Command::Usage("give <player> <item> [count]");
+    };
+    let plain = |s: &str, max: usize| {
+        s.len() <= max
+            && s.bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"_:.- ".contains(&b))
+    };
+    if count == 0 || !plain(player, 32) || !plain(item, 128) {
+        return Command::Usage("give <player> <item> [count]");
+    }
+    Command::Control(Control::Give {
+        player: player.to_owned(),
+        item: item.to_ascii_lowercase(),
+        count,
     })
 }
 
@@ -78,6 +113,7 @@ pub fn spawn(controls: Sender<Control>) -> std::io::Result<()> {
                 lines.feed(buf.get(..n).unwrap_or_default(), |line| match parse(line) {
                     Some(Command::Control(c)) => stop |= controls.send(c).is_err(),
                     Some(Command::Help) => crate::info!("{HELP}"),
+                    Some(Command::Usage(usage)) => crate::info!("usage: {usage}"),
                     Some(Command::Unknown(word)) => {
                         crate::info!("unknown command `{word}`; {HELP}");
                     }
@@ -104,6 +140,31 @@ mod tests {
         assert_eq!(parse("help"), Some(Command::Help));
         assert_eq!(parse(""), None);
         assert_eq!(parse("op me\x1b"), Some(Command::Unknown("op me?".into())));
+        assert_eq!(
+            parse("give Steve wooden_pickaxe"),
+            Some(Command::Control(Control::Give {
+                player: "Steve".into(),
+                item: "wooden_pickaxe".into(),
+                count: 1
+            }))
+        );
+        assert_eq!(
+            parse("give Steve minecraft:Dirt 70"),
+            Some(Command::Control(Control::Give {
+                player: "Steve".into(),
+                item: "minecraft:dirt".into(),
+                count: 70
+            }))
+        );
+        for bad in [
+            "give",
+            "give Steve",
+            "give Steve dirt 0",
+            "give Steve dirt x",
+            "give a b c d",
+        ] {
+            assert!(matches!(parse(bad), Some(Command::Usage(_))), "{bad}");
+        }
     }
 
     #[test]

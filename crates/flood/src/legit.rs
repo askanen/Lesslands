@@ -39,6 +39,7 @@ pub fn input(position: Vec3, tick: u64, flags: InputFlags) -> PlayerAuthInput {
             z: 0.0,
         },
         item_interaction: None,
+        item_stack_request: None,
         block_actions: None,
         vehicle_rotation: None,
         client_predicted_vehicle: None,

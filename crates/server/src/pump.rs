@@ -21,6 +21,9 @@ pub trait Service {
     fn event(&mut self, event: NetEvent, clock: Clock);
     fn tick(&mut self, clock: Clock);
     fn list(&self) -> Vec<String>;
+    fn give(&mut self, _player: &str, _item: &str, _count: u32) -> Result<String, String> {
+        Err("not supported".into())
+    }
     fn shutdown(&mut self, clock: Clock);
     fn outbox(&mut self) -> &mut Outbox;
     fn save_all(&mut self) {}
@@ -37,6 +40,10 @@ impl Service for Game {
 
     fn list(&self) -> Vec<String> {
         self.players()
+    }
+
+    fn give(&mut self, player: &str, item: &str, count: u32) -> Result<String, String> {
+        Game::give(self, player, item, count)
     }
 
     fn shutdown(&mut self, clock: Clock) {
@@ -97,6 +104,17 @@ pub fn run<S: Service>(service: &mut S, link: Link, tick: Duration) -> std::io::
             }
             Ok(Control::Tps) => {
                 log_stats(&stats);
+                continue;
+            }
+            Ok(Control::Give {
+                player,
+                item,
+                count,
+            }) => {
+                match service.give(&player, &item, count) {
+                    Ok(done) => crate::info!("{done}"),
+                    Err(problem) => crate::info!("give: {problem}"),
+                }
                 continue;
             }
             Ok(Control::SaveAll) => {

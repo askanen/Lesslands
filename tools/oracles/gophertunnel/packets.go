@@ -641,12 +641,13 @@ func playerAuthInput(g *gen, i int) (packet.Packet, obj, string) {
 	pk.ClientPredictedVehicle = some(g, g.i64)
 	f["vehicle_rotation"] = opt(pk.VehicleRotation, func(v mgl32.Vec2) any { return vec2(v) })
 	f["client_predicted_vehicle"] = opt(pk.ClientPredictedVehicle, id[int64])
-	expect := ""
+	f["item_stack_request"] = nil
 	if i == 39 {
-		pk.ItemStackRequest = protocol.Option(protocol.ItemStackRequest{RequestID: 1})
-		expect = "reject: item stack request unsupported"
+		q, qf := fixedStackRequest()
+		pk.ItemStackRequest = protocol.Option(q)
+		f["item_stack_request"] = qf
 	}
-	return pk, f, expect
+	return pk, f, ""
 }
 
 func startGame(g *gen, i int) (packet.Packet, obj, string) {

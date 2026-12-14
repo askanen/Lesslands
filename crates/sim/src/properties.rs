@@ -569,3 +569,276 @@ proptest! {
         let _ = clipped;
     }
 }
+
+mod inventory_requests {
+    use super::*;
+    use lesslands_proto::packets::inventory::{FullContainerName, container};
+    use lesslands_proto::packets::stack_request::{SlotRef, StackAction, StackRequest, status};
+    use lesslands_world::{ItemTable, Stack, Vanilla};
+
+    use crate::inventory::{Context, Inventory, Place};
+
+    static ITEMS: LazyLock<ItemTable> = LazyLock::new(|| {
+        ItemTable::new(
+            &Vanilla::load().unwrap().items,
+            &BlockStates::vanilla().unwrap(),
+        )
+        .unwrap()
+    });
+
+    const NAMES: [&str; 6] = [
+        "minecraft:dirt",
+        "minecraft:stone",
+        "minecraft:wooden_pickaxe",
+        "minecraft:bucket",
+        "minecraft:iron_helmet",
+        "minecraft:shield",
+    ];
+
+    const CONTAINERS: [(u8, u8); 8] = [
+        (container::HOTBAR, 9),
+        (container::INVENTORY, 36),
+        (container::COMBINED_HOTBAR_AND_INVENTORY, 36),
+        (container::ARMOR, 4),
+        (container::OFFHAND, 2),
+        (container::CURSOR, 1),
+        (container::CRAFTING_INPUT, 32),
+        (container::CREATED_OUTPUT, 1),
+    ];
+
+    #[derive(Debug, Clone)]
+    struct RawSlot {
+        container: u8,
+        slot: u8,
+        id: u8,
+        noise: i32,
+    }
+
+    fn raw_slot() -> impl Strategy<Value = RawSlot> {
+        (any::<u8>(), any::<u8>(), any::<u8>(), any::<i32>()).prop_map(
+            |(container, slot, id, noise)| RawSlot {
+                container,
+                slot,
+                id,
+                noise,
+            },
+        )
+    }
+
+    #[derive(Debug, Clone)]
+    enum RawAction {
+        Take(u8, RawSlot, RawSlot),
+        Place(u8, RawSlot, RawSlot),
+        Swap(RawSlot, RawSlot),
+        Drop(u8, RawSlot),
+        Destroy(u8, RawSlot),
+        Mine(i32, RawSlot),
+        Craft,
+    }
+
+    fn raw_action() -> impl Strategy<Value = RawAction> {
+        prop_oneof![
+            4 => (0u8..70, raw_slot(), raw_slot()).prop_map(|(c, a, b)| RawAction::Take(c, a, b)),
+            3 => (0u8..70, raw_slot(), raw_slot()).prop_map(|(c, a, b)| RawAction::Place(c, a, b)),
+            3 => (raw_slot(), raw_slot()).prop_map(|(a, b)| RawAction::Swap(a, b)),
+            2 => (0u8..70, raw_slot()).prop_map(|(c, a)| RawAction::Drop(c, a)),
+            1 => (0u8..70, raw_slot()).prop_map(|(c, a)| RawAction::Destroy(c, a)),
+            1 => (any::<i32>(), raw_slot()).prop_map(|(h, a)| RawAction::Mine(h, a)),
+            1 => Just(RawAction::Craft),
+        ]
+    }
+
+    fn filled(inv: &Inventory) -> Vec<u8> {
+        (0..36u8)
+            .filter(|&i| inv.get(Place::Main(i)).is_some())
+            .collect()
+    }
+
+    fn resolve(inv: &Inventory, raw: &RawSlot, recent: &[i32]) -> SlotRef {
+        let full = filled(inv);
+        if raw.container.is_multiple_of(3) && !full.is_empty() {
+            let slot = full[usize::from(raw.slot) % full.len()];
+            let actual = inv.get(Place::Main(slot)).map_or(0, |s| s.net_id);
+            return SlotRef {
+                container: FullContainerName::of(container::COMBINED_HOTBAR_AND_INVENTORY),
+                slot,
+                stack_network_id: if raw.id.is_multiple_of(16) {
+                    raw.noise
+                } else {
+                    actual
+                },
+            };
+        }
+        let (container_id, size) = CONTAINERS[usize::from(raw.container) % CONTAINERS.len()];
+        let slot = if raw.slot.is_multiple_of(16) {
+            raw.slot
+        } else {
+            raw.slot % size
+        };
+        let place = match container_id {
+            container::HOTBAR | container::INVENTORY | container::COMBINED_HOTBAR_AND_INVENTORY => {
+                Some(Place::Main(slot))
+            }
+            container::ARMOR => Some(Place::Armor(slot)),
+            container::OFFHAND => Some(Place::Offhand),
+            container::CURSOR => Some(Place::Cursor),
+            _ => None,
+        };
+        let actual = place.and_then(|p| inv.get(p)).map_or(0, |s| s.net_id);
+        let stack_network_id = match raw.id % 8 {
+            0..=4 => actual,
+            5 => recent
+                .get(usize::from(raw.id) % recent.len().max(1))
+                .copied()
+                .unwrap_or(-1),
+            6 => 0,
+            _ => raw.noise,
+        };
+        SlotRef {
+            container: FullContainerName::of(container_id),
+            slot,
+            stack_network_id,
+        }
+    }
+
+    fn amount(inv: &Inventory, source: &SlotRef, raw: u8) -> u8 {
+        let held = match source.container.container_id {
+            container::HOTBAR | container::INVENTORY | container::COMBINED_HOTBAR_AND_INVENTORY => {
+                inv.get(Place::Main(source.slot))
+            }
+            container::CURSOR => inv.get(Place::Cursor),
+            _ => None,
+        };
+        match held {
+            Some(s) if !raw.is_multiple_of(5) => 1 + raw % s.stack.count,
+            _ => raw,
+        }
+    }
+
+    fn action(inv: &Inventory, raw: &RawAction, recent: &[i32]) -> StackAction {
+        let r = |s: &RawSlot| resolve(inv, s, recent);
+        match raw {
+            RawAction::Take(count, a, b) => {
+                let source = r(a);
+                StackAction::Take {
+                    count: amount(inv, &source, *count),
+                    source,
+                    destination: r(b),
+                }
+            }
+            RawAction::Place(count, a, b) => {
+                let source = r(a);
+                StackAction::Place {
+                    count: amount(inv, &source, *count),
+                    source,
+                    destination: r(b),
+                }
+            }
+            RawAction::Swap(a, b) => StackAction::Swap {
+                source: r(a),
+                destination: r(b),
+            },
+            RawAction::Drop(count, a) => {
+                let source = r(a);
+                StackAction::Drop {
+                    count: amount(inv, &source, *count),
+                    source,
+                    randomly: false,
+                }
+            }
+            RawAction::Destroy(count, a) => {
+                let source = r(a);
+                StackAction::Destroy {
+                    count: amount(inv, &source, *count),
+                    source,
+                }
+            }
+            RawAction::Mine(hotbar, a) => StackAction::MineBlock {
+                hotbar_slot: hotbar % 12,
+                predicted_durability: 0,
+                stack_network_id: r(a).stack_network_id,
+            },
+            RawAction::Craft => StackAction::CraftRecipe {
+                recipe_network_id: 1,
+                crafts: 1,
+            },
+        }
+    }
+
+    fn check_shape(inv: &Inventory) -> Result<(), TestCaseError> {
+        let mut ids = std::collections::HashSet::new();
+        for place in Inventory::places() {
+            if let Some(slot) = inv.get(place) {
+                let def = ITEMS.get(slot.stack.item).unwrap();
+                prop_assert!(slot.stack.count >= 1);
+                prop_assert!(slot.stack.count <= def.max_stack);
+                prop_assert!(slot.net_id > 0);
+                prop_assert!(ids.insert(slot.net_id));
+                if let Place::Armor(i) = place {
+                    prop_assert_eq!(def.armor.map(|a| a.index()), Some(usize::from(i)));
+                }
+                if place == Place::Offhand {
+                    prop_assert_eq!(&*def.name, "minecraft:shield");
+                }
+            }
+        }
+        Ok(())
+    }
+
+    proptest! {
+        #![proptest_config(config(256))]
+
+        #[test]
+        fn requests_never_create_or_lose_items(
+            fill in prop::collection::vec((0u8..36, 0usize..NAMES.len(), 1u8..=64), 0..20),
+            creative in any::<bool>(),
+            requests in prop::collection::vec(
+                (prop::collection::vec(raw_action(), 1..3), 0u16..3),
+                1..30,
+            ),
+        ) {
+            let mut inv = Inventory::new();
+            for (slot, name, count) in fill {
+                let id = ITEMS.by_name(NAMES[name]).unwrap();
+                let count = count.min(ITEMS.max_stack(id));
+                inv.set(Place::Main(slot), Some(Stack::new(id, count)));
+            }
+            check_shape(&inv)?;
+            let mut recent: Vec<i32> = Vec::new();
+            for (n, (raws, drop_room)) in requests.into_iter().enumerate() {
+                let request_id = -1 - 2 * n as i32;
+                let actions = raws.iter().map(|a| action(&inv, a, &recent)).collect();
+                let request = StackRequest {
+                    request_id,
+                    actions,
+                    filter_strings: Vec::new(),
+                    filter_cause: 0,
+                };
+                let before = inv.clone();
+                let total = inv.total();
+                let ctx = Context { creative, tick: n as u64, drop_room };
+                let out = inv.handle(&ITEMS, &request, ctx);
+                let dropped: u64 = out.drops.iter().map(|s| u64::from(s.count)).sum();
+                prop_assert!(out.drops.len() <= usize::from(drop_room));
+                prop_assert_eq!(out.response.request_id, request_id);
+                match out.problem {
+                    Some(_) => {
+                        prop_assert_eq!(out.response.status, status::ERROR);
+                        prop_assert_eq!(&inv, &before);
+                        prop_assert!(out.drops.is_empty());
+                    }
+                    None => {
+                        prop_assert_eq!(out.response.status, status::OK);
+                        if creative {
+                            prop_assert!(inv.total() + dropped <= total);
+                        } else {
+                            prop_assert_eq!(inv.total() + dropped, total);
+                        }
+                        recent.push(request_id);
+                    }
+                }
+                check_shape(&inv)?;
+            }
+        }
+    }
+}

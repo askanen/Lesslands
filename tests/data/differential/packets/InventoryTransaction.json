@@ -1,0 +1,1465 @@
+{
+ "packet": "InventoryTransaction",
+ "id": 30,
+ "direction": "client",
+ "cases": [
+  {
+   "body": "c31b01018f01580000",
+   "fields": {
+    "actions": [],
+    "data": {
+     "type": 0
+    },
+    "legacy_request_id": -1762,
+    "legacy_set_item_slots": [
+     {
+      "container_id": 143,
+      "slots": "58"
+     }
+    ]
+   }
+  },
+  {
+   "body": "d8fe020001020201de00e2f218c80044d1e4e16001feff019e0e33ffff010a00000a0700646973706c61790804004e616d65090020392d0909390a2f22000001000000050063e282ac2d00000000ab03817a0200fdabf70316000000000000020000000400f09f98800400c3a92d09020000a92a4305057fe8bbd94100012b0000010000000a002d30202de282ac5909580200000007005c58615c393a300a0031f09f98802d5820305aa903993f8ff10600062500000100000009002f580a0a58c3a9312e0200000004005859226108005f2dc3a92f225c0a",
+   "fields": {
+    "actions": [
+     {
+      "new_item": {
+       "block_runtime_id": 8246781,
+       "count": 31361,
+       "metadata": 2,
+       "network_id": 939,
+       "stack_network_id": null,
+       "user_data": "000000000000020000000400f09f98800400c3a92d09"
+      },
+      "old_item": {
+       "block_runtime_id": 1822,
+       "count": 53572,
+       "metadata": 1585380,
+       "network_id": 200,
+       "stack_network_id": 16383,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d65090020392d0909390a2f22000001000000050063e282ac2d00000000"
+      },
+      "slot": 407906,
+      "source_flags": null,
+      "source_type": 2,
+      "window_id": -34
+     },
+     {
+      "new_item": {
+       "block_runtime_id": 6,
+       "count": 16281,
+       "metadata": 112783,
+       "network_id": 937,
+       "stack_network_id": null,
+       "user_data": "00000100000009002f580a0a58c3a9312e0200000004005859226108005f2dc3a92f225c0a"
+      },
+      "old_item": {
+       "block_runtime_id": 1,
+       "count": 32517,
+       "metadata": 137780712,
+       "network_id": 1347,
+       "stack_network_id": null,
+       "user_data": "0000010000000a002d30202de282ac5909580200000007005c58615c393a300a0031f09f98802d5820305a"
+      },
+      "slot": 5417,
+      "source_flags": null,
+      "source_type": 2,
+      "window_id": null
+     }
+    ],
+    "data": {
+     "type": 1
+    },
+    "legacy_request_id": 24492,
+    "legacy_set_item_slots": null
+   }
+  },
+  {
+   "body": "fafd0200020200014600bd1f1103af460401c698fc01b6f76d23ffff010a00000a0700646973706c61790804004e616d650000000000000000000000009503f59b010190ada12adf01170000020000000800e282ac5861e282ac01002e00000000020000aaf5a31c0000000000008faf75000000000000010253000601d4de19b6d3019eefba12b6aa0828000000000001c0ddc82ac7aea1fd0500b99bbb3a0e04a4ba88891d3c830abdbaf79ef34300000080d501013d",
+   "fields": {
+    "actions": [
+     {
+      "new_item": {
+       "block_runtime_id": 223,
+       "count": 39925,
+       "metadata": 1,
+       "network_id": 917,
+       "stack_network_id": 44313416,
+       "user_data": "0000020000000800e282ac5861e282ac01002e00000000"
+      },
+      "old_item": {
+       "block_runtime_id": 1801142,
+       "count": 18095,
+       "metadata": 4,
+       "network_id": 785,
+       "stack_network_id": 2065955,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d65000000000000000000000000"
+      },
+      "slot": 4029,
+      "source_flags": null,
+      "source_type": 0,
+      "window_id": 70
+     },
+     {
+      "new_item": {
+       "block_runtime_id": 83,
+       "count": 0,
+       "metadata": 0,
+       "network_id": 0,
+       "stack_network_id": 1,
+       "user_data": ""
+      },
+      "old_item": {
+       "block_runtime_id": 1922959,
+       "count": 0,
+       "metadata": 0,
+       "network_id": 0,
+       "stack_network_id": null,
+       "user_data": ""
+      },
+      "slot": 59308714,
+      "source_flags": null,
+      "source_type": 2,
+      "window_id": null
+     }
+    ],
+    "data": {
+     "type": 2,
+     "use_item": {
+      "action_type": 3,
+      "actions": [],
+      "block_face": 182,
+      "block_position": [
+       210858,
+       13531,
+       19356623
+      ],
+      "block_runtime_id": 213,
+      "clicked_position": [
+       3132951171,
+       1140039415,
+       2147483648
+      ],
+      "client_cooldown_state": 61,
+      "client_prediction": 1,
+      "hand": 40,
+      "held_item": {
+       "block_runtime_id": 1604867911,
+       "count": 0,
+       "metadata": 0,
+       "network_id": 0,
+       "stack_network_id": 44636000,
+       "user_data": ""
+      },
+      "hotbar_slot": 533,
+      "legacy_request_id": 0,
+      "legacy_set_item_slots": null,
+      "position": [
+       985373625,
+       3131311118,
+       1008568712
+      ],
+      "trigger_type": 1
+     }
+    },
+    "legacy_request_id": 24445,
+    "legacy_set_item_slots": null
+   }
+  },
+  {
+   "body": "c304010003029f8d06018801ffffffff0f0c4501f15edf98a14c00f286c0100a000000000000000000004204a572c1c99b0101a80e9dae95c6060a0000000000000000000003016300c8182406ae9187b0e51901ba02d2edf6392800000200000007002d3058310a226106005a58f09f9880010000000b00300a3a585f0a225a2e312f91035fb4eabbd09e010054200000020000000b0061390a202d63312e622d2d0700f09f988022393900000000885d9a90cc01002703048d6c000124002700000100000005000ac3a958620200000007003939c3a9c3a9620b00c3a9312e0a3139f09f9880c44fb242043a7d3bdaf7aeba160520ba0100000025da2ebc",
+   "fields": {
+    "actions": [
+     {
+      "new_item": {
+       "block_runtime_id": 1757763357,
+       "count": 29349,
+       "metadata": 2548929,
+       "network_id": 1090,
+       "stack_network_id": 916,
+       "user_data": "00000000000000000000"
+      },
+      "old_item": {
+       "block_runtime_id": 34603890,
+       "count": 24305,
+       "metadata": 159927391,
+       "network_id": 325,
+       "stack_network_id": null,
+       "user_data": "00000000000000000000"
+      },
+      "slot": 12,
+      "source_flags": 4294967295,
+      "source_type": 99999,
+      "window_id": -120
+     },
+     {
+      "new_item": {
+       "block_runtime_id": 84,
+       "count": 46175,
+       "metadata": 332668394,
+       "network_id": 913,
+       "stack_network_id": null,
+       "user_data": "0000020000000b0061390a202d63312e622d2d0700f09f988022393900000000"
+      },
+      "old_item": {
+       "block_runtime_id": 121485010,
+       "count": 37294,
+       "metadata": 54089735,
+       "network_id": 1572,
+       "stack_network_id": 157,
+       "user_data": "00000200000007002d3058310a226106005a58f09f9880010000000b00300a3a585f0a225a2e312f"
+      },
+      "slot": 3144,
+      "source_flags": null,
+      "source_type": 3,
+      "window_id": 99
+     }
+    ],
+    "data": {
+     "action_type": 1672205,
+     "clicked_position": [
+      3122660630,
+      1,
+      3157187109
+     ],
+     "hand": 39,
+     "held_item": {
+      "block_runtime_id": 0,
+      "count": 27789,
+      "metadata": 0,
+      "network_id": 1027,
+      "stack_network_id": 18,
+      "user_data": "00000100000005000ac3a958620200000007003939c3a9c3a9620b00c3a9312e0a3139f09f9880"
+     },
+     "hotbar_slot": 0,
+     "position": [
+      1118982084,
+      998062596,
+      3132028890
+     ],
+     "target_runtime_id": 11912,
+     "type": 3
+    },
+    "legacy_request_id": -290,
+    "legacy_set_item_slots": []
+   }
+  },
+  {
+   "body": "7a00040101000090ad5be6005941b4bd9f0101b6803fb6011000000000000002000000000002002061e105a1c4ffffffff07010c9bd5bf0e33ffff010a00000a0700646973706c61790804004e616d6509005c225fc3a93139090a00000000000001000000050059393161638aa88085030483013ca7ffffffff0f0196b128e80550ffff010a00000a0700646973706c61790804004e616d65060059582e2e226200000200000009005c5c625859e282ac09030058202e0200000005005820e282ac06005f5f61c3a9311c9af50200000000da659dbcc3afe9c33716fa4020",
+   "fields": {
+    "actions": [
+     {
+      "new_item": {
+       "block_runtime_id": 30403227,
+       "count": 50337,
+       "metadata": 2147483647,
+       "network_id": 1505,
+       "stack_network_id": 6,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d6509005c225fc3a93139090a0000000000000100000005005939316163"
+      },
+      "old_item": {
+       "block_runtime_id": 182,
+       "count": 16729,
+       "metadata": 2612916,
+       "network_id": 230,
+       "stack_network_id": 516123,
+       "user_data": "00000000000002000000000002002061"
+      },
+      "slot": 1496720,
+      "source_flags": null,
+      "source_type": 1,
+      "window_id": null
+     }
+    ],
+    "data": {
+     "action_type": 407898629,
+     "hand": 32,
+     "head_position": [
+      3164431834,
+      3286872003,
+      1090131511
+     ],
+     "held_item": {
+      "block_runtime_id": 744,
+      "count": 42812,
+      "metadata": 4294967295,
+      "network_id": 387,
+      "stack_network_id": 330827,
+      "user_data": "ffff010a00000a0700646973706c61790804004e616d65060059582e2e226200000200000009005c5c625859e282ac09030058202e0200000005005820e282ac06005f5f61c3a9311c9af50200000000"
+     },
+     "hotbar_slot": 2,
+     "type": 4
+    },
+    "legacy_request_id": 61,
+    "legacy_set_item_slots": null
+   }
+  },
+  {
+   "body": "8cdbad06000000",
+   "fields": {
+    "actions": [],
+    "data": {
+     "type": 0
+    },
+    "legacy_request_id": 6665926,
+    "legacy_set_item_slots": null
+   }
+  },
+  {
+   "body": "8f13010001020001af007f640634e10000042300000200000009002e2d312f582f0a5f5a08003a0a0a225f612f2001000000020063595e00fe04f68416000731ffff010a00000a0700646973706c61790804004e616d650100610000010000000b005f623a315a203a31e282ac000000009f8d06017c00013206c09aaffe1600002100000100000000000200000007006158e282ac582f0a00205af09f988061c3a95a6d035053aa0100080c000001000000000000000000",
+   "fields": {
+    "actions": [
+     {
+      "new_item": {
+       "block_runtime_id": 7,
+       "count": 1278,
+       "metadata": 361078,
+       "network_id": 94,
+       "stack_network_id": null,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d650100610000010000000b005f623a315a203a31e282ac00000000"
+      },
+      "old_item": {
+       "block_runtime_id": 4,
+       "count": 57652,
+       "metadata": 0,
+       "network_id": 1636,
+       "stack_network_id": null,
+       "user_data": "00000200000009002e2d312f582f0a5f5a08003a0a0a225f612f200100000002006359"
+      },
+      "slot": 127,
+      "source_flags": null,
+      "source_type": 0,
+      "window_id": -81
+     },
+     {
+      "new_item": {
+       "block_runtime_id": 8,
+       "count": 21328,
+       "metadata": 170,
+       "network_id": 877,
+       "stack_network_id": null,
+       "user_data": "000001000000000000000000"
+      },
+      "old_item": {
+       "block_runtime_id": 0,
+       "count": 39616,
+       "metadata": 376623,
+       "network_id": 1586,
+       "stack_network_id": null,
+       "user_data": "00000100000000000200000007006158e282ac582f0a00205af09f988061c3a95a"
+      },
+      "slot": 1,
+      "source_flags": null,
+      "source_type": 99999,
+      "window_id": 124
+     }
+    ],
+    "data": {
+     "type": 1
+    },
+    "legacy_request_id": -1224,
+    "legacy_set_item_slots": []
+   }
+  },
+  {
+   "body": "fe01000201000001ff7fd320c9073ad9c0bee104007f31ffff010a00000a0700646973706c61790804004e616d65000000000200000001000a09005f3a092f585939c3a900000000000000000001e4ce8303d4670006009abcab9d0198980192a9bb46e4d8025200000000000008000000807f2635f43e000000006e6742bd6363cfc3d11fa23fc2ace203015a",
+   "fields": {
+    "actions": [
+     {
+      "new_item": {
+       "block_runtime_id": 13268,
+       "count": 0,
+       "metadata": 0,
+       "network_id": 0,
+       "stack_network_id": 3175346,
+       "user_data": ""
+      },
+      "old_item": {
+       "block_runtime_id": 127,
+       "count": 55610,
+       "metadata": 9985856,
+       "network_id": 1993,
+       "stack_network_id": null,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d65000000000200000001000a09005f3a092f585939c3a900000000"
+      },
+      "slot": 4179,
+      "source_flags": 16383,
+      "source_type": 0,
+      "window_id": null
+     }
+    ],
+    "data": {
+     "type": 2,
+     "use_item": {
+      "action_type": 3,
+      "actions": [],
+      "block_face": 228,
+      "block_position": [
+       164982541,
+       9740,
+       73886281
+      ],
+      "block_runtime_id": 7902786,
+      "clicked_position": [
+       3175245678,
+       3285148515,
+       1067589585
+      ],
+      "client_cooldown_state": 90,
+      "client_prediction": 1,
+      "hand": 82,
+      "held_item": {
+       "block_runtime_id": 8,
+       "count": 0,
+       "metadata": 0,
+       "network_id": 0,
+       "stack_network_id": null,
+       "user_data": ""
+      },
+      "hotbar_slot": 172,
+      "legacy_request_id": 0,
+      "legacy_set_item_slots": null,
+      "position": [
+       2139095040,
+       1056191782,
+       0
+      ],
+      "trigger_type": 0
+     }
+    },
+    "legacy_request_id": 127,
+    "legacy_set_item_slots": null
+   }
+  },
+  {
+   "body": "feff01000300af87d4d6cecafc01b292eee2030e3c00059c4d80800100e5c60c1500000100000009000a62c3a9092f39095a000000008a35b5bab4c24e3ecfbd783fb70bfabca3269642250c86c2",
+   "fields": {
+    "actions": [],
+    "data": {
+     "action_type": 506315929,
+     "clicked_position": [
+      3170503607,
+      1117136547,
+      3263564837
+     ],
+     "hand": 60,
+     "held_item": {
+      "block_runtime_id": 205669,
+      "count": 19868,
+      "metadata": 16384,
+      "network_id": 1280,
+      "stack_network_id": null,
+      "user_data": "00000100000009000a62c3a9092f39095a00000000"
+     },
+     "hotbar_slot": 7,
+     "position": [
+      3132437898,
+      1045349044,
+      1064877519
+     ],
+     "target_runtime_id": 1110871461135279,
+     "type": 3
+    },
+    "legacy_request_id": 16383,
+    "legacy_set_item_slots": null
+   }
+  },
+  {
+   "body": "fb14010004029f8d06018900ad018301833db20301a40101260000010000000c005f0a0a63092e300a392d5f3901000000040059c3a9632582aa3500000000f3034d3d710001230000020000000900205a5fc3a909593039030058610a0100000007005c625822090a2002010b01a410ffb58f15f1058ffb0b001c0a00000000000000000000e60062c7adb8fe170088858982051200000000000001000000060061593a5a5a6108cc03c6073aea7f01d8cc02baf301330000020000000c00c3a95c2061092e5f0a312d2209002e5a2f3958c3a9c3a90200000004000931092d08002f592ff09f988022132a11c0bd0dab448eca45426c",
+   "fields": {
+    "actions": [
+     {
+      "new_item": {
+       "block_runtime_id": 1,
+       "count": 15693,
+       "metadata": 113,
+       "network_id": 1011,
+       "stack_network_id": null,
+       "user_data": "0000020000000900205a5fc3a909593039030058610a0100000007005c625822090a20"
+      },
+      "old_item": {
+       "block_runtime_id": 1,
+       "count": 15747,
+       "metadata": 434,
+       "network_id": 387,
+       "stack_network_id": 82,
+       "user_data": "0000010000000c005f0a0a63092e300a392d5f3901000000040059c3a9632582aa3500000000"
+      },
+      "slot": 173,
+      "source_flags": null,
+      "source_type": 99999,
+      "window_id": -119
+     },
+     {
+      "new_item": {
+       "block_runtime_id": 1346519688,
+       "count": 51042,
+       "metadata": 50306093,
+       "network_id": 230,
+       "stack_network_id": null,
+       "user_data": "00000000000001000000060061593a5a5a61"
+      },
+      "old_item": {
+       "block_runtime_id": 28,
+       "count": 64399,
+       "metadata": 11,
+       "network_id": 1521,
+       "stack_network_id": null,
+       "user_data": "00000000000000000000"
+      },
+      "slot": 44292863,
+      "source_flags": 2084,
+      "source_type": 2,
+      "window_id": 11
+     }
+    ],
+    "data": {
+     "action_type": 4,
+     "hand": 108,
+     "head_position": [
+      3222350355,
+      1152060861,
+      1111870094
+     ],
+     "held_item": {
+      "block_runtime_id": 31162,
+      "count": 59962,
+      "metadata": 127,
+      "network_id": 1990,
+      "stack_network_id": 21292,
+      "user_data": "0000020000000c00c3a95c2061092e5f0a312d2209002e5a2f3958c3a9c3a90200000004000931092d08002f592ff09f988022"
+     },
+     "hotbar_slot": 230,
+     "type": 4
+    },
+    "legacy_request_id": -1342,
+    "legacy_set_item_slots": []
+   }
+  },
+  {
+   "body": "0e00000200019500db1f5401885aaa01018002800121000002000000030058633a0400095c5a20010000000a0063f09f988063313039390000000000000000030001ffffffff0f39510601f9ccc5a5aa0d003633ffff010a00000a0700646973706c61790804004e616d650500c3a92d3039000001000000050059f09f988001000000020022628301be63d4c51f00e9f6bf0a42ffff010a00000a0700646973706c61790804004e616d650600615c3ae282ac0000000000000200000001002d0c0063635c303af09f9880e282acd2d1a22e00000000",
+   "fields": {
+    "actions": [
+     {
+      "new_item": {
+       "block_runtime_id": 0,
+       "count": 0,
+       "metadata": 0,
+       "network_id": 0,
+       "stack_network_id": null,
+       "user_data": ""
+      },
+      "old_item": {
+       "block_runtime_id": 128,
+       "count": 23176,
+       "metadata": 170,
+       "network_id": 340,
+       "stack_network_id": 128,
+       "user_data": "000002000000030058633a0400095c5a20010000000a0063f09f98806331303939"
+      },
+      "slot": 4059,
+      "source_flags": null,
+      "source_type": 0,
+      "window_id": -107
+     },
+     {
+      "new_item": {
+       "block_runtime_id": 22018921,
+       "count": 25534,
+       "metadata": 516820,
+       "network_id": 387,
+       "stack_network_id": null,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d650600615c3ae282ac0000000000000200000001002d0c0063635c303af09f9880e282acd2d1a22e00000000"
+      },
+      "old_item": {
+       "block_runtime_id": 54,
+       "count": 63745,
+       "metadata": 3578356428,
+       "network_id": 1617,
+       "stack_network_id": null,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d650500c3a92d3039000001000000050059f09f98800100000002002262"
+      },
+      "slot": 57,
+      "source_flags": 4294967295,
+      "source_type": 3,
+      "window_id": null
+     }
+    ],
+    "data": {
+     "type": 0
+    },
+    "legacy_request_id": 7,
+    "legacy_set_item_slots": null
+   }
+  },
+  {
+   "body": "b6ae0e000100",
+   "fields": {
+    "actions": [],
+    "data": {
+     "type": 1
+    },
+    "legacy_request_id": 117659,
+    "legacy_set_item_slots": null
+   }
+  },
+  {
+   "body": "e7190101e40377c116020004029c7dd427ca3cf5fe0162780666100001b8ca8c0c0529000001000000080063222f30612f622f020000000500c3a9305f3a0c003963310a2e582f62e282ac620000008020540bbd1575303a593c083eb42f65bb41d7f8b5d5ebc96e007d",
+   "fields": {
+    "actions": [],
+    "data": {
+     "type": 2,
+     "use_item": {
+      "action_type": 2,
+      "actions": [],
+      "block_face": 245,
+      "block_position": [
+       8014,
+       2538,
+       3877
+      ],
+      "block_runtime_id": 231896533,
+      "clicked_position": [
+       1040727129,
+       3143970740,
+       3052984129
+      ],
+      "client_cooldown_state": 125,
+      "client_prediction": 0,
+      "hand": 98,
+      "held_item": {
+       "block_runtime_id": 5,
+       "count": 4198,
+       "metadata": 0,
+       "network_id": 1656,
+       "stack_network_id": 12685980,
+       "user_data": "000001000000080063222f30612f622f020000000500c3a9305f3a0c003963310a2e582f62e282ac62"
+      },
+      "hotbar_slot": 127,
+      "legacy_request_id": 0,
+      "legacy_set_item_slots": null,
+      "position": [
+       2147483648,
+       3171636256,
+       976254229
+      ],
+      "trigger_type": 2
+     }
+    },
+    "legacy_request_id": -1652,
+    "legacy_set_item_slots": [
+     {
+      "container_id": 228,
+      "slots": "77c116"
+     }
+    ]
+   }
+  },
+  {
+   "body": "ac060003020001390033ae01fb7e8c7c01ecdeb842023affff010a00000a0700646973706c61790804004e616d650a00c3a90a3009620ae282ac0000010000000900302039093109e282ac010000000000000000000000c16600030000eb819bb207b9017ef8872a01e2a7ff9f01a6e3e01c1400000200000005005f615c5a5f01005c0000000000000000000102840100c0f8ddc2879b0be2918b069ed8b30fd0000000000001ffffffff0fe3e7b57d004b8c8cbfae9a1bbe0bb58a44ea1df83ea7dd17455a5a6f3a",
+   "fields": {
+    "actions": [
+     {
+      "new_item": {
+       "block_runtime_id": 13121,
+       "count": 0,
+       "metadata": 0,
+       "network_id": 0,
+       "stack_network_id": null,
+       "user_data": ""
+      },
+      "old_item": {
+       "block_runtime_id": 2,
+       "count": 32507,
+       "metadata": 15884,
+       "network_id": 430,
+       "stack_network_id": 69670838,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d650a00c3a90a3009620ae282ac0000010000000900302039093109e282ac010000000000"
+      },
+      "slot": 51,
+      "source_flags": null,
+      "source_type": 0,
+      "window_id": 57
+     },
+     {
+      "new_item": {
+       "block_runtime_id": 132,
+       "count": 0,
+       "metadata": 0,
+       "network_id": 0,
+       "stack_network_id": 1,
+       "user_data": ""
+      },
+      "old_item": {
+       "block_runtime_id": 60305830,
+       "count": 63614,
+       "metadata": 5383,
+       "network_id": 441,
+       "stack_network_id": 167766513,
+       "user_data": "00000200000005005f615c5a5f01005c00000000"
+      },
+      "slot": 1984348395,
+      "source_flags": null,
+      "source_type": 3,
+      "window_id": null
+     }
+    ],
+    "data": {
+     "action_type": 6382705,
+     "clicked_position": [
+      1056447978,
+      1159191975,
+      980376154
+     ],
+     "hand": 208,
+     "held_item": {
+      "block_runtime_id": 263025635,
+      "count": 0,
+      "metadata": 0,
+      "network_id": 0,
+      "stack_network_id": -2147483648,
+      "user_data": ""
+     },
+     "hotbar_slot": 16152079,
+     "position": [
+      3213659211,
+      3189480110,
+      1149941003
+     ],
+     "target_runtime_id": 49308243557440,
+     "type": 3
+    },
+    "legacy_request_id": 406,
+    "legacy_set_item_slots": null
+   }
+  },
+  {
+   "body": "f8010004019f8d060001d9d78aa2011f0000000000000000a704f4a9d4ba3a011803230000000000000200000009002d2d583a0a3a09c3a90c0062630a585ce282ac2d5f300a808002988c020000000000000c000726e0718881444179e8e17c7d",
+   "fields": {
+    "actions": [
+     {
+      "new_item": {
+       "block_runtime_id": 3,
+       "count": 43508,
+       "metadata": 957780,
+       "network_id": 1191,
+       "stack_network_id": 12,
+       "user_data": "0000000000000200000009002d2d583a0a3a09c3a90c0062630a585ce282ac2d5f300a"
+      },
+      "old_item": {
+       "block_runtime_id": 0,
+       "count": 0,
+       "metadata": 0,
+       "network_id": 0,
+       "stack_network_id": null,
+       "user_data": ""
+      },
+      "slot": 31,
+      "source_flags": 339913689,
+      "source_type": 99999,
+      "window_id": null
+     }
+    ],
+    "data": {
+     "action_type": 16384,
+     "hand": 125,
+     "head_position": [
+      1910515207,
+      1095008648,
+      2095179897
+     ],
+     "held_item": {
+      "block_runtime_id": 12,
+      "count": 0,
+      "metadata": 0,
+      "network_id": 0,
+      "stack_network_id": null,
+      "user_data": ""
+     },
+     "hotbar_slot": 17164,
+     "type": 4
+    },
+    "legacy_request_id": 124,
+    "legacy_set_item_slots": null
+   }
+  },
+  {
+   "body": "8703010000029f8d06000000a106000eab0100acb0c706310000020000000700305fc3a92d22620c0022095a2261612f3a58e282ac0200000005005c3062622f0700225ac3a9e282ac26005922d40a00ed0138ffff010a00000a0700646973706c61790804004e616d65020059220000010000000400222dc3a9010000000b005ac3a962393ae282ac220a00000106c88bec0b83015c51e9be0201f88d02df143dffff010a00000a0700646973706c61790804004e616d6502005a0a00000200000002005c590a002d63630961e282acc3a900000000bf123f0f66260c4d0000000000003000",
+   "fields": {
+    "actions": [
+     {
+      "new_item": {
+       "block_runtime_id": 237,
+       "count": 8793,
+       "metadata": 1364,
+       "network_id": 38,
+       "stack_network_id": null,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d65020059220000010000000400222dc3a9010000000b005ac3a962393ae282ac220a"
+      },
+      "old_item": {
+       "block_runtime_id": 13752364,
+       "count": 3584,
+       "metadata": 171,
+       "network_id": 1697,
+       "stack_network_id": null,
+       "user_data": "0000020000000700305fc3a92d22620c0022095a2261612f3a58e282ac0200000005005c3062622f0700225ac3a9e282ac"
+      },
+      "slot": 0,
+      "source_flags": null,
+      "source_type": 99999,
+      "window_id": null
+     },
+     {
+      "new_item": {
+       "block_runtime_id": 48,
+       "count": 0,
+       "metadata": 0,
+       "network_id": 0,
+       "stack_network_id": null,
+       "user_data": ""
+      },
+      "old_item": {
+       "block_runtime_id": 2655,
+       "count": 20828,
+       "metadata": 40809,
+       "network_id": 387,
+       "stack_network_id": 17276,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d6502005a0a00000200000002005c590a002d63630961e282acc3a900000000bf123f0f66260c4d"
+      },
+      "slot": 24839624,
+      "source_flags": 6,
+      "source_type": 0,
+      "window_id": null
+     }
+    ],
+    "data": {
+     "type": 0
+    },
+    "legacy_request_id": -196,
+    "legacy_set_item_slots": []
+   }
+  },
+  {
+   "body": "dafe0d0001019f8d0601bc00ab12000000000001ce22afe50300dd0283539df14001ccbef8017f2400000200000000000c005a6363e282acc3a9f09f9880020000000200203004002262582f",
+   "fields": {
+    "actions": [
+     {
+      "new_item": {
+       "block_runtime_id": 127,
+       "count": 21379,
+       "metadata": 1063069,
+       "network_id": 733,
+       "stack_network_id": 2035622,
+       "user_data": "00000200000000000c005a6363e282acc3a9f09f9880020000000200203004002262582f"
+      },
+      "old_item": {
+       "block_runtime_id": 62127,
+       "count": 0,
+       "metadata": 0,
+       "network_id": 0,
+       "stack_network_id": 2215,
+       "user_data": ""
+      },
+      "slot": 2347,
+      "source_flags": null,
+      "source_type": 99999,
+      "window_id": -68
+     }
+    ],
+    "data": {
+     "type": 1
+    },
+    "legacy_request_id": 114605,
+    "legacy_set_item_slots": null
+   }
+  },
+  {
+   "body": "a4e6020002000000d02cc6abdfd3063cc336954b07937afc0300b30127000002000000050063f09f988006002d2ff09f9880010000000c00615ce282ac2d220a095a39315ac470439f585540e107fa433bfb17410e631fba90e5903ef91801e0",
+   "fields": {
+    "actions": [],
+    "data": {
+     "type": 2,
+     "use_item": {
+      "action_type": 0,
+      "actions": [],
+      "block_face": 195,
+      "block_position": [
+       2856,
+       893119203,
+       30
+      ],
+      "block_runtime_id": 3193,
+      "clicked_position": [
+       1092090683,
+       3122619150,
+       1049683344
+      ],
+      "client_cooldown_state": 224,
+      "client_prediction": 1,
+      "hand": 149,
+      "held_item": {
+       "block_runtime_id": 179,
+       "count": 31379,
+       "metadata": 508,
+       "network_id": 1867,
+       "stack_network_id": null,
+       "user_data": "000002000000050063f09f988006002d2ff09f9880010000000c00615ce282ac2d220a095a3931"
+      },
+      "hotbar_slot": 27,
+      "legacy_request_id": 0,
+      "legacy_set_item_slots": null,
+      "position": [
+       1131463770,
+       1079335071,
+       1140459489
+      ],
+      "trigger_type": 0
+     }
+    },
+    "legacy_request_id": 22930,
+    "legacy_set_item_slots": null
+   }
+  },
+  {
+   "body": "8b100102a20a5d29a0a19e9d92f0450870050c9196afe10300105eead701e81706a7c4ac070099021d00000100000006005a0958c3a909010000000900c3a95ac3a93a635963cd8219c4826eca3b1875acc33b35a24401000000abbc9fbf",
+   "fields": {
+    "actions": [],
+    "data": {
+     "action_type": 47,
+     "clicked_position": [
+      1151481147,
+      1,
+      3214916779
+     ],
+     "hand": 232,
+     "held_item": {
+      "block_runtime_id": 281,
+      "count": 50343,
+      "metadata": 940,
+      "network_id": 1559,
+      "stack_network_id": null,
+      "user_data": "00000100000006005a0958c3a909010000000900c3a95ac3a93a635963"
+     },
+     "hotbar_slot": 13813,
+     "position": [
+      3290006221,
+      1003122306,
+      3282859288
+     ],
+     "target_runtime_id": 16,
+     "type": 3
+    },
+    "legacy_request_id": -1030,
+    "legacy_set_item_slots": [
+     {
+      "container_id": 162,
+      "slots": "5d29a0a19e9d92f04508"
+     },
+     {
+      "container_id": 112,
+      "slots": "0c9196afe1"
+     }
+    ]
+   }
+  },
+  {
+   "body": "b88ce201000400869001acca0bfb03337ac418015e00210000010000000800c3a95f623ae282ac010000000b0009092222c3a9226261390a00000080a8028c60043966c480",
+   "fields": {
+    "actions": [],
+    "data": {
+     "action_type": 9219,
+     "hand": 128,
+     "head_position": [
+      2147483648,
+      1619788456,
+      3295033604
+     ],
+     "held_item": {
+      "block_runtime_id": 0,
+      "count": 31283,
+      "metadata": 3140,
+      "network_id": 1019,
+      "stack_network_id": 47,
+      "user_data": "0000010000000800c3a95f623ae282ac010000000b0009092222c3a9226261390a"
+     },
+     "hotbar_slot": 94870,
+     "type": 4
+    },
+    "legacy_request_id": 1852188,
+    "legacy_set_item_slots": null
+   }
+  },
+  {
+   "body": "e40b0000029f8d060001ffffffff072e1f05b270808b9ffc0101b2961fffffffff0732ffff010a00000a0700646973706c61790804004e616d650200c3a9000000000000010000000b003930312f5f2f22093a2f61a404be030e01c60f000c0000010000000000000000000100018bfb05a80e0e06a394db0601feffffff0fc7af031500000100000006006239612f203a0100000001005c4f050d04e00401fe01a6ff3416000000000000020000000800c3a9615a5fc3a9300000",
+   "fields": {
+    "actions": [
+     {
+      "new_item": {
+       "block_runtime_id": 0,
+       "count": 958,
+       "metadata": 14,
+       "network_id": 1188,
+       "stack_network_id": 995,
+       "user_data": "000001000000000000000000"
+      },
+      "old_item": {
+       "block_runtime_id": 2147483647,
+       "count": 28850,
+       "metadata": 528991616,
+       "network_id": 1311,
+       "stack_network_id": 255385,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d650200c3a9000000000000010000000b003930312f5f2f22093a2f61"
+      },
+      "slot": 46,
+      "source_flags": 2147483647,
+      "source_type": 99999,
+      "window_id": null
+     },
+     {
+      "new_item": {
+       "block_runtime_id": 868262,
+       "count": 1037,
+       "metadata": 608,
+       "network_id": 1359,
+       "stack_network_id": 127,
+       "user_data": "000000000000020000000800c3a9615a5fc3a9300000"
+      },
+      "old_item": {
+       "block_runtime_id": 55239,
+       "count": 38051,
+       "metadata": 859,
+       "network_id": 1550,
+       "stack_network_id": 2147483647,
+       "user_data": "00000100000006006239612f203a0100000001005c"
+      },
+      "slot": 1832,
+      "source_flags": 97675,
+      "source_type": 1,
+      "window_id": null
+     }
+    ],
+    "data": {
+     "type": 0
+    },
+    "legacy_request_id": 754,
+    "legacy_set_item_slots": null
+   }
+  },
+  {
+   "body": "a71701000100",
+   "fields": {
+    "actions": [],
+    "data": {
+     "type": 1
+    },
+    "legacy_request_id": -1492,
+    "legacy_set_item_slots": []
+   }
+  },
+  {
+   "body": "d4ffdc050002020001090000000000000001e201b1906700000000000000920200030000b9206c064c1fdb010086013bffff010a00000a0700646973706c61790804004e616d650a00206158313a392209596200000000000002000000080030595c2e3a5f2e310200615f3900feb8920101ffffffff0f0219000001000000010062010000000a002e2ec3a95a392d22225c020016ffffffff0fd8c8840120dc024aaa0458c612018403e02a23000000000000020000000900612e5c31300a0a0a3a0c0031582f0a2031e282ac39585a106a7444bef395bf83bb13bdcbc4bf410000807ff52aa53f0201bd",
+   "fields": {
+    "actions": [
+     {
+      "new_item": {
+       "block_runtime_id": 274,
+       "count": 0,
+       "metadata": 0,
+       "network_id": 0,
+       "stack_network_id": null,
+       "user_data": ""
+      },
+      "old_item": {
+       "block_runtime_id": 1689649,
+       "count": 0,
+       "metadata": 0,
+       "network_id": 0,
+       "stack_network_id": 113,
+       "user_data": ""
+      },
+      "slot": 0,
+      "source_flags": null,
+      "source_type": 0,
+      "window_id": 9
+     },
+     {
+      "new_item": {
+       "block_runtime_id": 2,
+       "count": 47358,
+       "metadata": 146,
+       "network_id": 57,
+       "stack_network_id": -2147483648,
+       "user_data": "000001000000010062010000000a002e2ec3a95a392d22225c"
+      },
+      "old_item": {
+       "block_runtime_id": 134,
+       "count": 8012,
+       "metadata": 219,
+       "network_id": 1644,
+       "stack_network_id": null,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d650a00206158313a392209596200000000000002000000080030595c2e3a5f2e310200615f"
+      },
+      "slot": 4153,
+      "source_flags": null,
+      "source_type": 3,
+      "window_id": null
+     }
+    ],
+    "data": {
+     "type": 2,
+     "use_item": {
+      "action_type": 1,
+      "actions": [],
+      "block_face": 32,
+      "block_position": [
+       11,
+       -2147483648,
+       1085996
+      ],
+      "block_runtime_id": 2,
+      "clicked_position": [
+       1103086795,
+       2139095040,
+       1067789045
+      ],
+      "client_cooldown_state": 189,
+      "client_prediction": 1,
+      "hand": 74,
+      "held_item": {
+       "block_runtime_id": 5472,
+       "count": 50776,
+       "metadata": 18,
+       "network_id": 1194,
+       "stack_network_id": 194,
+       "user_data": "000000000000020000000900612e5c31300a0a0a3a0c0031582f0a2031e282ac39585a"
+      },
+      "hotbar_slot": 174,
+      "legacy_request_id": 0,
+      "legacy_set_item_slots": null,
+      "position": [
+       1148480016,
+       3214275518,
+       3172187011
+      ],
+      "trigger_type": 0
+     }
+    },
+    "legacy_request_id": 6004714,
+    "legacy_set_item_slots": null
+   }
+  },
+  {
+   "body": "80fb1400030093fbebfaa998b5ca0f30daf79d7fcf89073d05cef41b00001d0000020000000c0063e282ac2f226259f09f9880000001000000010059376100415bf905c1258969be59e770ba48120bbf919287bc",
+   "fields": {
+    "actions": [],
+    "data": {
+     "action_type": 24,
+     "clicked_position": [
+      3127961433,
+      3205173832,
+      3163001489
+     ],
+     "hand": 207,
+     "held_item": {
+      "block_runtime_id": 0,
+      "count": 1341,
+      "metadata": 457294,
+      "network_id": 1929,
+      "stack_network_id": null,
+      "user_data": "0000020000000c0063e282ac2f226259f09f9880000001000000010059"
+     },
+     "hotbar_slot": 133414381,
+     "position": [
+      1090543927,
+      3238394203,
+      3194587429
+     ],
+     "target_runtime_id": 1122756139484380563,
+     "type": 3
+    },
+    "legacy_request_id": 171712,
+    "legacy_set_item_slots": null
+   }
+  },
+  {
+   "body": "d7120102b109f1dd5f0eb15ef471b97003a50c3c0400d6138c064a033b79cf0700df85f4410a0000000000000000000065e218bdffff7f7f98e1a73c4c",
+   "fields": {
+    "actions": [],
+    "data": {
+     "action_type": 1259,
+     "hand": 76,
+     "head_position": [
+      3172524645,
+      2139095039,
+      1017635224
+     ],
+     "held_item": {
+      "block_runtime_id": 138216159,
+      "count": 31035,
+      "metadata": 975,
+      "network_id": 842,
+      "stack_network_id": null,
+      "user_data": "00000000000000000000"
+     },
+     "hotbar_slot": 390,
+     "type": 4
+    },
+    "legacy_request_id": -1196,
+    "legacy_set_item_slots": [
+     {
+      "container_id": 177,
+      "slots": "f1dd5f0eb15ef471b9"
+     },
+     {
+      "container_id": 112,
+      "slots": "a50c3c"
+     }
+    ]
+   }
+  },
+  {
+   "body": "fab3db2100000201011501fadd03d60df0045854d2010082ffbcfe052b0000010000000c00e282ac2e0a5c5a22c3a9c3a9020000000800203a310a2e2009590700580a20f09f9880bd0075bfc6d7050188ddff51c787959b0430ffff010a00000a0700646973706c61790804004e616d6500000000010000000700312e61f09f9880010000000200c3a99f8d06011d008080808008be06ad30c4d91b01f00a861f0a00000000000000000000c3064818be1e00a9081d0000010000000400612d202e010000000b00612d2d5a59302de282ac2d",
+   "fields": {
+    "actions": [
+     {
+      "new_item": {
+       "block_runtime_id": 1130709959,
+       "count": 49013,
+       "metadata": 93126,
+       "network_id": 189,
+       "stack_network_id": 85980996,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d6500000000010000000700312e61f09f9880010000000200c3a9"
+      },
+      "old_item": {
+       "block_runtime_id": 1607417730,
+       "count": 21592,
+       "metadata": 210,
+       "network_id": 1264,
+       "stack_network_id": null,
+       "user_data": "0000010000000c00e282ac2e0a5c5a22c3a9c3a9020000000800203a310a2e2009590700580a20f09f9880"
+      },
+      "slot": 1750,
+      "source_flags": 61178,
+      "source_type": 1,
+      "window_id": 21
+     },
+     {
+      "new_item": {
+       "block_runtime_id": 1065,
+       "count": 6216,
+       "metadata": 3902,
+       "network_id": 1731,
+       "stack_network_id": null,
+       "user_data": "0000010000000400612d202e010000000b00612d2d5a59302de282ac2d"
+      },
+      "old_item": {
+       "block_runtime_id": 3974,
+       "count": 12461,
+       "metadata": 453828,
+       "network_id": 1726,
+       "stack_network_id": 696,
+       "user_data": "00000000000000000000"
+      },
+      "slot": 2147483648,
+      "source_flags": null,
+      "source_type": 99999,
+      "window_id": 29
+     }
+    ],
+    "data": {
+     "type": 0
+    },
+    "legacy_request_id": 35351805,
+    "legacy_set_item_slots": null
+   }
+  },
+  {
+   "body": "ae93b95900010102000056000000000001ae09c1dfab9b01008301cf1f0700a401280000010000000700c3a95f5c312f0a010000000b005a0a39092fe282acc3a90ac351ae0400000000",
+   "fields": {
+    "actions": [
+     {
+      "new_item": {
+       "block_runtime_id": 164,
+       "count": 8143,
+       "metadata": 7,
+       "network_id": 387,
+       "stack_network_id": null,
+       "user_data": "0000010000000700c3a95f5c312f0a010000000b005a0a39092fe282acc3a90ac351ae0400000000"
+      },
+      "old_item": {
+       "block_runtime_id": 325775297,
+       "count": 0,
+       "metadata": 0,
+       "network_id": 0,
+       "stack_network_id": 599,
+       "user_data": ""
+      },
+      "slot": 86,
+      "source_flags": null,
+      "source_type": 2,
+      "window_id": null
+     }
+    ],
+    "data": {
+     "type": 1
+    },
+    "legacy_request_id": 93791447,
+    "legacy_set_item_slots": null
+   }
+  },
+  {
+   "body": "8f0901000200000189f4deee0ed003feffffff0f8cfa05adba016dfddbcac05f00980d14000000000000010000000800f09f988059202f5fd8a2a5bf53bf024571e5963f2a7594447708cdc02db4c1c3ffffffff0f00c0",
+   "fields": {
+    "actions": [],
+    "data": {
+     "type": 2,
+     "use_item": {
+      "action_type": 0,
+      "actions": [],
+      "block_face": 140,
+      "block_position": [
+       -1995169029,
+       232,
+       2147483647
+      ],
+      "block_runtime_id": 4294967295,
+      "clicked_position": [
+       1150580010,
+       3234662519,
+       3284251693
+      ],
+      "client_cooldown_state": 192,
+      "client_prediction": 0,
+      "hand": 173,
+      "held_item": {
+       "block_runtime_id": 1688,
+       "count": 64877,
+       "metadata": 200287579,
+       "network_id": 442,
+       "stack_network_id": null,
+       "user_data": "000000000000010000000800f09f988059202f5f"
+      },
+      "hotbar_slot": 381,
+      "legacy_request_id": 0,
+      "legacy_set_item_slots": null,
+      "position": [
+       3215303384,
+       1157807955,
+       1066853745
+      ],
+      "trigger_type": 1
+     }
+    },
+    "legacy_request_id": -584,
+    "legacy_set_item_slots": []
+   }
+  },
+  {
+   "body": "bc8698d7010003010300013823a802e463b882ac03018402532800000100000006006109225cc3a9020000000c00f09f98802220582f59e282ac06002e09f09f9880c000c5c91c01c8650a1d0000020000000a00c3a9c3a930625f39220a0500e282ac5a6300000000808b40c6ded74db287b3d1016ef9022c980b00002bffff010a00000a0700646973706c61790804004e616d6505002059e282ac0000000000000100000001000a8ab2323e7ffc07c439f58b42cf1b06c158ed5fbbe34eabbe",
+   "fields": {
+    "actions": [
+     {
+      "new_item": {
+       "block_runtime_id": 10,
+       "count": 51653,
+       "metadata": 28,
+       "network_id": 192,
+       "stack_network_id": 6500,
+       "user_data": "0000020000000a00c3a9c3a930625f39220a0500e282ac5a6300000000"
+      },
+      "old_item": {
+       "block_runtime_id": 83,
+       "count": 25572,
+       "metadata": 7012664,
+       "network_id": 680,
+       "stack_network_id": 130,
+       "user_data": "00000100000006006109225cc3a9020000000c00f09f98802220582f59e282ac06002e09f09f9880"
+      },
+      "slot": 35,
+      "source_flags": 56,
+      "source_type": 3,
+      "window_id": null
+     }
+    ],
+    "data": {
+     "action_type": 81459107,
+     "clicked_position": [
+      3238403023,
+      3143626072,
+      3198897891
+     ],
+     "hand": 110,
+     "held_item": {
+      "block_runtime_id": 0,
+      "count": 38956,
+      "metadata": 11,
+      "network_id": 761,
+      "stack_network_id": null,
+      "user_data": "ffff010a00000a0700646973706c61790804004e616d6505002059e282ac0000000000000100000001000a"
+     },
+     "hotbar_slot": 219570649,
+     "position": [
+      1043509898,
+      3288857727,
+      1116468537
+     ],
+     "target_runtime_id": 1049984,
+     "type": 3
+    },
+    "legacy_request_id": 225640862,
+    "legacy_set_item_slots": null
+   }
+  },
+  {
+   "body": "f8c605000401000000908a80d80cdd005543800100cf8381021b000002000000000007002d0a622f392063010000000400f09f98808301c8144f01e203db013cffff010a00000a0700646973706c61790804004e616d6504005830c3a90000010000000b005a22635830623af09f98800000000063c28258e4ed0600c88eb7f00198126f007574d8e0cd0101020043ffff010a00000a0700646973706c61790804004e616d65010062000002000000090022f09f9880580a5a09040020e282ac010000000c005a0a2f5c5f615c61f09f98806b2bf4baad0fa8b958db8bb971",
+   "fields": {
+    "actions": [
+     {
+      "new_item": {
+       "block_runtime_id": 219,
+       "count": 5320,
+       "metadata": 79,
+       "network_id": 387,
+       "stack_network_id": 241,
+       "user_data": "ffff010a00000a0700646973706c61790804004e616d6504005830c3a90000010000000b005a22635830623af09f98800000000063c28258e4ed0600"
+      },
+      "old_item": {
+       "block_runtime_id": 4211151,
+       "count": 17237,
+       "metadata": 128,
+       "network_id": 221,
+       "stack_network_id": null,
+       "user_data": "000002000000000007002d0a622f392063010000000400f09f9880"
+      },
+      "slot": 3405776144,
+      "source_flags": null,
+      "source_type": 0,
+      "window_id": null
+     }
+    ],
+    "data": {
+     "action_type": 252109732,
+     "hand": 113,
+     "head_position": [
+      3136564075,
+      3114799021,
+      3112950616
+     ],
+     "held_item": {
+      "block_runtime_id": 0,
+      "count": 29813,
+      "metadata": 3371096,
+      "network_id": 111,
+      "stack_network_id": 1,
+      "user_data": "ffff010a00000a0700646973706c61790804004e616d65010062000002000000090022f09f9880580a5a09040020e282ac010000000c005a0a2f5c5f615c61f09f9880"
+     },
+     "hotbar_slot": 1164,
+     "type": 4
+    },
+    "legacy_request_id": 45500,
+    "legacy_set_item_slots": null
+   }
+  }
+ ]
+}

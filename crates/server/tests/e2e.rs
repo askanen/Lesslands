@@ -19,19 +19,25 @@ use lesslands_proto::Writer;
 use lesslands_proto::batch::{self, BatchLimits};
 use lesslands_proto::compression;
 use lesslands_proto::packet::Packet;
-use lesslands_proto::packets::actor::{MetadataValue, actor_flag, metadata_key};
+use lesslands_proto::packets::actor::{AddItemActor, MetadataValue, actor_flag, metadata_key};
 use lesslands_proto::packets::block::level_event;
 use lesslands_proto::packets::common::{BlockPos as WireBlockPos, Vec2, Vec3};
+use lesslands_proto::packets::inventory::{FullContainerName, container};
+use lesslands_proto::packets::item::ItemInstance;
 use lesslands_proto::packets::login::{DisconnectReason, PlayStatusKind};
 use lesslands_proto::packets::player_auth_input::{
     InputFlag, InputFlags, InputMode, InteractionModel, PlayMode, PlayerAction, PlayerBlockAction,
 };
 use lesslands_proto::packets::resource_packs::PackResponse;
+use lesslands_proto::packets::stack_request::{
+    SlotRef, StackAction, StackRequest, StackResponse, status,
+};
 use lesslands_proto::packets::{
     AvailableActorIdentifiers, BiomeDefinitionList, ClientCacheStatus, ClientPacket,
-    CreativeContent, ItemRegistry, JigsawStructureData, Login, PROTOCOL_VERSION, PlayerAuthInput,
-    RequestChunkRadius, RequestNetworkSettings, ResourcePackClientResponse, ServerPacket,
-    SetLocalPlayerAsInitialised, StartGame, UpdateAbilities, UpdateAttributes, VoxelShapes,
+    CreativeContent, InventoryContent, ItemRegistry, ItemStackRequest, JigsawStructureData, Login,
+    PROTOCOL_VERSION, PlayerAuthInput, RequestChunkRadius, RequestNetworkSettings,
+    ResourcePackClientResponse, ServerPacket, SetLocalPlayerAsInitialised, StartGame,
+    UpdateAbilities, UpdateAttributes, VoxelShapes,
 };
 use lesslands_server::game::logins::LoginLimits;
 use lesslands_server::game::{Clock, Game, GameSetup, Mode, TICK, World};
@@ -40,8 +46,9 @@ use lesslands_sim::movement::physics::{Body, Controls};
 use lesslands_sim::movement::{SolidBlocks, WorldView, step};
 use lesslands_storage::{Blocks, Storage, WorldStore};
 use lesslands_types::{BlockPos, ChunkPos};
+use lesslands_world::chunk::PLAINS;
 use lesslands_world::{
-    BlockIdMode, BlockStates, ChunkReady, ChunkRequest, ChunkSource, FlatGenerator, Region,
+    BlockIdMode, BlockStates, ChunkReady, ChunkRequest, ChunkSource, FlatGenerator, Layer, Region,
     RegionId, RequesterId, SourceBusy, Ticket, Vanilla,
 };
 use lesslands_worldgen::{Service, Settings};
@@ -281,13 +288,38 @@ fn client_rtc(answer: &Offer, dtls: &DtlsIdentity, now: Instant) -> AnyResult<(R
     Ok((rtc, reliable))
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Ground {
+    Grass,
+    Stone,
+}
+
 fn flat_world() -> AnyResult<(BlockStates, FlatGenerator)> {
+    flat_world_on(Ground::Grass)
+}
+
+fn flat_world_on(ground: Ground) -> AnyResult<(BlockStates, FlatGenerator)> {
     let states = BlockStates::vanilla()?;
-    let generator = FlatGenerator::vanilla(&states)?;
+    let generator = match ground {
+        Ground::Grass => FlatGenerator::vanilla(&states)?,
+        Ground::Stone => {
+            let layer = |name: &str, thickness| {
+                states
+                    .default_state(name)
+                    .map(|state| Layer { state, thickness })
+                    .ok_or(format!("no {name}"))
+            };
+            FlatGenerator::new(
+                &states,
+                &[layer("minecraft:bedrock", 1)?, layer("minecraft:stone", 3)?],
+                PLAINS,
+            )?
+        }
+    };
     Ok((states, generator))
 }
 
-const SPAWN_ORDER: [u32; 9] = [
+const SPAWN_ORDER: [u32; 13] = [
     JigsawStructureData::ID,
     VoxelShapes::ID,
     StartGame::ID,
@@ -297,6 +329,10 @@ const SPAWN_ORDER: [u32; 9] = [
     CreativeContent::ID,
     UpdateAttributes::ID,
     UpdateAbilities::ID,
+    InventoryContent::ID,
+    InventoryContent::ID,
+    InventoryContent::ID,
+    InventoryContent::ID,
 ];
 
 struct Harness {
@@ -346,11 +382,20 @@ impl Harness {
         game_mode: Mode,
         source: impl FnOnce(FlatGenerator) -> AnyResult<Box<dyn ChunkSource>>,
     ) -> AnyResult<Self> {
-        Self::connect_lifted(game_mode, 0, source)
+        Self::connect_full(game_mode, Ground::Grass, 0, source)
     }
 
     fn connect_lifted(
         game_mode: Mode,
+        lift: i32,
+        source: impl FnOnce(FlatGenerator) -> AnyResult<Box<dyn ChunkSource>>,
+    ) -> AnyResult<Self> {
+        Self::connect_full(game_mode, Ground::Grass, lift, source)
+    }
+
+    fn connect_full(
+        game_mode: Mode,
+        ground: Ground,
         lift: i32,
         source: impl FnOnce(FlatGenerator) -> AnyResult<Box<dyn ChunkSource>>,
     ) -> AnyResult<Self> {
@@ -375,7 +420,7 @@ impl Harness {
         )?;
         endpoint.set_jwks(Some(Arc::clone(&authority.jwks)));
         let (_jwks_tx, jwks_rx) = watch::channel(Some(Arc::clone(&authority.jwks)));
-        let (states, generator) = flat_world()?;
+        let (states, generator) = flat_world_on(ground)?;
         let game = Game::new(
             GameSetup {
                 name: "Lesslands test".into(),
@@ -387,6 +432,8 @@ impl Harness {
                 ids: BlockIdMode::Hashes,
                 guard: GuardConfig::default(),
                 login: LoginLimits::default(),
+                entities: lesslands_entity::Caps::default(),
+                max_entities: 4096,
             },
             World {
                 states,
@@ -810,7 +857,11 @@ struct ClientModel {
 
 impl ClientModel {
     fn new() -> AnyResult<Self> {
-        let (states, generator) = flat_world()?;
+        Self::on(Ground::Grass)
+    }
+
+    fn on(ground: Ground) -> AnyResult<Self> {
+        let (states, generator) = flat_world_on(ground)?;
         let mut region = Region::whole_world(256);
         for x in -3..=3 {
             for z in -3..=3 {
@@ -850,6 +901,7 @@ impl ClientModel {
             tick: self.tick,
             delta: self.body.velocity,
             item_interaction: None,
+            item_stack_request: None,
             block_actions: None,
             vehicle_rotation: None,
             client_predicted_vehicle: None,
@@ -922,16 +974,28 @@ fn stand(
 }
 
 fn joined(mode: Mode) -> AnyResult<(Harness, ClientModel)> {
-    joined_with(mode, flat_source)
+    joined_on(mode, Ground::Grass)
+}
+
+fn joined_on(mode: Mode, ground: Ground) -> AnyResult<(Harness, ClientModel)> {
+    joined_full(mode, ground, flat_source)
 }
 
 fn joined_with(
     mode: Mode,
     source: impl FnOnce(FlatGenerator) -> AnyResult<Box<dyn ChunkSource>>,
 ) -> AnyResult<(Harness, ClientModel)> {
-    let mut h = Harness::connect_with(mode, source)?;
+    joined_full(mode, Ground::Grass, source)
+}
+
+fn joined_full(
+    mode: Mode,
+    ground: Ground,
+    source: impl FnOnce(FlatGenerator) -> AnyResult<Box<dyn ChunkSource>>,
+) -> AnyResult<(Harness, ClientModel)> {
+    let mut h = Harness::connect_full(mode, ground, 0, source)?;
     h.spawn()?;
-    let mut model = ClientModel::new()?;
+    let mut model = ClientModel::on(ground)?;
     h.send(&[model.acknowledge().into()])?;
     h.wait(TICK)?;
     for _ in 0..3 {
@@ -1328,6 +1392,207 @@ fn creative_players_break_at_once() -> TestResult {
     assert_eq!(block_updates(&h, BELOW), vec![air]);
     assert_eq!(block_updates(&h, floor), vec![air]);
     assert_eq!(level_events(&h, level_event::START_BLOCK_CRACKING), 0);
+    assert!(item_adds(&h).is_empty(), "creative breaking drops nothing");
+    Ok(())
+}
+
+fn item_adds(h: &Harness) -> Vec<AddItemActor> {
+    h.received
+        .iter()
+        .filter_map(|p| match p {
+            ServerPacket::AddItemActor(a) => Some(a.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+fn item_id(h: &Harness, name: &str) -> AnyResult<i16> {
+    h.received
+        .iter()
+        .find_map(|p| match p {
+            ServerPacket::ItemRegistry(r) => r
+                .items
+                .iter()
+                .find(|i| i.name == name)
+                .map(|i| i.runtime_id),
+            _ => None,
+        })
+        .ok_or_else(|| format!("no item {name}").into())
+}
+
+fn slot_updates(h: &Harness, window: u32, slot: u32) -> Vec<ItemInstance> {
+    h.received
+        .iter()
+        .filter_map(|p| match p {
+            ServerPacket::InventorySlot(s) if s.window_id == window && s.slot == slot => {
+                Some(s.new_item.clone())
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+fn responses(h: &Harness) -> Vec<StackResponse> {
+    h.received
+        .iter()
+        .filter_map(|p| match p {
+            ServerPacket::ItemStackResponse(r) => Some(r.responses.clone()),
+            _ => None,
+        })
+        .flatten()
+        .collect()
+}
+
+fn break_block(
+    h: &mut Harness,
+    model: &mut ClientModel,
+    pos: BlockPos,
+    ticks: usize,
+) -> TestResult {
+    stand(h, model, &[(PlayerAction::START_BREAK, pos)])?;
+    for _ in 0..ticks {
+        stand(h, model, &[(PlayerAction::CONTINUE_DESTROY_BLOCK, pos)])?;
+    }
+    stand(
+        h,
+        model,
+        &[
+            (PlayerAction::STOP_BREAK, pos),
+            (PlayerAction::PREDICT_DESTROY_BLOCK, pos),
+        ],
+    )?;
+    h.wait(Duration::from_millis(100))
+}
+
+fn drop_request(request_id: i32, slot: u8, count: u8, stack_network_id: i32) -> ClientPacket {
+    ItemStackRequest {
+        requests: vec![StackRequest {
+            request_id,
+            actions: vec![StackAction::Drop {
+                count,
+                source: SlotRef {
+                    container: FullContainerName::of(container::HOTBAR),
+                    slot,
+                    stack_network_id,
+                },
+                randomly: false,
+            }],
+            filter_strings: Vec::new(),
+            filter_cause: 0,
+        }],
+    }
+    .into()
+}
+
+#[test]
+fn grass_drops_dirt_by_hand() -> TestResult {
+    let (mut h, mut model) = joined(Mode::Survival)?;
+    let east = BlockPos::new(1, -61, 0);
+    break_block(&mut h, &mut model, east, 17)?;
+    assert_eq!(h.game.block_name(east), Some("minecraft:air"));
+    let adds = item_adds(&h);
+    assert_eq!(adds.len(), 1);
+    assert_eq!(adds[0].item.network_id, item_id(&h, "minecraft:dirt")?);
+    assert_eq!(adds[0].item.count, 1);
+    assert!(
+        (adds[0].position.x - 1.5).abs() < 0.25,
+        "{:?}",
+        adds[0].position
+    );
+    assert!(
+        (adds[0].position.y + 60.5).abs() < 0.25,
+        "{:?}",
+        adds[0].position
+    );
+    Ok(())
+}
+
+#[test]
+fn stone_needs_a_pickaxe_and_its_cobblestone_is_picked_up_and_thrown() -> TestResult {
+    let (mut h, mut model) = joined_on(Mode::Survival, Ground::Stone)?;
+    let runtime_id = h
+        .received
+        .iter()
+        .find_map(|p| match p {
+            ServerPacket::StartGame(s) => Some(s.entity_runtime_id),
+            _ => None,
+        })
+        .ok_or("no StartGame")?;
+    let (states, _) = flat_world_on(Ground::Stone)?;
+    let east = BlockPos::new(1, -61, 0);
+    break_block(&mut h, &mut model, east, 20)?;
+    assert_eq!(h.game.block_name(east), Some("minecraft:stone"));
+    break_block(&mut h, &mut model, east, 150)?;
+    assert_eq!(h.game.block_name(east), Some("minecraft:air"));
+    model.region.set_block(east, states.air())?;
+    assert!(item_adds(&h).is_empty(), "stone by hand drops nothing");
+
+    let name = h.game.players().first().cloned().ok_or("no player")?;
+    h.game.give(&name, "wooden_pickaxe", 1)?;
+    h.wait(TICK)?;
+    let pickaxe = item_id(&h, "minecraft:wooden_pickaxe")?;
+    let given = slot_updates(&h, 0, 0);
+    assert_eq!(given.last().map(|i| i.network_id), Some(pickaxe));
+
+    let west = BlockPos::new(-1, -61, 0);
+    break_block(&mut h, &mut model, west, 21)?;
+    assert_eq!(h.game.block_name(west), Some("minecraft:air"));
+    model.region.set_block(west, states.air())?;
+    let adds = item_adds(&h);
+    assert_eq!(adds.len(), 1);
+    let cobblestone = item_id(&h, "minecraft:cobblestone")?;
+    assert_eq!(adds[0].item.network_id, cobblestone);
+    assert_eq!(adds[0].item.count, 1);
+    let worn = slot_updates(&h, 0, 0);
+    let worn = worn.last().ok_or("no wear update")?;
+    assert_eq!(worn.network_id, pickaxe);
+    assert_eq!(worn.user_data.get(..3), Some(&[0xFF, 0xFF, 1][..]));
+
+    walk(&mut h, &mut model, 20)?;
+    h.wait(Duration::from_millis(500))?;
+    let taken = h
+        .received
+        .iter()
+        .find_map(|p| match p {
+            ServerPacket::TakeItemActor(t) => Some(*t),
+            _ => None,
+        })
+        .ok_or("the cobblestone was not picked up")?;
+    assert_eq!(taken.item_runtime_id, adds[0].entity_runtime_id);
+    assert_eq!(taken.taker_runtime_id, runtime_id);
+    assert!(
+        h.count(|p| matches!(
+            p,
+            ServerPacket::RemoveActor(r) if r.entity_unique_id == adds[0].entity_unique_id
+        )) == 1
+    );
+    let picked = slot_updates(&h, 0, 1);
+    let picked = picked.last().ok_or("no slot update for the pickup")?;
+    assert_eq!(picked.network_id, cobblestone);
+    assert_eq!(picked.count, 1);
+    let stack_id = picked.stack_network_id.ok_or("no stack id")?;
+
+    h.send(&[drop_request(-1, 1, 5, stack_id)])?;
+    h.wait(TICK)?;
+    h.send(&[drop_request(-3, 1, 1, stack_id)])?;
+    h.wait(Duration::from_millis(200))?;
+    h.send(&[drop_request(-5, 1, 1, stack_id)])?;
+    h.wait(Duration::from_millis(200))?;
+    let answers = responses(&h);
+    let status: Vec<(i32, u8)> = answers.iter().map(|r| (r.request_id, r.status)).collect();
+    assert_eq!(status, [(-1, 1), (-3, 0), (-5, 1)]);
+    let emptied = answers[1]
+        .containers
+        .as_ref()
+        .and_then(|c| c.first())
+        .and_then(|c| c.slots.first())
+        .ok_or("no slot in the response")?;
+    assert_eq!((emptied.slot, emptied.count), (1, 0));
+    let adds = item_adds(&h);
+    assert_eq!(adds.len(), 2, "the thrown cobblestone is an item again");
+    assert_eq!(adds[1].item.network_id, cobblestone);
+    assert_ne!(adds[1].entity_runtime_id, adds[0].entity_runtime_id);
+    assert_eq!(h.closed, None);
     Ok(())
 }
 
@@ -1908,6 +2173,159 @@ fn a_living_player_claiming_a_respawn_is_refused() -> TestResult {
         "a living player gets no respawn"
     );
     assert!(distance(model.body.feet(), before) < 0.01);
+    Ok(())
+}
+
+fn die_by_fall_holding_a_pickaxe(keep_inventory: bool) -> AnyResult<(Harness, u64, i16)> {
+    let mut h = Harness::connect_lifted(Mode::Survival, 30, flat_source)?;
+    h.game.set_keep_inventory(keep_inventory);
+    let runtime_id = h.spawn()?;
+    let session = h.session()?;
+    let mut model = ClientModel::new()?;
+    model.body = Body::at_feet(Vec3 {
+        x: 0.5,
+        y: -30.0,
+        z: 0.5,
+    });
+    h.send(&[model.acknowledge().into()])?;
+    h.wait(TICK)?;
+    let name = h.game.players().first().cloned().ok_or("no player")?;
+    h.game.give(&name, "wooden_pickaxe", 1)?;
+    h.wait(TICK)?;
+    let pickaxe = item_id(&h, "minecraft:wooden_pickaxe")?;
+    assert_eq!(
+        slot_updates(&h, 0, 0).last().map(|i| i.network_id),
+        Some(pickaxe)
+    );
+    for _ in 0..120 {
+        if h.game.player_alive(session) == Some(false) {
+            break;
+        }
+        stand(&mut h, &mut model, &[])?;
+    }
+    assert_eq!(
+        h.game.player_alive(session),
+        Some(false),
+        "the fall did not kill"
+    );
+    for _ in 0..3 {
+        h.send(&[model.stand(&[]).into()])?;
+        h.wait(TICK)?;
+    }
+    Ok((h, runtime_id, pickaxe))
+}
+
+fn respawn_now(h: &mut Harness, runtime_id: u64) -> TestResult {
+    use lesslands_proto::packets::survival::{
+        PlayerActionPacket, RESPAWN_ACTION, Respawn, RespawnState,
+    };
+    let session = h.session()?;
+    let contents = |h: &Harness| {
+        h.count(|p| matches!(p, ServerPacket::InventoryContent(c) if c.window_id == 0))
+    };
+    let before = contents(h);
+    h.send(&[
+        Respawn {
+            position: Vec3::default(),
+            state: RespawnState::ClientReadyToSpawn,
+            entity_runtime_id: runtime_id,
+        }
+        .into(),
+        PlayerActionPacket {
+            entity_runtime_id: runtime_id,
+            action: PlayerAction::from_raw(RESPAWN_ACTION)?,
+            block_position: WireBlockPos::default(),
+            result_position: WireBlockPos::default(),
+            face: -1,
+        }
+        .into(),
+    ])?;
+    h.wait(TICK)?;
+    assert_eq!(h.game.player_alive(session), Some(true));
+    assert_eq!(
+        contents(h),
+        before + 1,
+        "the inventory is resent after respawn"
+    );
+    Ok(())
+}
+
+fn last_inventory(h: &Harness) -> AnyResult<Vec<ItemInstance>> {
+    h.received
+        .iter()
+        .rev()
+        .find_map(|p| match p {
+            ServerPacket::InventoryContent(c) if c.window_id == 0 => Some(c.content.clone()),
+            _ => None,
+        })
+        .ok_or_else(|| "no inventory content".into())
+}
+
+#[test]
+fn dying_drops_the_inventory_where_the_player_died() -> TestResult {
+    let (mut h, runtime_id, pickaxe) = die_by_fall_holding_a_pickaxe(false)?;
+    let session = h.session()?;
+    let feet = h.game.player_feet(session).ok_or("no player")?;
+    assert_eq!(feet.y, -60.0);
+    let adds = item_adds(&h);
+    let dropped = adds
+        .iter()
+        .find(|a| a.item.network_id == pickaxe)
+        .ok_or("the pickaxe did not drop")?;
+    assert_eq!(adds.len(), 1);
+    assert_eq!(dropped.item.count, 1);
+    assert!((dropped.position.x - feet.x).abs() < 0.5, "{dropped:?}");
+    assert!((dropped.position.z - feet.z).abs() < 0.5, "{dropped:?}");
+    assert!(
+        (feet.y..feet.y + 2.5).contains(&dropped.position.y),
+        "{dropped:?}"
+    );
+
+    let before = responses(&h).len();
+    h.send(&[drop_request(-3, 0, 1, 1)])?;
+    h.wait(TICK)?;
+    let refused = responses(&h);
+    assert_eq!(refused.len(), before + 1);
+    assert_eq!(refused.last().map(|r| r.status), Some(status::ERROR));
+    assert_eq!(item_adds(&h).len(), 1);
+
+    respawn_now(&mut h, runtime_id)?;
+    let content = last_inventory(&h)?;
+    assert_eq!(content.len(), 36);
+    assert!(content.iter().all(|i| i.network_id == 0));
+    assert_eq!(h.closed, None);
+    Ok(())
+}
+
+#[test]
+fn stack_requests_while_dead_count_until_the_player_is_kicked() -> TestResult {
+    let (mut h, _, _) = die_by_fall_holding_a_pickaxe(true)?;
+    let session = h.session()?;
+    for n in 0..20 {
+        if h.closed.is_some() {
+            break;
+        }
+        h.send(&[drop_request(-1 - 2 * n, 0, 1, 1)])?;
+        h.wait(Duration::from_millis(300))?;
+    }
+    h.run_until(|h| h.closed.is_some(), 2000)?;
+    assert_eq!(h.game.player_alive(session), None);
+    assert!(responses(&h).iter().all(|r| r.status == status::ERROR));
+    assert!(item_adds(&h).is_empty());
+    Ok(())
+}
+
+#[test]
+fn keep_inventory_keeps_the_items_through_death() -> TestResult {
+    let (mut h, runtime_id, pickaxe) = die_by_fall_holding_a_pickaxe(true)?;
+    assert!(
+        item_adds(&h).is_empty(),
+        "nothing drops with keep_inventory"
+    );
+    respawn_now(&mut h, runtime_id)?;
+    let content = last_inventory(&h)?;
+    assert_eq!(content.first().map(|i| i.network_id), Some(pickaxe));
+    assert_eq!(h.closed, None);
     Ok(())
 }
 
