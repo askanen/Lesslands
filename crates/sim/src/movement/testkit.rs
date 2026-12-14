@@ -14,6 +14,7 @@ use super::world::{BlockQuery, Shape, SolidBlocks};
 
 pub type TestResult = Result<(), Box<dyn std::error::Error>>;
 
+#[derive(Debug)]
 pub struct TestWorld {
     pub floor_top: i32,
     pub loaded: i32,
