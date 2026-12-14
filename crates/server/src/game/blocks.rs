@@ -8,7 +8,7 @@ use lesslands_proto::packets::player_auth_input::{PlayerAction, PlayerAuthInput}
 use lesslands_types::{BlockPos, ChunkPos};
 use lesslands_world::breaking::{PROGRESS_EPSILON, crack_speed};
 use lesslands_world::{
-    BreakConditions, BreakInfo, StateId, break_info, break_ticks, damage_per_tick,
+    BreakConditions, BreakInfo, StateId, break_info, break_ticks_with, damage_per_tick_with,
 };
 
 use super::{Game, Mode, Session, Stage, codec};
@@ -183,21 +183,22 @@ impl Game {
 
     fn advance_breaking(&mut self, s: &mut Session, tick: u64) {
         let conditions = self.conditions(s);
+        let tool = self.held_tool(s);
         let Some(breaking) = s.view.as_mut().and_then(|v| v.breaking.as_mut()) else {
             return;
         };
         let Some(info) = breaking.info else {
             return;
         };
-        let damage = damage_per_tick(info, conditions);
+        let damage = damage_per_tick_with(info, conditions, tool.as_ref());
         if breaking.advance(tick, damage) && breaking.cracking() {
             let pos = breaking.pos;
-            let speed = crack_speed(break_ticks(info, conditions));
+            let speed = crack_speed(break_ticks_with(info, conditions, tool.as_ref()));
             self.crack(s, pos, level_event::UPDATE_BLOCK_CRACKING, speed);
         }
     }
 
-    fn reach(&self) -> f32 {
+    pub(super) fn reach(&self) -> f32 {
         match self.setup.game_mode {
             Mode::Survival => self.setup.guard.blocks.reach,
             Mode::Creative => self.setup.guard.blocks.creative_reach,
@@ -235,7 +236,8 @@ impl Game {
             }
         };
         let conditions = self.conditions(s);
-        let damage = info.map_or(1.0, |i| damage_per_tick(i, conditions));
+        let tool = self.held_tool(s);
+        let damage = info.map_or(1.0, |i| damage_per_tick_with(i, conditions, tool.as_ref()));
         let breaking = Breaking {
             pos,
             state,
@@ -248,7 +250,7 @@ impl Game {
             view.breaking = Some(breaking);
         }
         if let (true, Some(info)) = (breaking.cracking(), info) {
-            let speed = crack_speed(break_ticks(info, conditions));
+            let speed = crack_speed(break_ticks_with(info, conditions, tool.as_ref()));
             self.crack(s, pos, level_event::START_BLOCK_CRACKING, speed);
         }
     }
@@ -298,9 +300,13 @@ impl Game {
             self.refuse(s, pos, Refusal::NotLoaded, now);
             return;
         }
+        self.items.wake(pos);
         self.block_broken(s);
         let ids = self.setup.ids;
         let old = self.states.network_id(breaking.state, ids).unwrap_or(0);
+        if let Some(name) = self.states.state(breaking.state).map(|b| b.name.clone()) {
+            self.block_loot(s, pos, &name);
+        }
         let new = self.states.network_id(air, ids).unwrap_or(0);
         let centre = Vec3 {
             x: pos.x as f32 + 0.5,
@@ -378,7 +384,7 @@ impl Game {
         );
     }
 
-    fn broadcast(&mut self, s: &mut Session, chunk: ChunkPos, packet: ServerPacket) {
+    pub(super) fn broadcast(&mut self, s: &mut Session, chunk: ChunkPos, packet: ServerPacket) {
         let bytes = match codec::encode_packet(&packet) {
             Ok(bytes) => bytes,
             Err(e) => {
@@ -412,7 +418,7 @@ mod tests {
     fn dirt() -> Result<Breaking, &'static str> {
         let info = break_info("minecraft:dirt");
         let damage = info.map_or(1.0, |i| {
-            damage_per_tick(
+            lesslands_world::damage_per_tick(
                 i,
                 BreakConditions {
                     on_ground: true,

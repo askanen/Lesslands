@@ -6,6 +6,7 @@ use super::item::ItemInstance;
 use super::limits::{
     MAX_BLOCK_ACTIONS, MAX_INVENTORY_ACTIONS, MAX_LEGACY_SET_ITEM_SLOTS, MAX_LEGACY_SLOTS_LEN,
 };
+use super::stack_request::StackRequest;
 use crate::io::{DecodeError, EncodeError, Reader, Writer};
 use crate::packet::Packet;
 
@@ -205,6 +206,20 @@ pub struct LegacySetItemSlot {
     pub slots: Vec<u8>,
 }
 
+impl LegacySetItemSlot {
+    pub(crate) fn decode(r: &mut Reader<'_>) -> Result<Self, DecodeError> {
+        Ok(Self {
+            container_id: r.u8()?,
+            slots: read_bytes(r, MAX_LEGACY_SLOTS_LEN)?,
+        })
+    }
+
+    pub(crate) fn encode(&self, w: &mut Writer) -> Result<(), EncodeError> {
+        w.u8(self.container_id);
+        w.byte_array(&self.slots)
+    }
+}
+
 wire_enum!(InventorySourceType: u32 {
     Container = 0,
     Global = 1,
@@ -224,9 +239,9 @@ pub struct InventoryAction {
 }
 
 impl InventoryAction {
-    const MIN_SIZE: usize = 4 + 2 * ItemInstance::MIN_SIZE;
+    pub(crate) const MIN_SIZE: usize = 4 + 2 * ItemInstance::MIN_SIZE;
 
-    fn decode(r: &mut Reader<'_>) -> Result<Self, DecodeError> {
+    pub(crate) fn decode(r: &mut Reader<'_>) -> Result<Self, DecodeError> {
         Ok(Self {
             source_type: InventorySourceType::from_raw(r.var_u32()?)?,
             window_id: read_optional(r, |r| r.i8())?,
@@ -237,7 +252,7 @@ impl InventoryAction {
         })
     }
 
-    fn encode(&self, w: &mut Writer) -> Result<(), EncodeError> {
+    pub(crate) fn encode(&self, w: &mut Writer) -> Result<(), EncodeError> {
         w.var_u32(self.source_type.to_raw());
         write_optional(w, self.window_id.as_ref(), |w, id| {
             w.i8(*id);
@@ -294,12 +309,7 @@ impl UseItemTransaction {
     fn decode(r: &mut Reader<'_>) -> Result<Self, DecodeError> {
         let legacy_request_id = r.var_i32()?;
         let legacy_set_item_slots = read_optional(r, |r| {
-            read_list(r, MAX_LEGACY_SET_ITEM_SLOTS, 2, |r| {
-                Ok(LegacySetItemSlot {
-                    container_id: r.u8()?,
-                    slots: read_bytes(r, MAX_LEGACY_SLOTS_LEN)?,
-                })
-            })
+            read_list(r, MAX_LEGACY_SET_ITEM_SLOTS, 2, LegacySetItemSlot::decode)
         })?;
         let actions = read_list(
             r,
@@ -307,11 +317,20 @@ impl UseItemTransaction {
             InventoryAction::MIN_SIZE,
             InventoryAction::decode,
         )?;
-        let action_type = UseItemAction::from_raw(r.var_i32()?)?;
         Ok(Self {
             legacy_request_id,
             legacy_set_item_slots,
             actions,
+            ..Self::decode_data(r)?
+        })
+    }
+
+    pub(crate) fn decode_data(r: &mut Reader<'_>) -> Result<Self, DecodeError> {
+        let action_type = UseItemAction::from_raw(r.var_i32()?)?;
+        Ok(Self {
+            legacy_request_id: 0,
+            legacy_set_item_slots: None,
+            actions: Vec::new(),
             action_type,
             trigger_type: TriggerType::from_raw(r.u8()?)?,
             block_position: BlockPos::decode(r)?,
@@ -330,12 +349,13 @@ impl UseItemTransaction {
     fn encode(&self, w: &mut Writer) -> Result<(), EncodeError> {
         w.var_i32(self.legacy_request_id);
         write_optional(w, self.legacy_set_item_slots.as_ref(), |w, slots| {
-            write_list(w, slots, |w, s| {
-                w.u8(s.container_id);
-                w.byte_array(&s.slots)
-            })
+            write_list(w, slots, |w, s| s.encode(w))
         })?;
         write_list(w, &self.actions, |w, a| a.encode(w))?;
+        self.encode_data(w)
+    }
+
+    pub(crate) fn encode_data(&self, w: &mut Writer) -> Result<(), EncodeError> {
         w.var_i32(self.action_type.to_raw());
         w.u8(self.trigger_type.to_raw());
         self.block_position.encode(w);
@@ -368,6 +388,7 @@ pub struct PlayerAuthInput {
     pub tick: u64,
     pub delta: Vec3,
     pub item_interaction: Option<Box<UseItemTransaction>>,
+    pub item_stack_request: Option<Box<StackRequest>>,
     pub block_actions: Option<Vec<PlayerBlockAction>>,
     pub vehicle_rotation: Option<Vec2>,
     pub client_predicted_vehicle: Option<i64>,
@@ -394,9 +415,7 @@ impl Packet for PlayerAuthInput {
         let tick = r.var_u64()?;
         let delta = Vec3::decode(r)?;
         let item_interaction = read_optional(r, |r| UseItemTransaction::decode(r).map(Box::new))?;
-        if r.bool()? {
-            return Err(DecodeError::InvalidValue("item stack request unsupported"));
-        }
+        let item_stack_request = read_optional(r, |r| StackRequest::decode(r).map(Box::new))?;
         let block_actions = read_optional(r, |r| {
             read_list(r, MAX_BLOCK_ACTIONS, 5, PlayerBlockAction::decode)
         })?;
@@ -415,6 +434,7 @@ impl Packet for PlayerAuthInput {
             tick,
             delta,
             item_interaction,
+            item_stack_request,
             block_actions,
             vehicle_rotation: read_optional(r, Vec2::decode)?,
             client_predicted_vehicle: read_optional(r, |r| r.var_i64())?,
@@ -439,7 +459,7 @@ impl Packet for PlayerAuthInput {
         w.var_u64(self.tick);
         self.delta.encode(w);
         write_optional(w, self.item_interaction.as_ref(), |w, t| t.encode(w))?;
-        w.bool(false);
+        write_optional(w, self.item_stack_request.as_ref(), |w, q| q.encode(w))?;
         write_optional(w, self.block_actions.as_ref(), |w, actions| {
             write_list(w, actions, |w, a| {
                 a.encode(w);
@@ -493,6 +513,7 @@ mod tests {
                 z: 0.0,
             },
             item_interaction: None,
+            item_stack_request: None,
             block_actions: None,
             vehicle_rotation: None,
             client_predicted_vehicle: None,
@@ -658,15 +679,23 @@ mod tests {
     }
 
     #[test]
-    fn item_stack_request_is_refused() {
+    fn item_stack_request_is_decoded() {
         assert_eq!(
             decode_body::<PlayerAuthInput>(&with_tail(&[0, 0, 0, 0, 0])),
             Ok(idle())
         );
+        let mut expected = idle();
+        expected.item_stack_request = Some(Box::new(StackRequest {
+            request_id: -1,
+            actions: Vec::new(),
+            filter_strings: Vec::new(),
+            filter_cause: 0,
+        }));
         assert_eq!(
-            decode_body::<PlayerAuthInput>(&with_tail(&[0, 1, 0, 0, 0])),
-            Err(DecodeError::InvalidValue("item stack request unsupported"))
+            decode_body::<PlayerAuthInput>(&with_tail(&[0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0])),
+            Ok(expected)
         );
+        assert!(decode_body::<PlayerAuthInput>(&with_tail(&[0, 1, 1, 0, 0, 0, 0, 0])).is_err());
     }
 
     #[test]

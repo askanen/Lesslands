@@ -593,6 +593,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "lesslands-entity"
+version = "0.1.0"
+dependencies = [
+ "lesslands-types",
+ "lesslands-world",
+ "proptest",
+]
+
+[[package]]
 name = "lesslands-flood"
 version = "0.1.0"
 dependencies = [
@@ -652,10 +661,12 @@ version = "0.1.0"
 dependencies = [
  "base64ct",
  "lesslands-auth",
+ "lesslands-entity",
  "lesslands-guard",
  "lesslands-net",
  "lesslands-proto",
  "lesslands-sim",
+ "lesslands-storage",
  "lesslands-types",
  "lesslands-world",
  "lesslands-worldgen",
@@ -670,12 +681,23 @@ dependencies = [
 name = "lesslands-sim"
 version = "0.1.0"
 dependencies = [
+ "lesslands-entity",
  "lesslands-guard",
  "lesslands-proto",
  "lesslands-types",
  "lesslands-world",
  "proptest",
  "serde_json",
+]
+
+[[package]]
+name = "lesslands-storage"
+version = "0.1.0"
+dependencies = [
+ "lesslands-types",
+ "lesslands-world",
+ "miniz_oxide",
+ "proptest",
 ]
 
 [[package]]

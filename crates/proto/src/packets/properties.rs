@@ -11,12 +11,19 @@ use proptest::prelude::*;
 use proptest::strategy::Union;
 use proptest::test_runner::TestCaseError;
 
-use super::actor::{EntityMetadata, EntityProperties, MetadataValue, SetActorData};
+use super::actor::{
+    AddItemActor, EntityMetadata, EntityProperties, MetadataValue, MoveActorAbsolute, RemoveActor,
+    SetActorData, SetActorMotion, TakeItemActor,
+};
 use super::block::{LevelEvent, UpdateBlock};
 use super::chunk::{LevelChunk, NetworkChunkPublisherUpdate};
 use super::common::{BlockPos, ChunkPos, Uuid, Vec2, Vec3};
 use super::diagnostics::{
     NetworkStackLatency, PacketViolationWarning, ViolationSeverity, ViolationType,
+};
+use super::inventory::{
+    ContainerClose, ContainerOpen, FullContainerName, Interact, InventoryContent, InventorySlot,
+    InventoryTransaction, MobEquipment, ReleaseItem, TransactionData, UseItemOnEntity,
 };
 use super::item::{ItemInstance, ItemStack};
 use super::limits::*;
@@ -48,9 +55,14 @@ use super::resource_packs::{
     ClientCacheStatus, Experiment, PackResponse, ResourcePackClientResponse, ResourcePackStack,
     ResourcePacksInfo, ResourcePacksReadyForValidation, StackResourcePack, TexturePackInfo,
 };
+use super::sound::LevelSoundEvent;
 use super::spawn::{
     ChunkRadiusUpdated, LoadingScreenType, RequestChunkRadius, ServerboundLoadingScreen,
     SetLocalPlayerAsInitialised, SetTime,
+};
+use super::stack_request::{
+    ContainerInfo, DescriptorCount, ItemDescriptor, ItemStackRequest, ItemStackResponse,
+    ResultItem, SlotInfo, SlotRef, StackAction, StackRequest, StackResponse,
 };
 use super::start_game::{
     self, BlockEntry, BroadcastMode, ChatRestrictionLevel, Difficulty, Dimension, EditorWorldType,
@@ -1135,6 +1147,7 @@ fn player_auth_input() -> impl Strategy<Value = PlayerAuthInput> {
             any::<u64>(),
             vec3(),
             proptest::option::of(use_item_transaction().prop_map(Box::new)),
+            proptest::option::of(stack_request().prop_map(Box::new)),
             proptest::option::of(small(block_action, 4)),
             proptest::option::of(vec2()),
             proptest::option::of(any::<i64>()),
@@ -1156,12 +1169,13 @@ fn player_auth_input() -> impl Strategy<Value = PlayerAuthInput> {
             tick: b.1,
             delta: b.2,
             item_interaction: b.3,
-            block_actions: b.4,
-            vehicle_rotation: b.5,
-            client_predicted_vehicle: b.6,
-            analogue_move_vector: b.7.0,
-            camera_orientation: b.7.1,
-            raw_move_vector: b.7.2,
+            item_stack_request: b.4,
+            block_actions: b.5,
+            vehicle_rotation: b.6,
+            client_predicted_vehicle: b.7,
+            analogue_move_vector: b.8.0,
+            camera_orientation: b.8.1,
+            raw_move_vector: b.8.2,
         })
 }
 
@@ -1299,11 +1313,412 @@ fn update_block() -> impl Strategy<Value = UpdateBlock> {
     )
 }
 
+fn level_sound_event() -> impl Strategy<Value = LevelSoundEvent> {
+    (
+        ("[a-z._]{0,24}", "[a-z:_]{0,24}"),
+        vec3(),
+        any::<i32>(),
+        (any::<bool>(), any::<bool>()),
+        any::<i64>(),
+        proptest::option::of(vec3()),
+    )
+        .prop_map(
+            |(
+                (sound, entity_type),
+                position,
+                extra_data,
+                (baby_mob, disable_relative_volume),
+                entity_unique_id,
+                fire_at_position,
+            )| {
+                LevelSoundEvent {
+                    sound,
+                    position,
+                    extra_data,
+                    entity_type,
+                    baby_mob,
+                    disable_relative_volume,
+                    entity_unique_id,
+                    fire_at_position,
+                }
+            },
+        )
+}
+
 fn level_event() -> impl Strategy<Value = LevelEvent> {
     (any::<i32>(), vec3(), any::<i32>()).prop_map(|(event, position, data)| LevelEvent {
         event,
         position,
         data,
+    })
+}
+
+fn container_name() -> impl Strategy<Value = FullContainerName> {
+    (any::<u8>(), proptest::option::of(any::<u32>())).prop_map(|(container_id, dynamic_id)| {
+        FullContainerName {
+            container_id,
+            dynamic_id,
+        }
+    })
+}
+
+fn slot_ref() -> impl Strategy<Value = SlotRef> {
+    (container_name(), any::<u8>(), any::<i32>()).prop_map(|(container, slot, stack_network_id)| {
+        SlotRef {
+            container,
+            slot,
+            stack_network_id,
+        }
+    })
+}
+
+fn descriptor_count() -> impl Strategy<Value = DescriptorCount> {
+    let descriptor = prop_oneof![
+        Just(ItemDescriptor::Invalid),
+        (short(), any::<i32>())
+            .prop_map(|(name, metadata)| ItemDescriptor::Default { name, metadata }),
+        (short(), any::<i16>()).prop_map(|(expression, version)| ItemDescriptor::MoLang {
+            expression,
+            version
+        }),
+        short().prop_map(|tag| ItemDescriptor::ItemTag { tag }),
+    ];
+    (descriptor, any::<u16>()).prop_map(|(descriptor, count)| DescriptorCount { descriptor, count })
+}
+
+fn result_item() -> impl Strategy<Value = ResultItem> {
+    (
+        proptest::option::of((short(), any::<i32>())),
+        any::<i16>(),
+        any::<u32>(),
+        blob(12),
+    )
+        .prop_map(
+            |(identifier, count, block_runtime_id, user_data)| ResultItem {
+                identifier,
+                count,
+                block_runtime_id,
+                user_data,
+            },
+        )
+}
+
+fn stack_action() -> impl Strategy<Value = StackAction> {
+    Union::new(vec![
+        (any::<u8>(), slot_ref(), slot_ref())
+            .prop_map(|(count, source, destination)| StackAction::Take {
+                count,
+                source,
+                destination,
+            })
+            .boxed(),
+        (any::<u8>(), slot_ref(), slot_ref())
+            .prop_map(|(count, source, destination)| StackAction::Place {
+                count,
+                source,
+                destination,
+            })
+            .boxed(),
+        (slot_ref(), slot_ref())
+            .prop_map(|(source, destination)| StackAction::Swap {
+                source,
+                destination,
+            })
+            .boxed(),
+        (any::<u8>(), slot_ref(), any::<bool>())
+            .prop_map(|(count, source, randomly)| StackAction::Drop {
+                count,
+                source,
+                randomly,
+            })
+            .boxed(),
+        (any::<u8>(), slot_ref())
+            .prop_map(|(count, source)| StackAction::Destroy { count, source })
+            .boxed(),
+        (any::<u8>(), slot_ref())
+            .prop_map(|(count, source)| StackAction::Consume { count, source })
+            .boxed(),
+        any::<u8>()
+            .prop_map(|results_slot| StackAction::Create { results_slot })
+            .boxed(),
+        Just(StackAction::LabTableCombine).boxed(),
+        (any::<i32>(), any::<i32>())
+            .prop_map(|(primary, secondary)| StackAction::BeaconPayment { primary, secondary })
+            .boxed(),
+        (any::<i32>(), any::<i32>(), any::<i32>())
+            .prop_map(|(hotbar_slot, predicted_durability, stack_network_id)| {
+                StackAction::MineBlock {
+                    hotbar_slot,
+                    predicted_durability,
+                    stack_network_id,
+                }
+            })
+            .boxed(),
+        (any::<u32>(), any::<u8>())
+            .prop_map(|(recipe_network_id, crafts)| StackAction::CraftRecipe {
+                recipe_network_id,
+                crafts,
+            })
+            .boxed(),
+        (any::<u32>(), any::<u8>(), small(descriptor_count(), 3))
+            .prop_map(
+                |(recipe_network_id, crafts, ingredients)| StackAction::AutoCraftRecipe {
+                    recipe_network_id,
+                    crafts,
+                    ingredients,
+                },
+            )
+            .boxed(),
+        (any::<u32>(), any::<u8>())
+            .prop_map(
+                |(creative_item_network_id, crafts)| StackAction::CraftCreative {
+                    creative_item_network_id,
+                    crafts,
+                },
+            )
+            .boxed(),
+        (any::<u32>(), any::<i32>())
+            .prop_map(
+                |(recipe_network_id, filter_string_index)| StackAction::CraftRecipeOptional {
+                    recipe_network_id,
+                    filter_string_index,
+                },
+            )
+            .boxed(),
+        (any::<i32>(), any::<u8>(), any::<i32>())
+            .prop_map(
+                |(recipe_network_id, crafts, cost)| StackAction::CraftGrindstone {
+                    recipe_network_id,
+                    crafts,
+                    cost,
+                },
+            )
+            .boxed(),
+        (short(), any::<u8>())
+            .prop_map(|(pattern, times)| StackAction::CraftLoom { pattern, times })
+            .boxed(),
+        (short(), any::<u8>())
+            .prop_map(|(track, crafts)| StackAction::CraftDiscPress { track, crafts })
+            .boxed(),
+        Just(StackAction::CraftNonImplemented).boxed(),
+        (small(result_item(), 3), any::<u8>())
+            .prop_map(|(results, times)| StackAction::CraftResultsDeprecated { results, times })
+            .boxed(),
+    ])
+}
+
+fn stack_request() -> impl Strategy<Value = StackRequest> {
+    (
+        any::<i32>(),
+        small(stack_action(), 5),
+        small(short(), 3),
+        any::<i32>(),
+    )
+        .prop_map(
+            |(request_id, actions, filter_strings, filter_cause)| StackRequest {
+                request_id,
+                actions,
+                filter_strings,
+                filter_cause,
+            },
+        )
+}
+
+fn item_stack_request() -> impl Strategy<Value = ItemStackRequest> {
+    small(stack_request(), 4).prop_map(|requests| ItemStackRequest { requests })
+}
+
+fn slot_info() -> impl Strategy<Value = SlotInfo> {
+    (
+        (any::<u8>(), any::<u8>(), any::<u8>()),
+        proptest::option::of(any::<i32>()),
+        short(),
+        proptest::option::of(short()),
+        any::<i16>(),
+    )
+        .prop_map(
+            |((slot, hotbar_slot, count), stack_network_id, custom_name, filtered, durability)| {
+                SlotInfo {
+                    slot,
+                    hotbar_slot,
+                    count,
+                    stack_network_id,
+                    custom_name,
+                    filtered_custom_name: filtered,
+                    durability_correction: i32::from(durability),
+                }
+            },
+        )
+}
+
+fn item_stack_response() -> impl Strategy<Value = ItemStackResponse> {
+    let container = (container_name(), small(slot_info(), 4))
+        .prop_map(|(container, slots)| ContainerInfo { container, slots });
+    let response = (
+        any::<u8>(),
+        any::<i32>(),
+        proptest::option::of(small(container, 3)),
+    )
+        .prop_map(|(status, request_id, containers)| StackResponse {
+            status,
+            request_id,
+            containers,
+        });
+    small(response, 4).prop_map(|responses| ItemStackResponse { responses })
+}
+
+fn add_item_actor() -> impl Strategy<Value = AddItemActor> {
+    (
+        (any::<i64>(), any::<u64>(), item_instance()),
+        (vec3(), vec3()),
+        small((any::<u32>(), metadata_value()), 6),
+        any::<bool>(),
+    )
+        .prop_map(|(ids, motion, entries, from_fishing)| {
+            let mut metadata = EntityMetadata::new();
+            for (key, value) in entries {
+                metadata.set(key, value);
+            }
+            AddItemActor {
+                entity_unique_id: ids.0,
+                entity_runtime_id: ids.1,
+                item: ids.2,
+                position: motion.0,
+                velocity: motion.1,
+                metadata,
+                from_fishing,
+            }
+        })
+}
+
+fn move_actor_absolute() -> impl Strategy<Value = MoveActorAbsolute> {
+    (any::<u64>(), any::<u8>(), vec3(), any::<[u8; 3]>()).prop_map(
+        |(entity_runtime_id, flags, position, angles)| MoveActorAbsolute {
+            entity_runtime_id,
+            flags,
+            position,
+            pitch: angles[0],
+            yaw: angles[1],
+            head_yaw: angles[2],
+        },
+    )
+}
+
+fn inventory_content() -> impl Strategy<Value = InventoryContent> {
+    (
+        any::<u32>(),
+        small(item_instance(), 6),
+        container_name(),
+        item_instance(),
+    )
+        .prop_map(
+            |(window_id, content, container, storage_item)| InventoryContent {
+                window_id,
+                content,
+                container,
+                storage_item,
+            },
+        )
+}
+
+fn inventory_slot() -> impl Strategy<Value = InventorySlot> {
+    (
+        any::<u32>(),
+        any::<u32>(),
+        proptest::option::of(container_name()),
+        proptest::option::of(item_instance()),
+        item_instance(),
+    )
+        .prop_map(
+            |(window_id, slot, container, storage_item, new_item)| InventorySlot {
+                window_id,
+                slot,
+                container,
+                storage_item,
+                new_item,
+            },
+        )
+}
+
+fn mob_equipment() -> impl Strategy<Value = MobEquipment> {
+    (any::<u64>(), item_instance(), any::<[u8; 3]>()).prop_map(
+        |(entity_runtime_id, new_item, slots)| MobEquipment {
+            entity_runtime_id,
+            new_item,
+            inventory_slot: slots[0],
+            hotbar_slot: slots[1],
+            window_id: slots[2],
+        },
+    )
+}
+
+fn interact() -> impl Strategy<Value = Interact> {
+    (any::<u8>(), any::<u64>(), proptest::option::of(vec3())).prop_map(
+        |(action, target_runtime_id, position)| Interact {
+            action,
+            target_runtime_id,
+            position,
+        },
+    )
+}
+
+fn inventory_transaction() -> impl Strategy<Value = InventoryTransaction> {
+    let data = prop_oneof![
+        Just(TransactionData::Normal),
+        Just(TransactionData::Mismatch),
+        use_item_transaction().prop_map(|t| TransactionData::UseItem(Box::new(t))),
+        (
+            (any::<u64>(), any::<i32>(), any::<i32>(), any::<u8>()),
+            item_instance(),
+            vec3(),
+            vec3(),
+        )
+            .prop_map(|(a, held_item, position, clicked_position)| {
+                TransactionData::UseItemOnEntity(Box::new(UseItemOnEntity {
+                    target_runtime_id: a.0,
+                    action_type: a.1,
+                    hotbar_slot: a.2,
+                    hand: a.3,
+                    held_item,
+                    position,
+                    clicked_position,
+                }))
+            }),
+        (
+            any::<i32>(),
+            any::<i32>(),
+            item_instance(),
+            vec3(),
+            any::<u8>(),
+        )
+            .prop_map(
+                |(action_type, hotbar_slot, held_item, head_position, hand)| {
+                    TransactionData::ReleaseItem(Box::new(ReleaseItem {
+                        action_type,
+                        hotbar_slot,
+                        held_item,
+                        head_position,
+                        hand,
+                    }))
+                }
+            ),
+    ];
+    (use_item_transaction(), data).prop_map(|(t, data)| {
+        let data = match data {
+            TransactionData::UseItem(mut inner) => {
+                inner.legacy_request_id = 0;
+                inner.legacy_set_item_slots = None;
+                inner.actions = Vec::new();
+                TransactionData::UseItem(inner)
+            }
+            other => other,
+        };
+        InventoryTransaction {
+            legacy_request_id: t.legacy_request_id,
+            legacy_set_item_slots: t.legacy_set_item_slots,
+            actions: t.actions,
+            data,
+        }
     })
 }
 
@@ -1524,10 +1939,45 @@ packet_properties! {
     set_actor_data_round_trip: SetActorData = set_actor_data();
     update_block_round_trip: UpdateBlock = update_block();
     level_event_round_trip: LevelEvent = level_event();
+    level_sound_event_round_trip: LevelSoundEvent = level_sound_event();
+    add_item_actor_round_trip: AddItemActor = add_item_actor();
+    remove_actor_round_trip: RemoveActor = any::<i64>().prop_map(|entity_unique_id| RemoveActor { entity_unique_id });
+    take_item_actor_round_trip: TakeItemActor = (any::<u64>(), any::<u64>()).prop_map(|(item_runtime_id, taker_runtime_id)| TakeItemActor { item_runtime_id, taker_runtime_id });
+    move_actor_absolute_round_trip: MoveActorAbsolute = move_actor_absolute();
+    set_actor_motion_round_trip: SetActorMotion = (any::<u64>(), vec3(), any::<u64>()).prop_map(|(entity_runtime_id, velocity, tick)| SetActorMotion { entity_runtime_id, velocity, tick });
+    inventory_content_round_trip: InventoryContent = inventory_content();
+    inventory_slot_round_trip: InventorySlot = inventory_slot();
+    mob_equipment_round_trip: MobEquipment = mob_equipment();
+    interact_round_trip: Interact = interact();
+    container_open_round_trip: ContainerOpen = (any::<u8>(), any::<u8>(), block_pos(), any::<i64>()).prop_map(|(window_id, container_type, position, entity_unique_id)| ContainerOpen { window_id, container_type, position, entity_unique_id });
+    container_close_round_trip: ContainerClose = (any::<u8>(), any::<u8>(), any::<bool>()).prop_map(|(window_id, container_type, server_side)| ContainerClose { window_id, container_type, server_side });
+    inventory_transaction_round_trip: InventoryTransaction = inventory_transaction();
+    item_stack_request_round_trip: ItemStackRequest = item_stack_request();
+    item_stack_response_round_trip: ItemStackResponse = item_stack_response();
     respawn_round_trip: Respawn = respawn();
     actor_event_round_trip: ActorEvent = actor_event();
     player_action_packet_round_trip: PlayerActionPacket = player_action_packet();
     text_round_trip: Text = text();
+}
+
+fn request_bounds(q: &StackRequest) -> bool {
+    q.actions.len() <= MAX_STACK_ACTIONS
+        && q.filter_strings.len() <= MAX_FILTER_STRINGS
+        && q.filter_strings
+            .iter()
+            .all(|s| s.len() <= MAX_SHORT_STRING_LEN)
+        && q.actions.iter().all(|a| match a {
+            StackAction::AutoCraftRecipe { ingredients, .. } => {
+                ingredients.len() <= MAX_STACK_INGREDIENTS
+            }
+            StackAction::CraftResultsDeprecated { results, .. } => {
+                results.len() <= MAX_STACK_RESULTS
+                    && results
+                        .iter()
+                        .all(|r| r.user_data.len() <= MAX_ITEM_USER_DATA_LEN)
+            }
+            _ => true,
+        })
 }
 
 fn client_bounds(p: &ClientPacket) -> bool {
@@ -1544,6 +1994,7 @@ fn client_bounds(p: &ClientPacket) -> bool {
                 && p.block_actions
                     .as_ref()
                     .is_none_or(|a| a.len() <= MAX_BLOCK_ACTIONS)
+                && p.item_stack_request.as_deref().is_none_or(request_bounds)
                 && p.item_interaction.as_ref().is_none_or(|t| {
                     t.actions.len() <= MAX_INVENTORY_ACTIONS
                         && t.held_item.user_data.len() <= MAX_ITEM_USER_DATA_LEN
@@ -1558,6 +2009,18 @@ fn client_bounds(p: &ClientPacket) -> bool {
                 })
         }
         ClientPacket::PacketViolationWarning(p) => p.context.len() <= MAX_VIOLATION_CONTEXT_LEN,
+        ClientPacket::ItemStackRequest(p) => {
+            p.requests.len() <= MAX_STACK_REQUESTS && p.requests.iter().all(request_bounds)
+        }
+        ClientPacket::InventoryTransaction(p) => {
+            p.actions.len() <= MAX_INVENTORY_ACTIONS
+                && p.legacy_set_item_slots.as_ref().is_none_or(|s| {
+                    s.len() <= MAX_LEGACY_SET_ITEM_SLOTS
+                        && s.iter().all(|x| x.slots.len() <= MAX_LEGACY_SLOTS_LEN)
+                })
+        }
+        ClientPacket::MobEquipment(p) => p.new_item.user_data.len() <= MAX_ITEM_USER_DATA_LEN,
+        ClientPacket::Interact(_) | ClientPacket::ContainerClose(_) => true,
         ClientPacket::RequestNetworkSettings(_)
         | ClientPacket::ClientToServerHandshake(_)
         | ClientPacket::ClientCacheStatus(_)
@@ -1655,6 +2118,25 @@ fn server_bounds(p: &ServerPacket) -> bool {
                 && p.properties.ints.len() <= MAX_ENTITY_PROPERTIES
                 && p.properties.floats.len() <= MAX_ENTITY_PROPERTIES
         }
+        ServerPacket::InventoryContent(p) => p.content.len() <= MAX_CONTAINER_SLOTS,
+        ServerPacket::ItemStackResponse(p) => {
+            p.responses.len() <= MAX_STACK_REQUESTS
+                && p.responses.iter().all(|r| {
+                    r.containers.as_ref().is_none_or(|c| {
+                        c.len() <= MAX_RESPONSE_CONTAINERS
+                            && c.iter().all(|c| {
+                                c.slots.len() <= MAX_RESPONSE_SLOTS
+                                    && c.slots
+                                        .iter()
+                                        .all(|s| i16::try_from(s.durability_correction).is_ok())
+                            })
+                    })
+                })
+        }
+        ServerPacket::AddItemActor(p) => p.metadata.len() <= MAX_METADATA_ENTRIES,
+        ServerPacket::LevelSoundEvent(p) => {
+            p.sound.len() <= MAX_SHORT_STRING_LEN && p.entity_type.len() <= MAX_SHORT_STRING_LEN
+        }
         ServerPacket::Text(p) => {
             p.message.len() <= MAX_TEXT_LEN
                 && !p.message.is_empty()
@@ -1670,6 +2152,14 @@ fn server_bounds(p: &ServerPacket) -> bool {
         ServerPacket::NetworkSettings(_)
         | ServerPacket::Respawn(_)
         | ServerPacket::ActorEvent(_)
+        | ServerPacket::RemoveActor(_)
+        | ServerPacket::TakeItemActor(_)
+        | ServerPacket::MoveActorAbsolute(_)
+        | ServerPacket::SetActorMotion(_)
+        | ServerPacket::InventorySlot(_)
+        | ServerPacket::MobEquipment(_)
+        | ServerPacket::ContainerOpen(_)
+        | ServerPacket::ContainerClose(_)
         | ServerPacket::UpdateBlock(_)
         | ServerPacket::LevelEvent(_)
         | ServerPacket::PlayStatus(_)
@@ -1696,6 +2186,11 @@ fn client_ids() -> Vec<u32> {
         ClientMovementPredictionSync::ID,
         NetworkStackLatency::ID,
         PacketViolationWarning::ID,
+        ItemStackRequest::ID,
+        InventoryTransaction::ID,
+        MobEquipment::ID,
+        Interact::ID,
+        ContainerClose::ID,
         Respawn::ID,
         PlayerActionPacket::ID,
     ]
@@ -1728,6 +2223,17 @@ fn server_ids() -> Vec<u32> {
         SetActorData::ID,
         UpdateBlock::ID,
         LevelEvent::ID,
+        AddItemActor::ID,
+        RemoveActor::ID,
+        TakeItemActor::ID,
+        MoveActorAbsolute::ID,
+        SetActorMotion::ID,
+        InventoryContent::ID,
+        InventorySlot::ID,
+        MobEquipment::ID,
+        ItemStackResponse::ID,
+        ContainerOpen::ID,
+        ContainerClose::ID,
         Respawn::ID,
         ActorEvent::ID,
         Text::ID,

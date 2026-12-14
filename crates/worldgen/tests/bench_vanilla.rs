@@ -6,6 +6,7 @@ use std::time::Instant;
 use lesslands_types::ChunkPos;
 use lesslands_world::BlockStates;
 use lesslands_worldgen::density::Precision;
+use lesslands_worldgen::terrain::Stage;
 use lesslands_worldgen::vanilla::VanillaGenerator;
 
 fn measure(label: &str, chunks: i32, mut run: impl FnMut(ChunkPos)) {
@@ -52,8 +53,13 @@ fn vanilla_chunk_cost() {
         measure(&format!("{precision:?} quart biomes"), 64, |pos| {
             black_box(generator.quart_biomes(pos).expect("biomes"));
         });
-        measure(&format!("{precision:?} terrain chunk"), 64, |pos| {
-            black_box(generator.terrain_chunk(pos).expect("chunk"));
+        for stage in [Stage::Noise, Stage::Surface, Stage::Carvers] {
+            measure(&format!("{precision:?} terrain to {stage:?}"), 64, |pos| {
+                black_box(generator.terrain(pos, stage).expect("terrain"));
+            });
+        }
+        measure(&format!("{precision:?} undecorated chunk"), 64, |pos| {
+            black_box(generator.undecorated(pos).expect("chunk"));
         });
     }
 }

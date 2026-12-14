@@ -1,4 +1,5 @@
 use super::common::{BlockPos, Vec3, read_list, read_string, write_list};
+use super::item::ItemInstance;
 use super::limits::{
     MAX_ENTITY_PROPERTIES, MAX_METADATA_ENTRIES, MAX_METADATA_STRING_LEN, MAX_NBT_LEN,
 };
@@ -22,6 +23,12 @@ pub mod metadata_key {
     pub const FLAGS_TWO: u32 = 92;
     pub const PLAYER_HAS_DIED: u32 = 129;
     pub const VISIBLE_MOB_EFFECTS: u32 = 131;
+}
+
+pub mod move_flag {
+    pub const ON_GROUND: u8 = 1;
+    pub const TELEPORT: u8 = 2;
+    pub const FORCE_MOVE: u8 = 4;
 }
 
 pub mod actor_flag {
@@ -266,6 +273,157 @@ impl Packet for SetActorData {
     }
 }
 
+#[derive(Debug, Clone, PartialEq)]
+pub struct AddItemActor {
+    pub entity_unique_id: i64,
+    pub entity_runtime_id: u64,
+    pub item: ItemInstance,
+    pub position: Vec3,
+    pub velocity: Vec3,
+    pub metadata: EntityMetadata,
+    pub from_fishing: bool,
+}
+
+impl Packet for AddItemActor {
+    const ID: u32 = 15;
+
+    fn decode(r: &mut Reader<'_>) -> Result<Self, DecodeError> {
+        Ok(Self {
+            entity_unique_id: r.var_i64()?,
+            entity_runtime_id: r.var_u64()?,
+            item: ItemInstance::decode(r)?,
+            position: Vec3::decode(r)?,
+            velocity: Vec3::decode(r)?,
+            metadata: EntityMetadata::decode(r)?,
+            from_fishing: r.bool()?,
+        })
+    }
+
+    fn encode(&self, w: &mut Writer) -> Result<(), EncodeError> {
+        w.var_i64(self.entity_unique_id);
+        w.var_u64(self.entity_runtime_id);
+        self.item.encode(w)?;
+        self.position.encode(w);
+        self.velocity.encode(w);
+        self.metadata.encode(w)?;
+        w.bool(self.from_fishing);
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RemoveActor {
+    pub entity_unique_id: i64,
+}
+
+impl Packet for RemoveActor {
+    const ID: u32 = 14;
+
+    fn decode(r: &mut Reader<'_>) -> Result<Self, DecodeError> {
+        Ok(Self {
+            entity_unique_id: r.var_i64()?,
+        })
+    }
+
+    fn encode(&self, w: &mut Writer) -> Result<(), EncodeError> {
+        w.var_i64(self.entity_unique_id);
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TakeItemActor {
+    pub item_runtime_id: u64,
+    pub taker_runtime_id: u64,
+}
+
+impl Packet for TakeItemActor {
+    const ID: u32 = 17;
+
+    fn decode(r: &mut Reader<'_>) -> Result<Self, DecodeError> {
+        Ok(Self {
+            item_runtime_id: r.var_u64()?,
+            taker_runtime_id: r.var_u64()?,
+        })
+    }
+
+    fn encode(&self, w: &mut Writer) -> Result<(), EncodeError> {
+        w.var_u64(self.item_runtime_id);
+        w.var_u64(self.taker_runtime_id);
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MoveActorAbsolute {
+    pub entity_runtime_id: u64,
+    pub flags: u8,
+    pub position: Vec3,
+    pub pitch: u8,
+    pub yaw: u8,
+    pub head_yaw: u8,
+}
+
+impl MoveActorAbsolute {
+    pub fn angle(degrees: f32) -> u8 {
+        if !degrees.is_finite() {
+            return 0;
+        }
+        (degrees.rem_euclid(360.0) / (360.0 / 256.0)) as u32 as u8
+    }
+}
+
+impl Packet for MoveActorAbsolute {
+    const ID: u32 = 18;
+
+    fn decode(r: &mut Reader<'_>) -> Result<Self, DecodeError> {
+        Ok(Self {
+            entity_runtime_id: r.var_u64()?,
+            flags: r.u8()?,
+            position: Vec3::decode(r)?,
+            pitch: r.u8()?,
+            yaw: r.u8()?,
+            head_yaw: r.u8()?,
+        })
+    }
+
+    fn encode(&self, w: &mut Writer) -> Result<(), EncodeError> {
+        w.var_u64(self.entity_runtime_id);
+        w.u8(self.flags);
+        self.position.encode(w);
+        w.u8(self.pitch);
+        w.u8(self.yaw);
+        w.u8(self.head_yaw);
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SetActorMotion {
+    pub entity_runtime_id: u64,
+    pub velocity: Vec3,
+    pub tick: u64,
+}
+
+impl Packet for SetActorMotion {
+    const ID: u32 = 40;
+
+    fn decode(r: &mut Reader<'_>) -> Result<Self, DecodeError> {
+        Ok(Self {
+            entity_runtime_id: r.var_u64()?,
+            velocity: Vec3::decode(r)?,
+            tick: r.var_u64()?,
+        })
+    }
+
+    fn encode(&self, w: &mut Writer) -> Result<(), EncodeError> {
+        w.var_u64(self.entity_runtime_id);
+        self.velocity.encode(w);
+        w.var_u64(self.tick);
+        Ok(())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -368,5 +526,67 @@ mod tests {
             decode_body::<SetActorData>(w.as_slice()),
             Err(DecodeError::LengthTooLarge { .. })
         ));
+    }
+
+    #[test]
+    fn item_actor_packets_round_trip() {
+        let mut metadata = EntityMetadata::new();
+        metadata.set(metadata_key::WIDTH, MetadataValue::Float(0.25));
+        metadata.set_flag(actor_flag::HAS_GRAVITY, true);
+        round_trip(&AddItemActor {
+            entity_unique_id: 9,
+            entity_runtime_id: 9,
+            item: ItemInstance {
+                network_id: 5,
+                count: 3,
+                metadata: 0,
+                stack_network_id: Some(4),
+                block_runtime_id: 7,
+                user_data: vec![0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            },
+            position: Vec3 {
+                x: 0.5,
+                y: -60.0,
+                z: 0.5,
+            },
+            velocity: Vec3 {
+                x: 0.01,
+                y: 0.2,
+                z: -0.05,
+            },
+            metadata,
+            from_fishing: false,
+        });
+        round_trip(&RemoveActor {
+            entity_unique_id: -3,
+        });
+        round_trip(&TakeItemActor {
+            item_runtime_id: 9,
+            taker_runtime_id: 1,
+        });
+        round_trip(&SetActorMotion {
+            entity_runtime_id: 9,
+            velocity: Vec3::default(),
+            tick: 0,
+        });
+    }
+
+    #[test]
+    fn move_actor_absolute_layout_matches_gophertunnel() {
+        let p = MoveActorAbsolute {
+            entity_runtime_id: 2,
+            flags: move_flag::ON_GROUND,
+            position: Vec3 {
+                x: 1.0,
+                y: 2.0,
+                z: 3.0,
+            },
+            pitch: MoveActorAbsolute::angle(90.0),
+            yaw: MoveActorAbsolute::angle(-90.0),
+            head_yaw: MoveActorAbsolute::angle(f32::NAN),
+        };
+        let bytes = round_trip(&p);
+        assert_eq!(bytes.len(), 1 + 1 + 12 + 3);
+        assert_eq!(bytes.get(14..), Some(&[64u8, 192, 0][..]));
     }
 }

@@ -198,7 +198,7 @@ pub fn start_game(
         enchantment_seed: 0,
         blocks,
         multiplayer_correlation_id: "00000000-0000-0000-0000-000000000000".into(),
-        server_authoritative_inventory: false,
+        server_authoritative_inventory: true,
         game_version: GAME_VERSION.into(),
         property_data: EMPTY_COMPOUND.to_vec(),
         server_block_state_checksum: 0,

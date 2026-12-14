@@ -8,7 +8,7 @@ use crate::vanilla::VanillaGenerator;
 
 impl Staged for VanillaGenerator {
     fn terrain(&self, pos: ChunkPos) -> Result<Snapshot, GenerateError> {
-        self.terrain_chunk(pos).map(Snapshot::new)
+        self.undecorated(pos).map(Snapshot::new)
     }
 
     fn decorate(&self, pos: ChunkPos, area: &Area) -> Result<WriteLog, GenerateError> {

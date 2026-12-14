@@ -1,0 +1,1187 @@
+{
+ "packet": "AddItemActor",
+ "id": 15,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "c8f0ffb8efcf913dcec696c0c7dd125106032daeb779010e8001390000020000000800f09f988062e282ac0c00312f3022582d39f09f98803a0200000007000958303a592e630c000a31392e59c3a93a59e282ac9ae527ba193994c26db9bdc307c43139f96f13410ea9883d080007078080c080808080020300000008020200090000001a0000003503030000803e3603030000803e5c07070001",
+   "fields": {
+    "entity_runtime_id": 82379486372686,
+    "entity_unique_id": 17208729142295588,
+    "from_fishing": true,
+    "item": {
+     "block_runtime_id": 128,
+     "count": 11523,
+     "metadata": 1989550,
+     "network_id": 1617,
+     "stack_network_id": 7,
+     "user_data": "0000020000000800f09f988062e282ac0c00312f3022582d39f09f98803a0200000007000958303a592e630c000a31392e59c3a93a59e282ac"
+    },
+    "metadata": [
+     {
+      "key": 0,
+      "type": "long",
+      "value": 562949953945600
+     },
+     {
+      "key": 3,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 8,
+      "type": "int",
+      "value": 0
+     },
+     {
+      "key": 9,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 26,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 53,
+      "type": "float",
+      "value": 1048576000
+     },
+     {
+      "key": 54,
+      "type": "float",
+      "value": 1048576000
+     },
+     {
+      "key": 92,
+      "type": "long",
+      "value": 0
+     }
+    ],
+    "position": [
+     3123176858,
+     3264493849,
+     3283990893
+    ],
+    "velocity": [
+     959562759,
+     1091792889,
+     1032366350
+    ]
+   }
+  },
+  {
+   "body": "b0c92612b204180eb4fe02002a0a00000000000000000000ba0a023e7b98e7bab8bd39429b30dd3d171621442137d73c06000707001a0000002f07079b8898d5cebdc9dcd2015c07070087010202f002b801070794af9ea30101",
+   "fields": {
+    "entity_runtime_id": 18,
+    "entity_unique_id": 315992,
+    "from_fishing": true,
+    "item": {
+     "block_runtime_id": 42,
+     "count": 3608,
+     "metadata": 48948,
+     "network_id": 1202,
+     "stack_network_id": null,
+     "user_data": "00000000000000000000"
+    },
+    "metadata": [
+     {
+      "key": 0,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 26,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 47,
+      "type": "long",
+      "value": -7592104659067798030
+     },
+     {
+      "key": 92,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 135,
+      "type": "int",
+      "value": 184
+     },
+     {
+      "key": 184,
+      "type": "long",
+      "value": 171166666
+     }
+    ],
+    "position": [
+     1040321210,
+     3135740027,
+     1111080376
+    ],
+    "velocity": [
+     1037906075,
+     1143019031,
+     1020737313
+    ]
+   }
+  },
+  {
+   "body": "88fffeb5b803bab1d6edacc8f2ca03e504c3cf8080808008012c0036ffff010a00000a0700646973706c61790804004e616d650700202e6130305859000000000000010000000a005f2e39585f2f63c3a92dc7e5adba3d5c93d3256ebebdb362253e8bb347423e71ff3e06000707001a0000004f0202d0d7045c0707007b0303e40a92c4c30104041761092e633931635c2d3920c3a95a632d20c3a93a200a0a01",
+   "fields": {
+    "entity_runtime_id": 258334941911554234,
+    "entity_unique_id": 59112415172,
+    "from_fishing": true,
+    "item": {
+     "block_runtime_id": 0,
+     "count": 53187,
+     "metadata": 2147483648,
+     "network_id": 1253,
+     "stack_network_id": 22,
+     "user_data": "ffff010a00000a0700646973706c61790804004e616d650700202e6130305859000000000000010000000a005f2e39585f2f63c3a92d"
+    },
+    "metadata": [
+     {
+      "key": 0,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 26,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 79,
+      "type": "int",
+      "value": 38376
+     },
+     {
+      "key": 92,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 123,
+      "type": "float",
+      "value": 3297905380
+     },
+     {
+      "key": 195,
+      "type": "string",
+      "value": "a\t.c91c\\-9 éZc- é: \n\n"
+     }
+    ],
+    "position": [
+     3131958727,
+     3549649981,
+     3183373861
+    ],
+    "velocity": [
+     1042637491,
+     1111995275,
+     1056928062
+    ]
+   }
+  },
+  {
+   "body": "06573503682e9892d5bc02000d2cffff010a00000a0700646973706c61790804004e616d650000000000000000010000000700e282acf09f988051c152c1f68816bc31e3c342e63ffd4201000000000080ff06000707001a000000360808b5b98d426bef5c8e89734a3a5c070700720606a6a7aa840396d6146695010202a69f4701",
+   "fields": {
+    "entity_runtime_id": 87,
+    "entity_unique_id": 3,
+    "from_fishing": true,
+    "item": {
+     "block_runtime_id": 13,
+     "count": 11880,
+     "metadata": 664095000,
+     "network_id": 821,
+     "stack_network_id": null,
+     "user_data": "ffff010a00000a0700646973706c61790804004e616d650000000000000000010000000700e282acf09f9880"
+    },
+    "metadata": [
+     {
+      "key": 0,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 26,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 54,
+      "type": "vec3",
+      "value": [
+       1116584373,
+       2388455275,
+       977957769
+      ]
+     },
+     {
+      "key": 92,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 114,
+      "type": "block_pos",
+      "value": [
+       407194067,
+       169355,
+       51
+      ]
+     },
+     {
+      "key": 149,
+      "type": "int",
+      "value": 583635
+     }
+    ],
+    "position": [
+     3243426129,
+     3155593462,
+     1120133937
+    ],
+    "velocity": [
+     1123893222,
+     1,
+     4286578688
+    ]
+   }
+  },
+  {
+   "body": "8a023c000000000001c6f1b043b2c07400e04ddfb9b98a28be3baec4b8047c004013a89944cc6b14bc07000707001a0000002303035ed622c4240101f49635070784015c070700a30105050a0003032e3a0aca84ac040000",
+   "fields": {
+    "entity_runtime_id": 60,
+    "entity_unique_id": 133,
+    "from_fishing": false,
+    "item": {
+     "block_runtime_id": 1908786,
+     "count": 0,
+     "metadata": 0,
+     "network_id": 0,
+     "stack_network_id": 70655075,
+     "user_data": ""
+    },
+    "metadata": [
+     {
+      "key": 0,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 26,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 35,
+      "type": "float",
+      "value": 3290617438
+     },
+     {
+      "key": 36,
+      "type": "short",
+      "value": -26892
+     },
+     {
+      "key": 53,
+      "type": "long",
+      "value": 66
+     },
+     {
+      "key": 92,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 163,
+      "type": "compound",
+      "value": "0a0003032e3a0aca84ac0400"
+     }
+    ],
+    "position": [
+     3118419424,
+     3190327993,
+     3099897403
+    ],
+    "velocity": [
+     1073773572,
+     1150920723,
+     3155454924
+    ]
+   }
+  },
+  {
+   "body": "9af2bd05fec6bee1e0c1daa31d200279afcfd4cd210180de03c3bea8191c0000010000000c002d22093a223a5ae282ac2f3a010000000200223aee2319bd0707523f14eb5abeb7a93a41d5a9cec04863714105000707001a0000004105050a00030559222e20618603005c070700bb010303fb4aa3bc00",
+   "fields": {
+    "entity_runtime_id": 2109771559012901758,
+    "entity_unique_id": 5749901,
+    "from_fishing": false,
+    "item": {
+     "block_runtime_id": 53092163,
+     "count": 44921,
+     "metadata": 70478415,
+     "network_id": 544,
+     "stack_network_id": 30592,
+     "user_data": "0000010000000c002d22093a223a5ae282ac2f3a010000000200223a"
+    },
+    "metadata": [
+     {
+      "key": 0,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 26,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 65,
+      "type": "compound",
+      "value": "0a00030559222e2061860300"
+     },
+     {
+      "key": 92,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 187,
+      "type": "float",
+      "value": 3164818171
+     }
+    ],
+    "position": [
+     3172541422,
+     1062340359,
+     3193629460
+    ],
+    "velocity": [
+     1094363575,
+     3234769365,
+     1097950024
+    ]
+   }
+  },
+  {
+   "body": "06f3e8aa016101a0d90100b4cca39c03130000000000000200000002000a620300c3a93083fe393d75634bda2a5fdb43458178bc1bc31940346e097904000707001a0000005c070700850104040b5c5939c3a95861f09f988001",
+   "fields": {
+    "entity_runtime_id": 2798707,
+    "entity_unique_id": 3,
+    "from_fishing": true,
+    "item": {
+     "block_runtime_id": 864609844,
+     "count": 55712,
+     "metadata": 1,
+     "network_id": 353,
+     "stack_network_id": null,
+     "user_data": "0000000000000200000002000a620300c3a930"
+    },
+    "metadata": [
+     {
+      "key": 0,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 26,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 92,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 133,
+      "type": "string",
+      "value": "\\Y9éXa😀"
+     }
+    ],
+    "position": [
+     1027210883,
+     3662373749,
+     1138450218
+    ],
+    "velocity": [
+     3162014021,
+     1075430171,
+     2030661172
+    ]
+   }
+  },
+  {
+   "body": "feffffff1f88969e99f8d305000000000000cd08001cb5853ff0120541b66ae9bbf369ae3c4b0b902ffa3010be08000707001a00000039000078550000f75c070700640202067a05050a00050520e282ac598dd5f1b8009a010303bcdf45c401",
+   "fields": {
+    "entity_runtime_id": 24874356017928,
+    "entity_unique_id": 4294967295,
+    "from_fishing": true,
+    "item": {
+     "block_runtime_id": 1101,
+     "count": 0,
+     "metadata": 0,
+     "network_id": 0,
+     "stack_network_id": null,
+     "user_data": ""
+    },
+    "metadata": [
+     {
+      "key": 0,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 26,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 57,
+      "type": "byte",
+      "value": 120
+     },
+     {
+      "key": 85,
+      "type": "byte",
+      "value": 247
+     },
+     {
+      "key": 92,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 100,
+      "type": "int",
+      "value": 3
+     },
+     {
+      "key": 122,
+      "type": "compound",
+      "value": "0a00050520e282ac598dd5f1b800"
+     },
+     {
+      "key": 154,
+      "type": "float",
+      "value": 3292913596
+     }
+    ],
+    "position": [
+     1065727260,
+     1090851568,
+     3152636598
+    ],
+    "velocity": [
+     1018063347,
+     797969227,
+     3188732154
+    ]
+   }
+  },
+  {
+   "body": "fcc5babefa8aa49525ffffffffffffffffff01000000000000620022c121be21b77b3e0000000046a7308e1f1b5dbafe26616a070001018aa01a0000005c070700760202feff017a0101d7bf840105050a000a07090a2d632e585808032e3a2202625a0000bb010101861c01",
+   "fields": {
+    "entity_runtime_id": 18446744073709551615,
+    "entity_unique_id": 1339055817288536446,
+    "from_fishing": true,
+    "item": {
+     "block_runtime_id": 98,
+     "count": 0,
+     "metadata": 0,
+     "network_id": 0,
+     "stack_network_id": null,
+     "user_data": ""
+    },
+    "metadata": [
+     {
+      "key": 0,
+      "type": "short",
+      "value": -24438
+     },
+     {
+      "key": 26,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 92,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 118,
+      "type": "int",
+      "value": 16383
+     },
+     {
+      "key": 122,
+      "type": "short",
+      "value": -16425
+     },
+     {
+      "key": 132,
+      "type": "compound",
+      "value": "0a000a07090a2d632e585808032e3a2202625a0000"
+     },
+     {
+      "key": 187,
+      "type": "short",
+      "value": 7302
+     }
+    ],
+    "position": [
+     3189883170,
+     1048295201,
+     0
+    ],
+    "velocity": [
+     2385553222,
+     3126663967,
+     1784751870
+    ]
+   }
+  },
+  {
+   "body": "c2f6ddfee4edc6019df8aeade23d0d06b8b0d7e0c90601019e80d40148ffff010a00000a0700646973706c61790804004e616d65020039200000020000000400c3a961200000020000000b005c6130c3a95a58395a20390c002e2e6359582d58e282ac5f59198785c2241286dda75740c2000000007546833e945b01c105000707001a0000002d0606e3a79d810c0280e82e5c070700c0010202fe0101",
+   "fields": {
+    "entity_runtime_id": 2122345856029,
+    "entity_unique_id": 437292765003169,
+    "from_fishing": true,
+    "item": {
+     "block_runtime_id": 3473438,
+     "count": 45240,
+     "metadata": 13791319,
+     "network_id": 1549,
+     "stack_network_id": -1,
+     "user_data": "ffff010a00000a0700646973706c61790804004e616d65020039200000020000000400c3a961200000020000000b005c6130c3a95a58395a20390c002e2e6359582d58e282ac5f59"
+    },
+    "metadata": [
+     {
+      "key": 0,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 26,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 45,
+      "type": "block_pos",
+      "value": [
+       -1611901426,
+       1,
+       383488
+      ]
+     },
+     {
+      "key": 92,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 192,
+      "type": "int",
+      "value": 127
+     }
+    ],
+    "position": [
+     3263530777,
+     3716551204,
+     3258996647
+    ],
+    "velocity": [
+     0,
+     1048790645,
+     3238091668
+    ]
+   }
+  },
+  {
+   "body": "b4a4c8990106b707da3a4d01ccc8a0a90f0c0a00000000000000000000af19e885a6fd3d3dfaadb23a15dbddb9504ec244d0f64d3c07000707001803038816d2b91a0000005c07070083010101a9ebc40105050a0005022e58d5dc4aba00c60101017d7a00",
+   "fields": {
+    "entity_runtime_id": 6,
+    "entity_unique_id": 161024282,
+    "from_fishing": false,
+    "item": {
+     "block_runtime_id": 12,
+     "count": 15066,
+     "metadata": 77,
+     "network_id": 1975,
+     "stack_network_id": 2056524326,
+     "user_data": "00000000000000000000"
+    },
+    "metadata": [
+     {
+      "key": 0,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 24,
+      "type": "float",
+      "value": 3117553288
+     },
+     {
+      "key": 26,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 92,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 131,
+      "type": "short",
+      "value": -5207
+     },
+     {
+      "key": 196,
+      "type": "compound",
+      "value": "0a0005022e58d5dc4aba00"
+     },
+     {
+      "key": 198,
+      "type": "short",
+      "value": 31357
+     }
+    ],
+    "position": [
+     2246580655,
+     1027472806,
+     984788474
+    ],
+    "velocity": [
+     3118324501,
+     1153584720,
+     1011742416
+    ]
+   }
+  },
+  {
+   "body": "8acdb7a4d981fb4ef944ee01b743ce0101d6019f80b2050f0000000000000100000003005a2f0a51d1903a57ae93bf657880ba1286f54403f802be9ff0094203000707001a0000005c07070000",
+   "fields": {
+    "entity_runtime_id": 8825,
+    "entity_unique_id": 22225557207315269,
+    "from_fishing": false,
+    "item": {
+     "block_runtime_id": 11304991,
+     "count": 17335,
+     "metadata": 206,
+     "network_id": 494,
+     "stack_network_id": 107,
+     "user_data": "0000000000000100000003005a2f0a"
+    },
+    "metadata": [
+     {
+      "key": 0,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 26,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 92,
+      "type": "long",
+      "value": 0
+     }
+    ],
+    "position": [
+     982569297,
+     3214126679,
+     3128981605
+    ],
+    "velocity": [
+     1156941330,
+     3187865603,
+     1107947679
+    ]
+   }
+  },
+  {
+   "body": "ffffffffffffffffff01dad5ed11f30632c1b11900cc011a0000020000000800e282acf09f98802f040022223a3a00000000e24079be2a5208bc01000000275fc2bac030a4425ac3588903000707001a0000005c07070000",
+   "fields": {
+    "entity_runtime_id": 37448410,
+    "entity_unique_id": -9223372036854775808,
+    "from_fishing": false,
+    "item": {
+     "block_runtime_id": 204,
+     "count": 49458,
+     "metadata": 3249,
+     "network_id": 1779,
+     "stack_network_id": null,
+     "user_data": "0000020000000800e282acf09f98802f040022223a3a00000000"
+    },
+    "metadata": [
+     {
+      "key": 0,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 26,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 92,
+      "type": "long",
+      "value": 0
+     }
+    ],
+    "position": [
+     3195617506,
+     3154661930,
+     1
+    ],
+    "velocity": [
+     3133300519,
+     1118056640,
+     2304295770
+    ]
+   }
+  },
+  {
+   "body": "4cb98401fc015573d6bf6e01c0ab040016000000000000010000000a0022f09f9880223130590989f7a44001fb37c4547fe1bba527e944d9d9d540e8f2454407000707001a0000003705050a0009043022226204049c17d004004a010157f54c0303741864c15c0707005e0606dc0386e769d8e31e00",
+   "fields": {
+    "entity_runtime_id": 16953,
+    "entity_unique_id": 38,
+    "from_fishing": false,
+    "item": {
+     "block_runtime_id": 0,
+     "count": 29525,
+     "metadata": 1810390,
+     "network_id": 508,
+     "stack_network_id": 35552,
+     "user_data": "000000000000010000000a0022f09f98802231305909"
+    },
+    "metadata": [
+     {
+      "key": 0,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 26,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 55,
+      "type": "compound",
+      "value": "0a0009043022226204049c17d00400"
+     },
+     {
+      "key": 74,
+      "type": "short",
+      "value": -2729
+     },
+     {
+      "key": 76,
+      "type": "float",
+      "value": 3244562548
+     },
+     {
+      "key": 92,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 94,
+      "type": "block_pos",
+      "value": [
+       238,
+       866755,
+       252140
+      ]
+     }
+    ],
+    "position": [
+     1084553097,
+     3292003073,
+     3152117588
+    ],
+    "velocity": [
+     1156130725,
+     1087756761,
+     1145434856
+    ]
+   }
+  },
+  {
+   "body": "fab50196feeb821a860579d2fd610102f50141ffff010a00000a0700646973706c61790804004e616d650600585a2009615c0000020000000c003a5c30c3a9202dc3a959625c08005c613109582fc3a90000000096b6104387823b3c1ac2f7be0100c07f99dd5ebeac95ff3a07000707000105050a0001053af09f988076001a0000005c07070082010606ce0294ae8cae03f2cfd43fa301010184e1a90108083235b642f7e7ba3cfd5a974400",
+   "fields": {
+    "entity_runtime_id": 6985285398,
+    "entity_unique_id": 11645,
+    "from_fishing": false,
+    "item": {
+     "block_runtime_id": 245,
+     "count": 53881,
+     "metadata": 12541,
+     "network_id": 1414,
+     "stack_network_id": 1,
+     "user_data": "ffff010a00000a0700646973706c61790804004e616d650600585a2009615c0000020000000c003a5c30c3a9202dc3a959625c08005c613109582fc3a900000000"
+    },
+    "metadata": [
+     {
+      "key": 0,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 1,
+      "type": "compound",
+      "value": "0a0001053af09f98807600"
+     },
+     {
+      "key": 26,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 92,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 130,
+      "type": "block_pos",
+      "value": [
+       167,
+       450988938,
+       66753529
+      ]
+     },
+     {
+      "key": 163,
+      "type": "short",
+      "value": -7804
+     },
+     {
+      "key": 169,
+      "type": "vec3",
+      "value": [
+       1119237426,
+       1018882039,
+       1150769917
+      ]
+     }
+    ],
+    "position": [
+     1125168790,
+     1010532999,
+     3203908122
+    ],
+    "velocity": [
+     2143289345,
+     3193888153,
+     989828524
+    ]
+   }
+  },
+  {
+   "body": "b2940195f9642503271ebca0130184ae0c96de80030d00000100000001003900000000c6eba3390000807fab56e44196a17f3d38b4da3ba02384c408000707001a0000003505050a0009045f315a5a0404e2e1ed80ca8ce077c8ace7d5a19e8ab76a004c0606bccb01019a385c070700620707a6f22f760808f7f475bed0acc73f3179d8bfab0106065cf2bb01aad91100",
+   "fields": {
+    "entity_runtime_id": 1653909,
+    "entity_unique_id": 9497,
+    "from_fishing": false,
+    "item": {
+     "block_runtime_id": 6303510,
+     "count": 7719,
+     "metadata": 315452,
+     "network_id": 805,
+     "stack_network_id": 101250,
+     "user_data": "00000100000001003900000000"
+    },
+    "metadata": [
+     {
+      "key": 0,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 26,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 53,
+      "type": "compound",
+      "value": "0a0009045f315a5a0404e2e1ed80ca8ce077c8ace7d5a19e8ab76a00"
+     },
+     {
+      "key": 76,
+      "type": "block_pos",
+      "value": [
+       13022,
+       -1,
+       3597
+      ]
+     },
+     {
+      "key": 92,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 98,
+      "type": "long",
+      "value": 392339
+     },
+     {
+      "key": 118,
+      "type": "vec3",
+      "value": [
+       3195401463,
+       1070050512,
+       3218635057
+      ]
+     },
+     {
+      "key": 171,
+      "type": "block_pos",
+      "value": [
+       46,
+       12025,
+       144981
+      ]
+     }
+    ],
+    "position": [
+     967044038,
+     2139095040,
+     1105483435
+    ],
+    "velocity": [
+     1031774614,
+     1004188728,
+     3296994208
+    ]
+   }
+  },
+  {
+   "body": "88d1b0e708eaf9c0d6b59893fc01b20727f98a0300ae042600000200000005003ac3a93a0a0600623a58e282ac02000000080058e282ac58305c6301000a00000080120097bfaaf488c499b30e3a67ccc14000b1644408000707001a0000002704041a2d312e2d300a2e2f3930c3a92f5a595a3a305f5a5c393931612d5c070700820105050a000a08095a223009c3a93a030320c3a9faceaf0100008a01060690b452340098010202fe01b9010202e6a8bd0500",
+   "fields": {
+    "entity_runtime_id": 141947790188100842,
+    "entity_unique_id": 1182143556,
+    "from_fishing": false,
+    "item": {
+     "block_runtime_id": 558,
+     "count": 63783,
+     "metadata": 394,
+     "network_id": 1970,
+     "stack_network_id": null,
+     "user_data": "00000200000005003ac3a93a0a0600623a58e282ac02000000080058e282ac58305c6301000a"
+    },
+    "metadata": [
+     {
+      "key": 0,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 26,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 39,
+      "type": "string",
+      "value": "-1.-0\n./90é/ZYZ:0_Z\\991a-"
+     },
+     {
+      "key": 92,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 130,
+      "type": "compound",
+      "value": "0a000a08095a223009c3a93a030320c3a9faceaf010000"
+     },
+     {
+      "key": 138,
+      "type": "block_pos",
+      "value": [
+       675080,
+       26,
+       0
+      ]
+     },
+     {
+      "key": 152,
+      "type": "int",
+      "value": 127
+     },
+     {
+      "key": 185,
+      "type": "int",
+      "value": 5745203
+     }
+    ],
+    "position": [
+     2147483648,
+     3214344210,
+     3297309866
+    ],
+    "velocity": [
+     974042009,
+     1086442599,
+     1147449600
+    ]
+   }
+  },
+  {
+   "body": "00d691f3ce9d0100000000000081cd02007b622dad00000000a44b192436f8863cc43c0b3bb4ac233b05000707001a0000004d00004d550202ce075c07070000",
+   "fields": {
+    "entity_runtime_id": 42309830870,
+    "entity_unique_id": 0,
+    "from_fishing": false,
+    "item": {
+     "block_runtime_id": 42625,
+     "count": 0,
+     "metadata": 0,
+     "network_id": 0,
+     "stack_network_id": null,
+     "user_data": ""
+    },
+    "metadata": [
+     {
+      "key": 0,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 26,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 77,
+      "type": "byte",
+      "value": 77
+     },
+     {
+      "key": 85,
+      "type": "int",
+      "value": 487
+     },
+     {
+      "key": 92,
+      "type": "long",
+      "value": 0
+     }
+    ],
+    "position": [
+     2905432699,
+     0,
+     605637540
+    ],
+    "velocity": [
+     1015478326,
+     990592196,
+     992193716
+    ]
+   }
+  },
+  {
+   "body": "a698a2fe8ca706da8be096d4fb20c2076e800800000a00000000000000000000000080fff5737c44a1be9d3da8a027bc34a8f9b93fcdf6c303000707001a0000005c07070001",
+   "fields": {
+    "entity_runtime_id": 144986332464602,
+    "entity_unique_id": 13865897444883,
+    "from_fishing": true,
+    "item": {
+     "block_runtime_id": 0,
+     "count": 32878,
+     "metadata": 8,
+     "network_id": 1986,
+     "stack_network_id": null,
+     "user_data": "00000000000000000000"
+    },
+    "metadata": [
+     {
+      "key": 0,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 26,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 92,
+      "type": "long",
+      "value": 0
+     }
+    ],
+    "position": [
+     4286578688,
+     1149006837,
+     1033748129
+    ],
+    "velocity": [
+     3156713640,
+     3120146484,
+     3287731519
+    ]
+   }
+  },
+  {
+   "body": "dcce95b6dba01fd296bdf4d50c44070eb8e2d9e399040096fba9353effff010a00000a0700646973706c61790804004e616d6509003131612dc3a95fc3a9000000000000020000000b00205f5f5ce282ac22206359030059305f8494d43c0e6f31c03854b03d8eedf6bb0302393d4273d63e03000707001a0000005c07070000",
+   "fields": {
+    "entity_runtime_id": 435378146130,
+    "entity_unique_id": 68731747349422,
+    "from_fishing": false,
+    "item": {
+     "block_runtime_id": 111836566,
+     "count": 47118,
+     "metadata": 1127804130,
+     "network_id": 1860,
+     "stack_network_id": null,
+     "user_data": "ffff010a00000a0700646973706c61790804004e616d6509003131612dc3a95fc3a9000000000000020000000b00205f5f5ce282ac22206359030059305f"
+    },
+    "metadata": [
+     {
+      "key": 0,
+      "type": "long",
+      "value": 0
+     },
+     {
+      "key": 26,
+      "type": "byte",
+      "value": 0
+     },
+     {
+      "key": 92,
+      "type": "long",
+      "value": 0
+     }
+    ],
+    "position": [
+     1020564612,
+     3224465166,
+     1034966072
+    ],
+    "velocity": [
+     3153522062,
+     1027146243,
+     1054241602
+    ]
+   }
+  }
+ ]
+}

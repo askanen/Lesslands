@@ -1,0 +1,458 @@
+{
+ "packet": "InventorySlot",
+ "id": 50,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "04910501940001000000000001f80383df1e00c005b704d8c9b3b70101eedfa9af01b881b101190000020000000b0022223122305c3a3a625922000000000000",
+   "fields": {
+    "container": {
+     "container_id": 148,
+     "dynamic_id": null
+    },
+    "new_item": {
+     "block_runtime_id": 2900152,
+     "count": 1207,
+     "metadata": 384623832,
+     "network_id": 1472,
+     "stack_network_id": 183842807,
+     "user_data": "0000020000000b0022223122305c3a3a625922000000000000"
+    },
+    "slot": 657,
+    "storage_item": {
+     "block_runtime_id": 503683,
+     "count": 0,
+     "metadata": 0,
+     "network_id": 0,
+     "stack_network_id": 252,
+     "user_data": ""
+    },
+    "window_id": 4
+   }
+  },
+  {
+   "body": "eecd33fe170131017700000000d8004569ffffffff0701c2dde5138080011700000100000000000200000000000700e282ac2d3ac3a9",
+   "fields": {
+    "container": {
+     "container_id": 49,
+     "dynamic_id": 119
+    },
+    "new_item": {
+     "block_runtime_id": 16384,
+     "count": 26949,
+     "metadata": 2147483647,
+     "network_id": 216,
+     "stack_network_id": 20756321,
+     "user_data": "00000100000000000200000000000700e282ac2d3ac3a9"
+    },
+    "slot": 3070,
+    "storage_item": null,
+    "window_id": 845550
+   }
+  },
+  {
+   "body": "e79102b2c5e1c001018a0000ef066ce99a87940600a7270a00000000000000000000",
+   "fields": {
+    "container": {
+     "container_id": 138,
+     "dynamic_id": null
+    },
+    "new_item": {
+     "block_runtime_id": 5031,
+     "count": 59756,
+     "metadata": 12911514,
+     "network_id": 1775,
+     "stack_network_id": null,
+     "user_data": "00000000000000000000"
+    },
+    "slot": 404251314,
+    "storage_item": null,
+    "window_id": 35047
+   }
+  },
+  {
+   "body": "de01e7c491d70200016b049ff68bb6fae5020166a302180000010000000c005f22e282ac392ff09f9880310000000028016a651000b8241600000100000006002f63f09f9880010000000200c3a9",
+   "fields": {
+    "container": null,
+    "new_item": {
+     "block_runtime_id": 4664,
+     "count": 25962,
+     "metadata": 16,
+     "network_id": 296,
+     "stack_network_id": null,
+     "user_data": "00000100000006002f63f09f9880010000000200c3a9"
+    },
+    "slot": 719610471,
+    "storage_item": {
+     "block_runtime_id": 291,
+     "count": 63135,
+     "metadata": 750689035,
+     "network_id": 1131,
+     "stack_network_id": 51,
+     "user_data": "0000010000000c005f22e282ac392ff09f98803100000000"
+    },
+    "window_id": 222
+   }
+  },
+  {
+   "body": "ffffffff072f0000570409aabae1f70901027c230000020000000b0022f09f98805a30f09f988001005f0100000007003162395a5f5a62",
+   "fields": {
+    "container": null,
+    "new_item": {
+     "block_runtime_id": 124,
+     "count": 43529,
+     "metadata": 20836538,
+     "network_id": 1111,
+     "stack_network_id": 1,
+     "user_data": "0000020000000b0022f09f98805a30f09f988001005f0100000007003162395a5f5a62"
+    },
+    "slot": 47,
+    "storage_item": null,
+    "window_id": 2147483647
+   }
+  },
+  {
+   "body": "f52d4301c6010000000000f706b0d88e1000d4b90c35ffff010a00000a0700646973706c61790804004e616d6505002259e282ac0000010000000b002220625f585f3931395a5800000000",
+   "fields": {
+    "container": {
+     "container_id": 198,
+     "dynamic_id": 0
+    },
+    "new_item": {
+     "block_runtime_id": 203988,
+     "count": 55472,
+     "metadata": 2062,
+     "network_id": 1783,
+     "stack_network_id": null,
+     "user_data": "ffff010a00000a0700646973706c61790804004e616d6505002259e282ac0000010000000b002220625f585f3931395a5800000000"
+    },
+    "slot": 67,
+    "storage_item": null,
+    "window_id": 5877
+   }
+  },
+  {
+   "body": "fdaedeaf020501bb01fc68000000000000000000dbcf0400",
+   "fields": {
+    "container": {
+     "container_id": 187,
+     "dynamic_id": 26876
+    },
+    "new_item": {
+     "block_runtime_id": 75739,
+     "count": 0,
+     "metadata": 0,
+     "network_id": 0,
+     "stack_network_id": null,
+     "user_data": ""
+    },
+    "slot": 5,
+    "storage_item": null,
+    "window_id": 636983165
+   }
+  },
+  {
+   "body": "b693fa07010001800597410f01809b8ec406d6161c000000000000020000000400c3a95c620a00c3a9e282ac5a2ec3a92e0f0327c2d3010110852e39ffff010a00000a0700646973706c61790804004e616d6502003a3a00000100000009002e205a586339200a3a0100000007003a303109636162",
+   "fields": {
+    "container": null,
+    "new_item": {
+     "block_runtime_id": 5893,
+     "count": 49703,
+     "metadata": 211,
+     "network_id": 783,
+     "stack_network_id": 8,
+     "user_data": "ffff010a00000a0700646973706c61790804004e616d6502003a3a00000100000009002e205a586339200a3a0100000007003a303109636162"
+    },
+    "slot": 1,
+    "storage_item": {
+     "block_runtime_id": 2902,
+     "count": 16791,
+     "metadata": 15,
+     "network_id": 1408,
+     "stack_network_id": 876725952,
+     "user_data": "000000000000020000000400c3a95c620a00c3a9e282ac5a2ec3a92e"
+    },
+    "window_id": 16681398
+   }
+  },
+  {
+   "body": "e19403e7d901000106029ef20100ecd07413000000000000020000000300630a5f020062597b06cf6284bee1b603019c5ef4fda10b31ffff010a00000a0700646973706c61790804004e616d650300e282ac0000000000000200000006005f61f09f9880010031",
+   "fields": {
+    "container": null,
+    "new_item": {
+     "block_runtime_id": 23625460,
+     "count": 25295,
+     "metadata": 920149764,
+     "network_id": 1659,
+     "stack_network_id": 6030,
+     "user_data": "ffff010a00000a0700646973706c61790804004e616d650300e282ac0000000000000200000006005f61f09f9880010031"
+    },
+    "slot": 27879,
+    "storage_item": {
+     "block_runtime_id": 1910892,
+     "count": 62110,
+     "metadata": 1,
+     "network_id": 518,
+     "stack_network_id": null,
+     "user_data": "000000000000020000000300630a5f02006259"
+    },
+    "window_id": 51809
+   }
+  },
+  {
+   "body": "23b305017a00014d00663d810100b2ded90c39ffff010a00000a0700646973706c61790804004e616d6506003ae282ac0a0a0000010000000b005f0a31e282ac39615cc3a901000000010009000000000001ee0c800100",
+   "fields": {
+    "container": {
+     "container_id": 122,
+     "dynamic_id": null
+    },
+    "new_item": {
+     "block_runtime_id": 128,
+     "count": 0,
+     "metadata": 0,
+     "network_id": 0,
+     "stack_network_id": 823,
+     "user_data": ""
+    },
+    "slot": 691,
+    "storage_item": {
+     "block_runtime_id": 26636082,
+     "count": 15718,
+     "metadata": 129,
+     "network_id": 77,
+     "stack_network_id": null,
+     "user_data": "ffff010a00000a0700646973706c61790804004e616d6506003ae282ac0a0a0000010000000b005f0a31e282ac39615cc3a901000000010009"
+    },
+    "window_id": 35
+   }
+  },
+  {
+   "body": "025700006405041285ab1b01f205c0c00f250000010000000c0030e282ac3039202e5a2d613a0200000005005a5a61622f0400205f0a31",
+   "fields": {
+    "container": null,
+    "new_item": {
+     "block_runtime_id": 254016,
+     "count": 4612,
+     "metadata": 447877,
+     "network_id": 1380,
+     "stack_network_id": 377,
+     "user_data": "0000010000000c0030e282ac3039202e5a2d613a0200000005005a5a61622f0400205f0a31"
+    },
+    "slot": 87,
+    "storage_item": null,
+    "window_id": 2
+   }
+  },
+  {
+   "body": "f0bb15dd8a28011f00016600a479c157008d012fffff010a00000a0700646973706c61790804004e616d650300306230000001000000070022312239610a6100000000b905aad08b6401ba9c020333ffff010a00000a0700646973706c61790804004e616d650600312f20e282ac0000010000000800c3a9622d5c61585800000000",
+   "fields": {
+    "container": {
+     "container_id": 31,
+     "dynamic_id": null
+    },
+    "new_item": {
+     "block_runtime_id": 3,
+     "count": 53418,
+     "metadata": 12811,
+     "network_id": 1465,
+     "stack_network_id": 18205,
+     "user_data": "ffff010a00000a0700646973706c61790804004e616d650600312f20e282ac0000010000000800c3a9622d5c61585800000000"
+    },
+    "slot": 656733,
+    "storage_item": {
+     "block_runtime_id": 141,
+     "count": 31140,
+     "metadata": 11201,
+     "network_id": 102,
+     "stack_network_id": null,
+     "user_data": "ffff010a00000a0700646973706c61790804004e616d650300306230000001000000070022312239610a6100000000"
+    },
+    "window_id": 351728
+   }
+  },
+  {
+   "body": "ffffffff070400010a05efbf0100072200000100000007005839316239c3a90200000002002d2f0900222e5a582220313131f10281190b01e8aacd01032fffff010a00000a0700646973706c61790804004e616d65080030e282acf09f9880000000000000010000000200205a",
+   "fields": {
+    "container": null,
+    "new_item": {
+     "block_runtime_id": 3,
+     "count": 6529,
+     "metadata": 11,
+     "network_id": 753,
+     "stack_network_id": 1682100,
+     "user_data": "ffff010a00000a0700646973706c61790804004e616d65080030e282acf09f9880000000000000010000000200205a"
+    },
+    "slot": 4,
+    "storage_item": {
+     "block_runtime_id": 7,
+     "count": 49135,
+     "metadata": 1,
+     "network_id": 1290,
+     "stack_network_id": null,
+     "user_data": "00000100000007005839316239c3a90200000002002d2f0900222e5a582220313131"
+    },
+    "window_id": 2147483647
+   }
+  },
+  {
+   "body": "0081898ca90201350180740f0001a000df74cce10200a9122000000200000009000a5a3ae282ac09c3a909002e312d205859222d5900000000040324367f01d8f5060132ffff010a00000a0700646973706c61790804004e616d6501005f000002000000030063582207005a0a223939093000000000",
+   "fields": {
+    "container": {
+     "container_id": 53,
+     "dynamic_id": 1012864
+    },
+    "new_item": {
+     "block_runtime_id": 1,
+     "count": 13860,
+     "metadata": 127,
+     "network_id": 772,
+     "stack_network_id": 56684,
+     "user_data": "ffff010a00000a0700646973706c61790804004e616d6501005f000002000000030063582207005a0a223939093000000000"
+    },
+    "slot": 623051905,
+    "storage_item": {
+     "block_runtime_id": 2345,
+     "count": 29919,
+     "metadata": 45260,
+     "network_id": 160,
+     "stack_network_id": null,
+     "user_data": "00000200000009000a5a3ae282ac09c3a909002e312d205859222d5900000000"
+    },
+    "window_id": 0
+   }
+  },
+  {
+   "body": "c9f1ef4cc7c80200015e01bad98e6800a1e983a7011800000100000005003022595c0a0200000000000300632d2f6903cabacd5001faea9501d5ad082800000100000009002d0a202e2d63c3a96202000000050039f09f98800a0062623a635ff09f98803a",
+   "fields": {
+    "container": null,
+    "new_item": {
+     "block_runtime_id": 136917,
+     "count": 47818,
+     "metadata": 10317,
+     "network_id": 873,
+     "stack_network_id": 1227453,
+     "user_data": "00000100000009002d0a202e2d63c3a96202000000050039f09f98800a0062623a635ff09f98803a"
+    },
+    "slot": 42055,
+    "storage_item": {
+     "block_runtime_id": 350287009,
+     "count": 55738,
+     "metadata": 13326,
+     "network_id": 350,
+     "stack_network_id": null,
+     "user_data": "00000100000005003022595c0a0200000000000300632d2f"
+    },
+    "window_id": 161216713
+   }
+  },
+  {
+   "body": "2a7f0001a004926f0d0101e7ea0138ffff010a00000a0700646973706c61790804004e616d6504003931c3a9000002000000030031205c0a000a3a59595839632e205f0000000069062b3a040007220000020000000a002f3a623ac3a95f205f310a00593959622f5a3062582000000000",
+   "fields": {
+    "container": null,
+    "new_item": {
+     "block_runtime_id": 7,
+     "count": 14891,
+     "metadata": 4,
+     "network_id": 1641,
+     "stack_network_id": null,
+     "user_data": "0000020000000a002f3a623ac3a95f205f310a00593959622f5a3062582000000000"
+    },
+    "slot": 127,
+    "storage_item": {
+     "block_runtime_id": 30055,
+     "count": 28562,
+     "metadata": 13,
+     "network_id": 1184,
+     "stack_network_id": -1,
+     "user_data": "ffff010a00000a0700646973706c61790804004e616d6504003931c3a9000002000000030031205c0a000a3a59595839632e205f00000000"
+    },
+    "window_id": 42
+   }
+  },
+  {
+   "body": "0d97f8b626000100000000000098cc09000000000000018203c20a00",
+   "fields": {
+    "container": null,
+    "new_item": {
+     "block_runtime_id": 1346,
+     "count": 0,
+     "metadata": 0,
+     "network_id": 0,
+     "stack_network_id": 193,
+     "user_data": ""
+    },
+    "slot": 80591895,
+    "storage_item": {
+     "block_runtime_id": 157208,
+     "count": 0,
+     "metadata": 0,
+     "network_id": 0,
+     "stack_network_id": null,
+     "user_data": ""
+    },
+    "window_id": 13
+   }
+  },
+  {
+   "body": "bbc3caa6010101bf01010000000098056eb87901880a9b0b0d00000100000001006300000000",
+   "fields": {
+    "container": {
+     "container_id": 191,
+     "dynamic_id": 1
+    },
+    "new_item": {
+     "block_runtime_id": 1435,
+     "count": 47214,
+     "metadata": 121,
+     "network_id": 1432,
+     "stack_network_id": 644,
+     "user_data": "00000100000001006300000000"
+    },
+    "slot": 1,
+    "storage_item": null,
+    "window_id": 349348283
+   }
+  },
+  {
+   "body": "b5f1442800001d07faa1f40301a8be651d48ffff010a00000a0700646973706c61790804004e616d650700e282ac303a62300000020000000300c3a95f09005f3a305f2ef09f98800200000001003a09000930095f3ac3a95863",
+   "fields": {
+    "container": null,
+    "new_item": {
+     "block_runtime_id": 29,
+     "count": 41466,
+     "metadata": 500,
+     "network_id": 1821,
+     "stack_network_id": 831380,
+     "user_data": "ffff010a00000a0700646973706c61790804004e616d650700e282ac303a62300000020000000300c3a95f09005f3a305f2ef09f98800200000001003a09000930095f3ac3a95863"
+    },
+    "slot": 40,
+    "storage_item": null,
+    "window_id": 1128629
+   }
+  },
+  {
+   "body": "cda1ac06808080800800012304facbbae62701e4ea017f160000010000000a00390a5831225cf09f988000000000000000000000b0b7890100",
+   "fields": {
+    "container": null,
+    "new_item": {
+     "block_runtime_id": 2251696,
+     "count": 0,
+     "metadata": 0,
+     "network_id": 0,
+     "stack_network_id": null,
+     "user_data": ""
+    },
+    "slot": 2147483648,
+    "storage_item": {
+     "block_runtime_id": 127,
+     "count": 52218,
+     "metadata": 652090,
+     "network_id": 1059,
+     "stack_network_id": 15026,
+     "user_data": "0000010000000a00390a5831225cf09f988000000000"
+    },
+    "window_id": 13308109
+   }
+  }
+ ]
+}

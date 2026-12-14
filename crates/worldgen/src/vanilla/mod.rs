@@ -1,4 +1,6 @@
+pub mod aquifer;
 pub mod biomes;
+pub mod carvers;
 pub mod dsl;
 pub mod features;
 mod generator;
@@ -6,6 +8,9 @@ pub mod noises;
 pub mod placement;
 pub mod router;
 pub mod settings;
+pub mod surface_bedrock;
+pub mod surface_noises;
+pub mod surface_rules;
 
 use crate::climate::{Coord, DIMENSIONS, Param, Space, Tree, TreeError, Warm, quantize};
 use crate::density::{Graph, GraphError, NodeId, Options, Precision, Program, SplineRounding};

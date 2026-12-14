@@ -5,13 +5,18 @@ use std::fmt::Debug;
 use lesslands_proto::io::Writer;
 use lesslands_proto::packet::{Header, Packet, decode_body};
 use lesslands_proto::packets::actor::{
-    EntityMetadata, EntityProperties, MetadataValue, SetActorData, actor_flag, metadata_key,
+    AddItemActor, EntityMetadata, EntityProperties, MetadataValue, MoveActorAbsolute, RemoveActor,
+    SetActorData, SetActorMotion, TakeItemActor, actor_flag, metadata_key,
 };
 use lesslands_proto::packets::block::{LevelEvent, UpdateBlock, level_event, update_flags};
 use lesslands_proto::packets::chunk::{LevelChunk, NetworkChunkPublisherUpdate};
 use lesslands_proto::packets::common::{BlockPos, ChunkPos, Uuid, Vec2, Vec3};
 use lesslands_proto::packets::diagnostics::{
     NetworkStackLatency, PacketViolationWarning, ViolationSeverity, ViolationType,
+};
+use lesslands_proto::packets::inventory::{
+    ContainerClose, ContainerOpen, FullContainerName, Interact, InventoryContent, InventorySlot,
+    InventoryTransaction, MobEquipment, ReleaseItem, TransactionData, UseItemOnEntity,
 };
 use lesslands_proto::packets::item::{ItemInstance, ItemStack};
 use lesslands_proto::packets::login::{
@@ -41,9 +46,14 @@ use lesslands_proto::packets::resource_packs::{
     ClientCacheStatus, Experiment, PackResponse, ResourcePackClientResponse, ResourcePackStack,
     ResourcePacksInfo, ResourcePacksReadyForValidation, StackResourcePack, TexturePackInfo,
 };
+use lesslands_proto::packets::sound::{LevelSoundEvent, sound_event};
 use lesslands_proto::packets::spawn::{
     ChunkRadiusUpdated, LoadingScreenType, RequestChunkRadius, ServerboundLoadingScreen,
     SetLocalPlayerAsInitialised, SetTime,
+};
+use lesslands_proto::packets::stack_request::{
+    ContainerInfo, DescriptorCount, ItemDescriptor, ItemStackRequest, ItemStackResponse, SlotInfo,
+    SlotRef, StackAction, StackRequest, StackResponse,
 };
 use lesslands_proto::packets::start_game::{
     BlockEntry, BroadcastMode, ChatRestrictionLevel, Difficulty, Dimension, EditorWorldType,
@@ -487,6 +497,10 @@ fn player_auth_input_matches_gophertunnel() {
                     .get("item_interaction")
                     .opt()
                     .map(|t| Box::new(use_item(t))),
+                item_stack_request: f
+                    .get("item_stack_request")
+                    .opt()
+                    .map(|q| Box::new(stack_request(q))),
                 block_actions: f.get("block_actions").opt().map(|l| {
                     l.list()
                         .into_iter()
@@ -506,7 +520,7 @@ fn player_auth_input_matches_gophertunnel() {
         },
         |f| f.get("flags_sorted").b(),
     );
-    assert_eq!(r.rejected_as_expected, 1);
+    assert_eq!(r.rejected_as_expected, 0);
     assert!(r.order_only > 0);
 }
 
@@ -1107,6 +1121,335 @@ fn actor_and_block_constants_match_gophertunnel() {
     );
 }
 
+fn container_name(f: F<'_>) -> FullContainerName {
+    FullContainerName {
+        container_id: f.get("container_id").u8(),
+        dynamic_id: f.get("dynamic_id").opt().map(F::u32),
+    }
+}
+
+fn slot_ref(f: F<'_>) -> SlotRef {
+    SlotRef {
+        container: container_name(f.get("container")),
+        slot: f.get("slot").u8(),
+        stack_network_id: f.get("stack_network_id").i32(),
+    }
+}
+
+fn stack_action(f: F<'_>) -> StackAction {
+    let count = || f.get("count").u8();
+    match f.get("variant").u() {
+        0 => StackAction::Take {
+            count: count(),
+            source: slot_ref(f.get("source")),
+            destination: slot_ref(f.get("destination")),
+        },
+        1 => StackAction::Place {
+            count: count(),
+            source: slot_ref(f.get("source")),
+            destination: slot_ref(f.get("destination")),
+        },
+        2 => StackAction::Swap {
+            source: slot_ref(f.get("source")),
+            destination: slot_ref(f.get("destination")),
+        },
+        3 => StackAction::Drop {
+            count: count(),
+            source: slot_ref(f.get("source")),
+            randomly: f.get("randomly").b(),
+        },
+        4 => StackAction::Destroy {
+            count: count(),
+            source: slot_ref(f.get("source")),
+        },
+        5 => StackAction::Consume {
+            count: count(),
+            source: slot_ref(f.get("source")),
+        },
+        6 => StackAction::Create {
+            results_slot: f.get("results_slot").u8(),
+        },
+        7 => StackAction::LabTableCombine,
+        8 => StackAction::BeaconPayment {
+            primary: f.get("primary").i32(),
+            secondary: f.get("secondary").i32(),
+        },
+        9 => StackAction::MineBlock {
+            hotbar_slot: f.get("hotbar_slot").i32(),
+            predicted_durability: f.get("predicted_durability").i32(),
+            stack_network_id: f.get("stack_network_id").i32(),
+        },
+        10 => StackAction::CraftRecipe {
+            recipe_network_id: f.get("recipe_network_id").u32(),
+            crafts: f.get("crafts").u8(),
+        },
+        11 => StackAction::AutoCraftRecipe {
+            recipe_network_id: f.get("recipe_network_id").u32(),
+            crafts: f.get("crafts").u8(),
+            ingredients: f
+                .get("ingredients")
+                .list()
+                .into_iter()
+                .map(|e| DescriptorCount {
+                    descriptor: match e.get("kind").s().as_str() {
+                        "invalid" => ItemDescriptor::Invalid,
+                        "default" => ItemDescriptor::Default {
+                            name: e.get("name").s(),
+                            metadata: e.get("metadata").i32(),
+                        },
+                        "molang" => ItemDescriptor::MoLang {
+                            expression: e.get("expression").s(),
+                            version: e.get("version").i16(),
+                        },
+                        _ => ItemDescriptor::ItemTag {
+                            tag: e.get("tag").s(),
+                        },
+                    },
+                    count: e.get("count").u16(),
+                })
+                .collect(),
+        },
+        12 => StackAction::CraftCreative {
+            creative_item_network_id: f.get("creative_item_network_id").u32(),
+            crafts: f.get("crafts").u8(),
+        },
+        13 => StackAction::CraftRecipeOptional {
+            recipe_network_id: f.get("recipe_network_id").u32(),
+            filter_string_index: f.get("filter_string_index").i32(),
+        },
+        14 => StackAction::CraftGrindstone {
+            recipe_network_id: f.get("recipe_network_id").u32() as i32,
+            crafts: f.get("crafts").u8(),
+            cost: f.get("cost").i32(),
+        },
+        15 => StackAction::CraftLoom {
+            pattern: f.get("pattern").s(),
+            times: f.get("times").u8(),
+        },
+        16 => StackAction::CraftDiscPress {
+            track: f.get("track").s(),
+            crafts: f.get("crafts").u8(),
+        },
+        17 => StackAction::CraftNonImplemented,
+        _ => StackAction::CraftResultsDeprecated {
+            results: Vec::new(),
+            times: f.get("times").u8(),
+        },
+    }
+}
+
+fn stack_request(f: F<'_>) -> StackRequest {
+    StackRequest {
+        request_id: f.get("request_id").i32(),
+        actions: f
+            .get("actions")
+            .list()
+            .into_iter()
+            .map(stack_action)
+            .collect(),
+        filter_strings: f.get("filter_strings").strings(),
+        filter_cause: f.get("filter_cause").i32(),
+    }
+}
+
+fn entity_metadata(f: F<'_>) -> EntityMetadata {
+    let mut metadata = EntityMetadata::new();
+    for e in f.list() {
+        metadata.set(e.get("key").u32(), metadata_value(e));
+    }
+    metadata
+}
+
+#[test]
+fn item_actor_packets_match_gophertunnel() {
+    let r = run("AddItemActor", |f| AddItemActor {
+        entity_unique_id: f.get("entity_unique_id").i(),
+        entity_runtime_id: f.get("entity_runtime_id").u(),
+        item: item_instance(f.get("item")),
+        position: f.get("position").vec3(),
+        velocity: f.get("velocity").vec3(),
+        metadata: entity_metadata(f.get("metadata")),
+        from_fishing: f.get("from_fishing").b(),
+    });
+    assert_eq!(r.cases, 20);
+    run("RemoveActor", |f| RemoveActor {
+        entity_unique_id: f.get("entity_unique_id").i(),
+    });
+    run("TakeItemActor", |f| TakeItemActor {
+        item_runtime_id: f.get("item_runtime_id").u(),
+        taker_runtime_id: f.get("taker_runtime_id").u(),
+    });
+    run("MoveActorAbsolute", |f| {
+        let degrees: Vec<u8> = f
+            .get("degrees")
+            .list()
+            .into_iter()
+            .map(|d| MoveActorAbsolute::angle(d.f()))
+            .collect();
+        let angles: Vec<u8> = f.get("angles").list().into_iter().map(F::u8).collect();
+        assert_eq!(degrees, angles);
+        MoveActorAbsolute {
+            entity_runtime_id: f.get("entity_runtime_id").u(),
+            flags: f.get("flags").u8(),
+            position: f.get("position").vec3(),
+            pitch: angles[0],
+            yaw: angles[1],
+            head_yaw: angles[2],
+        }
+    });
+    run("SetActorMotion", |f| SetActorMotion {
+        entity_runtime_id: f.get("entity_runtime_id").u(),
+        velocity: f.get("velocity").vec3(),
+        tick: f.get("tick").u(),
+    });
+}
+
+#[test]
+fn inventory_packets_match_gophertunnel() {
+    run("InventoryContent", |f| InventoryContent {
+        window_id: f.get("window_id").u32(),
+        content: f
+            .get("content")
+            .list()
+            .into_iter()
+            .map(item_instance)
+            .collect(),
+        container: container_name(f.get("container")),
+        storage_item: item_instance(f.get("storage_item")),
+    });
+    run("InventorySlot", |f| InventorySlot {
+        window_id: f.get("window_id").u32(),
+        slot: f.get("slot").u32(),
+        container: f.get("container").opt().map(container_name),
+        storage_item: f.get("storage_item").opt().map(item_instance),
+        new_item: item_instance(f.get("new_item")),
+    });
+    run("MobEquipment", |f| MobEquipment {
+        entity_runtime_id: f.get("entity_runtime_id").u(),
+        new_item: item_instance(f.get("new_item")),
+        inventory_slot: f.get("inventory_slot").u8(),
+        hotbar_slot: f.get("hotbar_slot").u8(),
+        window_id: f.get("window_id").u8(),
+    });
+    run("Interact", |f| Interact {
+        action: f.get("action").u8(),
+        target_runtime_id: f.get("target_runtime_id").u(),
+        position: f.get("position").opt().map(F::vec3),
+    });
+    run("ContainerOpen", |f| ContainerOpen {
+        window_id: f.get("window_id").u8(),
+        container_type: f.get("container_type").u8(),
+        position: f.get("position").block_pos(),
+        entity_unique_id: f.get("entity_unique_id").i(),
+    });
+    run("ContainerClose", |f| ContainerClose {
+        window_id: f.get("window_id").u8(),
+        container_type: f.get("container_type").u8(),
+        server_side: f.get("server_side").b(),
+    });
+    let r = run("InventoryTransaction", |f| {
+        let d = f.get("data");
+        let data = match d.get("type").u() {
+            0 => TransactionData::Normal,
+            1 => TransactionData::Mismatch,
+            2 => TransactionData::UseItem(Box::new(use_item(d.get("use_item")))),
+            3 => TransactionData::UseItemOnEntity(Box::new(UseItemOnEntity {
+                target_runtime_id: d.get("target_runtime_id").u(),
+                action_type: d.get("action_type").i32(),
+                hotbar_slot: d.get("hotbar_slot").i32(),
+                hand: d.get("hand").u8(),
+                held_item: item_instance(d.get("held_item")),
+                position: d.get("position").vec3(),
+                clicked_position: d.get("clicked_position").vec3(),
+            })),
+            _ => TransactionData::ReleaseItem(Box::new(ReleaseItem {
+                action_type: d.get("action_type").i32(),
+                hotbar_slot: d.get("hotbar_slot").i32(),
+                held_item: item_instance(d.get("held_item")),
+                head_position: d.get("head_position").vec3(),
+                hand: d.get("hand").u8(),
+            })),
+        };
+        InventoryTransaction {
+            legacy_request_id: f.get("legacy_request_id").i32(),
+            legacy_set_item_slots: f.get("legacy_set_item_slots").opt().map(|l| {
+                l.list()
+                    .into_iter()
+                    .map(|s| LegacySetItemSlot {
+                        container_id: s.get("container_id").u8(),
+                        slots: s.get("slots").hex(),
+                    })
+                    .collect()
+            }),
+            actions: f
+                .get("actions")
+                .list()
+                .into_iter()
+                .map(|a| InventoryAction {
+                    source_type: InventorySourceType::from_raw(a.get("source_type").u32())
+                        .expect("source type"),
+                    window_id: a.get("window_id").opt().map(F::i8),
+                    source_flags: a.get("source_flags").opt().map(F::u32),
+                    slot: a.get("slot").u32(),
+                    old_item: item_instance(a.get("old_item")),
+                    new_item: item_instance(a.get("new_item")),
+                })
+                .collect(),
+            data,
+        }
+    });
+    assert_eq!(r.cases, 30);
+}
+
+#[test]
+fn item_stack_packets_match_gophertunnel() {
+    let r = run("ItemStackRequest", |f| ItemStackRequest {
+        requests: f
+            .get("requests")
+            .list()
+            .into_iter()
+            .map(stack_request)
+            .collect(),
+    });
+    assert_eq!(r.cases, 40);
+    run("ItemStackResponse", |f| ItemStackResponse {
+        responses: f
+            .get("responses")
+            .list()
+            .into_iter()
+            .map(|r| StackResponse {
+                status: r.get("status").u8(),
+                request_id: r.get("request_id").i32(),
+                containers: r.get("containers").opt().map(|c| {
+                    c.list()
+                        .into_iter()
+                        .map(|c| ContainerInfo {
+                            container: container_name(c.get("container")),
+                            slots: c
+                                .get("slots")
+                                .list()
+                                .into_iter()
+                                .map(|s| SlotInfo {
+                                    slot: s.get("slot").u8(),
+                                    hotbar_slot: s.get("hotbar_slot").u8(),
+                                    count: s.get("count").u8(),
+                                    stack_network_id: s.get("stack_network_id").opt().map(F::i32),
+                                    custom_name: s.get("custom_name").s(),
+                                    filtered_custom_name: s
+                                        .get("filtered_custom_name")
+                                        .opt()
+                                        .map(F::s),
+                                    durability_correction: s.get("durability_correction").i32(),
+                                })
+                                .collect(),
+                        })
+                        .collect()
+                }),
+            })
+            .collect(),
+    });
+}
+
 #[test]
 fn survival_packets_match_gophertunnel() {
     use lesslands_proto::packets::survival::{
@@ -1121,6 +1464,22 @@ fn survival_packets_match_gophertunnel() {
         })
         .cases,
         20
+    );
+    let sounds = run("LevelSoundEvent", |f| LevelSoundEvent {
+        sound: f.get("sound").s(),
+        position: f.get("position").vec3(),
+        extra_data: f.get("extra_data").i32(),
+        entity_type: f.get("entity_type").s(),
+        baby_mob: f.get("baby_mob").b(),
+        disable_relative_volume: f.get("disable_relative_volume").b(),
+        entity_unique_id: f.get("entity_unique_id").i(),
+        fire_at_position: f.get("fire_at_position").opt().map(F::vec3),
+    });
+    assert_eq!(sounds.cases, 24);
+    let file = load("LevelSoundEvent");
+    assert_eq!(
+        F(&file).get("cases").at(0).get("fields").get("sound").s(),
+        sound_event::PLACE
     );
     run("ActorEvent", |f| ActorEvent {
         entity_runtime_id: f.get("entity_runtime_id").u(),

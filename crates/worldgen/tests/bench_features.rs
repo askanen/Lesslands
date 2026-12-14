@@ -31,7 +31,10 @@ fn decorated_chunk_cost() {
     for dx in -2..SIDE + 2 {
         for dz in -2..SIDE + 2 {
             let pos = at(dx, dz);
-            terrain.insert(pos, Arc::new(generator.terrain(pos).expect("terrain")));
+            terrain.insert(
+                pos,
+                Arc::new(Staged::terrain(&generator, pos).expect("terrain")),
+            );
         }
     }
     let terrain_time = start.elapsed();

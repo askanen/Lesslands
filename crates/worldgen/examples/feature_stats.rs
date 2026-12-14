@@ -11,14 +11,11 @@ use lesslands_world::{
     BlockStates, Chunk, ChunkReady, ChunkRequest, ChunkSource, PropertyValue, RegionId,
     RequesterId, StateId,
 };
-use lesslands_worldgen::decorate::{Area, Logs, Snapshot, WriteLog};
-use lesslands_worldgen::pipeline::{self, Staged};
 use lesslands_worldgen::vanilla::{VanillaGenerator, all_bedrock_biomes};
-use lesslands_worldgen::{GenerateError, Generator, Service, Settings};
+use lesslands_worldgen::{Generator, Service, Settings};
 use serde_json::{Value, json};
 
 const BAND: i32 = 16;
-const SEA: i32 = 63;
 
 const TERRAIN: [&str; 32] = [
     "stone",
@@ -108,98 +105,6 @@ fn is_log(name: &str) -> bool {
 
 fn is_leaves(name: &str) -> bool {
     name.ends_with("leaves")
-}
-
-struct Crude {
-    inner: VanillaGenerator,
-    stone: StateId,
-    grass: StateId,
-    dirt: StateId,
-    sand: StateId,
-    water: StateId,
-}
-
-impl Crude {
-    fn new(inner: VanillaGenerator, states: &BlockStates) -> Result<Self, Box<dyn Error>> {
-        let get = |name: &str| {
-            states
-                .default_state(name)
-                .ok_or_else(|| format!("no state {name}"))
-        };
-        Ok(Self {
-            inner,
-            stone: get("minecraft:stone")?,
-            grass: get("minecraft:grass_block")?,
-            dirt: get("minecraft:dirt")?,
-            sand: get("minecraft:sand")?,
-            water: get("minecraft:water")?,
-        })
-    }
-
-    fn cover(&self, chunk: &mut Chunk) {
-        for x in 0..16u8 {
-            for z in 0..16u8 {
-                let mut depth = 0;
-                let mut wet = false;
-                for y in (MIN_Y..=MAX_Y).rev() {
-                    let Some(state) = chunk.block(x, y, z) else {
-                        continue;
-                    };
-                    if state == self.water {
-                        wet = true;
-                        continue;
-                    }
-                    if state != self.stone {
-                        if depth > 0 {
-                            break;
-                        }
-                        continue;
-                    }
-                    let next = match (depth, wet || y < SEA - 1) {
-                        (0, false) => self.grass,
-                        (_, true) => self.sand,
-                        _ => self.dirt,
-                    };
-                    let _ = chunk.set_block(x, y, z, next);
-                    depth += 1;
-                    if depth == 4 {
-                        break;
-                    }
-                }
-            }
-        }
-    }
-}
-
-impl Generator for Crude {
-    fn generate(&self, pos: ChunkPos) -> Result<Chunk, GenerateError> {
-        pipeline::alone(self, pos)
-    }
-
-    fn staged(&self) -> Option<&dyn Staged> {
-        Some(self)
-    }
-}
-
-impl Staged for Crude {
-    fn terrain(&self, pos: ChunkPos) -> Result<Snapshot, GenerateError> {
-        let mut chunk = self.inner.terrain_chunk(pos)?;
-        self.cover(&mut chunk);
-        Ok(Snapshot::new(chunk))
-    }
-
-    fn decorate(&self, pos: ChunkPos, area: &Area) -> Result<WriteLog, GenerateError> {
-        self.inner.decorate(pos, area)
-    }
-
-    fn finish(
-        &self,
-        pos: ChunkPos,
-        terrain: &Snapshot,
-        logs: &Logs,
-    ) -> Result<Chunk, GenerateError> {
-        self.inner.finish(pos, terrain, logs)
-    }
 }
 
 #[derive(Default)]
@@ -436,9 +341,9 @@ fn per_chunk(v: u64, chunks: u64) -> f64 {
     v as f64 / chunks.max(1) as f64
 }
 
-fn compare(ours: &Value, bds: &Value, crude: &Value) {
+fn compare(ours: &Value, bds: &Value) {
     let n = |v: &Value| v["chunks"].as_u64().unwrap_or(0);
-    let (a, b, c) = (n(ours), n(bds), n(crude));
+    let (a, b) = (n(ours), n(bds));
     let km2 = |chunks: u64| chunks as f64 * 256.0 / 1_000_000.0;
     println!("chunks: lesslands {a}, bds {b}");
     println!("\nores per km2 by band (lesslands / bds):");
@@ -481,28 +386,28 @@ fn compare(ours: &Value, bds: &Value, crude: &Value) {
             cells.join(" ")
         );
     }
-    println!("\ntrunks per chunk by biome (crude surface / bds), chunks in brackets:");
+    println!("\ntrunks per chunk by biome (lesslands / bds), chunks in brackets:");
     let mut biomes: BTreeSet<String> = BTreeSet::new();
-    for side in [crude, bds] {
+    for side in [ours, bds] {
         if let Some(map) = side["biomes"].as_object() {
             biomes.extend(map.keys().cloned());
         }
     }
     for biome in &biomes {
         let f = |side: &Value, key: &str| side["biomes"][biome.as_str()][key].as_u64().unwrap_or(0);
-        let (lc, bc) = (f(crude, "chunks"), f(bds, "chunks"));
+        let (lc, bc) = (f(ours, "chunks"), f(bds, "chunks"));
         println!(
             "  {biome}: trunks {:.1}/{:.1}, leaves {:.0}/{:.0} [{lc}/{bc}]",
-            per_chunk(f(crude, "trunks"), lc),
+            per_chunk(f(ours, "trunks"), lc),
             per_chunk(f(bds, "trunks"), bc),
-            per_chunk(f(crude, "leaves"), lc),
+            per_chunk(f(ours, "leaves"), lc),
             per_chunk(f(bds, "leaves"), bc),
         );
     }
     for key in ["cover", "top"] {
-        println!("\n{key} blocks, share of columns (lesslands / crude / bds):");
+        println!("\n{key} blocks, share of columns (lesslands / bds):");
         let mut names: BTreeSet<String> = BTreeSet::new();
-        for side in [ours, crude, bds] {
+        for side in [ours, bds] {
             if let Some(map) = side[key].as_object() {
                 names.extend(map.keys().cloned());
             }
@@ -513,25 +418,22 @@ fn compare(ours: &Value, bds: &Value, crude: &Value) {
         let mut rows: Vec<(f64, String)> = names
             .iter()
             .map(|name| {
-                let s = share(bds, name, b)
-                    .max(share(ours, name, a))
-                    .max(share(crude, name, c));
+                let s = share(bds, name, b).max(share(ours, name, a));
                 (s, name.clone())
             })
             .collect();
         rows.sort_by(|x, y| y.0.total_cmp(&x.0));
         for (_, name) in rows.iter().take(14) {
             println!(
-                "  {name}: {:.2} % / {:.2} % / {:.2} %",
+                "  {name}: {:.2} % / {:.2} %",
                 share(ours, name, a),
-                share(crude, name, c),
                 share(bds, name, b)
             );
         }
     }
-    println!("\nplants per chunk (crude / bds):");
+    println!("\nplants per chunk (lesslands / bds):");
     let mut plants: BTreeSet<String> = BTreeSet::new();
-    for side in [crude, bds] {
+    for side in [ours, bds] {
         if let Some(map) = side["plants"].as_object() {
             plants.extend(map.keys().cloned());
         }
@@ -540,13 +442,13 @@ fn compare(ours: &Value, bds: &Value, crude: &Value) {
         let f = |side: &Value| side["plants"][p.as_str()].as_u64().unwrap_or(0);
         println!(
             "  {p}: {:.2} / {:.2}",
-            per_chunk(f(crude), c),
+            per_chunk(f(ours), a),
             per_chunk(f(bds), b)
         );
     }
     println!(
         "\nleaf states: lesslands {} / bds {}",
-        crude["leaf_states"], bds["leaf_states"]
+        ours["leaf_states"], bds["leaf_states"]
     );
 }
 
@@ -569,27 +471,16 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
     let states = BlockStates::vanilla()?;
     let chunks = grid(n, step);
-    let plain = VanillaGenerator::new(&states, seed)?;
-    let crude = Crude::new(plain.reseeded(seed), &states)?;
-    let (ours, t1) = collect(Arc::new(plain), &chunks, &states)?;
-    let (rough, t2) = collect(Arc::new(crude), &chunks, &states)?;
-    eprintln!(
-        "{} chunks: {:.1} s plain, {:.1} s crude surface",
-        chunks.len(),
-        t1.as_secs_f64(),
-        t2.as_secs_f64()
-    );
-    let ours = ours.json();
-    let rough = rough.json();
+    let generator = VanillaGenerator::new(&states, seed)?;
+    let (ours, elapsed) = collect(Arc::new(generator), &chunks, &states)?;
+    eprintln!("{} chunks: {:.1} s", chunks.len(), elapsed.as_secs_f64());
     let doc = json!({
         "meta": {
             "kind": "lesslands-features",
             "generator": "crates/worldgen/examples/feature_stats.rs",
             "seed": seed.to_string(),
-            "crude": "same chunks with the top 4 stone blocks of each column turned into grass and dirt, or sand under water and below sea level, before decoration",
         },
-        "stats": ours,
-        "crude": rough,
+        "stats": ours.json(),
     });
     if let Some(path) = out {
         std::fs::write(path, serde_json::to_string_pretty(&doc)?)?;
@@ -597,7 +488,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     if let Some(path) = bds {
         let raw = std::fs::read_to_string(path)?;
         let theirs: Value = serde_json::from_str(&raw)?;
-        compare(&doc["stats"], &theirs["stats"], &doc["crude"]);
+        compare(&doc["stats"], &theirs["stats"]);
     }
     Ok(())
 }

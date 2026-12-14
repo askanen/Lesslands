@@ -1,0 +1,267 @@
+{
+ "packet": "ContainerOpen",
+ "id": 46,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "4dc652d68f0102e8d9fa81b98bcc7f",
+   "fields": {
+    "container_type": 198,
+    "entity_unique_id": 35914644440700532,
+    "position": [
+     41,
+     9195,
+     1
+    ],
+    "window_id": 77
+   }
+  },
+  {
+   "body": "7e6082e35802f8dadfc50500",
+   "fields": {
+    "container_type": 96,
+    "entity_unique_id": 0,
+    "position": [
+     727233,
+     1,
+     744224444
+    ],
+    "window_id": 126
+   }
+  },
+  {
+   "body": "91b6d8b55e00b4e7039aedc603",
+   "fields": {
+    "container_type": 182,
+    "entity_unique_id": 3726157,
+    "position": [
+     773484,
+     0,
+     31194
+    ],
+    "window_id": 145
+   }
+  },
+  {
+   "body": "d052d0f7f847be029cf2a514d232",
+   "fields": {
+    "container_type": 82,
+    "entity_unique_id": 3241,
+    "position": [
+     75439592,
+     159,
+     21281934
+    ],
+    "window_id": 208
+   }
+  },
+  {
+   "body": "56f78eb9f301c8012ed6f19795f28e06",
+   "fields": {
+    "container_type": 247,
+    "entity_unique_id": 13449980738667,
+    "position": [
+     1994311,
+     100,
+     23
+    ],
+    "window_id": 86
+   }
+  },
+  {
+   "body": "d78906bc3bfeffffff0f7e",
+   "fields": {
+    "container_type": 137,
+    "entity_unique_id": 63,
+    "position": [
+     3,
+     3806,
+     2147483647
+    ],
+    "window_id": 215
+   }
+  },
+  {
+   "body": "e95dfef227b4a1e3aa01d8c8840db4b58381c7ab22",
+   "fields": {
+    "container_type": 93,
+    "entity_unique_id": 75515055598938,
+    "position": [
+     326847,
+     179071066,
+     13668908
+    ],
+    "window_id": 233
+   }
+  },
+  {
+   "body": "9be99017dcdb0301f214",
+   "fields": {
+    "container_type": 233,
+    "entity_unique_id": 1337,
+    "position": [
+     1480,
+     30446,
+     -1
+    ],
+    "window_id": 155
+   }
+  },
+  {
+   "body": "a2fcb2dbe815b001a201aaa0f9dfd3b3b303",
+   "fields": {
+    "container_type": 252,
+    "entity_unique_id": 957462530172949,
+    "position": [
+     22877913,
+     88,
+     81
+    ],
+    "window_id": 162
+   }
+  },
+  {
+   "body": "5ab53acc014208",
+   "fields": {
+    "container_type": 181,
+    "entity_unique_id": 4,
+    "position": [
+     29,
+     102,
+     33
+    ],
+    "window_id": 90
+   }
+  },
+  {
+   "body": "64bb2a5ade02fedeff89a2fbb7ec03",
+   "fields": {
+    "container_type": 187,
+    "entity_unique_id": 138608752518494143,
+    "position": [
+     21,
+     45,
+     175
+    ],
+    "window_id": 100
+   }
+  },
+  {
+   "body": "2bdce802f2978cd30786cd841b8ac3f7fe8381ab2d",
+   "fields": {
+    "container_type": 220,
+    "entity_unique_id": 12760949667590341,
+    "position": [
+     180,
+     1026655737,
+     28349251
+    ],
+    "window_id": 43
+   }
+  },
+  {
+   "body": "304718feffffff0faacced05f201",
+   "fields": {
+    "container_type": 71,
+    "entity_unique_id": 121,
+    "position": [
+     12,
+     2147483647,
+     6140693
+    ],
+    "window_id": 48
+   }
+  },
+  {
+   "body": "e137ffffffff0fcea6ef029cc104feffffffffffffffff01",
+   "fields": {
+    "container_type": 55,
+    "entity_unique_id": 9223372036854775807,
+    "position": [
+     -2147483648,
+     3008935,
+     36942
+    ],
+    "window_id": 225
+   }
+  },
+  {
+   "body": "bc7502dc023efeffffffffffffffff01",
+   "fields": {
+    "container_type": 117,
+    "entity_unique_id": 9223372036854775807,
+    "position": [
+     1,
+     174,
+     31
+    ],
+    "window_id": 188
+   }
+  },
+  {
+   "body": "8a42d2c892f60392e0a202feb09b31faa5eb8f9bb95d",
+   "fields": {
+    "container_type": 66,
+    "entity_unique_id": 205492055796093,
+    "position": [
+     526537257,
+     2381833,
+     51604543
+    ],
+    "window_id": 138
+   }
+  },
+  {
+   "body": "4a03ec0286dcd401b085df02aed4c6cc09",
+   "fields": {
+    "container_type": 3,
+    "entity_unique_id": 1288230167,
+    "position": [
+     182,
+     1742595,
+     2875736
+    ],
+    "window_id": 74
+   }
+  },
+  {
+   "body": "8a8fe8a9c8c50d0402f68c92b09a07",
+   "fields": {
+    "container_type": 143,
+    "entity_unique_id": 123799225147,
+    "position": [
+     1817774708,
+     2,
+     1
+    ],
+    "window_id": 138
+   }
+  },
+  {
+   "body": "0659e00412baf4de01d695d427",
+   "fields": {
+    "container_type": 89,
+    "entity_unique_id": 41583979,
+    "position": [
+     304,
+     9,
+     1826077
+    ],
+    "window_id": 6
+   }
+  },
+  {
+   "body": "bf5f023ea6ac031a",
+   "fields": {
+    "container_type": 95,
+    "entity_unique_id": 13,
+    "position": [
+     1,
+     31,
+     27411
+    ],
+    "window_id": 191
+   }
+  }
+ ]
+}

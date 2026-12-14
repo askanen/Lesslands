@@ -2,8 +2,11 @@ mod blocks;
 mod chunks;
 pub mod codec;
 mod health;
+mod inventory;
 pub mod logins;
 pub mod packets;
+mod placing;
+mod saving;
 
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::net::SocketAddr;
@@ -11,6 +14,8 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use lesslands_auth::{Jwks, VerifiedIdentity};
+use lesslands_entity::{Caps, Handle, RuntimeIds};
+use lesslands_guard::window::TokenBucket;
 use lesslands_guard::{Budgets, GuardConfig, Reason, Recidivism, Verdict};
 use lesslands_net::nethernet::limits::AddressKey;
 use lesslands_net::session::{NetCommand, NetEvent, SessionId};
@@ -21,14 +26,18 @@ use lesslands_proto::packets::movement::{MoveMode, MovePlayer, TeleportData};
 use lesslands_proto::packets::resource_packs::PackResponse;
 use lesslands_proto::packets::start_game::BlockEntry;
 use lesslands_proto::packets::{
-    ChunkRadiusUpdated, ClientPacket, CreativeContent, Login, NetworkChunkPublisherUpdate,
-    NetworkStackLatency, PROTOCOL_VERSION, PlayStatus, PlayerAuthInput, RequestChunkRadius,
-    RequestNetworkSettings, ServerPacket,
+    ChunkRadiusUpdated, ClientPacket, Login, NetworkChunkPublisherUpdate, NetworkStackLatency,
+    PROTOCOL_VERSION, PlayStatus, PlayerAuthInput, RequestChunkRadius, RequestNetworkSettings,
+    ServerPacket,
 };
+use lesslands_sim::inventory::{Inventory, Place};
+use lesslands_sim::items::Items;
 use lesslands_sim::movement::{SolidBlocks, WorldView};
 use lesslands_sim::player::{InputContext, Player, PlayerConfig, TickOutcome};
 use lesslands_types::{BlockPos, ChunkPos};
-use lesslands_world::{BlockIdMode, BlockStates, ChunkReady, ChunkSource, Region, Ticket, Vanilla};
+use lesslands_world::{
+    BlockIdMode, BlockStates, ChunkReady, ChunkSource, ItemTable, Region, Ticket, Vanilla,
+};
 use tokio::sync::watch;
 
 use crate::log::printable;
@@ -70,6 +79,8 @@ pub struct GameSetup {
     pub ids: BlockIdMode,
     pub guard: GuardConfig,
     pub login: LoginLimits,
+    pub entities: Caps,
+    pub max_entities: usize,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -116,7 +127,14 @@ struct View {
     breaking: Option<blocks::Breaking>,
     refused_breaks: u32,
     break_reported: Option<Instant>,
+    inventory: Inventory,
+    known: HashMap<Handle, u64>,
+    dirty: Vec<Place>,
+    resync: bool,
+    drops: TokenBucket,
+    refused_stacks: u32,
     health: health::Health,
+    placing: placing::Placing,
 }
 
 struct Session {
@@ -194,12 +212,18 @@ pub struct Game {
     sessions: BTreeMap<SessionId, Session>,
     epoch: Instant,
     tick: u64,
-    next_runtime_id: u64,
+    ids: RuntimeIds,
+    items: Items,
+    item_table: ItemTable,
+    loot: lesslands_entity::Rng,
     next_probe: i64,
     next_ticket: u64,
     logins: Pool,
     outbox: Outbox,
+    persistence: Option<saving::Persistence>,
     difficulty: lesslands_sim::survival::Difficulty,
+    keep_inventory: bool,
+    placing: placing::Shared,
 }
 
 impl Game {
@@ -231,7 +255,20 @@ impl Game {
             .saturating_mul(side * side)
             .clamp(1024, 1 << 20);
         let spawn_packets = SpawnPackets::new(&world.vanilla)?;
+        let item_table = ItemTable::new(&world.vanilla.items, &world.states)
+            .map_err(|e| std::io::Error::other(format!("item table: {e:?}")))?;
+        let placing = placing::Shared::new(&item_table, &world.states, setup.ids)?;
+        if setup.entities.validate().is_err() {
+            setup.entities = Caps::default();
+        }
+        setup.max_entities = setup.max_entities.clamp(1, inventory::MAX_ENTITIES);
+        let seed = u64::try_from(epoch.elapsed().as_nanos() & u128::from(u64::MAX)).unwrap_or(0)
+            ^ setup.seed.unsigned_abs();
         Ok(Self {
+            items: Items::new(setup.entities, setup.max_entities, seed),
+            item_table,
+            loot: lesslands_entity::Rng::new(seed.rotate_left(17)),
+            ids: RuntimeIds::new(),
             spawn_packets,
             player_config: PlayerConfig {
                 guard: setup.guard,
@@ -257,12 +294,14 @@ impl Game {
             sessions: BTreeMap::new(),
             epoch,
             tick: 0,
-            next_runtime_id: 1,
             next_probe: 1,
             next_ticket: 1,
             logins,
             outbox: Outbox::default(),
+            persistence: None,
             difficulty: lesslands_sim::survival::Difficulty::default(),
+            keep_inventory: false,
+            placing,
             setup,
         })
     }
@@ -334,6 +373,7 @@ impl Game {
         self.poll_logins(clock);
         self.drain_world();
         self.tick = self.tick.wrapping_add(1);
+        self.tick_items();
         let ids: Vec<SessionId> = self.sessions.keys().copied().collect();
         for id in ids {
             let Some(mut s) = self.sessions.remove(&id) else {
@@ -347,6 +387,7 @@ impl Game {
         if self.tick.is_multiple_of(UNLOAD_INTERVAL) {
             self.unload_far_chunks();
         }
+        self.tick_storage(clock.now);
     }
 
     pub fn shutdown(&mut self, now: Instant) {
@@ -361,6 +402,7 @@ impl Game {
                 );
             }
         }
+        self.save_everything();
     }
 
     pub fn take_commands(&mut self) -> Vec<NetCommand> {
@@ -547,7 +589,7 @@ impl Game {
                         if !stack_sent {
                             push(&mut s.pending, packets::resource_pack_stack());
                         }
-                        self.start_game(s, id, clock.now);
+                        self.start_game(s, id, clock.now)?;
                     }
                     _ if !stack_sent => {
                         push(&mut s.pending, packets::resource_pack_stack());
@@ -583,6 +625,21 @@ impl Game {
             }
             (Stage::Playing, ClientPacket::NetworkStackLatency(p)) => {
                 self.latency(s, &p, clock.now)
+            }
+            (Stage::Playing, ClientPacket::ItemStackRequest(p)) => {
+                self.stack_requests(s, &p.requests, clock.now)
+            }
+            (Stage::Playing, ClientPacket::MobEquipment(p)) => self.equipment(s, &p, clock.now),
+            (Stage::Playing, ClientPacket::Interact(p)) => {
+                self.interact(s, &p);
+                Ok(())
+            }
+            (Stage::Playing, ClientPacket::ContainerClose(p)) => {
+                self.container_close(s, &p, clock.now);
+                Ok(())
+            }
+            (Stage::Playing, ClientPacket::InventoryTransaction(p)) => {
+                self.transaction(s, &p, clock.now)
             }
             (Stage::Playing, ClientPacket::Respawn(p)) => self.respawn_request(s, &p, clock.now),
             (Stage::Playing, ClientPacket::PlayerActionPacket(p)) => {
@@ -755,12 +812,13 @@ impl Game {
         }
     }
 
-    fn start_game(&mut self, s: &mut Session, id: SessionId, now: Instant) {
+    fn start_game(&mut self, s: &mut Session, id: SessionId, now: Instant) -> Result<(), End> {
         let feet = self.spawn_feet();
         let mut player = Player::new(feet, &self.player_config, self.elapsed(now));
         player.set_may_fly(self.setup.game_mode == Mode::Creative);
-        let runtime_id = self.next_runtime_id;
-        self.next_runtime_id = self.next_runtime_id.wrapping_add(1).max(1);
+        let Some(runtime_id) = self.ids.allocate().map(|id| id.get()) else {
+            return Err(End::Disconnect(DisconnectReason::UNKNOWN, "Server error"));
+        };
         let spawn = self.spawn;
         let world = packets::WorldInfo {
             name: &self.setup.name,
@@ -788,13 +846,7 @@ impl Game {
         );
         s.pending
             .extend(self.spawn_packets.after_start.iter().cloned());
-        push(
-            &mut s.pending,
-            CreativeContent {
-                groups: Vec::new(),
-                items: Vec::new(),
-            },
-        );
+        s.pending.push(self.placing.content().to_vec());
         push(&mut s.pending, packets::attributes(runtime_id, self.tick));
         push(
             &mut s.pending,
@@ -817,10 +869,23 @@ impl Game {
             breaking: None,
             refused_breaks: 0,
             break_reported: None,
+            inventory: Inventory::new(),
+            known: HashMap::new(),
+            dirty: Vec::new(),
+            resync: false,
+            drops: TokenBucket::new(
+                inventory::DROPS_PER_SECOND,
+                inventory::DROP_BURST,
+                self.elapsed(now),
+            ),
+            refused_stacks: 0,
             health: health::Health::new(self.setup.game_mode),
+            placing: placing::Placing::new(self.elapsed(now)),
         });
+        self.send_inventory(s);
         s.stage = Stage::ChunkRadius;
         s.deadline = now + SPAWN_TIMEOUT;
+        Ok(())
     }
 
     fn chunk_radius(
@@ -865,8 +930,12 @@ impl Game {
 
     fn input(&mut self, s: &mut Session, p: &PlayerAuthInput, now: Instant) -> Result<(), End> {
         if self.dead_input(s, p, now)? {
+            if let Some(request) = &p.item_stack_request {
+                self.stack_requests(s, std::slice::from_ref(&**request), now)?;
+            }
             return Ok(());
         }
+        self.auth_item_interaction(s, p, now)?;
         let elapsed = self.elapsed(now);
         let Some(view) = s.view.as_mut() else {
             return Ok(());
@@ -897,6 +966,11 @@ impl Game {
             }
         }
         self.block_actions(s, p, outcome.verdict, now);
+        if let Some(request) = &p.item_stack_request
+            && s.stage == Stage::Playing
+        {
+            self.stack_requests(s, std::slice::from_ref(&**request), now)?;
+        }
         Ok(())
     }
 
@@ -977,6 +1051,7 @@ impl Game {
             self.stream_chunks(s, CHUNKS_PER_TICK)?;
             self.finish_spawn(s);
         }
+        self.flush_inventory(s);
         Ok(())
     }
 
@@ -987,7 +1062,7 @@ impl Game {
             .filter_map(|s| s.view.as_ref())
             .map(|v| (v.center, i64::from(v.radius) + UNLOAD_MARGIN))
             .collect();
-        let keep = kept_chunks(&self.loaded, &views);
+        let mut keep = kept_chunks(&self.loaded, &views);
         if keep.len() == self.loaded.len() {
             return;
         }
@@ -998,8 +1073,11 @@ impl Game {
             .filter(|pos| !keep.contains(pos))
             .collect();
         for pos in far {
-            self.region.evict(pos);
-            self.region_full = false;
+            if self.release_chunk(pos) {
+                self.region_full = false;
+            } else {
+                keep.insert(pos);
+            }
         }
         self.loaded = keep;
     }

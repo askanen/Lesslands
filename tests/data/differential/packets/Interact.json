@@ -1,0 +1,195 @@
+{
+ "packet": "Interact",
+ "id": 33,
+ "direction": "client",
+ "cases": [
+  {
+   "body": "cf0600",
+   "fields": {
+    "action": 207,
+    "position": null,
+    "target_runtime_id": 6
+   }
+  },
+  {
+   "body": "94bcf7e20200",
+   "fields": {
+    "action": 148,
+    "position": null,
+    "target_runtime_id": 5815228
+   }
+  },
+  {
+   "body": "f2be0100",
+   "fields": {
+    "action": 242,
+    "position": null,
+    "target_runtime_id": 190
+   }
+  },
+  {
+   "body": "51b3c5fc08013f7a673df8a99e448268c2ba",
+   "fields": {
+    "action": 81,
+    "position": [
+     1030191679,
+     1151248888,
+     3133302914
+    ],
+    "target_runtime_id": 18817715
+   }
+  },
+  {
+   "body": "5ecfad84aff60200",
+   "fields": {
+    "action": 94,
+    "position": null,
+    "target_runtime_id": 100493498063
+   }
+  },
+  {
+   "body": "58ffffffff0f00",
+   "fields": {
+    "action": 88,
+    "position": null,
+    "target_runtime_id": 4294967295
+   }
+  },
+  {
+   "body": "4bf7beaaed8ee03e00",
+   "fields": {
+    "action": 75,
+    "position": null,
+    "target_runtime_id": 275981405953911
+   }
+  },
+  {
+   "body": "a9b5f6d892b299c51c01ee7a25c1c981c9c197e0fab1",
+   "fields": {
+    "action": 169,
+    "position": [
+     3240458990,
+     3251208649,
+     2986008727
+    ],
+    "target_runtime_id": 16066936359500597
+   }
+  },
+  {
+   "body": "d7fe0d010100c07f57310d7309ae83bf",
+   "fields": {
+    "action": 215,
+    "position": [
+     2143289345,
+     1930244439,
+     3213078025
+    ],
+    "target_runtime_id": 1790
+   }
+  },
+  {
+   "body": "33a4a4d70101502536455da28f408839b1c4",
+   "fields": {
+    "action": 51,
+    "position": [
+     1161176400,
+     1083155037,
+     3299948936
+    ],
+    "target_runtime_id": 3527204
+   }
+  },
+  {
+   "body": "a0cbc70c00",
+   "fields": {
+    "action": 160,
+    "position": null,
+    "target_runtime_id": 205771
+   }
+  },
+  {
+   "body": "48e0fce5a1b00a01647532c0a8f39ebea6415d42",
+   "fields": {
+    "action": 72,
+    "position": [
+     3224532324,
+     3198088104,
+     1113407910
+    ],
+    "target_runtime_id": 356553162336
+   }
+  },
+  {
+   "body": "7eccdda19c900700",
+   "fields": {
+    "action": 126,
+    "position": null,
+    "target_runtime_id": 244872408780
+   }
+  },
+  {
+   "body": "96b08e4200",
+   "fields": {
+    "action": 150,
+    "position": null,
+    "target_runtime_id": 1083184
+   }
+  },
+  {
+   "body": "1d86e40e00",
+   "fields": {
+    "action": 29,
+    "position": null,
+    "target_runtime_id": 242182
+   }
+  },
+  {
+   "body": "0ab62c0172dd9bbf01000000959a7d42",
+   "fields": {
+    "action": 10,
+    "position": [
+     3214663026,
+     1,
+     1115527829
+    ],
+    "target_runtime_id": 5686
+   }
+  },
+  {
+   "body": "e887ed90a1aedda49e0200",
+   "fields": {
+    "action": 232,
+    "position": null,
+    "target_runtime_id": 161165224226076295
+   }
+  },
+  {
+   "body": "3dba9d88d06a01076b84b9f74613ba735d0c42",
+   "fields": {
+    "action": 61,
+    "position": [
+     3112463111,
+     3121825527,
+     1108106611
+    ],
+    "target_runtime_id": 28622065338
+   }
+  },
+  {
+   "body": "3ae88ad4f389c79b8b0300",
+   "fields": {
+    "action": 58,
+    "position": null,
+    "target_runtime_id": 222486421057111400
+   }
+  },
+  {
+   "body": "979d8894f10100",
+   "fields": {
+    "action": 151,
+    "position": null,
+    "target_runtime_id": 505742365
+   }
+  }
+ ]
+}
