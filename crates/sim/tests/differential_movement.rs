@@ -13,10 +13,6 @@ const TRACES: &str = concat!(
     "/../../tests/data/differential/movement/bedsim_traces.json"
 );
 
-// Both run in f32, but bedsim's moveRelative multiplies sin(yaw) * impulse *
-// force in another order and uses Go's math32 sin/cos: one ulp of velocity on
-// some ticks. The worst drift seen is 1.4e-6 block (sprint_jumps), about one
-// ulp of a coordinate near 12; 1e-5 keeps margin for coordinates up to 64.
 const POSITION_TOLERANCE: f32 = 1e-5;
 const VELOCITY_TOLERANCE: f32 = 1e-5;
 

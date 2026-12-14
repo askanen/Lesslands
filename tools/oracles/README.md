@@ -19,3 +19,5 @@ python3 -I tools/oracles/zlib_vectors.py tests/data/differential/deflate/zlib.js
 ```
 
 The Go modules pin exact versions in `go.mod` and `go.sum`. Only run them with `go run` from their own directory; nothing else from the downloaded modules is executed. Keep the vectors under about 5 MB in total.
+
+Movement traces are compared with a 1e-5 block tolerance: bedsim multiplies sin(yaw) × impulse × force in another order and uses Go's `math32` sin/cos, which gives one ulp of velocity on some ticks. The worst drift seen is 1.4e-6 block (sprint_jumps), about one ulp of a coordinate near 12; 1e-5 keeps margin for coordinates up to 64.
