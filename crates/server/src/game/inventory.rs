@@ -13,12 +13,12 @@ use lesslands_proto::packets::inventory::{
     ContainerClose, ContainerOpen, FullContainerName, Interact, InventoryContent, InventorySlot,
     InventoryTransaction, MobEquipment, TransactionData, container_type, interact_action, window,
 };
-use lesslands_proto::packets::player_auth_input::InventorySourceType;
+use lesslands_proto::packets::player_auth_input::{InventorySourceType, UseItemAction};
 use lesslands_proto::packets::stack_request::{
     ItemStackResponse, StackRequest, StackResponse, status,
 };
 use lesslands_sim::inventory::{
-    CREATED_SLOT, Context, GRID_FIRST_SLOT, Inventory, MAIN_SLOTS, Place, Problem,
+    Books, Context, GRID_FIRST_SLOT, Inventory, MAIN_SLOTS, Place, Problem,
 };
 use lesslands_sim::items::wire_item;
 use lesslands_sim::movement::{Aabb, WorldView};
@@ -31,6 +31,7 @@ pub const MAX_ENTITIES: usize = 1 << 20;
 pub const DROPS_PER_SECOND: u32 = 20;
 pub const DROP_BURST: u32 = 40;
 pub const UI_SLOTS: usize = 54;
+pub const CREATED_SLOT: u32 = 50;
 pub const INVENTORY_WINDOW: u8 = 0;
 pub const PLAYER_HALF_WIDTH: f32 = 0.3;
 pub const PLAYER_HEIGHT: f32 = 1.8;
@@ -44,8 +45,8 @@ fn window_of(place: Place) -> (u32, u32) {
         Place::Armor(i) => (window::ARMOUR, u32::from(i)),
         Place::Offhand => (window::OFFHAND, 0),
         Place::Cursor => (window::UI, 0),
+        Place::Created => (window::UI, CREATED_SLOT),
         Place::Grid(i) => (window::UI, u32::from(GRID_FIRST_SLOT + i)),
-        Place::Created => (window::UI, u32::from(CREATED_SLOT)),
         Place::Block(i) => (window::UI, u32::from(i)),
     }
 }
@@ -324,7 +325,15 @@ impl Game {
                 tick: self.tick,
                 drop_room: self.drop_budget(&mut view, now),
             };
-            let outcome = view.inventory.handle(&self.item_table, request, ctx);
+            let outcome = view.inventory.handle_with(
+                &self.item_table,
+                request,
+                ctx,
+                Books {
+                    creative: Some(self.placing.catalog()),
+                    recipes: None,
+                },
+            );
             for stack in outcome.drops {
                 self.throw(&mut view, stack, now);
             }
@@ -426,6 +435,9 @@ impl Game {
                     view.resync = true;
                 }
                 return Ok(());
+            }
+            TransactionData::UseItem(t) if t.action_type == UseItemAction::ClickBlock => {
+                return self.use_item_on_block(s, t, now);
             }
             _ => return Ok(()),
         }

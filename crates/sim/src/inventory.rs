@@ -6,12 +6,13 @@ use lesslands_proto::packets::stack_request::{
 };
 use lesslands_world::{ArmorSlot, ItemTable, Stack};
 
+use crate::creative::Catalog;
 use crate::furnace::{self, Smelter};
 use crate::recipes::Recipes;
 
 mod crafting;
 
-pub use crafting::{Craft, Pool};
+pub use crafting::{Craft, MAX_CRAFTS, Pool};
 
 pub const MAIN_SLOTS: usize = 36;
 pub const HOTBAR_SLOTS: u8 = 9;
@@ -49,6 +50,12 @@ pub enum Place {
     Grid(u8),
     Created,
     Block(u8),
+}
+
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Books<'a> {
+    pub creative: Option<&'a Catalog>,
+    pub recipes: Option<&'a Recipes>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -624,9 +631,9 @@ impl Inventory {
     fn apply(
         &mut self,
         items: &ItemTable,
-        recipes: Option<&Recipes>,
         request: &StackRequest,
         ctx: Context,
+        books: Books<'_>,
         refs: &mut Vec<(SlotRef, Place)>,
         drops: &mut Vec<Stack>,
     ) -> Result<(), Problem> {
@@ -702,7 +709,9 @@ impl Inventory {
                     recipe_network_id,
                     crafts,
                 } => {
-                    let recipes = recipes.ok_or(Problem::Refused("crafting is not available"))?;
+                    let recipes = books
+                        .recipes
+                        .ok_or(Problem::Refused("crafting is not available"))?;
                     self.begin_craft(
                         items,
                         recipes,
@@ -719,7 +728,9 @@ impl Inventory {
                     crafts,
                     ..
                 } => {
-                    let recipes = recipes.ok_or(Problem::Refused("crafting is not available"))?;
+                    let recipes = books
+                        .recipes
+                        .ok_or(Problem::Refused("crafting is not available"))?;
                     self.begin_craft(
                         items,
                         recipes,
@@ -739,9 +750,21 @@ impl Inventory {
                     self.create(items, *results_slot, refs, request.request_id, ctx.tick)?;
                 }
                 StackAction::CraftResultsDeprecated { .. } => {}
+                StackAction::CraftCreative {
+                    creative_item_network_id,
+                    ..
+                } => {
+                    let stack = books
+                        .creative
+                        .filter(|_| ctx.creative)
+                        .ok_or(Problem::Invalid("creative item outside creative"))?
+                        .stack(items, *creative_item_network_id)
+                        .ok_or(Problem::Invalid("unknown creative item"))?;
+                    self.finish_craft(items, books.recipes, refs, request.request_id, ctx.tick)?;
+                    self.create_creative(stack);
+                }
                 StackAction::LabTableCombine
                 | StackAction::BeaconPayment { .. }
-                | StackAction::CraftCreative { .. }
                 | StackAction::CraftRecipeOptional { .. }
                 | StackAction::CraftGrindstone { .. }
                 | StackAction::CraftLoom { .. }
@@ -755,23 +778,29 @@ impl Inventory {
     }
 
     pub fn handle(&mut self, items: &ItemTable, request: &StackRequest, ctx: Context) -> Outcome {
-        self.handle_with(items, None, request, ctx)
+        self.handle_with(items, request, ctx, Books::default())
     }
 
     pub fn handle_with(
         &mut self,
         items: &ItemTable,
-        recipes: Option<&Recipes>,
         request: &StackRequest,
         ctx: Context,
+        books: Books<'_>,
     ) -> Outcome {
         let mut work = self.clone();
         let mut refs = Vec::new();
         let mut drops = Vec::new();
         let applied = work
-            .apply(items, recipes, request, ctx, &mut refs, &mut drops)
+            .apply(items, request, ctx, books, &mut refs, &mut drops)
             .and_then(|()| {
-                work.finish_craft(items, recipes, &mut refs, request.request_id, ctx.tick)
+                work.finish_craft(
+                    items,
+                    books.recipes,
+                    &mut refs,
+                    request.request_id,
+                    ctx.tick,
+                )
             });
         if let Err(problem) = applied {
             return Outcome {
@@ -785,6 +814,7 @@ impl Inventory {
                 changed: Vec::new(),
             };
         }
+        work.created = None;
         *self = work;
         let mut containers: Vec<ContainerInfo> = Vec::new();
         let mut changed = Vec::new();

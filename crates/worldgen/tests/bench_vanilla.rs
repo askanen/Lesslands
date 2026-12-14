@@ -7,6 +7,7 @@ use lesslands_types::ChunkPos;
 use lesslands_world::BlockStates;
 use lesslands_worldgen::Generator;
 use lesslands_worldgen::density::Precision;
+use lesslands_worldgen::terrain::Stage;
 use lesslands_worldgen::vanilla::VanillaGenerator;
 
 fn measure(label: &str, chunks: i32, mut run: impl FnMut(ChunkPos)) {
@@ -53,6 +54,11 @@ fn vanilla_chunk_cost() {
         measure(&format!("{precision:?} quart biomes"), 64, |pos| {
             black_box(generator.quart_biomes(pos).expect("biomes"));
         });
+        for stage in [Stage::Noise, Stage::Surface, Stage::Carvers] {
+            measure(&format!("{precision:?} terrain to {stage:?}"), 64, |pos| {
+                black_box(generator.terrain(pos, stage).expect("terrain"));
+            });
+        }
         measure(&format!("{precision:?} whole chunk"), 64, |pos| {
             black_box(generator.generate(pos).expect("chunk"));
         });

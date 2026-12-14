@@ -5,7 +5,7 @@ use lesslands_world::{ItemId, ItemTable, Stack};
 
 use super::{
     BLOCK_SLOTS, CREATED_SLOT, GRID_FIRST_SLOT, GRID_SLOTS, HOTBAR_SLOTS, Inventory, MAIN_SLOTS,
-    Place, Problem, Recent, SMALL_GRID_SLOTS, Slot, Window,
+    Place, Problem, SMALL_GRID_SLOTS, Slot, Window,
 };
 use crate::furnace::{self, Smelter, fuel_of};
 use crate::recipes::{Ingredient, Recipes};
@@ -18,6 +18,7 @@ pub struct Pool {
     pub stack: Stack,
     pub count: u32,
     pub net_id: i32,
+    pub crafted: bool,
 }
 
 impl Pool {
@@ -413,34 +414,36 @@ impl Inventory {
             .ok_or(Problem::Invalid("results slot out of range"))?
             .take()
             .ok_or(Problem::Invalid("result already created"))?;
-        if let Some(pool) = self.created.filter(|p| !p.stack.comparable(&stack)) {
+        if let Some(pool) = self
+            .created
+            .filter(|p| !p.crafted || !p.stack.comparable(&stack))
+        {
             self.created = None;
-            self.give_all(items, pool.stack, pool.count, refs, request, tick)?;
-        }
-        let net_id = match self.created {
-            Some(mut pool) => {
-                pool.count += count;
-                self.created = Some(pool);
-                pool.net_id
+            if pool.crafted {
+                self.give_all(items, pool.stack, pool.count, refs, request, tick)?;
             }
+        }
+        match self.created.as_mut() {
+            Some(pool) => pool.count += count,
             None => {
-                let net_id = self.fresh_id();
                 self.created = Some(Pool {
                     stack,
                     count,
-                    net_id,
+                    net_id: self.fresh_id(),
+                    crafted: true,
                 });
-                net_id
             }
-        };
-        self.history.retain(|r| r.place != Place::Created);
-        self.history.push_back(Recent {
-            request,
-            tick,
-            place: Place::Created,
-            net_id,
-        });
+        }
         Ok(())
+    }
+
+    pub(super) fn create_creative(&mut self, stack: Stack) {
+        self.created = Some(Pool {
+            stack,
+            count: u32::from(stack.count),
+            net_id: self.fresh_id(),
+            crafted: false,
+        });
     }
 
     pub(super) fn take_created(
@@ -705,7 +708,7 @@ impl Inventory {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::inventory::{Context, Outcome};
+    use crate::inventory::{Books, Context, Outcome};
     use crate::recipes::testkit::{find, id, recipes, table};
     use crate::recipes::{Recipe, Shape};
     use lesslands_proto::packets::stack_request::{StackAction, StackRequest, status};
@@ -743,7 +746,6 @@ mod tests {
     fn run(inv: &mut Inventory, request: i32, actions: Vec<StackAction>) -> Outcome {
         inv.handle_with(
             table(),
-            Some(recipes()),
             &StackRequest {
                 request_id: request,
                 actions,
@@ -751,6 +753,10 @@ mod tests {
                 filter_cause: 0,
             },
             CTX,
+            Books {
+                creative: None,
+                recipes: Some(recipes()),
+            },
         )
     }
 

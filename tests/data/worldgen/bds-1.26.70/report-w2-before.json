@@ -1,0 +1,1436 @@
+{
+ "label": "BDS 1.26.70.3 vs Lesslands before W2 (stone, sea water, one bedrock layer)",
+ "chunks": 1200,
+ "columns": 19200,
+ "height_exact": 96.2,
+ "height_within_1": 97.2,
+ "top_block_same": 3.53,
+ "top_block_same_at_same_height": 2.8,
+ "top_distribution_overlap": 3.5,
+ "biomes": [
+  {
+   "biome": "forest",
+   "columns": 2239,
+   "top_same": 1.34,
+   "distribution_overlap": 1.3,
+   "bds": [
+    "grass_block 88",
+    "dirt 5",
+    "gravel 4",
+    "sand 2",
+    "stone 1"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "plains",
+   "columns": 1650,
+   "top_same": 0.24,
+   "distribution_overlap": 0.2,
+   "bds": [
+    "grass_block 87",
+    "dirt 5",
+    "sand 4",
+    "gravel 3",
+    "clay 0"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "lukewarm_ocean",
+   "columns": 1575,
+   "top_same": 0.63,
+   "distribution_overlap": 0.6,
+   "bds": [
+    "sand 92",
+    "grass_block 3",
+    "gravel 2",
+    "dirt 1",
+    "sandstone 1"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "savanna",
+   "columns": 1555,
+   "top_same": 0.51,
+   "distribution_overlap": 0.5,
+   "bds": [
+    "grass_block 86",
+    "dirt 6",
+    "sand 4",
+    "gravel 3",
+    "stone 1"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "deep_lukewarm_ocean",
+   "columns": 1186,
+   "top_same": 1.1,
+   "distribution_overlap": 1.1,
+   "bds": [
+    "sand 98",
+    "stone 1",
+    "sandstone 0",
+    "gravel 0",
+    "coal_ore 0"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "river",
+   "columns": 1121,
+   "top_same": 0.45,
+   "distribution_overlap": 0.4,
+   "bds": [
+    "gravel 42",
+    "dirt 28",
+    "sand 16",
+    "grass_block 11",
+    "clay 2"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "ocean",
+   "columns": 1062,
+   "top_same": 1.6,
+   "distribution_overlap": 1.6,
+   "bds": [
+    "gravel 82",
+    "sand 8",
+    "dirt 7",
+    "stone 2",
+    "clay 1"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "cold_ocean",
+   "columns": 672,
+   "top_same": 1.79,
+   "distribution_overlap": 1.8,
+   "bds": [
+    "gravel 87",
+    "dirt 6",
+    "sand 4",
+    "stone 2",
+    "granite 0"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "deep_cold_ocean",
+   "columns": 649,
+   "top_same": 1.54,
+   "distribution_overlap": 1.5,
+   "bds": [
+    "gravel 98",
+    "stone 2",
+    "andesite 0",
+    "dirt 0",
+    "granite 0"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "sparse_jungle",
+   "columns": 513,
+   "top_same": 2.73,
+   "distribution_overlap": 2.7,
+   "bds": [
+    "grass_block 84",
+    "gravel 7",
+    "dirt 3",
+    "stone 3",
+    "sand 3"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "snowy_plains",
+   "columns": 471,
+   "top_same": 0.21,
+   "distribution_overlap": 0.2,
+   "bds": [
+    "grass_block 76",
+    "dirt 10",
+    "sand 8",
+    "gravel 4",
+    "clay 1"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "jungle",
+   "columns": 470,
+   "top_same": 1.28,
+   "distribution_overlap": 1.3,
+   "bds": [
+    "grass_block 83",
+    "dirt 9",
+    "sand 5",
+    "gravel 1",
+    "stone 1"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "deep_ocean",
+   "columns": 457,
+   "top_same": 1.97,
+   "distribution_overlap": 2,
+   "bds": [
+    "gravel 98",
+    "stone 2",
+    "diorite 0"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "frozen_ocean",
+   "columns": 440,
+   "top_same": 48.18,
+   "distribution_overlap": 48.2,
+   "bds": [
+    "stone 48",
+    "packed_ice 25",
+    "andesite 7",
+    "granite 6",
+    "diorite 5"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "snowy_taiga",
+   "columns": 413,
+   "top_same": 0.24,
+   "distribution_overlap": 0.2,
+   "bds": [
+    "grass_block 87",
+    "dirt 6",
+    "sand 4",
+    "gravel 2",
+    "clay 1"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "beach",
+   "columns": 394,
+   "top_same": 1.78,
+   "distribution_overlap": 1.8,
+   "bds": [
+    "sand 74",
+    "gravel 22",
+    "stone 2",
+    "dirt 2",
+    "sandstone 1"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "desert",
+   "columns": 385,
+   "top_same": 0.52,
+   "distribution_overlap": 0.5,
+   "bds": [
+    "sand 96",
+    "gravel 4",
+    "stone 1",
+    "granite 0"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "warm_ocean",
+   "columns": 308,
+   "top_same": 2.27,
+   "distribution_overlap": 2.3,
+   "bds": [
+    "sand 94",
+    "stone 2",
+    "granite 2",
+    "diorite 1",
+    "andesite 1"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "birch_forest",
+   "columns": 255,
+   "top_same": 0.39,
+   "distribution_overlap": 0.4,
+   "bds": [
+    "grass_block 96",
+    "dirt 3",
+    "andesite 0",
+    "stone 0"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "old_growth_birch_forest",
+   "columns": 253,
+   "top_same": 1.58,
+   "distribution_overlap": 1.6,
+   "bds": [
+    "grass_block 90",
+    "dirt 5",
+    "sand 2",
+    "stone 2",
+    "gravel 1"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "dark_forest",
+   "columns": 249,
+   "top_same": 1.2,
+   "distribution_overlap": 1.2,
+   "bds": [
+    "grass_block 74",
+    "dirt 18",
+    "sand 4",
+    "gravel 2",
+    "stone 1"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "deep_frozen_ocean",
+   "columns": 234,
+   "top_same": 47.44,
+   "distribution_overlap": 47.4,
+   "bds": [
+    "stone 47",
+    "packed_ice 35",
+    "granite 6",
+    "gravel 4",
+    "diorite 3"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "old_growth_pine_taiga",
+   "columns": 232,
+   "top_same": 3.02,
+   "distribution_overlap": 3,
+   "bds": [
+    "podzol 54",
+    "coarse_dirt 19",
+    "grass_block 16",
+    "sand 3",
+    "stone 3"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "taiga",
+   "columns": 222,
+   "top_same": 0.45,
+   "distribution_overlap": 0.5,
+   "bds": [
+    "grass_block 82",
+    "dirt 5",
+    "gravel 5",
+    "sand 4",
+    "podzol 2"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "bamboo_jungle",
+   "columns": 215,
+   "top_same": 0,
+   "distribution_overlap": 0,
+   "bds": [
+    "grass_block 72",
+    "podzol 13",
+    "dirt 7",
+    "gravel 6",
+    "sand 3"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "stony_shore",
+   "columns": 206,
+   "top_same": 43.69,
+   "distribution_overlap": 43.7,
+   "bds": [
+    "stone 44",
+    "gravel 40",
+    "granite 4",
+    "grass_block 4",
+    "andesite 3"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "frozen_river",
+   "columns": 206,
+   "top_same": 0,
+   "distribution_overlap": 0,
+   "bds": [
+    "dirt 29",
+    "sand 28",
+    "gravel 27",
+    "grass_block 13",
+    "clay 2"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "sunflower_plains",
+   "columns": 199,
+   "top_same": 1.01,
+   "distribution_overlap": 1,
+   "bds": [
+    "grass_block 91",
+    "gravel 8",
+    "stone 1",
+    "dirt 1"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "meadow",
+   "columns": 155,
+   "top_same": 0,
+   "distribution_overlap": 0,
+   "bds": [
+    "grass_block 98",
+    "dirt 1",
+    "podzol 1"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "swamp",
+   "columns": 149,
+   "top_same": 0,
+   "distribution_overlap": 0,
+   "bds": [
+    "grass_block 68",
+    "dirt 30",
+    "clay 3"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "old_growth_spruce_taiga",
+   "columns": 144,
+   "top_same": 0,
+   "distribution_overlap": 0,
+   "bds": [
+    "podzol 47",
+    "coarse_dirt 19",
+    "grass_block 14",
+    "dirt 10",
+    "sand 6"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "grove",
+   "columns": 141,
+   "top_same": 0,
+   "distribution_overlap": 0,
+   "bds": [
+    "snow 86",
+    "powder_snow 9",
+    "dirt 3",
+    "gravel 1",
+    "packed_ice 1"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "savanna_plateau",
+   "columns": 106,
+   "top_same": 0,
+   "distribution_overlap": 0,
+   "bds": [
+    "grass_block 99",
+    "dirt 1"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "mangrove_swamp",
+   "columns": 101,
+   "top_same": 12.87,
+   "distribution_overlap": 12.9,
+   "bds": [
+    "mud 66",
+    "stone 13",
+    "grass_block 7",
+    "clay 5",
+    "dirt 5"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "snowy_beach",
+   "columns": 96,
+   "top_same": 3.13,
+   "distribution_overlap": 3.1,
+   "bds": [
+    "sand 80",
+    "gravel 7",
+    "grass_block 4",
+    "stone 3",
+    "granite 3"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "flower_forest",
+   "columns": 95,
+   "top_same": 0,
+   "distribution_overlap": 0,
+   "bds": [
+    "grass_block 96",
+    "dirt 2",
+    "sand 2"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "ice_spikes",
+   "columns": 80,
+   "top_same": 0,
+   "distribution_overlap": 0,
+   "bds": [
+    "snow 66",
+    "packed_ice 34"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "windswept_hills",
+   "columns": 54,
+   "top_same": 29.63,
+   "distribution_overlap": 29.6,
+   "bds": [
+    "grass_block 70",
+    "stone 30"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "frozen_peaks",
+   "columns": 43,
+   "top_same": 9.3,
+   "distribution_overlap": 9.3,
+   "bds": [
+    "snow 65",
+    "packed_ice 26",
+    "stone 9"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "wooded_badlands",
+   "columns": 32,
+   "top_same": 31.25,
+   "distribution_overlap": 31.3,
+   "bds": [
+    "hardened_clay 44",
+    "stone 31",
+    "red_sand 16",
+    "orange_terracotta 6",
+    "copper_ore 3"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "snowy_slopes",
+   "columns": 31,
+   "top_same": 0,
+   "distribution_overlap": 0,
+   "bds": [
+    "snow 97",
+    "grass_block 3"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "stony_peaks",
+   "columns": 31,
+   "top_same": 87.1,
+   "distribution_overlap": 87.1,
+   "bds": [
+    "stone 87",
+    "dirt 3",
+    "coal_ore 3",
+    "grass_block 3",
+    "snow 3"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "cherry_grove",
+   "columns": 20,
+   "top_same": 0,
+   "distribution_overlap": 0,
+   "bds": [
+    "grass_block 100"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "pale_garden",
+   "columns": 19,
+   "top_same": 0,
+   "distribution_overlap": 0,
+   "bds": [
+    "dirt 79",
+    "grass_block 21"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "dappled_forest",
+   "columns": 19,
+   "top_same": 0,
+   "distribution_overlap": 0,
+   "bds": [
+    "grass_block 84",
+    "dirt 11",
+    "coarse_dirt 5"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "windswept_savanna",
+   "columns": 19,
+   "top_same": 26.32,
+   "distribution_overlap": 26.3,
+   "bds": [
+    "sand 42",
+    "dirt 26",
+    "stone 26",
+    "clay 5"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "jagged_peaks",
+   "columns": 17,
+   "top_same": 35.29,
+   "distribution_overlap": 35.3,
+   "bds": [
+    "snow 65",
+    "stone 35"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  },
+  {
+   "biome": "dripstone_caves",
+   "columns": 12,
+   "top_same": 50,
+   "distribution_overlap": 50,
+   "bds": [
+    "stone 50",
+    "dripstone_block 33",
+    "diorite 8",
+    "grass_block 8"
+   ],
+   "lesslands": [
+    "stone 100"
+   ]
+  }
+ ],
+ "fluids": {
+  "air@under": {
+   "bds": 2235583,
+   "lesslands": 58894
+  },
+  "water@under": {
+   "bds": 654008,
+   "lesslands": 2399570
+  },
+  "lava@under": {
+   "bds": 41753,
+   "lesslands": 0
+  },
+  "water": {
+   "bds": 2046619,
+   "lesslands": 2207304
+  },
+  "lava": {
+   "bds": 4,
+   "lesslands": 0
+  }
+ },
+ "floor": [
+  {
+   "y": -64,
+   "bds": 1,
+   "lesslands": 1
+  },
+  {
+   "y": -63,
+   "bds": 1,
+   "lesslands": 0
+  },
+  {
+   "y": -62,
+   "bds": 0.751,
+   "lesslands": 0
+  },
+  {
+   "y": -61,
+   "bds": 0.5,
+   "lesslands": 0
+  },
+  {
+   "y": -60,
+   "bds": 0.25,
+   "lesslands": 0
+  },
+  {
+   "y": -59,
+   "bds": 0,
+   "lesslands": 0
+  },
+  {
+   "y": -58,
+   "bds": 0,
+   "lesslands": 0
+  },
+  {
+   "y": -57,
+   "bds": 0,
+   "lesslands": 0
+  }
+ ],
+ "sections_percent_of_volume": [
+  {
+   "y": -64,
+   "air@under": [
+    1.17,
+    0
+   ],
+   "water@under": [
+    0.02,
+    0.96
+   ],
+   "lava@under": [
+    0.49,
+    0
+   ],
+   "bedrock": [
+    21.89,
+    6.25
+   ],
+   "deepslate": [
+    68.03,
+    0
+   ],
+   "stone": [
+    0,
+    92.79
+   ],
+   "tuff": [
+    6.2,
+    0
+   ],
+   "deepslate_iron_ore": [
+    0.06,
+    0
+   ],
+   "raw_iron_block": [
+    0,
+    0
+   ],
+   "packed_ice": [
+    0.14,
+    0
+   ],
+   "sulfur": [
+    0.06,
+    0
+   ],
+   "cinnabar": [
+    0.03,
+    0
+   ]
+  },
+  {
+   "y": -48,
+   "air@under": [
+    7.34,
+    0
+   ],
+   "water@under": [
+    0.25,
+    6.47
+   ],
+   "lava@under": [
+    0.13,
+    0
+   ],
+   "water": [
+    0,
+    0.01
+   ],
+   "deepslate": [
+    80.81,
+    0
+   ],
+   "stone": [
+    0,
+    93.52
+   ],
+   "tuff": [
+    7.41,
+    0
+   ],
+   "deepslate_iron_ore": [
+    0.09,
+    0
+   ],
+   "raw_iron_block": [
+    0,
+    0
+   ],
+   "packed_ice": [
+    0.84,
+    0
+   ],
+   "sulfur": [
+    0.34,
+    0
+   ],
+   "cinnabar": [
+    0.28,
+    0
+   ]
+  },
+  {
+   "y": -32,
+   "air@under": [
+    9.08,
+    0
+   ],
+   "water@under": [
+    0.43,
+    8.47
+   ],
+   "lava@under": [
+    0.2,
+    0
+   ],
+   "water": [
+    0,
+    0.01
+   ],
+   "deepslate": [
+    77.66,
+    0
+   ],
+   "stone": [
+    0,
+    91.51
+   ],
+   "tuff": [
+    6.75,
+    0
+   ],
+   "deepslate_iron_ore": [
+    0.13,
+    0
+   ],
+   "raw_iron_block": [
+    0,
+    0
+   ],
+   "packed_ice": [
+    1.51,
+    0
+   ],
+   "sulfur": [
+    0.85,
+    0
+   ],
+   "cinnabar": [
+    0.58,
+    0
+   ]
+  },
+  {
+   "y": -16,
+   "air@under": [
+    9.71,
+    0
+   ],
+   "water@under": [
+    0.84,
+    9.87
+   ],
+   "lava@under": [
+    0.02,
+    0
+   ],
+   "water": [
+    0,
+    0.02
+   ],
+   "deepslate": [
+    76.33,
+    0
+   ],
+   "stone": [
+    0.01,
+    90.12
+   ],
+   "tuff": [
+    6.3,
+    0
+   ],
+   "copper_ore": [
+    0,
+    0
+   ],
+   "deepslate_iron_ore": [
+    0.34,
+    0
+   ],
+   "raw_iron_block": [
+    0,
+    0
+   ],
+   "packed_ice": [
+    1.52,
+    0
+   ],
+   "sulfur": [
+    1.28,
+    0
+   ],
+   "cinnabar": [
+    0.87,
+    0
+   ]
+  },
+  {
+   "y": 0,
+   "air@under": [
+    6.11,
+    0
+   ],
+   "water@under": [
+    4.39,
+    9.57
+   ],
+   "lava@under": [
+    0,
+    0
+   ],
+   "water": [
+    0.04,
+    0.1
+   ],
+   "deepslate": [
+    23.04,
+    0
+   ],
+   "stone": [
+    44.37,
+    90.33
+   ],
+   "tuff": [
+    0.09,
+    0
+   ],
+   "granite": [
+    4.43,
+    0
+   ],
+   "copper_ore": [
+    0.26,
+    0
+   ],
+   "raw_copper_block": [
+    0,
+    0
+   ],
+   "deepslate_iron_ore": [
+    0.14,
+    0
+   ],
+   "packed_ice": [
+    0.95,
+    0
+   ],
+   "sulfur": [
+    1.01,
+    0
+   ],
+   "cinnabar": [
+    1.08,
+    0
+   ]
+  },
+  {
+   "y": 16,
+   "air@under": [
+    5.78,
+    0
+   ],
+   "water@under": [
+    3.07,
+    6.97
+   ],
+   "lava@under": [
+    0,
+    0
+   ],
+   "water": [
+    0.37,
+    0.46
+   ],
+   "stone": [
+    63.61,
+    92.57
+   ],
+   "granite": [
+    6.77,
+    0
+   ],
+   "copper_ore": [
+    0.54,
+    0
+   ],
+   "raw_copper_block": [
+    0,
+    0
+   ],
+   "packed_ice": [
+    0.44,
+    0
+   ],
+   "sulfur": [
+    0.81,
+    0
+   ],
+   "cinnabar": [
+    0.5,
+    0
+   ]
+  },
+  {
+   "y": 32,
+   "air@under": [
+    3.22,
+    0
+   ],
+   "water@under": [
+    2.98,
+    4.63
+   ],
+   "lava@under": [
+    0,
+    0
+   ],
+   "water": [
+    8.33,
+    9.22
+   ],
+   "stone": [
+    59.01,
+    86.16
+   ],
+   "granite": [
+    6,
+    0
+   ],
+   "copper_ore": [
+    0.64,
+    0
+   ],
+   "raw_copper_block": [
+    0,
+    0
+   ],
+   "packed_ice": [
+    0.2,
+    0
+   ],
+   "sulfur": [
+    0.33,
+    0
+   ],
+   "cinnabar": [
+    0.24,
+    0
+   ]
+  },
+  {
+   "y": 48,
+   "air@under": [
+    1.61,
+    0.08
+   ],
+   "water@under": [
+    1.32,
+    1.88
+   ],
+   "lava@under": [
+    0,
+    0
+   ],
+   "water": [
+    32.89,
+    35.1
+   ],
+   "lava": [
+    0,
+    0
+   ],
+   "stone": [
+    39.23,
+    59.66
+   ],
+   "granite": [
+    2.91,
+    0
+   ],
+   "copper_ore": [
+    0.38,
+    0
+   ],
+   "raw_copper_block": [
+    0,
+    0
+   ],
+   "packed_ice": [
+    0.77,
+    0
+   ],
+   "sulfur": [
+    0.02,
+    0
+   ],
+   "cinnabar": [
+    0.02,
+    0
+   ]
+  },
+  {
+   "y": 64,
+   "air@under": [
+    0.95,
+    0.71
+   ],
+   "water@under": [
+    0,
+    0
+   ],
+   "lava@under": [
+    0,
+    0
+   ],
+   "water": [
+    0,
+    0
+   ],
+   "stone": [
+    19.49,
+    27.41
+   ],
+   "granite": [
+    0.2,
+    0
+   ],
+   "copper_ore": [
+    0.13,
+    0
+   ],
+   "packed_ice": [
+    0.49,
+    0
+   ]
+  },
+  {
+   "y": 80,
+   "air@under": [
+    0.25,
+    0.19
+   ],
+   "water@under": [
+    0,
+    0
+   ],
+   "water": [
+    0,
+    0
+   ],
+   "stone": [
+    10.14,
+    12.84
+   ],
+   "granite": [
+    0.07,
+    0
+   ],
+   "copper_ore": [
+    0.04,
+    0
+   ],
+   "packed_ice": [
+    0.03,
+    0
+   ]
+  },
+  {
+   "y": 96,
+   "air@under": [
+    0.18,
+    0.16
+   ],
+   "water@under": [
+    0,
+    0
+   ],
+   "water": [
+    0,
+    0
+   ],
+   "stone": [
+    4.86,
+    6.33
+   ],
+   "granite": [
+    0.06,
+    0
+   ],
+   "copper_ore": [
+    0,
+    0
+   ],
+   "packed_ice": [
+    0.01,
+    0
+   ]
+  },
+  {
+   "y": 112,
+   "air@under": [
+    0.04,
+    0.02
+   ],
+   "water@under": [
+    0,
+    0
+   ],
+   "stone": [
+    1.79,
+    2.51
+   ],
+   "granite": [
+    0.02,
+    0
+   ],
+   "packed_ice": [
+    0,
+    0
+   ]
+  },
+  {
+   "y": 128,
+   "air@under": [
+    0.01,
+    0.01
+   ],
+   "stone": [
+    0.64,
+    0.84
+   ],
+   "packed_ice": [
+    0,
+    0
+   ]
+  },
+  {
+   "y": 144,
+   "air@under": [
+    0.01,
+    0.01
+   ],
+   "stone": [
+    0.33,
+    0.41
+   ],
+   "packed_ice": [
+    0.01,
+    0
+   ]
+  },
+  {
+   "y": 160,
+   "air@under": [
+    0,
+    0
+   ],
+   "stone": [
+    0.12,
+    0.17
+   ],
+   "packed_ice": [
+    0.02,
+    0
+   ]
+  },
+  {
+   "y": 176,
+   "air@under": [
+    0.01,
+    0.01
+   ],
+   "stone": [
+    0.05,
+    0.05
+   ],
+   "packed_ice": [
+    0,
+    0
+   ]
+  },
+  {
+   "y": 192,
+   "stone": [
+    0.04,
+    0.05
+   ]
+  },
+  {
+   "y": 208,
+   "stone": [
+    0.02,
+    0.02
+   ]
+  },
+  {
+   "y": 224,
+   "stone": [
+    0,
+    0
+   ]
+  },
+  {
+   "y": 240
+  },
+  {
+   "y": 256
+  },
+  {
+   "y": 272
+  },
+  {
+   "y": 288
+  },
+  {
+   "y": 304
+  }
+ ],
+ "note": "bds and lesslands per section: [bds %, lesslands %] of all blocks in the section over every probed chunk; @under = below the terrain height of its column; top_distribution_overlap = sum over blocks of min(share bds, share lesslands) per surface biome, weighted by columns"
+}
