@@ -827,23 +827,27 @@ impl Game {
     }
 
     fn unload_far_chunks(&mut self) {
-        let views: Vec<(ChunkPos, i64)> = self
+        let views: HashSet<(ChunkPos, i64)> = self
             .sessions
             .values()
             .filter_map(|s| s.view.as_ref())
             .map(|v| (v.center, i64::from(v.radius) + UNLOAD_MARGIN))
             .collect();
+        let keep = kept_chunks(&self.loaded, &views);
+        if keep.len() == self.loaded.len() {
+            return;
+        }
         let far: Vec<ChunkPos> = self
             .loaded
             .iter()
             .copied()
-            .filter(|pos| !views.iter().any(|(c, r)| within(*pos, *c, *r)))
+            .filter(|pos| !keep.contains(pos))
             .collect();
         for pos in far {
             self.region.unload(pos);
-            self.loaded.remove(&pos);
             self.region_full = false;
         }
+        self.loaded = keep;
     }
 
     fn flush(&mut self, id: SessionId, s: &mut Session) -> Result<(), End> {
@@ -957,6 +961,22 @@ fn within(pos: ChunkPos, center: ChunkPos, radius: i64) -> bool {
     dx.saturating_mul(dx).saturating_add(dz.saturating_mul(dz)) <= radius.saturating_mul(radius)
 }
 
+fn kept_chunks(loaded: &HashSet<ChunkPos>, views: &HashSet<(ChunkPos, i64)>) -> HashSet<ChunkPos> {
+    let mut keep = HashSet::with_capacity(loaded.len());
+    for &(center, radius) in views {
+        let r = i32::try_from(radius).unwrap_or(0);
+        for dx in -r..=r {
+            for dz in -r..=r {
+                let pos = ChunkPos::new(center.x.saturating_add(dx), center.z.saturating_add(dz));
+                if loaded.contains(&pos) && within(pos, center, radius) {
+                    keep.insert(pos);
+                }
+            }
+        }
+    }
+    keep
+}
+
 fn refresh_view(view: &mut View, pending: &mut Vec<Vec<u8>>) {
     let r = i64::from(view.radius);
     let center = view.center;
@@ -1002,6 +1022,28 @@ mod tests {
         assert!(probe_matches(7, 7));
         assert!(!probe_matches(7, 8_000_000));
         assert!(!probe_matches(i64::MAX, -1));
+    }
+
+    #[test]
+    fn kept_chunks_match_a_scan_of_every_view() {
+        let loaded: HashSet<ChunkPos> = (-40..40)
+            .flat_map(|x| (-40..40).map(move |z| ChunkPos::new(x, z)))
+            .collect();
+        let views: HashSet<(ChunkPos, i64)> = [
+            (ChunkPos::new(0, 0), 4),
+            (ChunkPos::new(3, 1), 4),
+            (ChunkPos::new(-30, 25), 10),
+            (ChunkPos::new(60, 60), 4),
+        ]
+        .into_iter()
+        .collect();
+        let naive: HashSet<ChunkPos> = loaded
+            .iter()
+            .copied()
+            .filter(|p| views.iter().any(|(c, r)| within(*p, *c, *r)))
+            .collect();
+        assert_eq!(kept_chunks(&loaded, &views), naive);
+        assert!(kept_chunks(&loaded, &HashSet::new()).is_empty());
     }
 
     #[test]
