@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:add",
+  "argument1": {
+    "type": "minecraft:noise",
+    "noise": "lesslands_test:detail",
+    "xz_scale": 0.7142857142857143,
+    "y_scale": 0.35
+  },
+  "argument2": {
+    "type": "minecraft:min",
+    "argument1": {
+      "type": "minecraft:blend_alpha"
+    },
+    "argument2": {
+      "type": "minecraft:max",
+      "argument1": {
+        "type": "minecraft:blend_offset"
+      },
+      "argument2": 0.25
+    }
+  }
+}

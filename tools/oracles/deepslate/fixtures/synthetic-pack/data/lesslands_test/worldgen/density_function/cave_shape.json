@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:cache_once",
+  "argument": {
+    "type": "minecraft:add",
+    "argument1": "lesslands_test:wobble",
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": 0.4,
+      "argument2": {
+        "type": "minecraft:noise",
+        "noise": "lesslands_test:detail",
+        "xz_scale": 1,
+        "y_scale": 2
+      }
+    }
+  }
+}

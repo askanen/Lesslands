@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:weird_scaled_sampler",
+  "rarity_value_mapper": "type_1",
+  "noise": "lesslands_test:pillar",
+  "input": {
+    "type": "minecraft:noise",
+    "noise": "lesslands_test:detail",
+    "xz_scale": 1,
+    "y_scale": 1
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:add",
+  "argument1": {
+    "type": "minecraft:noise",
+    "noise": "lesslands_test:pillar",
+    "xz_scale": 0.67,
+    "y_scale": 0.67
+  },
+  "argument2": {
+    "type": "minecraft:add",
+    "argument1": {
+      "type": "minecraft:square",
+      "argument": {
+        "type": "minecraft:noise",
+        "noise": "lesslands_test:detail",
+        "xz_scale": 0.5,
+        "y_scale": 0.5
+      }
+    },
+    "argument2": {
+      "type": "minecraft:cube",
+      "argument": {
+        "type": "minecraft:mul",
+        "argument1": 0.2,
+        "argument2": {
+          "type": "minecraft:noise",
+          "noise": "lesslands_test:pillar",
+          "xz_scale": 0.3,
+          "y_scale": 0.3
+        }
+      }
+    }
+  }
+}
