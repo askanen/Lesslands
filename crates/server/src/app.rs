@@ -146,6 +146,7 @@ pub fn run(config_path: &Path) -> Result<(), String> {
     };
     let mut game = Game::new(setup, world, jwks_rx.clone(), Instant::now())
         .map_err(|e| format!("cannot start the game: {e}"))?;
+    game.set_difficulty(config.server.difficulty);
 
     let (command_tx, command_rx) = mpsc::channel(COMMAND_QUEUE);
     let (event_tx, event_rx) = mpsc::channel(EVENT_QUEUE);

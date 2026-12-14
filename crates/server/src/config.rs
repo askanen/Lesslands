@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use lesslands_guard::GuardConfig;
+use lesslands_sim::survival::Difficulty;
 use lesslands_world::BlockIdMode;
 use lesslands_worldgen::settings::{
     self as worldgen, MAX_CACHE_MIB, MAX_IN_FLIGHT, MAX_QUEUE, MAX_RADIUS_LIMIT, MAX_RATE,
@@ -44,6 +45,7 @@ pub struct ServerSection {
     pub max_players: u32,
     pub view_distance: u32,
     pub game_mode: Mode,
+    pub difficulty: Difficulty,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -142,6 +144,7 @@ impl Default for Config {
                 max_players: 20,
                 view_distance: 8,
                 game_mode: Mode::Survival,
+                difficulty: Difficulty::Normal,
             },
             network: NetworkSection {
                 bind: IpAddr::V4(Ipv4Addr::UNSPECIFIED),
@@ -330,6 +333,8 @@ impl Config {
              view_distance = {}\n\
              # \"survival\" or \"creative\".\n\
              game_mode = {}\n\
+             # \"peaceful\", \"easy\", \"normal\" or \"hard\".\n\
+             difficulty = {}\n\
              \n\
              [network]\n\
              bind = {}\n\
@@ -364,6 +369,7 @@ impl Config {
                 Mode::Survival => "survival",
                 Mode::Creative => "creative",
             }),
+            quote(s.difficulty.name()),
             quote(&n.bind.to_string()),
             n.udp_port,
             n.signaling_port,
@@ -612,6 +618,11 @@ fn apply(config: &mut Config, entry: &Entry) -> Result<(), String> {
                 "creative" => Mode::Creative,
                 _ => return Err("expected \"survival\" or \"creative\"".into()),
             };
+        }
+        ("server", "difficulty") => {
+            c.server.difficulty = Difficulty::from_name(string(v)?).ok_or_else(|| {
+                "expected \"peaceful\", \"easy\", \"normal\" or \"hard\"".to_owned()
+            })?;
         }
         ("network", "bind") => {
             c.network.bind = string(v)?
@@ -957,6 +968,7 @@ mod tests {
         config.guard.blocks.reach = 6.5;
         config.guard.blocks.creative_reach = 12.0;
         config.server.game_mode = Mode::Creative;
+        config.server.difficulty = Difficulty::Hard;
         config.login = LoginSection {
             workers: 3,
             queue: 4096,
@@ -1043,6 +1055,8 @@ mod tests {
             "[guard.movement]\nmax_teleport_distance = 1.0",
             "[guard]\nmovement = \"strict\"",
             "[server]\ngame_mode = \"adventure\"",
+            "[server]\ndifficulty = \"insane\"",
+            "[server]\ndifficulty = 2",
             "[server]\ngame_mode = 1",
             "[guard.blocks]\nreach = 0",
             "[guard.blocks]\nreach = -3.0",

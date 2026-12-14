@@ -19,4 +19,4 @@ pub use aabb::Aabb;
 pub use correction::{CorrectionConfig, Divergence};
 pub use history::{RewindHistory, Snapshot};
 pub use physics::{Body, Controls, StepOutcome, step};
-pub use world::{BlockQuery, Shape, SolidBlocks, WorldView};
+pub use world::{BlockQuery, Medium, Shape, SolidBlocks, WorldView};

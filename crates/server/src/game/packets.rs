@@ -50,6 +50,7 @@ pub struct WorldInfo<'a> {
     pub seed: i64,
     pub spawn: BlockPos,
     pub hashed_ids: bool,
+    pub difficulty: lesslands_sim::survival::Difficulty,
 }
 
 pub fn network_settings(threshold: u16) -> NetworkSettings {
@@ -103,6 +104,16 @@ fn game_mode(mode: Mode) -> GameMode {
     }
 }
 
+fn difficulty(d: lesslands_sim::survival::Difficulty) -> Difficulty {
+    use lesslands_sim::survival::Difficulty as Level;
+    match d {
+        Level::Peaceful => Difficulty::Peaceful,
+        Level::Easy => Difficulty::Easy,
+        Level::Normal => Difficulty::Normal,
+        Level::Hard => Difficulty::Hard,
+    }
+}
+
 pub fn start_game(
     world: &WorldInfo<'_>,
     runtime_id: u64,
@@ -124,7 +135,7 @@ pub fn start_game(
         generator: Generator::Overworld,
         world_game_mode: game_mode(mode),
         hardcore: false,
-        difficulty: Difficulty::Normal,
+        difficulty: difficulty(world.difficulty),
         world_spawn: world.spawn,
         achievements_disabled: true,
         editor_world_type: EditorWorldType::NotEditor,

@@ -14,6 +14,7 @@ pub mod registries;
 pub mod resource_packs;
 pub mod spawn;
 pub mod start_game;
+pub mod survival;
 
 use crate::io::{DecodeError, EncodeError, Reader, Writer};
 use crate::packet::{Header, Packet, decode_body};
@@ -42,6 +43,7 @@ pub use spawn::{
     SetTime,
 };
 pub use start_game::StartGame;
+pub use survival::{ActorEvent, PlayerActionPacket, Respawn, Text};
 
 pub const PROTOCOL_VERSION: i32 = 2259;
 pub const GAME_VERSION: &str = "1.26.70";
@@ -112,6 +114,8 @@ packet_enum!(ClientPacket {
     ClientMovementPredictionSync(ClientMovementPredictionSync),
     NetworkStackLatency(NetworkStackLatency),
     PacketViolationWarning(PacketViolationWarning),
+    Respawn(Respawn),
+    PlayerActionPacket(PlayerActionPacket),
 });
 
 packet_enum!(ServerPacket {
@@ -140,6 +144,9 @@ packet_enum!(ServerPacket {
     SetActorData(SetActorData),
     UpdateBlock(UpdateBlock),
     LevelEvent(LevelEvent),
+    Respawn(Respawn),
+    ActorEvent(ActorEvent),
+    Text(Text),
 });
 
 #[cfg(test)]
@@ -222,6 +229,8 @@ mod tests {
             ClientMovementPredictionSync::ID,
             NetworkStackLatency::ID,
             PacketViolationWarning::ID,
+            Respawn::ID,
+            PlayerActionPacket::ID,
         ];
         let server = [
             NetworkSettings::ID,
@@ -249,6 +258,9 @@ mod tests {
             SetActorData::ID,
             UpdateBlock::ID,
             LevelEvent::ID,
+            Respawn::ID,
+            ActorEvent::ID,
+            Text::ID,
         ];
         for ids in [client.as_slice(), server.as_slice()] {
             for (i, a) in ids.iter().enumerate() {

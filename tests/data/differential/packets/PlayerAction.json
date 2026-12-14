@@ -1,0 +1,367 @@
+{
+ "packet": "PlayerAction",
+ "id": 36,
+ "direction": "client",
+ "cases": [
+  {
+   "body": "ecd082f2f7ac96010e5602aed1c00200ffffffff0f00ea40",
+   "fields": {
+    "action": 7,
+    "block_position": [
+     43,
+     1,
+     2626647
+    ],
+    "entity_runtime_id": 661250988091500,
+    "face": 4149,
+    "result_position": [
+     0,
+     -2147483648,
+     0
+    ]
+   }
+  },
+  {
+   "body": "0614a8012c02ecaa8103ea02a201daa1d001",
+   "fields": {
+    "action": 10,
+    "block_position": [
+     84,
+     22,
+     1
+    ],
+    "entity_runtime_id": 6,
+    "face": 1706093,
+    "result_position": [
+     3156662,
+     181,
+     81
+    ]
+   }
+  },
+  {
+   "body": "851c42e6a4d201020600d2018080028ed794d80a",
+   "fields": {
+    "action": 33,
+    "block_position": [
+     1722675,
+     1,
+     3
+    ],
+    "entity_runtime_id": 3589,
+    "face": 1434621383,
+    "result_position": [
+     0,
+     105,
+     16384
+    ]
+   }
+  },
+  {
+   "body": "d2eab3ac06487a008080021a00800256",
+   "fields": {
+    "action": 36,
+    "block_position": [
+     61,
+     0,
+     16384
+    ],
+    "entity_runtime_id": 1703736658,
+    "face": 43,
+    "result_position": [
+     13,
+     0,
+     128
+    ]
+   }
+  },
+  {
+   "body": "9de8c69ccc8e8edc072eb202ba1c92c2f907f8019081ecb4099002da6c",
+   "fields": {
+    "action": 23,
+    "block_position": [
+     153,
+     1821,
+     8335497
+    ],
+    "entity_runtime_id": 556256628128723997,
+    "face": 6957,
+    "result_position": [
+     124,
+     1263370312,
+     136
+    ]
+   }
+  },
+  {
+   "body": "e395ca92aed70110fe01caf903f2f2f3800400ded5f52d0484b0ec05",
+   "fields": {
+    "action": 8,
+    "block_position": [
+     127,
+     32357,
+     537820345
+    ],
+    "entity_runtime_id": 7399730744035,
+    "face": 6130690,
+    "result_position": [
+     0,
+     48149871,
+     2
+    ]
+   }
+  },
+  {
+   "body": "bda18edce2de818d0608fe019cd1d402c6c4c3049eaf9d01141c2a",
+   "fields": {
+    "action": 4,
+    "block_position": [
+     127,
+     2790478,
+     4747555
+    ],
+    "entity_runtime_id": 439671567983808701,
+    "face": 21,
+    "result_position": [
+     1289167,
+     10,
+     14
+    ]
+   }
+  },
+  {
+   "body": "d58bf2d2a2dfcdea2d22ead2a21cae96a55b2ac2109c01c88f419e03",
+   "fields": {
+    "action": 17,
+    "block_position": [
+     29643957,
+     95724951,
+     21
+    ],
+    "entity_runtime_id": 3302606349826557397,
+    "face": 207,
+    "result_position": [
+     1057,
+     78,
+     533476
+    ]
+   }
+  },
+  {
+   "body": "bd9294b04608561c5210fe018e03ac37",
+   "fields": {
+    "action": 4,
+    "block_position": [
+     43,
+     14,
+     41
+    ],
+    "entity_runtime_id": 18891475261,
+    "face": 3542,
+    "result_position": [
+     8,
+     127,
+     199
+    ]
+   }
+  },
+  {
+   "body": "02168a02b295d21af4a7933d22cc0a02ffffffff0f",
+   "fields": {
+    "action": 11,
+    "block_position": [
+     133,
+     27936089,
+     64121338
+    ],
+    "entity_runtime_id": 2,
+    "face": -2147483648,
+    "result_position": [
+     17,
+     678,
+     1
+    ]
+   }
+  },
+  {
+   "body": "ffffffff0f36da038eaee00a8a14d4a895d701eacfaf1f8603ea17",
+   "fields": {
+    "action": 27,
+    "block_position": [
+     237,
+     11275143,
+     1285
+    ],
+    "entity_runtime_id": 4294967295,
+    "face": 1525,
+    "result_position": [
+     225618474,
+     32895989,
+     195
+    ]
+   }
+  },
+  {
+   "body": "1620d8b99705f09201f459e8ad0ff01f800202",
+   "fields": {
+    "action": 16,
+    "block_position": [
+     5434988,
+     9400,
+     5754
+    ],
+    "entity_runtime_id": 22,
+    "face": 1,
+    "result_position": [
+     125812,
+     2040,
+     128
+    ]
+   }
+  },
+  {
+   "body": "02440682d7e3f203feffffff0ff413c2fea94da6a79627fe01",
+   "fields": {
+    "action": 34,
+    "block_position": [
+     3,
+     523007425,
+     2147483647
+    ],
+    "entity_runtime_id": 2,
+    "face": 127,
+    "result_position": [
+     1274,
+     81084321,
+     41077203
+    ]
+   }
+  },
+  {
+   "body": "8ce40834a6cefcf902b6ed02f008fa88949401fabc891bbcfcadc70b92e707",
+   "fields": {
+    "action": 26,
+    "block_position": [
+     396333971,
+     23387,
+     568
+    ],
+    "entity_runtime_id": 143884,
+    "face": 63945,
+    "result_position": [
+     155353661,
+     28389181,
+     1551220510
+    ]
+   }
+  },
+  {
+   "body": "87e9ec9bc7add2912542a6f65eb49be564aad43e00b8c3f830bcd2b87ade02",
+   "fields": {
+    "action": 33,
+    "block_position": [
+     777619,
+     105686746,
+     513301
+    ],
+    "entity_runtime_id": 2676063333730956423,
+    "face": 175,
+    "result_position": [
+     0,
+     51319004,
+     128390302
+    ]
+   }
+  },
+  {
+   "body": "f5f8dee092ea091ad08d96980a9602cea2e1c807aef29710a003bcea47b2a6a70d",
+   "fields": {
+    "action": 13,
+    "block_position": [
+     1367524200,
+     139,
+     1015818407
+    ],
+    "entity_runtime_id": 43229585587317,
+    "face": 13953433,
+    "result_position": [
+     16972951,
+     208,
+     588446
+    ]
+   }
+  },
+  {
+   "body": "004032d29a0702fa89e904b8b22790f79f249203",
+   "fields": {
+    "action": 32,
+    "block_position": [
+     25,
+     59049,
+     1
+    ],
+    "entity_runtime_id": 0,
+    "face": 201,
+    "result_position": [
+     5055101,
+     322716,
+     38010312
+    ]
+   }
+  },
+  {
+   "body": "d3bc898291ae5e06ea02000201bcd3bdc201c601ea97bc01",
+   "fields": {
+    "action": 3,
+    "block_position": [
+     181,
+     0,
+     1
+    ],
+    "entity_runtime_id": 415001487760979,
+    "face": 1541621,
+    "result_position": [
+     -1,
+     203928798,
+     99
+    ]
+   }
+  },
+  {
+   "body": "f7b49bf8fd0206f0a8a9c208faa207ac01ffffffff0f64881068",
+   "fields": {
+    "action": 3,
+    "block_position": [
+     1143286328,
+     59581,
+     86
+    ],
+    "entity_runtime_id": 102526016119,
+    "face": 52,
+    "result_position": [
+     -2147483648,
+     50,
+     1028
+    ]
+   }
+  },
+  {
+   "body": "f0f01e3280037ca6c3ed202c3eb802c4a003",
+   "fields": {
+    "action": 25,
+    "block_position": [
+     192,
+     62,
+     34451667
+    ],
+    "entity_runtime_id": 505968,
+    "face": 26658,
+    "result_position": [
+     22,
+     31,
+     156
+    ]
+   }
+  }
+ ]
+}

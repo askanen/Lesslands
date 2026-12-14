@@ -1,0 +1,247 @@
+{
+ "packet": "Respawn",
+ "id": 45,
+ "direction": "both",
+ "cases": [
+  {
+   "body": "02c5a0c11cfd07be224d9f3d00c2f9a3c0831f",
+   "fields": {
+    "entity_runtime_id": 1066092002498,
+    "position": [
+     3248538882,
+     3188194588,
+     1033850146
+    ],
+    "state": 0
+   }
+  },
+  {
+   "body": "f8081842dc23d6c4d9ca12c10101",
+   "fields": {
+    "entity_runtime_id": 1,
+    "position": [
+     1108871416,
+     3302368220,
+     3239234265
+    ],
+    "state": 1
+   }
+  },
+  {
+   "body": "398bcdbc05140d8e3beda23a02e9faeee6d705",
+   "fields": {
+    "entity_runtime_id": 195368303977,
+    "position": [
+     3167587129,
+     2383221765,
+     983756091
+    ],
+    "state": 2
+   }
+  },
+  {
+   "body": "d6d779ba524002bb16a550c100dede9b8baf34",
+   "fields": {
+    "entity_runtime_id": 1799346384734,
+    "position": [
+     3128547286,
+     3137486930,
+     3243287830
+    ],
+    "state": 0
+   }
+  },
+  {
+   "body": "f5cd9e4354b4e93e52ed8c3a01fef4c7d39e92f819",
+   "fields": {
+    "entity_runtime_id": 14602141120461438,
+    "position": [
+     1134480885,
+     1055503444,
+     982314322
+    ],
+    "state": 1
+   }
+  },
+  {
+   "body": "64d777bf0000807fa4bc473a0200",
+   "fields": {
+    "entity_runtime_id": 0,
+    "position": [
+     3212302180,
+     2139095040,
+     977779876
+    ],
+    "state": 2
+   }
+  },
+  {
+   "body": "81e5ad423f2d6b42c62f204300a8dc9108",
+   "fields": {
+    "entity_runtime_id": 17067560,
+    "position": [
+     1118692737,
+     1114320191,
+     1126182854
+    ],
+    "state": 0
+   }
+  },
+  {
+   "body": "ef04e1ba0364233cebffa6c001a401",
+   "fields": {
+    "entity_runtime_id": 164,
+    "position": [
+     3135309039,
+     1008952323,
+     3232169963
+    ],
+    "state": 1
+   }
+  },
+  {
+   "body": "0100c07f663a19414b5bb8bd02b9b8c701",
+   "fields": {
+    "entity_runtime_id": 3267641,
+    "position": [
+     2143289345,
+     1092172390,
+     3182975819
+    ],
+    "state": 2
+   }
+  },
+  {
+   "body": "0100c07fff0edfc0dd34cfc200ffffffffffffffff7f",
+   "fields": {
+    "entity_runtime_id": 9223372036854775807,
+    "position": [
+     2143289345,
+     3235843839,
+     3268359389
+    ],
+    "state": 0
+   }
+  },
+  {
+   "body": "78e903bc000080ff5aa9f5bd018e87dd15",
+   "fields": {
+    "entity_runtime_id": 45564814,
+    "position": [
+     3154372984,
+     4286578688,
+     3186993498
+    ],
+    "state": 1
+   }
+  },
+  {
+   "body": "a8e8c01a1fc8e343c937d6bf0298a8d4d6e195db8f0b",
+   "fields": {
+    "entity_runtime_id": 801478753725518872,
+    "position": [
+     448850088,
+     1139001375,
+     3218487241
+    ],
+    "state": 2
+   }
+  },
+  {
+   "body": "74228f44e70538ba36c6a24400dacfb205",
+   "fields": {
+    "entity_runtime_id": 11315162,
+    "position": [
+     1150231156,
+     3124233703,
+     1151518262
+    ],
+    "state": 0
+   }
+  },
+  {
+   "body": "55af51ba74048fc284fd37bc017f",
+   "fields": {
+    "entity_runtime_id": 127,
+    "position": [
+     3125915477,
+     3264152692,
+     3157785988
+    ],
+    "state": 1
+   }
+  },
+  {
+   "body": "766d07bc000080ff7f010cc2029803",
+   "fields": {
+    "entity_runtime_id": 408,
+    "position": [
+     3154603382,
+     4286578688,
+     3255566719
+    ],
+    "state": 2
+   }
+  },
+  {
+   "body": "a5f1014100000000ee6320360089fb9ca9b7b701",
+   "fields": {
+    "entity_runtime_id": 6302682529161,
+    "position": [
+     1090646437,
+     0,
+     908092398
+    ],
+    "state": 0
+   }
+  },
+  {
+   "body": "9a6aec423eaf75ed0000008001df98dbd6ef01",
+   "fields": {
+    "entity_runtime_id": 64337923167,
+    "position": [
+     1122790042,
+     3983912766,
+     2147483648
+    ],
+    "state": 1
+   }
+  },
+  {
+   "body": "3e27c13d36882f3a05647c3b02dfc1fd2d",
+   "fields": {
+    "entity_runtime_id": 96428255,
+    "position": [
+     1036068670,
+     976193590,
+     998007813
+    ],
+    "state": 2
+   }
+  },
+  {
+   "body": "44a31faaffff7f7fb6d932c100d3e201",
+   "fields": {
+    "entity_runtime_id": 29011,
+    "position": [
+     2854200132,
+     2139095039,
+     3241335222
+    ],
+    "state": 0
+   }
+  },
+  {
+   "body": "96e8d740ff794f3d3cb618bc01dc99def8839204",
+   "fields": {
+    "entity_runtime_id": 18211719843036,
+    "position": [
+     1087891606,
+     1028618751,
+     3155736124
+    ],
+    "state": 1
+   }
+  }
+ ]
+}

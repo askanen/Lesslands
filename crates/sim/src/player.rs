@@ -18,6 +18,7 @@ use crate::movement::correction::{self, CorrectionConfig, Divergence};
 use crate::movement::history::{RewindHistory, Snapshot};
 use crate::movement::physics::{self, Body, Controls, StepOutcome};
 use crate::movement::world::BlockQuery;
+use crate::survival::{Motion, MotionTracker};
 
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct PlayerConfig {
@@ -92,6 +93,8 @@ pub struct Player {
     last_correction: Option<u64>,
     episode: Option<u64>,
     force_correction: bool,
+    motion: MotionTracker,
+    frozen: bool,
 }
 
 impl Player {
@@ -113,6 +116,8 @@ impl Player {
             last_correction: None,
             episode: None,
             force_correction: false,
+            motion: MotionTracker::default(),
+            frozen: false,
         }
     }
 
@@ -165,7 +170,41 @@ impl Player {
         self.flying &= may_fly;
     }
 
+    pub fn is_flying(&self) -> bool {
+        self.flying
+    }
+
+    pub fn is_frozen(&self) -> bool {
+        self.frozen
+    }
+
+    pub fn freeze(&mut self) {
+        self.frozen = true;
+        self.motion.reset();
+    }
+
+    pub fn respawn(&mut self, feet: Vec3) {
+        self.frozen = false;
+        self.teleport(feet);
+    }
+
+    pub fn take_motion(&mut self) -> Motion {
+        self.motion.take()
+    }
+
+    pub fn fall_distance(&self) -> f32 {
+        self.motion.fall_distance(self.body.feet().y)
+    }
+
+    fn simulate<W: BlockQuery + ?Sized>(&mut self, controls: &Controls, world: &W) -> StepOutcome {
+        let before = self.body;
+        let outcome = physics::step(&mut self.body, controls, world);
+        self.motion.record(&before, &self.body, world);
+        outcome
+    }
+
     pub fn teleport(&mut self, feet: Vec3) {
+        self.motion.reset();
         self.body = Body::at_feet(feet);
         self.flying = false;
         self.pending_teleport = Some(feet);
@@ -203,6 +242,10 @@ impl Player {
             teleport: None,
             simulated: 0,
         };
+        if self.frozen {
+            self.guard.movement.forgive_lag(ctx.now);
+            return outcome;
+        }
         if self.pending_teleport.is_some() {
             self.watch_teleport(ctx.now, &mut outcome);
             return outcome;
@@ -217,7 +260,7 @@ impl Player {
                 ..Controls::default()
             };
             for tick in first..first.saturating_add(count) {
-                let _ = physics::step(&mut self.body, &controls, world);
+                let _ = self.simulate(&controls, world);
                 self.remember(tick, ctx.server_tick);
             }
             outcome.simulated = count;
@@ -248,6 +291,9 @@ impl Player {
         ctx: InputContext,
         world: &W,
     ) -> InputOutcome {
+        if self.frozen {
+            return InputOutcome::of(Verdict::Drop(Reason::LifeState));
+        }
         let settling = self.settling(input.tick);
         let move_ctx = MoveContext {
             now: ctx.now,
@@ -340,7 +386,7 @@ impl Player {
             self.remember(input.tick, ctx.server_tick);
             return InputOutcome::of(verdict);
         }
-        let outcome = physics::step(&mut self.body, &controls, world);
+        let outcome = self.simulate(&controls, world);
         self.remember(input.tick, ctx.server_tick);
         let divergence = Divergence::measure(&self.body, input.position, input.delta);
         let settling = self.settling(input.tick);
@@ -364,6 +410,7 @@ impl Player {
     }
 
     fn follow_client(&mut self, input: &PlayerAuthInput) {
+        self.motion.reset_fall();
         let feet = sub(input.position, vec3(0.0, PLAYER_HEIGHT_OFFSET, 0.0));
         let clamp = |v: f32| v.clamp(-MAX_AXIS_VELOCITY, MAX_AXIS_VELOCITY);
         self.body = Body {
