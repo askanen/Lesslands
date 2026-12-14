@@ -10,8 +10,8 @@ use lesslands_proto::packets::player_auth_input::{InputFlag, InputFlags};
 use crate::args::{Game, Options};
 use crate::authority::{AnyError, Authority, Player};
 use crate::client::{self, Client};
-use crate::legit;
 use crate::util::{Pacer, Rng, Tally};
+use crate::{elytra, legit};
 
 pub const PLAY_LIMIT: usize = 1024 * 1024;
 pub const LOGIN_LIMIT: usize = 2 * 1024 * 1024;
@@ -218,7 +218,9 @@ fn session(
                 "period-2 pattern inflating to 2 MiB before Login",
                 payloads.slow_login.clone(),
             ),
-            Game::Input | Game::Clients | Game::Mix => hostile_input(rng, client, n, base),
+            Game::Input | Game::Clients | Game::Elytra | Game::Mix => {
+                hostile_input(rng, client, n, base)
+            }
         };
         match client.send_raw(&message) {
             Ok(()) => tally.bump(format!("sent: {label}")),
@@ -271,6 +273,10 @@ fn attacker(
             .map(|()| c)
         });
         match joined {
+            Ok(mut client) if kind == Game::Elytra => {
+                tally.bump("joined");
+                elytra::session(&mut client, index, opts.clients, deadline, tally);
+            }
             Ok(mut client) => {
                 tally.bump("joined");
                 session(kind, &mut client, payloads, rate, deadline, tally, &mut rng);

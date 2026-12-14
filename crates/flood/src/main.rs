@@ -3,6 +3,7 @@
 mod args;
 mod authority;
 mod client;
+mod elytra;
 mod http;
 mod joined;
 mod legit;

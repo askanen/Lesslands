@@ -30,6 +30,7 @@ pub const MAX_INCOMING: usize = 8 * 1024 * 1024;
 pub const SEND_FRAME: usize = 65_536;
 pub const MAX_SEND: usize = 4 * 1024 * 1024;
 pub const STEP: Duration = Duration::from_millis(20);
+pub const MAX_NEW_CHUNKS: usize = 4096;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Ending {
@@ -107,6 +108,8 @@ pub struct Client {
     pub last_message: Instant,
     pub radius_sent: Option<Instant>,
     pub radius_rtts: Vec<Duration>,
+    pub chunks: u64,
+    pub new_chunks: Vec<(i32, i32)>,
 }
 
 fn local_ip(source: IpAddr, target: SocketAddr) -> Result<IpAddr, JoinError> {
@@ -246,6 +249,8 @@ impl Client {
             last_message: now,
             radius_sent: None,
             radius_rtts: Vec::new(),
+            chunks: 0,
+            new_chunks: Vec::new(),
         };
         client.wait_for("data channels", Duration::from_secs(10), |c| c.opened >= 2)?;
         Ok(client)
@@ -373,6 +378,12 @@ impl Client {
                 }
             }
             ServerPacket::CorrectPlayerMovePrediction(_) => self.corrections += 1,
+            ServerPacket::LevelChunk(c) => {
+                self.chunks += 1;
+                if self.new_chunks.len() < MAX_NEW_CHUNKS {
+                    self.new_chunks.push((c.position.x, c.position.z));
+                }
+            }
             ServerPacket::ChunkRadiusUpdated(_) => {
                 if let Some(sent) = self.radius_sent.take() {
                     self.radius_rtts.push(sent.elapsed());
