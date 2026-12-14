@@ -15,7 +15,7 @@ For humans and agents. Code rules are in [CONTRIBUTING.md](../CONTRIBUTING.md); 
 - Every addition to the plugin API records its Altay and PowerNukkitX counterparts, or the lack of one, in `docs/TRANSLATOR.md` (D16).
 
 ## Tests
-- Unit tests next to the code. Decoders: round-trip tests plus a fuzz target under `fuzz/`.
+- Unit tests next to the code. Decoders: property tests (no panic on arbitrary input, round trip), plus a fuzz target under `fuzz/` (D31).
 - Captured client sessions used as test data are anonymized (no XUID, no name, no IP).
 
 ## Builds and machine

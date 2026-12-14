@@ -119,3 +119,8 @@ Binding for humans and agents. A decision is amended by a new entry, never rewri
 - **Decision**: the server never opens a TLS connection. A separate helper (a `curl` loop, a cron job, or the egg's startup script) follows Mojang's OIDC discovery document to its JWKS and writes it to a file. The server reads that file at startup and every 30 minutes.
 - **Why**: keeps D28 intact for outbound traffic too; the JWKS changes rarely.
 - **Consequences**: the JWKS file is untrusted input like any other (bounded parser). A bad or missing reload keeps the last valid set. With no valid set at all, online logins are refused and the server logs why. The egg starts the helper loop next to the server. A sample helper script ships in `tools/`.
+
+## Short fuzzing, property tests and review (D31) — approved on 14/12/2026
+- **Decision**: a decoder is covered by property tests (arbitrary input never panics and stays within its bounds; encode then decode returns the same value), a fuzz target run briefly (a few minutes, until coverage stops growing) and a code review. Hour-long fuzz campaigns are no longer an exit criterion.
+- **Why**: on the first campaign, five of six targets reached their final coverage within 6 minutes; the remaining time repeated the same paths. Only the WebRTC peer target kept growing.
+- **Consequences**: `tools/fuzz-campaign.sh` stays for occasional deep runs (the WebRTC peer, a rewritten decoder). Property tests run in `tools/verify.sh` with every other test.
