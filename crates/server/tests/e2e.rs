@@ -1044,8 +1044,14 @@ fn fresh_players_get_breathing_metadata() -> TestResult {
         })
         .ok_or("no SetActorData")?;
     assert_eq!(data.entity_runtime_id, runtime_id);
-    assert!(data.metadata.flag(actor_flag::BREATHING));
-    assert!(data.metadata.flag(actor_flag::HAS_GRAVITY));
+    for flag in [
+        actor_flag::BREATHING,
+        actor_flag::HAS_GRAVITY,
+        actor_flag::HAS_COLLISION,
+        actor_flag::CLIMB,
+    ] {
+        assert!(data.metadata.flag(flag), "flag {flag} unset");
+    }
     assert_eq!(
         data.metadata.get(metadata_key::AIR_SUPPLY),
         Some(&MetadataValue::Short(300))

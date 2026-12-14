@@ -311,6 +311,20 @@ mod tests {
     }
 
     #[test]
+    fn fresh_players_breathe_fall_collide_and_climb() {
+        let data = player_metadata(7, "Alex", 3);
+        for flag in [35, 49, 48, 19] {
+            assert!(data.metadata.flag(flag), "flag {flag} unset");
+        }
+        for flag in [1, 3, 57, 114] {
+            assert!(!data.metadata.flag(flag), "flag {flag} set");
+        }
+        for key in [7, 42] {
+            assert_eq!(data.metadata.get(key), Some(&MetadataValue::Short(300)));
+        }
+    }
+
+    #[test]
     fn creative_abilities_allow_flight_and_instant_build() {
         let survival = abilities(1, Mode::Survival);
         let creative = abilities(1, Mode::Creative);
