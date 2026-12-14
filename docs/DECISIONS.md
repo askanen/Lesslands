@@ -66,7 +66,7 @@ Binding for humans and agents. A decision is amended by a new entry, never rewri
 ## Worlds (D17) — approved on 13/12/2026
 - **Decision**: Lesslands reads and writes Bedrock worlds (Mojang's LevelDB format) and has its own storage format tuned for its threading model.
 
-## Threading model (D18) — approved on 13/12/2026
+## Threading model (D18) — approved on 13/12/2026 — amended by D40
 - **Decision**: worlds are split into regions that tick in parallel (Folia's model: a region owns its chunks and entities, regions never touch, interactions cross through message queues). A minigame instance is one region. Network and disk I/O run on Tokio; chunk generation and pathfinding run on a separate Rayon pool; region ticks run on dedicated OS threads.
 - **Why**: shared-state locking does not scale and Folia proves the region approach on 300+ players. Designing for regions from day one costs less than retrofitting it.
 - **Consequences**: no global mutable world state. Teleports and cross-region effects are asynchronous.
@@ -159,3 +159,7 @@ Binding for humans and agents. A decision is amended by a new entry, never rewri
 ## Vanilla terrain definitions written from generated data (D39) — approved on 14/12/2026
 - **Decision**: the vanilla density graph, noise parameters, noise settings and biome parameter lists are written as Rust code by reading the worldgen data that the official Java server.jar data generator exports on a developer's machine. The generated files are never committed or redistributed; each Rust definition records the Java version it was read from. Decompiled code stays forbidden. Amends D36 ("never Mojang files" now means never Mojang files in the repository).
 - **Why**: Mojang publishes the overworld terrain only as this data; the MIT tables we already use (cubiomes) are numbers from the same source. Reading it keeps the parity option of D36 open.
+
+## Disk I/O on a dedicated thread (D40) — approved on 14/12/2026
+- **Decision**: world storage reads and writes run on a dedicated OS thread, not on Tokio. Amends D18 for disk I/O; network I/O stays on Tokio.
+- **Why**: blocking file calls and fsync do not belong on the async runtime, and one owner of the region files keeps the commit order simple (docs/STORAGE.md).
