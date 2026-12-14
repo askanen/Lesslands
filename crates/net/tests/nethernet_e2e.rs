@@ -133,6 +133,17 @@ impl Authority {
         issued: u64,
         xuid: u64,
     ) -> Result<String, Box<dyn std::error::Error>> {
+        self.assertion_signed(player, dtls, issued, xuid, "K1")
+    }
+
+    fn assertion_signed(
+        &self,
+        player: &SigningKey,
+        dtls: &DtlsIdentity,
+        issued: u64,
+        xuid: u64,
+        kid: &str,
+    ) -> Result<String, Box<dyn std::error::Error>> {
         let point = player.verifying_key().to_sec1_point(false);
         let mut der = P384_SPKI_PREFIX.to_vec();
         der.extend_from_slice(point.as_bytes());
@@ -143,7 +154,7 @@ impl Authority {
         );
         let input = format!(
             "{}.{}",
-            b64url(br#"{"alg":"RS256","kid":"K1"}"#),
+            b64url(format!(r#"{{"alg":"RS256","kid":"{kid}"}}"#).as_bytes()),
             b64url(claims.as_bytes())
         );
         let token = format!(
@@ -1203,6 +1214,73 @@ fn a_trusted_proxy_is_never_struck() -> TestResult {
         return Err("silent".into());
     };
     assert_eq!(split_response(&raw).map(|(s, _)| s), Some(400));
+    Ok(())
+}
+
+#[test]
+fn rejected_offers_leave_the_global_join_budget_alone() -> TestResult {
+    let mut net = Network::new(endpoint_config())?;
+    let garbage = post("v=0\r\nm=audio 9 RTP/AVP 0\r\n");
+    let dtls = DtlsIdentity::generate(net.now)?;
+    let unknown_kid = net
+        .authority
+        .assertion_signed(&player_key(9)?, &dtls, NOW_UNIX, 9, "K2")?;
+    let forged = post(&offer_sdp(&dtls, &unknown_kid));
+    let not_identity = post(&offer_sdp(&dtls, "bm90IGpzb24"));
+    for i in 0..=255u8 {
+        let from = IpAddr::from([198, 18, 0, i]);
+        assert_eq!(net.request(from, &garbage)?, 400);
+        let from = IpAddr::from([198, 18, 1, i]);
+        assert_eq!(net.request(from, &forged)?, 403);
+        let from = IpAddr::from([198, 18, 2, i]);
+        assert_eq!(net.request(from, &not_identity)?, 403);
+    }
+    let (good, _) = net.offer(client_address(), 1, 1)?;
+    assert_eq!(net.request([203, 0, 113, 99].into(), &good)?, 200);
+    Ok(())
+}
+
+#[test]
+fn unknown_key_ids_are_struck() -> TestResult {
+    let mut net = Network::new(endpoint_config())?;
+    let dtls = DtlsIdentity::generate(net.now)?;
+    let forged = net
+        .authority
+        .assertion_signed(&player_key(9)?, &dtls, NOW_UNIX, 9, "K2")?;
+    let forged = post(&offer_sdp(&dtls, &forged));
+    let from: IpAddr = [198, 18, 0, 1].into();
+    let mut statuses = Vec::new();
+    for _ in 0..40 {
+        statuses.push(net.request(from, &forged)?);
+        net.now += Duration::from_secs(1);
+    }
+    assert_eq!(statuses.iter().filter(|s| **s == 403).count(), 16);
+    assert!(net.endpoint.is_blocked(from, net.now));
+    Ok(())
+}
+
+#[test]
+fn one_account_cannot_fill_the_half_open_table() -> TestResult {
+    let mut net = Network::new(endpoint_config())?;
+    let (replayed, _) = net.offer(client_address(), 1, 1)?;
+    let mut accepted = 0;
+    for i in 0..64u8 {
+        for _ in 0..2 {
+            match net.request(IpAddr::from([198, 18, 0, i]), &replayed)? {
+                200 => accepted += 1,
+                429 => {}
+                other => return Err(format!("unexpected status {other}").into()),
+            }
+        }
+    }
+    assert_eq!(accepted, 2);
+    assert_eq!(net.endpoint.sessions(), 2);
+    let (other, _) = net.offer(SocketAddr::from(([203, 0, 113, 50], 50000)), 2, 2)?;
+    assert_eq!(net.request([203, 0, 113, 50].into(), &other)?, 200);
+    net.now += Duration::from_secs(11);
+    net.endpoint.handle_timeout(net.now);
+    assert_eq!(net.endpoint.sessions(), 0);
+    assert_eq!(net.request([198, 18, 1, 1].into(), &replayed)?, 200);
     Ok(())
 }
 

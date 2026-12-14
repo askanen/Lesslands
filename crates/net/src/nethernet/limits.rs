@@ -8,6 +8,7 @@ use super::http::StatusCode;
 pub const DEFAULT_JOIN_RATE_PER_SEC: u32 = 1;
 pub const DEFAULT_JOIN_BURST: u32 = 3;
 pub const DEFAULT_HALF_OPEN_PER_IP: u32 = 2;
+pub const DEFAULT_HALF_OPEN_PER_ACCOUNT: u32 = 2;
 pub const DEFAULT_HALF_OPEN_TOTAL: usize = 128;
 pub const DEFAULT_HALF_OPEN_TIMEOUT: Duration = Duration::from_secs(10);
 pub const DEFAULT_MAX_TRACKED_ADDRESSES: usize = 65_536;
@@ -21,6 +22,7 @@ pub struct JoinLimits {
     pub rate_per_sec: u32,
     pub burst: u32,
     pub half_open_per_ip: u32,
+    pub half_open_per_account: u32,
     pub half_open_total: usize,
     pub half_open_timeout: Duration,
     pub max_tracked_addresses: usize,
@@ -32,6 +34,7 @@ impl Default for JoinLimits {
             rate_per_sec: DEFAULT_JOIN_RATE_PER_SEC,
             burst: DEFAULT_JOIN_BURST,
             half_open_per_ip: DEFAULT_HALF_OPEN_PER_IP,
+            half_open_per_account: DEFAULT_HALF_OPEN_PER_ACCOUNT,
             half_open_total: DEFAULT_HALF_OPEN_TOTAL,
             half_open_timeout: DEFAULT_HALF_OPEN_TIMEOUT,
             max_tracked_addresses: DEFAULT_MAX_TRACKED_ADDRESSES,
@@ -68,6 +71,7 @@ impl From<IpAddr> for AddressKey {
 pub enum Refusal {
     RateLimited,
     HalfOpenPerAddress,
+    HalfOpenPerAccount,
     HalfOpenTotal,
     TooManyAddresses,
 }
@@ -75,7 +79,9 @@ pub enum Refusal {
 impl Refusal {
     pub fn status(self) -> StatusCode {
         match self {
-            Self::RateLimited | Self::HalfOpenPerAddress => StatusCode::TooManyRequests,
+            Self::RateLimited | Self::HalfOpenPerAddress | Self::HalfOpenPerAccount => {
+                StatusCode::TooManyRequests
+            }
             Self::HalfOpenTotal | Self::TooManyAddresses => StatusCode::ServiceUnavailable,
         }
     }
@@ -86,6 +92,7 @@ impl fmt::Display for Refusal {
         f.write_str(match self {
             Self::RateLimited => "join rate exceeded for this address",
             Self::HalfOpenPerAddress => "too many half-open peers for this address",
+            Self::HalfOpenPerAccount => "too many half-open peers for this account",
             Self::HalfOpenTotal => "too many half-open peers",
             Self::TooManyAddresses => "too many tracked addresses",
         })
@@ -107,6 +114,7 @@ struct Bucket {
 #[derive(Debug)]
 struct HalfOpen {
     key: AddressKey,
+    account: Option<(u64, [u8; 32])>,
     deadline: Instant,
 }
 
@@ -115,6 +123,8 @@ pub struct JoinLimiter {
     limits: JoinLimits,
     buckets: HashMap<AddressKey, Bucket>,
     half_open: HashMap<HalfOpenId, HalfOpen>,
+    accounts: HashMap<u64, u32>,
+    certificates: HashMap<[u8; 32], (u64, u32)>,
     next_id: u64,
     last_prune: Option<Instant>,
 }
@@ -125,6 +135,8 @@ impl JoinLimiter {
             limits,
             buckets: HashMap::new(),
             half_open: HashMap::new(),
+            accounts: HashMap::new(),
+            certificates: HashMap::new(),
             next_id: 0,
             last_prune: None,
         }
@@ -188,8 +200,52 @@ impl JoinLimiter {
         let id = HalfOpenId(self.next_id);
         self.next_id = self.next_id.wrapping_add(1);
         let deadline = now.checked_add(limits.half_open_timeout).unwrap_or(now);
-        self.half_open.insert(id, HalfOpen { key, deadline });
+        self.half_open.insert(
+            id,
+            HalfOpen {
+                key,
+                account: None,
+                deadline,
+            },
+        );
         Ok(id)
+    }
+
+    pub fn bind_account(
+        &mut self,
+        id: HalfOpenId,
+        account: u64,
+        certificate: [u8; 32],
+    ) -> Result<(), Refusal> {
+        let Some(entry) = self.half_open.get_mut(&id) else {
+            return Err(Refusal::HalfOpenTotal);
+        };
+        let held = self.accounts.get(&account).copied().unwrap_or(0);
+        let other_account = self
+            .certificates
+            .get(&certificate)
+            .is_some_and(|(owner, _)| *owner != account);
+        if entry.account.is_some() || held >= self.limits.half_open_per_account || other_account {
+            return Err(Refusal::HalfOpenPerAccount);
+        }
+        entry.account = Some((account, certificate));
+        self.accounts.insert(account, held.saturating_add(1));
+        let uses = self.certificates.entry(certificate).or_insert((account, 0));
+        uses.1 = uses.1.saturating_add(1);
+        Ok(())
+    }
+
+    pub fn certificate_account_full(&self, certificate: &[u8; 32]) -> bool {
+        self.certificates
+            .get(certificate)
+            .is_some_and(|(account, _)| {
+                self.accounts.get(account).copied().unwrap_or(0)
+                    >= self.limits.half_open_per_account
+            })
+    }
+
+    pub fn tracked_accounts(&self) -> usize {
+        self.accounts.len()
     }
 
     pub fn release(&mut self, id: HalfOpenId) -> bool {
@@ -198,6 +254,20 @@ impl JoinLimiter {
         };
         if let Some(bucket) = self.buckets.get_mut(&entry.key) {
             bucket.half_open = bucket.half_open.saturating_sub(1);
+        }
+        if let Some((account, certificate)) = entry.account {
+            if let Some(count) = self.accounts.get_mut(&account) {
+                *count = count.saturating_sub(1);
+                if *count == 0 {
+                    self.accounts.remove(&account);
+                }
+            }
+            if let Some((_, uses)) = self.certificates.get_mut(&certificate) {
+                *uses = uses.saturating_sub(1);
+                if *uses == 0 {
+                    self.certificates.remove(&certificate);
+                }
+            }
         }
         true
     }
@@ -377,6 +447,10 @@ impl RateLimit {
         self.milli_tokens = self.milli_tokens.saturating_sub(MILLI);
         true
     }
+
+    pub fn refund(&mut self) {
+        self.milli_tokens = self.milli_tokens.saturating_add(MILLI).min(self.capacity);
+    }
 }
 
 #[cfg(test)]
@@ -531,12 +605,65 @@ mod tests {
     }
 
     #[test]
+    fn one_account_holds_at_most_its_half_open_share() {
+        let t0 = Instant::now();
+        let mut l = JoinLimiter::new(JoinLimits::default());
+        let mut held = Vec::new();
+        for i in 1..=4 {
+            let id = l.begin(v4(i), t0);
+            assert!(id.is_ok());
+            held.extend(id.ok());
+        }
+        let [a, b, c, d] = held[..] else {
+            return;
+        };
+        let (one, two) = ([1u8; 32], [2u8; 32]);
+        assert!(!l.certificate_account_full(&one));
+        assert_eq!(l.bind_account(a, 7, one), Ok(()));
+        assert_eq!(l.bind_account(a, 7, one), Err(Refusal::HalfOpenPerAccount));
+        assert_eq!(l.bind_account(b, 8, one), Err(Refusal::HalfOpenPerAccount));
+        assert!(!l.certificate_account_full(&one));
+        assert_eq!(l.bind_account(b, 7, two), Ok(()));
+        assert!(l.certificate_account_full(&one) && l.certificate_account_full(&two));
+        assert_eq!(l.bind_account(c, 7, one), Err(Refusal::HalfOpenPerAccount));
+        assert_eq!(l.bind_account(c, 8, [3; 32]), Ok(()));
+        assert_eq!(
+            Refusal::HalfOpenPerAccount.status(),
+            StatusCode::TooManyRequests
+        );
+        assert!(l.release(a));
+        assert_eq!(l.tracked_accounts(), 2);
+        assert!(!l.certificate_account_full(&one) && !l.certificate_account_full(&two));
+        assert_eq!(l.bind_account(d, 7, one), Ok(()));
+        for id in l.expire(t0 + DEFAULT_HALF_OPEN_TIMEOUT) {
+            assert!(!l.release(id));
+        }
+        assert_eq!(l.tracked_accounts(), 0);
+        assert!(l.certificates.is_empty());
+        assert_eq!(l.half_open_count(), 0);
+    }
+
+    #[test]
+    fn refunded_tokens_never_exceed_the_burst() {
+        let t0 = Instant::now();
+        let mut r = RateLimit::new(1, 2);
+        r.refund();
+        assert!(r.try_take(t0));
+        assert!(r.try_take(t0));
+        assert!(!r.try_take(t0));
+        r.refund();
+        assert!(r.try_take(t0));
+        assert!(!r.try_take(t0));
+    }
+
+    #[test]
     fn zero_limits_refuse_without_panic() {
         let t0 = Instant::now();
         let mut l = JoinLimiter::new(JoinLimits {
             rate_per_sec: 0,
             burst: 0,
             half_open_per_ip: 0,
+            half_open_per_account: 0,
             half_open_total: 0,
             half_open_timeout: Duration::MAX,
             max_tracked_addresses: 0,

@@ -5,7 +5,7 @@ use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use lesslands_auth::{Jwks, VerifiedIdentity, verify_assertion};
+use lesslands_auth::{AuthError, Jwks, Part, VerifiedIdentity, verify_assertion};
 
 use super::cert::{CertificateError, DEFAULT_ROTATION, DtlsIdentity};
 use super::demux::{Demux, DemuxLimits, Route};
@@ -173,6 +173,22 @@ impl Session {
 struct EndedSessions {
     addresses: HashMap<SessionId, IpAddr>,
     order: VecDeque<(Instant, SessionId)>,
+}
+
+fn verified_a_signature(error: &AuthError) -> bool {
+    matches!(
+        error,
+        AuthError::BadSignature(_)
+            | AuthError::WrongIssuer
+            | AuthError::WrongAudience
+            | AuthError::Expired
+            | AuthError::NotYetValid
+            | AuthError::IssuedInFuture
+            | AuthError::InvalidClientKey
+            | AuthError::MalformedJws(Part::Assertion)
+            | AuthError::AlgorithmRefused(Part::Assertion)
+            | AuthError::CriticalHeader(Part::Assertion)
+    )
 }
 
 impl EndedSessions {
@@ -362,7 +378,7 @@ impl Endpoint {
         now: Instant,
         now_unix: u64,
     ) -> Result<String, StatusCode> {
-        if self.sessions.len() >= self.config.max_sessions || !self.joins.try_take(now) {
+        if self.sessions.len() >= self.config.max_sessions {
             return Err(StatusCode::ServiceUnavailable);
         }
         let Ok(offer) = Offer::parse(raw_offer, &self.config.sdp) else {
@@ -374,16 +390,28 @@ impl Endpoint {
             self.strike(client, now);
             return Err(StatusCode::Forbidden);
         };
+        if self.limiter.certificate_account_full(&offer.fingerprint.0) {
+            return Err(StatusCode::TooManyRequests);
+        }
+        if !self.joins.try_take(now) {
+            return Err(StatusCode::ServiceUnavailable);
+        }
         let payload = identity::fingerprint_payload(&[offer.fingerprint]);
         let verified = match verify_assertion(assertion, payload.as_bytes(), &jwks, now_unix) {
             Ok(v) => v,
             Err(e) => {
-                if !e.is_likely_benign() {
+                if !verified_a_signature(&e) {
+                    self.joins.refund();
+                }
+                if matches!(e, AuthError::UnknownKeyId) || !e.is_likely_benign() {
                     self.strike(client, now);
                 }
                 return Err(StatusCode::Forbidden);
             }
         };
+        self.limiter
+            .bind_account(half_open, verified.xuid, offer.fingerprint.0)
+            .map_err(|r| r.status())?;
 
         if self
             .dtls
