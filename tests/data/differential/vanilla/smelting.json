@@ -1,0 +1,2277 @@
+{
+ "food": [
+  {
+   "name": "minecraft:apple",
+   "food": 4,
+   "saturation": 2.4,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:baked_potato",
+   "food": 5,
+   "saturation": 6,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:beef",
+   "food": 3,
+   "saturation": 1.8,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:beetroot",
+   "food": 1,
+   "saturation": 1.2,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:beetroot_soup",
+   "food": 6,
+   "saturation": 7.2,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:bread",
+   "food": 5,
+   "saturation": 6,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:carrot",
+   "food": 3,
+   "saturation": 3.6,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:chicken",
+   "food": 2,
+   "saturation": 1.2,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:cod",
+   "food": 2,
+   "saturation": 0.4,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:cooked_beef",
+   "food": 8,
+   "saturation": 12.8,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:cooked_chicken",
+   "food": 6,
+   "saturation": 7.2,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:cooked_cod",
+   "food": 5,
+   "saturation": 6,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:cooked_mutton",
+   "food": 6,
+   "saturation": 9.6,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:cooked_porkchop",
+   "food": 8,
+   "saturation": 12.8,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:cooked_rabbit",
+   "food": 5,
+   "saturation": 6,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:cooked_salmon",
+   "food": 6,
+   "saturation": 9.6,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:cookie",
+   "food": 2,
+   "saturation": 0.4,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:dried_kelp",
+   "food": 1,
+   "saturation": 0.2,
+   "always": false,
+   "ticks": 16
+  },
+  {
+   "name": "minecraft:enchanted_golden_apple",
+   "food": 4,
+   "saturation": 9.6,
+   "always": true,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:golden_apple",
+   "food": 4,
+   "saturation": 9.6,
+   "always": true,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:golden_carrot",
+   "food": 6,
+   "saturation": 14.4,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:honey_bottle",
+   "food": 6,
+   "saturation": 1.2,
+   "always": true,
+   "ticks": 40
+  },
+  {
+   "name": "minecraft:melon_slice",
+   "food": 2,
+   "saturation": 1.2,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:mushroom_stew",
+   "food": 6,
+   "saturation": 7.2,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:mutton",
+   "food": 2,
+   "saturation": 1.2,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:poisonous_potato",
+   "food": 2,
+   "saturation": 1.2,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:porkchop",
+   "food": 3,
+   "saturation": 1.8,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:potato",
+   "food": 1,
+   "saturation": 0.6,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:pufferfish",
+   "food": 1,
+   "saturation": 0.2,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:pumpkin_pie",
+   "food": 8,
+   "saturation": 4.8,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:rabbit",
+   "food": 3,
+   "saturation": 1.8,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:rabbit_stew",
+   "food": 10,
+   "saturation": 12,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:rotten_flesh",
+   "food": 4,
+   "saturation": 0.8,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:salmon",
+   "food": 2,
+   "saturation": 0.4,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:spider_eye",
+   "food": 2,
+   "saturation": 3.2,
+   "always": false,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:suspicious_stew",
+   "food": 6,
+   "saturation": 7.2,
+   "always": true,
+   "ticks": 32
+  },
+  {
+   "name": "minecraft:tropical_fish",
+   "food": 1,
+   "saturation": 0.2,
+   "always": false,
+   "ticks": 32
+  }
+ ],
+ "fuel": [
+  {
+   "name": "minecraft:acacia_door",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:acacia_fence",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:acacia_fence_gate",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:acacia_log",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:acacia_planks",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:acacia_sapling",
+   "ticks": 100,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:acacia_sign",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:acacia_slab",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:acacia_stairs",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:acacia_trapdoor",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:acacia_wood",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:bamboo",
+   "ticks": 50,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:bamboo_block",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:bamboo_door",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:bamboo_fence",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:bamboo_fence_gate",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:bamboo_mosaic",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:bamboo_mosaic_slab",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:bamboo_mosaic_stairs",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:bamboo_planks",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:bamboo_sign",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:bamboo_slab",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:bamboo_stairs",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:bamboo_trapdoor",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:banner",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:barrel",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:birch_door",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:birch_fence",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:birch_fence_gate",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:birch_log",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:birch_planks",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:birch_sapling",
+   "ticks": 100,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:birch_sign",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:birch_slab",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:birch_stairs",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:birch_trapdoor",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:birch_wood",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:blaze_rod",
+   "ticks": 2400,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:bookshelf",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:bow",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:bowl",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:charcoal",
+   "ticks": 1600,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:cherry_door",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:cherry_fence",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:cherry_fence_gate",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:cherry_log",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:cherry_planks",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:cherry_sapling",
+   "ticks": 100,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:cherry_sign",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:cherry_slab",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:cherry_stairs",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:cherry_trapdoor",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:cherry_wood",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:chest",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:coal",
+   "ticks": 1600,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:coal_block",
+   "ticks": 16000,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:composter",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:crafting_table",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:crossbow",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:dark_oak_door",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:dark_oak_fence",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:dark_oak_fence_gate",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:dark_oak_log",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:dark_oak_planks",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:dark_oak_sapling",
+   "ticks": 100,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:dark_oak_sign",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:dark_oak_slab",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:dark_oak_stairs",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:dark_oak_trapdoor",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:dark_oak_wood",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:dried_kelp_block",
+   "ticks": 4000,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:fence_gate",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:fletching_table",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:jukebox",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:jungle_door",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:jungle_fence",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:jungle_fence_gate",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:jungle_log",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:jungle_planks",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:jungle_sapling",
+   "ticks": 100,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:jungle_sign",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:jungle_slab",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:jungle_stairs",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:jungle_trapdoor",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:jungle_wood",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:ladder",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:lava_bucket",
+   "ticks": 20000,
+   "residue": "minecraft:bucket"
+  },
+  {
+   "name": "minecraft:lectern",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:loom",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:mangrove_door",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:mangrove_fence",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:mangrove_fence_gate",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:mangrove_log",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:mangrove_planks",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:mangrove_sign",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:mangrove_slab",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:mangrove_stairs",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:mangrove_trapdoor",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:mangrove_wood",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:noteblock",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:oak_fence",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:oak_log",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:oak_planks",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:oak_sapling",
+   "ticks": 100,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:oak_sign",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:oak_slab",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:oak_stairs",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:oak_wood",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:pale_oak_door",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:pale_oak_fence",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:pale_oak_fence_gate",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:pale_oak_log",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:pale_oak_planks",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:pale_oak_sapling",
+   "ticks": 100,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:pale_oak_sign",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:pale_oak_slab",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:pale_oak_stairs",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:pale_oak_trapdoor",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:pale_oak_wood",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:poplar_door",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:poplar_fence",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:poplar_fence_gate",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:poplar_log",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:poplar_planks",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:poplar_sapling",
+   "ticks": 100,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:poplar_sign",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:poplar_slab",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:poplar_stairs",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:poplar_trapdoor",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:poplar_wood",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:spruce_door",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:spruce_fence",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:spruce_fence_gate",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:spruce_log",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:spruce_planks",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:spruce_sapling",
+   "ticks": 100,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:spruce_sign",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:spruce_slab",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:spruce_stairs",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:spruce_trapdoor",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:spruce_wood",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:stick",
+   "ticks": 100,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:stripped_acacia_log",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:stripped_acacia_wood",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:stripped_bamboo_block",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:stripped_birch_log",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:stripped_birch_wood",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:stripped_cherry_log",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:stripped_cherry_wood",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:stripped_dark_oak_log",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:stripped_dark_oak_wood",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:stripped_jungle_log",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:stripped_jungle_wood",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:stripped_mangrove_log",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:stripped_mangrove_wood",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:stripped_oak_log",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:stripped_oak_wood",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:stripped_pale_oak_log",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:stripped_pale_oak_wood",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:stripped_poplar_log",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:stripped_poplar_wood",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:stripped_spruce_log",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:stripped_spruce_wood",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:trapdoor",
+   "ticks": 300,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:wooden_axe",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:wooden_door",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:wooden_hoe",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:wooden_pickaxe",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:wooden_shovel",
+   "ticks": 200,
+   "residue": ""
+  },
+  {
+   "name": "minecraft:wooden_sword",
+   "ticks": 200,
+   "residue": ""
+  }
+ ],
+ "smelt": [
+  {
+   "name": "minecraft:acacia_log",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:acacia_wood",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:ancient_debris",
+   "product": "minecraft:netherite_scrap",
+   "count": 1,
+   "xp": 2,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:beef",
+   "product": "minecraft:cooked_beef",
+   "count": 1,
+   "xp": 0.35,
+   "food": true,
+   "ores": false
+  },
+  {
+   "name": "minecraft:birch_log",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:birch_wood",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:black_terracotta",
+   "product": "minecraft:black_glazed_terracotta",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:blue_terracotta",
+   "product": "minecraft:blue_glazed_terracotta",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:brown_terracotta",
+   "product": "minecraft:brown_glazed_terracotta",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:chainmail_boots",
+   "product": "minecraft:iron_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:chainmail_chestplate",
+   "product": "minecraft:iron_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:chainmail_helmet",
+   "product": "minecraft:iron_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:chainmail_leggings",
+   "product": "minecraft:iron_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:cherry_log",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:cherry_wood",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:chicken",
+   "product": "minecraft:cooked_chicken",
+   "count": 1,
+   "xp": 0.35,
+   "food": true,
+   "ores": false
+  },
+  {
+   "name": "minecraft:clay",
+   "product": "minecraft:hardened_clay",
+   "count": 1,
+   "xp": 0.35,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:clay_ball",
+   "product": "minecraft:brick",
+   "count": 1,
+   "xp": 0.3,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:coal_ore",
+   "product": "minecraft:coal",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:cobbled_deepslate",
+   "product": "minecraft:deepslate",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:cobblestone",
+   "product": "minecraft:stone",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:cod",
+   "product": "minecraft:cooked_cod",
+   "count": 1,
+   "xp": 0.35,
+   "food": true,
+   "ores": false
+  },
+  {
+   "name": "minecraft:copper_axe",
+   "product": "minecraft:copper_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:copper_boots",
+   "product": "minecraft:copper_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:copper_chestplate",
+   "product": "minecraft:copper_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:copper_helmet",
+   "product": "minecraft:copper_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:copper_hoe",
+   "product": "minecraft:copper_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:copper_leggings",
+   "product": "minecraft:copper_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:copper_ore",
+   "product": "minecraft:copper_ingot",
+   "count": 1,
+   "xp": 0.7,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:copper_pickaxe",
+   "product": "minecraft:copper_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:copper_shovel",
+   "product": "minecraft:copper_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:copper_sword",
+   "product": "minecraft:copper_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:crimson_hyphae",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:crimson_stem",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:cyan_terracotta",
+   "product": "minecraft:cyan_glazed_terracotta",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:dark_oak_log",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:dark_oak_wood",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:deepslate_bricks",
+   "product": "minecraft:cracked_deepslate_bricks",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:deepslate_coal_ore",
+   "product": "minecraft:coal",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:deepslate_copper_ore",
+   "product": "minecraft:copper_ingot",
+   "count": 1,
+   "xp": 0.7,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:deepslate_diamond_ore",
+   "product": "minecraft:diamond",
+   "count": 1,
+   "xp": 1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:deepslate_emerald_ore",
+   "product": "minecraft:emerald",
+   "count": 1,
+   "xp": 1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:deepslate_gold_ore",
+   "product": "minecraft:gold_ingot",
+   "count": 1,
+   "xp": 1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:deepslate_iron_ore",
+   "product": "minecraft:iron_ingot",
+   "count": 1,
+   "xp": 0.7,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:deepslate_lapis_ore",
+   "product": "minecraft:lapis_lazuli",
+   "count": 1,
+   "xp": 0.2,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:deepslate_redstone_ore",
+   "product": "minecraft:redstone",
+   "count": 1,
+   "xp": 0.7,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:deepslate_tiles",
+   "product": "minecraft:cracked_deepslate_tiles",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:diamond_ore",
+   "product": "minecraft:diamond",
+   "count": 1,
+   "xp": 1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:emerald_ore",
+   "product": "minecraft:emerald",
+   "count": 1,
+   "xp": 1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:gold_ore",
+   "product": "minecraft:gold_ingot",
+   "count": 1,
+   "xp": 1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:golden_axe",
+   "product": "minecraft:gold_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:golden_boots",
+   "product": "minecraft:gold_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:golden_chestplate",
+   "product": "minecraft:gold_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:golden_helmet",
+   "product": "minecraft:gold_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:golden_hoe",
+   "product": "minecraft:gold_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:golden_leggings",
+   "product": "minecraft:gold_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:golden_pickaxe",
+   "product": "minecraft:gold_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:golden_shovel",
+   "product": "minecraft:gold_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:golden_sword",
+   "product": "minecraft:gold_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:gray_terracotta",
+   "product": "minecraft:gray_glazed_terracotta",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:green_terracotta",
+   "product": "minecraft:green_glazed_terracotta",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:iron_axe",
+   "product": "minecraft:iron_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:iron_boots",
+   "product": "minecraft:iron_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:iron_chestplate",
+   "product": "minecraft:iron_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:iron_helmet",
+   "product": "minecraft:iron_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:iron_hoe",
+   "product": "minecraft:iron_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:iron_leggings",
+   "product": "minecraft:iron_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:iron_ore",
+   "product": "minecraft:iron_ingot",
+   "count": 1,
+   "xp": 0.7,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:iron_pickaxe",
+   "product": "minecraft:iron_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:iron_shovel",
+   "product": "minecraft:iron_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:iron_sword",
+   "product": "minecraft:iron_nugget",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:jungle_log",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:jungle_wood",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:kelp",
+   "product": "minecraft:dried_kelp",
+   "count": 1,
+   "xp": 0.1,
+   "food": true,
+   "ores": false
+  },
+  {
+   "name": "minecraft:lapis_ore",
+   "product": "minecraft:lapis_lazuli",
+   "count": 1,
+   "xp": 0.2,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:light_blue_terracotta",
+   "product": "minecraft:light_blue_glazed_terracotta",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:light_gray_terracotta",
+   "product": "minecraft:silver_glazed_terracotta",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:lime_terracotta",
+   "product": "minecraft:lime_glazed_terracotta",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:magenta_terracotta",
+   "product": "minecraft:magenta_glazed_terracotta",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:mangrove_log",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:mangrove_wood",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:mossy_cobblestone",
+   "product": "minecraft:stone",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:mutton",
+   "product": "minecraft:cooked_mutton",
+   "count": 1,
+   "xp": 0.35,
+   "food": true,
+   "ores": false
+  },
+  {
+   "name": "minecraft:nether_brick",
+   "product": "minecraft:cracked_nether_bricks",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:nether_gold_ore",
+   "product": "minecraft:gold_ingot",
+   "count": 1,
+   "xp": 1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:netherrack",
+   "product": "minecraft:netherbrick",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:oak_log",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:oak_wood",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:orange_terracotta",
+   "product": "minecraft:orange_glazed_terracotta",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:pale_oak_log",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:pale_oak_wood",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:pink_terracotta",
+   "product": "minecraft:pink_glazed_terracotta",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:polished_blackstone_bricks",
+   "product": "minecraft:cracked_polished_blackstone_bricks",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:poplar_log",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:poplar_wood",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:porkchop",
+   "product": "minecraft:cooked_porkchop",
+   "count": 1,
+   "xp": 0.35,
+   "food": true,
+   "ores": false
+  },
+  {
+   "name": "minecraft:potato",
+   "product": "minecraft:baked_potato",
+   "count": 1,
+   "xp": 0.35,
+   "food": true,
+   "ores": false
+  },
+  {
+   "name": "minecraft:purple_terracotta",
+   "product": "minecraft:purple_glazed_terracotta",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:quartz_block",
+   "product": "minecraft:smooth_quartz",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:quartz_ore",
+   "product": "minecraft:quartz",
+   "count": 1,
+   "xp": 0.2,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:rabbit",
+   "product": "minecraft:cooked_rabbit",
+   "count": 1,
+   "xp": 0.35,
+   "food": true,
+   "ores": false
+  },
+  {
+   "name": "minecraft:raw_copper",
+   "product": "minecraft:copper_ingot",
+   "count": 1,
+   "xp": 0.7,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:raw_gold",
+   "product": "minecraft:gold_ingot",
+   "count": 1,
+   "xp": 1,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:raw_iron",
+   "product": "minecraft:iron_ingot",
+   "count": 1,
+   "xp": 0.7,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:red_sand",
+   "product": "minecraft:glass",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:red_sandstone",
+   "product": "minecraft:smooth_red_sandstone",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:red_terracotta",
+   "product": "minecraft:red_glazed_terracotta",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:redstone_ore",
+   "product": "minecraft:redstone",
+   "count": 1,
+   "xp": 0.7,
+   "food": false,
+   "ores": true
+  },
+  {
+   "name": "minecraft:salmon",
+   "product": "minecraft:cooked_salmon",
+   "count": 1,
+   "xp": 0.35,
+   "food": true,
+   "ores": false
+  },
+  {
+   "name": "minecraft:sand",
+   "product": "minecraft:glass",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:sandstone",
+   "product": "minecraft:smooth_sandstone",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:sea_pickle",
+   "product": "minecraft:lime_dye",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:spruce_log",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:spruce_wood",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stone",
+   "product": "minecraft:smooth_stone",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stone_bricks",
+   "product": "minecraft:cracked_stone_bricks",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_acacia_log",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_acacia_wood",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_birch_log",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_birch_wood",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_cherry_log",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_cherry_wood",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_crimson_hyphae",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_crimson_stem",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_dark_oak_log",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_dark_oak_wood",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_jungle_log",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_jungle_wood",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_mangrove_log",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_mangrove_wood",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_oak_log",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_oak_wood",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_pale_oak_log",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_pale_oak_wood",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_poplar_log",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_poplar_wood",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_spruce_log",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_spruce_wood",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_warped_hyphae",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:stripped_warped_stem",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:warped_hyphae",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:warped_stem",
+   "product": "minecraft:charcoal",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:wet_sponge",
+   "product": "minecraft:sponge",
+   "count": 1,
+   "xp": 0.15,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:white_terracotta",
+   "product": "minecraft:white_glazed_terracotta",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  },
+  {
+   "name": "minecraft:yellow_terracotta",
+   "product": "minecraft:yellow_glazed_terracotta",
+   "count": 1,
+   "xp": 0.1,
+   "food": false,
+   "ores": false
+  }
+ ]
+}
