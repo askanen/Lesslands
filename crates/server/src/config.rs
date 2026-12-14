@@ -62,6 +62,7 @@ pub struct ServerSection {
     pub view_distance: u32,
     pub game_mode: Mode,
     pub difficulty: Difficulty,
+    pub keep_inventory: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -199,6 +200,7 @@ impl Default for Config {
                 view_distance: 8,
                 game_mode: Mode::Survival,
                 difficulty: Difficulty::Normal,
+                keep_inventory: false,
             },
             network: NetworkSection {
                 bind: IpAddr::V4(Ipv4Addr::UNSPECIFIED),
@@ -404,6 +406,8 @@ impl Config {
              game_mode = {}\n\
              # \"peaceful\", \"easy\", \"normal\" or \"hard\".\n\
              difficulty = {}\n\
+             # true: players keep their items when they die; false: the items drop where they died.\n\
+             keep_inventory = {}\n\
              \n\
              [network]\n\
              bind = {}\n\
@@ -442,6 +446,7 @@ impl Config {
                 Mode::Creative => "creative",
             }),
             quote(s.difficulty.name()),
+            s.keep_inventory,
             quote(&n.bind.to_string()),
             n.udp_port,
             n.signaling_port,
@@ -741,6 +746,7 @@ fn apply(config: &mut Config, entry: &Entry) -> Result<(), String> {
                 "expected \"peaceful\", \"easy\", \"normal\" or \"hard\"".to_owned()
             })?;
         }
+        ("server", "keep_inventory") => c.server.keep_inventory = boolean(v)?,
         ("network", "bind") => {
             c.network.bind = string(v)?
                 .parse()
@@ -1140,6 +1146,7 @@ mod tests {
         config.entities.caps.neighbourhood_factor = 2;
         config.entities.max_entities = 500;
         config.server.difficulty = Difficulty::Hard;
+        config.server.keep_inventory = true;
         config.login = LoginSection {
             workers: 3,
             queue: 4096,
@@ -1246,6 +1253,7 @@ mod tests {
             "[server]\ngame_mode = \"adventure\"",
             "[server]\ndifficulty = \"insane\"",
             "[server]\ndifficulty = 2",
+            "[server]\nkeep_inventory = 1",
             "[server]\ngame_mode = 1",
             "[guard.blocks]\nreach = 0",
             "[guard.blocks]\nreach = -3.0",

@@ -29,7 +29,9 @@ use lesslands_proto::packets::player_auth_input::{
     InputFlag, InputFlags, InputMode, InteractionModel, PlayMode, PlayerAction, PlayerBlockAction,
 };
 use lesslands_proto::packets::resource_packs::PackResponse;
-use lesslands_proto::packets::stack_request::{SlotRef, StackAction, StackRequest, StackResponse};
+use lesslands_proto::packets::stack_request::{
+    SlotRef, StackAction, StackRequest, StackResponse, status,
+};
 use lesslands_proto::packets::{
     AvailableActorIdentifiers, BiomeDefinitionList, ClientCacheStatus, ClientPacket,
     CreativeContent, InventoryContent, ItemRegistry, ItemStackRequest, JigsawStructureData, Login,
@@ -2171,6 +2173,159 @@ fn a_living_player_claiming_a_respawn_is_refused() -> TestResult {
         "a living player gets no respawn"
     );
     assert!(distance(model.body.feet(), before) < 0.01);
+    Ok(())
+}
+
+fn die_by_fall_holding_a_pickaxe(keep_inventory: bool) -> AnyResult<(Harness, u64, i16)> {
+    let mut h = Harness::connect_lifted(Mode::Survival, 30, flat_source)?;
+    h.game.set_keep_inventory(keep_inventory);
+    let runtime_id = h.spawn()?;
+    let session = h.session()?;
+    let mut model = ClientModel::new()?;
+    model.body = Body::at_feet(Vec3 {
+        x: 0.5,
+        y: -30.0,
+        z: 0.5,
+    });
+    h.send(&[model.acknowledge().into()])?;
+    h.wait(TICK)?;
+    let name = h.game.players().first().cloned().ok_or("no player")?;
+    h.game.give(&name, "wooden_pickaxe", 1)?;
+    h.wait(TICK)?;
+    let pickaxe = item_id(&h, "minecraft:wooden_pickaxe")?;
+    assert_eq!(
+        slot_updates(&h, 0, 0).last().map(|i| i.network_id),
+        Some(pickaxe)
+    );
+    for _ in 0..120 {
+        if h.game.player_alive(session) == Some(false) {
+            break;
+        }
+        stand(&mut h, &mut model, &[])?;
+    }
+    assert_eq!(
+        h.game.player_alive(session),
+        Some(false),
+        "the fall did not kill"
+    );
+    for _ in 0..3 {
+        h.send(&[model.stand(&[]).into()])?;
+        h.wait(TICK)?;
+    }
+    Ok((h, runtime_id, pickaxe))
+}
+
+fn respawn_now(h: &mut Harness, runtime_id: u64) -> TestResult {
+    use lesslands_proto::packets::survival::{
+        PlayerActionPacket, RESPAWN_ACTION, Respawn, RespawnState,
+    };
+    let session = h.session()?;
+    let contents = |h: &Harness| {
+        h.count(|p| matches!(p, ServerPacket::InventoryContent(c) if c.window_id == 0))
+    };
+    let before = contents(h);
+    h.send(&[
+        Respawn {
+            position: Vec3::default(),
+            state: RespawnState::ClientReadyToSpawn,
+            entity_runtime_id: runtime_id,
+        }
+        .into(),
+        PlayerActionPacket {
+            entity_runtime_id: runtime_id,
+            action: PlayerAction::from_raw(RESPAWN_ACTION)?,
+            block_position: WireBlockPos::default(),
+            result_position: WireBlockPos::default(),
+            face: -1,
+        }
+        .into(),
+    ])?;
+    h.wait(TICK)?;
+    assert_eq!(h.game.player_alive(session), Some(true));
+    assert_eq!(
+        contents(h),
+        before + 1,
+        "the inventory is resent after respawn"
+    );
+    Ok(())
+}
+
+fn last_inventory(h: &Harness) -> AnyResult<Vec<ItemInstance>> {
+    h.received
+        .iter()
+        .rev()
+        .find_map(|p| match p {
+            ServerPacket::InventoryContent(c) if c.window_id == 0 => Some(c.content.clone()),
+            _ => None,
+        })
+        .ok_or_else(|| "no inventory content".into())
+}
+
+#[test]
+fn dying_drops_the_inventory_where_the_player_died() -> TestResult {
+    let (mut h, runtime_id, pickaxe) = die_by_fall_holding_a_pickaxe(false)?;
+    let session = h.session()?;
+    let feet = h.game.player_feet(session).ok_or("no player")?;
+    assert_eq!(feet.y, -60.0);
+    let adds = item_adds(&h);
+    let dropped = adds
+        .iter()
+        .find(|a| a.item.network_id == pickaxe)
+        .ok_or("the pickaxe did not drop")?;
+    assert_eq!(adds.len(), 1);
+    assert_eq!(dropped.item.count, 1);
+    assert!((dropped.position.x - feet.x).abs() < 0.5, "{dropped:?}");
+    assert!((dropped.position.z - feet.z).abs() < 0.5, "{dropped:?}");
+    assert!(
+        (feet.y..feet.y + 2.5).contains(&dropped.position.y),
+        "{dropped:?}"
+    );
+
+    let before = responses(&h).len();
+    h.send(&[drop_request(-3, 0, 1, 1)])?;
+    h.wait(TICK)?;
+    let refused = responses(&h);
+    assert_eq!(refused.len(), before + 1);
+    assert_eq!(refused.last().map(|r| r.status), Some(status::ERROR));
+    assert_eq!(item_adds(&h).len(), 1);
+
+    respawn_now(&mut h, runtime_id)?;
+    let content = last_inventory(&h)?;
+    assert_eq!(content.len(), 36);
+    assert!(content.iter().all(|i| i.network_id == 0));
+    assert_eq!(h.closed, None);
+    Ok(())
+}
+
+#[test]
+fn stack_requests_while_dead_count_until_the_player_is_kicked() -> TestResult {
+    let (mut h, _, _) = die_by_fall_holding_a_pickaxe(true)?;
+    let session = h.session()?;
+    for n in 0..20 {
+        if h.closed.is_some() {
+            break;
+        }
+        h.send(&[drop_request(-1 - 2 * n, 0, 1, 1)])?;
+        h.wait(Duration::from_millis(300))?;
+    }
+    h.run_until(|h| h.closed.is_some(), 2000)?;
+    assert_eq!(h.game.player_alive(session), None);
+    assert!(responses(&h).iter().all(|r| r.status == status::ERROR));
+    assert!(item_adds(&h).is_empty());
+    Ok(())
+}
+
+#[test]
+fn keep_inventory_keeps_the_items_through_death() -> TestResult {
+    let (mut h, runtime_id, pickaxe) = die_by_fall_holding_a_pickaxe(true)?;
+    assert!(
+        item_adds(&h).is_empty(),
+        "nothing drops with keep_inventory"
+    );
+    respawn_now(&mut h, runtime_id)?;
+    let content = last_inventory(&h)?;
+    assert_eq!(content.first().map(|i| i.network_id), Some(pickaxe));
+    assert_eq!(h.closed, None);
     Ok(())
 }
 

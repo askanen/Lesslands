@@ -17,7 +17,7 @@ use lesslands_proto::packets::player_auth_input::InventorySourceType;
 use lesslands_proto::packets::stack_request::{
     ItemStackResponse, StackRequest, StackResponse, status,
 };
-use lesslands_sim::inventory::{Context, MAIN_SLOTS, Place, Problem};
+use lesslands_sim::inventory::{Context, Inventory, MAIN_SLOTS, Place, Problem};
 use lesslands_sim::items::wire_item;
 use lesslands_sim::movement::{Aabb, WorldView};
 use lesslands_types::BlockPos;
@@ -232,12 +232,69 @@ impl Game {
         Ok(())
     }
 
+    pub(super) fn drop_inventory(&mut self, s: &mut Session) {
+        if self.keep_inventory || self.setup.game_mode != Mode::Survival {
+            return;
+        }
+        let Some(view) = s.view.as_mut() else {
+            return;
+        };
+        let feet = view.player.feet();
+        let at = [
+            feet.x,
+            feet.y + lesslands_sim::movement::constants::PLAYER_HEIGHT_OFFSET,
+            feet.z,
+        ];
+        let stacks: Vec<Stack> = Inventory::places()
+            .filter_map(|place| view.inventory.get(place).map(|slot| slot.stack))
+            .collect();
+        view.inventory.clear();
+        view.dirty.clear();
+        for stack in stacks {
+            if let Err(refused) =
+                self.items
+                    .spawn_death_drop(&mut self.ids, &self.item_table, stack, at)
+            {
+                crate::warn!("death drop refused: {refused:?}");
+            }
+        }
+    }
+
+    fn refuse_while_dead(
+        &mut self,
+        s: &mut Session,
+        requests: &[StackRequest],
+        now: Instant,
+    ) -> Result<bool, End> {
+        let Some(view) = s.view.as_mut() else {
+            return Ok(false);
+        };
+        if view.health.alive() {
+            return Ok(false);
+        }
+        view.resync = true;
+        let responses = requests
+            .iter()
+            .map(|r| StackResponse {
+                status: status::ERROR,
+                request_id: r.request_id,
+                containers: None,
+            })
+            .collect();
+        push(&mut s.pending, ItemStackResponse { responses });
+        self.refuse_life_action(s, now)?;
+        Ok(true)
+    }
+
     pub(super) fn stack_requests(
         &mut self,
         s: &mut Session,
         requests: &[StackRequest],
         now: Instant,
     ) -> Result<(), End> {
+        if self.refuse_while_dead(s, requests, now)? {
+            return Ok(());
+        }
         let mut responses = Vec::with_capacity(requests.len());
         let mut problems = Vec::new();
         let mut refused = Vec::new();
@@ -367,6 +424,12 @@ impl Game {
             }
             _ => return Ok(()),
         }
+        if s.view.as_ref().is_some_and(|v| !v.health.alive()) {
+            if let Some(view) = s.view.as_mut() {
+                view.resync = true;
+            }
+            return self.refuse_life_action(s, now);
+        }
         let Some(mut view) = s.view.take() else {
             return Ok(());
         };
@@ -453,6 +516,7 @@ impl Game {
         for (id, s) in &self.sessions {
             if s.stage == Stage::Playing
                 && let Some(view) = s.view.as_ref()
+                && view.health.alive()
             {
                 collectors.push(body(view));
                 owners.push(*id);

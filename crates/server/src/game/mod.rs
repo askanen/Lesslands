@@ -220,6 +220,7 @@ pub struct Game {
     outbox: Outbox,
     persistence: Option<saving::Persistence>,
     difficulty: lesslands_sim::survival::Difficulty,
+    keep_inventory: bool,
 }
 
 impl Game {
@@ -295,6 +296,7 @@ impl Game {
             outbox: Outbox::default(),
             persistence: None,
             difficulty: lesslands_sim::survival::Difficulty::default(),
+            keep_inventory: false,
             setup,
         })
     }
@@ -928,6 +930,9 @@ impl Game {
 
     fn input(&mut self, s: &mut Session, p: &PlayerAuthInput, now: Instant) -> Result<(), End> {
         if self.dead_input(s, p, now)? {
+            if let Some(request) = &p.item_stack_request {
+                self.stack_requests(s, std::slice::from_ref(&**request), now)?;
+            }
             return Ok(());
         }
         let elapsed = self.elapsed(now);

@@ -184,6 +184,7 @@ pub fn run(config_path: &Path) -> Result<(), String> {
         .map_err(|e| format!("cannot start the game: {e}"))?;
     game.attach_storage(saver, config.autosave(), Instant::now());
     game.set_difficulty(config.server.difficulty);
+    game.set_keep_inventory(config.server.keep_inventory);
 
     let (command_tx, command_rx) = mpsc::channel(COMMAND_QUEUE);
     let (event_tx, event_rx) = mpsc::channel(EVENT_QUEUE);
