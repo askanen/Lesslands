@@ -73,6 +73,15 @@ impl Outbox {
             .push_back(NetCommand::Disconnect { session, farewell });
     }
 
+    pub fn strike(&mut self, session: SessionId) {
+        self.forget(session);
+        self.queue.push_back(NetCommand::Strike { session });
+        self.queue.push_back(NetCommand::Disconnect {
+            session,
+            farewell: None,
+        });
+    }
+
     pub fn silence(&mut self, session: SessionId) {
         self.forget(session);
         self.queue.push_back(NetCommand::Silence { session });
@@ -174,6 +183,26 @@ mod tests {
         assert!(matches!(drained.first(), Some(NetCommand::Send { .. })));
         assert!(matches!(drained.get(1), Some(NetCommand::Silence { .. })));
         assert_eq!(out.send(id(4), vec![0; 10]), Ok(()));
+    }
+
+    #[test]
+    fn a_strike_drops_pending_replies_then_disconnects_silently() {
+        let mut out = Outbox::default();
+        assert_eq!(out.send(id(1), vec![0; 6]), Ok(()));
+        assert_eq!(out.send(id(2), vec![0; 6]), Ok(()));
+        out.strike(id(1));
+        let drained = out.drain();
+        assert_eq!(drained.len(), 3);
+        assert!(
+            matches!(drained.first(), Some(NetCommand::Send { session, .. }) if *session == id(2))
+        );
+        assert!(
+            matches!(drained.get(1), Some(NetCommand::Strike { session }) if *session == id(1))
+        );
+        assert!(matches!(
+            drained.get(2),
+            Some(NetCommand::Disconnect { session, farewell: None }) if *session == id(1)
+        ));
     }
 
     #[test]

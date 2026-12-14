@@ -10,6 +10,9 @@ pub const PRE_LOGIN_LIMIT: usize = 256 * 1024;
 pub const LOGIN_LIMIT: usize = 2 * 1024 * 1024;
 pub const PLAY_LIMIT: usize = 1024 * 1024;
 pub const MAX_OUTGOING_BATCH: usize = 512 * 1024;
+pub const MIN_INFLATE_BURST: usize = LOGIN_LIMIT + PRE_LOGIN_LIMIT;
+pub const DEFLATE_MAX_RATIO: usize = 1032;
+pub const DEFLATE_SLACK: usize = 1024;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Compression {
@@ -29,6 +32,19 @@ pub fn decode_batch(
         }),
         Compression::Off => Ok(Cow::Borrowed(message)),
         Compression::On { .. } => compression::decompress(message, max_len),
+    }
+}
+
+pub fn inflate_reserve(message: &[u8], compression: Compression, max_len: usize) -> usize {
+    match (compression, message.split_first()) {
+        (Compression::Off, _) => message.len().min(max_len),
+        (Compression::On { .. }, Some((&compression::ALGORITHM_FLATE, body))) => body
+            .len()
+            .saturating_mul(DEFLATE_MAX_RATIO)
+            .saturating_add(DEFLATE_SLACK)
+            .min(max_len),
+        (Compression::On { .. }, Some((_, body))) => body.len().min(max_len),
+        (Compression::On { .. }, None) => 0,
     }
 }
 
@@ -111,6 +127,30 @@ mod tests {
         let many = vec![vec![1u8]; MAX_PACKETS_PER_BATCH + 1];
         assert_eq!(encode_batches(&many, Compression::Off)?.len(), 2);
         assert!(encode_batches(&[], Compression::Off)?.is_empty());
+        Ok(())
+    }
+
+    #[test]
+    fn the_reserve_covers_the_worst_inflate_and_stays_under_the_stage_limit()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let on = Compression::On { threshold: 1 };
+        let pattern: Vec<u8> = (0..LOGIN_LIMIT - 64)
+            .map(|i| if i % 2 == 0 { 0x5A } else { 0xA5 })
+            .collect();
+        let zeros = vec![0u8; LOGIN_LIMIT - 64];
+        for body in [pattern, zeros] {
+            let message = compression::compress(&body, 1, 10);
+            let reserve = inflate_reserve(&message, on, LOGIN_LIMIT);
+            assert!(reserve >= body.len());
+            assert!(reserve <= LOGIN_LIMIT);
+            assert_eq!(decode_batch(&message, on, reserve)?.len(), body.len());
+        }
+        let small = compression::compress(&[7u8; 300], 1, 6);
+        let reserve = inflate_reserve(&small, on, PLAY_LIMIT);
+        assert!((300..PLAY_LIMIT).contains(&reserve));
+        assert_eq!(inflate_reserve(&[0xFF, 1, 2, 3], on, PLAY_LIMIT), 3);
+        assert_eq!(inflate_reserve(&[], on, PLAY_LIMIT), 0);
+        assert_eq!(inflate_reserve(&[0; 40], Compression::Off, 32), 32);
         Ok(())
     }
 

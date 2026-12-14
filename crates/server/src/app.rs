@@ -118,6 +118,8 @@ pub fn run(config_path: &Path) -> Result<(), String> {
             workers: usize::try_from(config.login.workers).unwrap_or(0),
             queue: usize::try_from(config.login.queue).unwrap_or(1),
             per_ip: usize::try_from(config.login.per_ip).unwrap_or(1),
+            pending_per_address: usize::try_from(config.login.pending_per_address).unwrap_or(1),
+            pending_per_account: usize::try_from(config.login.pending_per_account).unwrap_or(1),
         },
     };
     let world = World { states, generator };

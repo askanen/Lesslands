@@ -67,6 +67,8 @@ pub struct LoginSection {
     pub workers: u32,
     pub queue: u32,
     pub per_ip: u32,
+    pub pending_per_address: u32,
+    pub pending_per_account: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -121,6 +123,8 @@ impl Default for Config {
                     workers: u32::try_from(l.workers).unwrap_or(0),
                     queue: u32::try_from(l.queue).unwrap_or(1),
                     per_ip: u32::try_from(l.per_ip).unwrap_or(1),
+                    pending_per_address: u32::try_from(l.pending_per_address).unwrap_or(1),
+                    pending_per_account: u32::try_from(l.pending_per_account).unwrap_or(1),
                 }
             },
             guard: GuardConfig::default(),
@@ -314,8 +318,12 @@ impl Config {
              workers = {}\n\
              # Logins waiting for or under verification, 1 to {}. Past it, logins are refused.\n\
              queue = {}\n\
-             # Logins under verification from one IP address, 1 to {}.\n\
-             per_ip = {}\n",
+             # Logins under verification from one address (IPv4, or IPv6 /64), 1 to {}.\n\
+             per_ip = {}\n\
+             # Connections not yet in game from one address (IPv4, or IPv6 /64), 1 to {}.\n\
+             pending_per_address = {}\n\
+             # Connections not yet in game for one Xbox account, 1 to {}.\n\
+             pending_per_account = {}\n",
             logins::MAX_WORKERS,
             logins::AUTO_WORKERS_CAP,
             l.workers,
@@ -323,6 +331,10 @@ impl Config {
             l.queue,
             logins::MAX_PER_IP,
             l.per_ip,
+            logins::MAX_PENDING,
+            l.pending_per_address,
+            logins::MAX_PENDING,
+            l.pending_per_account,
         );
         let _ = write!(
             out,
@@ -516,6 +528,12 @@ fn apply(config: &mut Config, entry: &Entry) -> Result<(), String> {
         ("login", "workers") => c.login.workers = uint(v, 0, bound(logins::MAX_WORKERS))?,
         ("login", "queue") => c.login.queue = uint(v, 1, bound(logins::MAX_QUEUE))?,
         ("login", "per_ip") => c.login.per_ip = uint(v, 1, bound(logins::MAX_PER_IP))?,
+        ("login", "pending_per_address") => {
+            c.login.pending_per_address = uint(v, 1, bound(logins::MAX_PENDING))?;
+        }
+        ("login", "pending_per_account") => {
+            c.login.pending_per_account = uint(v, 1, bound(logins::MAX_PENDING))?;
+        }
         ("guard", "movement") => {
             g.movement.enforce = match string(v)? {
                 "log" => false,
@@ -785,6 +803,8 @@ mod tests {
             workers: 3,
             queue: 4096,
             per_ip: 1,
+            pending_per_address: 9,
+            pending_per_account: 1,
         };
         assert_eq!(Config::parse(config.render().as_bytes())?, config);
         Ok(())
@@ -856,6 +876,8 @@ mod tests {
             "[guard]\nother = 1",
             "[guard.budgets]\ninflate_burst_bytes = 1024",
             "[guard.recidivism]\ntracked_ips = 10",
+            "[login]\npending_per_address = 0",
+            "[login]\npending_per_account = 65",
             "[guard.budgets]\nstrike_window_ms = 0",
             "[guard.budgets]\nunknown = 1",
             "[guard.other]\nx = 1",

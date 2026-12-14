@@ -9,6 +9,7 @@ use std::time::{Duration, Instant};
 
 use lesslands_auth::{Jwks, VerifiedIdentity};
 use lesslands_guard::{Budgets, GuardConfig, Reason, Recidivism, Verdict};
+use lesslands_net::nethernet::limits::AddressKey;
 use lesslands_net::session::{NetCommand, NetEvent, SessionId};
 use lesslands_proto::DecodeError;
 use lesslands_proto::packets::common::{BlockPos as WireBlockPos, Vec3};
@@ -41,7 +42,6 @@ pub const PROBE_INTERVAL: Duration = Duration::from_secs(2);
 pub const PROBE_TIMEOUT: Duration = Duration::from_secs(10);
 pub const CHUNKS_PER_TICK: usize = 16;
 pub const SPAWN_CHUNKS: usize = 25;
-pub const MAX_MALFORMED: u32 = 64;
 pub const MOVEMENT_REPORT_INTERVAL: Duration = Duration::from_secs(10);
 pub const UNLOAD_INTERVAL: u64 = 100;
 pub const UNLOAD_MARGIN: i64 = 2;
@@ -83,6 +83,7 @@ enum End {
     Disconnect(DisconnectReason, &'static str),
     Refuse(PlayStatusKind),
     Verdict(Verdict),
+    Strike(&'static str),
     Quiet,
 }
 
@@ -99,7 +100,7 @@ struct View {
 }
 
 struct Session {
-    address: SocketAddr,
+    address_key: AddressKey,
     identity: Box<VerifiedIdentity>,
     stage: Stage,
     compression: Compression,
@@ -109,6 +110,19 @@ struct Session {
     name: Option<String>,
     pending: Vec<Vec<u8>>,
     view: Option<View>,
+}
+
+impl Session {
+    fn before_login(&self) -> bool {
+        matches!(
+            self.stage,
+            Stage::NetworkSettings | Stage::Login | Stage::Verifying { .. }
+        )
+    }
+
+    fn strict(&self) -> bool {
+        matches!(self.stage, Stage::NetworkSettings | Stage::Login)
+    }
 }
 
 pub struct World {
@@ -157,6 +171,8 @@ impl Game {
         setup.login = setup.login.sanitized();
         let logins = Pool::new(setup.login, verifier)?;
         setup.guard = setup.guard.sanitized();
+        let burst = &mut setup.guard.budgets.inflate_burst_bytes;
+        *burst = (*burst).max(u32::try_from(codec::MIN_INFLATE_BURST).unwrap_or(u32::MAX));
         setup.max_players = setup.max_players.max(1);
         setup.view_distance = setup.view_distance.max(MIN_CHUNK_RADIUS);
         let side = u64::from(setup.view_distance) * 2 + 1 + 2 * UNLOAD_MARGIN as u64;
@@ -292,10 +308,27 @@ impl Game {
             self.outbox.disconnect(id, None);
             return;
         }
+        let address_key = AddressKey::from(address.ip());
+        let (same_address, same_account) = self
+            .sessions
+            .values()
+            .filter(|o| o.stage != Stage::Playing)
+            .fold((0usize, 0usize), |(a, x), o| {
+                (
+                    a + usize::from(o.address_key == address_key),
+                    x + usize::from(o.identity.xuid == identity.xuid),
+                )
+            });
+        if same_address >= self.setup.login.pending_per_address
+            || same_account >= self.setup.login.pending_per_account
+        {
+            self.outbox.disconnect(id, None);
+            return;
+        }
         self.sessions.insert(
             id,
             Session {
-                address,
+                address_key,
                 identity,
                 stage: Stage::NetworkSettings,
                 compression: Compression::Off,
@@ -335,17 +368,33 @@ impl Game {
         message: &[u8],
         clock: Clock,
     ) -> Result<(), End> {
+        let elapsed = self.elapsed(clock.now);
         let limit = match s.stage {
             Stage::NetworkSettings => codec::PRE_LOGIN_LIMIT,
             Stage::Login => codec::LOGIN_LIMIT,
             _ => codec::PLAY_LIMIT,
         };
-        let payload = codec::decode_batch(message, s.compression, limit)
-            .map_err(|_| End::Disconnect(DisconnectReason::BROKEN_DATA, "Invalid data"))?;
-        let packets = codec::split(&payload, limit)
-            .map_err(|_| End::Disconnect(DisconnectReason::BROKEN_DATA, "Invalid data"))?;
+        let reserve = codec::inflate_reserve(message, s.compression, limit);
+        let verdict = s
+            .budgets
+            .on_inflate(elapsed, u64::try_from(reserve).unwrap_or(u64::MAX));
+        if !verdict.is_accept() {
+            if s.before_login() {
+                return Err(End::Strike("too much data to inflate"));
+            }
+            self.allow(s, verdict)?;
+            return Ok(());
+        }
+        let Ok(payload) = codec::decode_batch(message, s.compression, reserve) else {
+            return self.invalid_batch(s, elapsed);
+        };
+        s.budgets
+            .spend_inflate(elapsed, u64::try_from(payload.len()).unwrap_or(u64::MAX));
+        let Ok(packets) = codec::split(&payload, limit) else {
+            return self.invalid_batch(s, elapsed);
+        };
         for raw in packets {
-            let verdict = s.budgets.on_packet(self.elapsed(clock.now));
+            let verdict = s.budgets.on_packet(elapsed);
             if !self.allow(s, verdict)? {
                 continue;
             }
@@ -353,7 +402,12 @@ impl Game {
                 Ok((header, packet)) => {
                     if header.sender_sub_client == 0 && header.target_sub_client == 0 {
                         self.packet(s, id, packet, clock)?;
+                    } else if s.strict() {
+                        return Err(End::Strike("sub-client packet before login"));
                     }
+                }
+                Err(DecodeError::UnknownPacket(_)) if s.strict() => {
+                    return Err(End::Strike("unexpected packet before login"));
                 }
                 Err(DecodeError::UnknownPacket(_)) => {}
                 Err(e) => {
@@ -365,15 +419,23 @@ impl Game {
                             packet_id(raw)
                         );
                     }
-                    if s.malformed > MAX_MALFORMED {
-                        return Err(End::Disconnect(
-                            DisconnectReason::BROKEN_DATA,
-                            "Invalid data",
-                        ));
+                    if s.before_login() {
+                        return Err(End::Strike("malformed packet before login"));
                     }
+                    let verdict = s.budgets.on_malformed(elapsed);
+                    self.allow(s, verdict)?;
                 }
             }
         }
+        Ok(())
+    }
+
+    fn invalid_batch(&mut self, s: &mut Session, elapsed: Duration) -> Result<(), End> {
+        if s.before_login() {
+            return Err(End::Strike("invalid batch before login"));
+        }
+        let verdict = s.budgets.on_malformed(elapsed);
+        self.allow(s, verdict)?;
         Ok(())
     }
 
@@ -438,6 +500,9 @@ impl Game {
             (Stage::Playing, ClientPacket::NetworkStackLatency(p)) => {
                 self.latency(s, &p, clock.now)
             }
+            (Stage::NetworkSettings | Stage::Login, _) => {
+                Err(End::Strike("unexpected packet before login"))
+            }
             _ => Ok(()),
         }
     }
@@ -475,14 +540,15 @@ impl Game {
                 "Authentication is unavailable",
             ));
         };
-        let ip = s.address.ip();
-        let same_ip = self
+        let same_address = self
             .sessions
             .values()
-            .filter(|o| matches!(o.stage, Stage::Verifying { .. }) && o.address.ip() == ip)
+            .filter(|o| {
+                matches!(o.stage, Stage::Verifying { .. }) && o.address_key == s.address_key
+            })
             .count();
         let ticket = self.next_ticket;
-        let queued = same_ip < self.setup.login.per_ip
+        let queued = same_address < self.setup.login.per_ip
             && self
                 .logins
                 .submit(Job {
@@ -938,6 +1004,10 @@ impl Game {
                         crate::info!("{label} kicked: {reason:?}");
                     }
                 }
+            }
+            End::Strike(why) => {
+                self.outbox.strike(id);
+                crate::info!("{label} dropped: {why}");
             }
             End::Quiet => {
                 self.outbox.forget(id);

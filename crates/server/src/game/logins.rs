@@ -9,6 +9,7 @@ use lesslands_net::session::SessionId;
 pub const MAX_WORKERS: usize = 64;
 pub const MAX_QUEUE: usize = 4096;
 pub const MAX_PER_IP: usize = 64;
+pub const MAX_PENDING: usize = 64;
 pub const AUTO_WORKERS_CAP: usize = 4;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -16,6 +17,8 @@ pub struct LoginLimits {
     pub workers: usize,
     pub queue: usize,
     pub per_ip: usize,
+    pub pending_per_address: usize,
+    pub pending_per_account: usize,
 }
 
 impl Default for LoginLimits {
@@ -24,6 +27,8 @@ impl Default for LoginLimits {
             workers: 0,
             queue: 64,
             per_ip: 4,
+            pending_per_address: 4,
+            pending_per_account: 2,
         }
     }
 }
@@ -38,6 +43,8 @@ impl LoginLimits {
             },
             queue: self.queue.clamp(1, MAX_QUEUE),
             per_ip: self.per_ip.clamp(1, MAX_PER_IP),
+            pending_per_address: self.pending_per_address.clamp(1, MAX_PENDING),
+            pending_per_account: self.pending_per_account.clamp(1, MAX_PENDING),
         }
     }
 }
@@ -220,6 +227,8 @@ mod tests {
             workers: 1000,
             queue: 0,
             per_ip: 1 << 40,
+            pending_per_address: 0,
+            pending_per_account: usize::MAX,
         }
         .sanitized();
         assert_eq!(
@@ -228,6 +237,8 @@ mod tests {
                 workers: MAX_WORKERS,
                 queue: 1,
                 per_ip: MAX_PER_IP,
+                pending_per_address: 1,
+                pending_per_account: MAX_PENDING,
             }
         );
         let auto = LoginLimits::default().sanitized().workers;
@@ -241,6 +252,7 @@ mod tests {
             workers: 2,
             queue: 3,
             per_ip: 1,
+            ..LoginLimits::default()
         };
         let mut pool = Pool::new(
             limits,
@@ -268,6 +280,7 @@ mod tests {
             workers: 1,
             queue: 4,
             per_ip: 1,
+            ..LoginLimits::default()
         };
         let mut pool = Pool::new(
             limits,
