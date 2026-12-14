@@ -250,7 +250,8 @@ fn header_lines(input: &[u8], head_len: usize) -> impl Iterator<Item = &[u8]> {
         .skip(1)
 }
 
-fn valid_route(method: &str, path: &str) -> bool {
+fn valid_route(method: &str, target: &str) -> bool {
+    let path = target.split('?').next().unwrap_or_default();
     match path.strip_prefix("/v1/join/") {
         Some(id) => {
             method == "POST"
@@ -281,10 +282,9 @@ fn justified(err: &HttpError, input: &[u8], t: &Theirs<'_>) -> bool {
         .and_then(|v| std::str::from_utf8(v.trim_ascii()).ok())
         .and_then(|v| v.parse::<usize>().ok());
     match err {
-        HttpError::NotFound
-        | HttpError::MethodNotAllowed { .. }
-        | HttpError::QueryNotAllowed
-        | HttpError::InvalidNetworkId => !valid_route(&t.method, &t.path),
+        HttpError::NotFound | HttpError::MethodNotAllowed { .. } | HttpError::InvalidNetworkId => {
+            !valid_route(&t.method, &t.path)
+        }
         HttpError::RequestLineTooLong => request_line.len() > MAX_REQUEST_LINE,
         HttpError::HeaderLineTooLong => {
             header_lines(input, t.head_len).any(|l| l.len() > MAX_HEADER_LINE + 1)
@@ -351,13 +351,14 @@ fn check(input: &[u8], split: Option<usize>, tally: &mut Tally) {
                 .and_then(|v| v.parse::<usize>().ok())
                 .unwrap_or(0);
             assert_eq!(t.head_len + declared, input.len(), "{shown:?}");
+            let path = t.path.split('?').next().unwrap_or_default();
             match req {
                 Request::Status => {
-                    assert_eq!((t.method.as_str(), t.path.as_str()), ("GET", "/v1/join"));
+                    assert_eq!((t.method.as_str(), path), ("GET", "/v1/join"));
                 }
                 Request::Join { network_id, offer } => {
                     assert_eq!(t.method, "POST", "{shown:?}");
-                    assert_eq!(t.path, format!("/v1/join/{}", network_id.as_str()));
+                    assert_eq!(path, format!("/v1/join/{}", network_id.as_str()));
                     assert_eq!(offer.as_slice(), &input[t.head_len..], "{shown:?}");
                 }
             }

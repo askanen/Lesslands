@@ -665,7 +665,7 @@ mod tests {
             peer: proxy(),
             proxy: Some(ForwardingHeader::XForwardedFor),
         };
-        let (seen, _) = exchange(xff, b"GET /v1/join?x HTTP/1.1\r\n\r\n".to_vec())?;
+        let (seen, _) = exchange(xff, b"GET /v1/join HTTP/2.0\r\n\r\n".to_vec())?;
         assert!(seen.is_empty());
         let (seen, _) = exchange(
             xff,
@@ -682,7 +682,7 @@ mod tests {
             peer: proxy(),
             proxy: Some(ForwardingHeader::ProxyV2),
         };
-        let (seen, _) = exchange(v2, b"GET /v1/join?x HTTP/1.1\r\n\r\n".to_vec())?;
+        let (seen, _) = exchange(v2, b"GET /v1/join HTTP/2.0\r\n\r\n".to_vec())?;
         assert!(seen.is_empty());
         let mut bad_version = proxy_v2(Ipv4Addr::new(198, 51, 100, 1), 1);
         if let Some(byte) = bad_version.get_mut(12) {
@@ -702,7 +702,7 @@ mod tests {
         };
         let client = Ipv4Addr::new(198, 51, 100, 7);
         let mut bad = proxy_v2(client, 1);
-        bad.extend_from_slice(b"GET /v1/join?x HTTP/1.1\r\n\r\n");
+        bad.extend_from_slice(b"GET /v1/join HTTP/2.0\r\n\r\n");
         let (seen, _) = exchange(origin, bad)?;
         assert_eq!(seen, vec![Seen::Strike(IpAddr::V4(client))]);
 

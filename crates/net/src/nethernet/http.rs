@@ -170,7 +170,6 @@ pub enum HttpError {
     UnsupportedVersion,
     NotFound,
     MethodNotAllowed { allowed: Method },
-    QueryNotAllowed,
     InvalidNetworkId,
     MalformedHeader,
     ObsoleteLineFolding,
@@ -240,7 +239,6 @@ impl fmt::Display for HttpError {
             Self::MethodNotAllowed { allowed } => {
                 write!(f, "method not allowed, expected {}", allowed.as_str())
             }
-            Self::QueryNotAllowed => f.write_str("query string not allowed"),
             Self::InvalidNetworkId => f.write_str("invalid network id"),
             Self::MalformedHeader => f.write_str("malformed header"),
             Self::ObsoleteLineFolding => f.write_str("obsolete line folding"),
@@ -512,12 +510,10 @@ fn parse_request_line(line: &[u8]) -> Result<Target, HttpError> {
     if target.first() != Some(&b'/') {
         return Err(HttpError::MalformedRequestLine);
     }
-    if target.contains(&b'?') {
-        return Err(HttpError::QueryNotAllowed);
-    }
-    let parsed = if target == STATUS_PATH {
+    let path = target.split(|&b| b == b'?').next().unwrap_or_default();
+    let parsed = if path == STATUS_PATH {
         Target::Status
-    } else if let Some(id) = target.strip_prefix(JOIN_PREFIX) {
+    } else if let Some(id) = path.strip_prefix(JOIN_PREFIX) {
         Target::Join(NetworkId::parse(id)?)
     } else {
         return Err(HttpError::NotFound);
@@ -723,7 +719,7 @@ v=0\r\n";
     }
 
     #[test]
-    fn routes_and_methods() {
+    fn routes_and_methods() -> TestResult {
         assert_eq!(
             parse(b"POST /v1/join HTTP/1.1\r\n\r\n"),
             Err(HttpError::MethodNotAllowed {
@@ -757,7 +753,18 @@ v=0\r\n";
         );
         assert_eq!(
             parse(b"GET /v1/join?x=1 HTTP/1.1\r\n\r\n"),
-            Err(HttpError::QueryNotAllowed)
+            Ok(Progress::Complete(Request::Status))
+        );
+        assert_eq!(
+            parse(b"GET /v1/join?version=1.26.70&protocol=2259&platform=8&id=5636506922407451927 HTTP/1.1\r\nUser-Agent: libhttpclient/1.0.0.0\r\nHost: 127.0.0.1:19132\r\nConnection: Keep-Alive\r\n\r\n"),
+            Ok(Progress::Complete(Request::Status))
+        );
+        assert_eq!(
+            parse(b"POST /v1/join/42?x=1 HTTP/1.1\r\nContent-Type: application/sdp\r\nContent-Length: 5\r\n\r\nv=0\r\n"),
+            Ok(Progress::Complete(Request::Join {
+                network_id: NetworkId::parse(b"42")?,
+                offer: b"v=0\r\n".to_vec(),
+            }))
         );
         assert_eq!(
             parse(b"GET http://a/v1/join HTTP/1.1\r\n\r\n"),
@@ -776,6 +783,7 @@ v=0\r\n";
         req.extend_from_slice(&long_id);
         req.extend_from_slice(b" HTTP/1.1\r\n\r\n");
         assert_eq!(parse(&req), Err(HttpError::InvalidNetworkId));
+        Ok(())
     }
 
     #[test]
