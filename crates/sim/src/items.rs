@@ -15,12 +15,15 @@ use crate::movement::physics::sweep_axes;
 use crate::movement::world::BlockQuery;
 
 pub const MERGE_INTERVAL: u32 = 10;
+pub const RESTING_MERGE_INTERVAL: u32 = 100;
+pub const FRESH_TICKS: u32 = 200;
 pub const REACH_GROW: Vec3f = [1.0, 0.5, 1.0];
 pub const OVERFLOW_MERGE_DISTANCE: f32 = 4.0;
 pub const OVERFLOW_MERGE_TARGETS: usize = 4;
 pub const MOVE_EPSILON: f32 = 1e-3;
 pub const REST_EPSILON: f32 = 1e-3;
 pub const VOID_Y: f32 = -128.0;
+pub const WAKE_DISTANCE: f32 = 2.0;
 pub const SHIELD: &str = "minecraft:shield";
 
 fn v(a: Vec3f) -> Vec3 {
@@ -299,7 +302,7 @@ impl Items {
                 continue;
             }
             let before = item.position;
-            if physics(&mut item, world).is_some() && !finite(item.position) {
+            if !item.resting() && physics(&mut item, world).is_some() && !finite(item.position) {
                 item.position = before;
                 item.velocity = [0.0; 3];
             }
@@ -332,7 +335,12 @@ impl Items {
             return false;
         };
         let max = table.max_stack(item.stack.item);
-        let turn = item.age.wrapping_add(handle.slot()) % MERGE_INTERVAL == 0;
+        let interval = if item.resting() && item.age > FRESH_TICKS {
+            RESTING_MERGE_INTERVAL
+        } else {
+            MERGE_INTERVAL
+        };
+        let turn = item.age.wrapping_add(handle.slot()) % interval == 0;
         if !turn || item.pickup_delay > 0 || item.stack.count >= max {
             return false;
         }
@@ -446,6 +454,27 @@ impl Items {
                 ..item.stack
             },
         ))
+    }
+
+    pub fn wake(&mut self, pos: BlockPos) {
+        let centre = [pos.x as f32 + 0.5, pos.y as f32 + 0.5, pos.z as f32 + 0.5];
+        let reach = WAKE_DISTANCE * WAKE_DISTANCE;
+        let mut near = Vec::new();
+        for chunk in around(pos.chunk()) {
+            for &h in self.in_chunk(chunk) {
+                if self
+                    .get(h)
+                    .is_some_and(|(_, i)| distance_sq(i.position, centre) <= reach)
+                {
+                    near.push(h);
+                }
+            }
+        }
+        for h in near {
+            if let Some(item) = self.entities.get_mut(h).and_then(|e| e.item_mut()) {
+                item.on_ground = false;
+            }
+        }
     }
 
     pub fn remove(&mut self, handle: Handle) -> Option<RuntimeId> {
@@ -566,6 +595,42 @@ mod tests {
         assert!(item.resting());
         assert!(item.position[1].abs() < 1e-4, "{:?}", item.position);
         assert!((item.position[0] - 3.5).abs() < 2.0);
+    }
+
+    #[test]
+    fn resting_items_fall_again_once_woken() {
+        let mut ids = RuntimeIds::new();
+        let mut it = items();
+        let mut world = floor();
+        assert!(
+            it.spawn_thrown(
+                &mut ids,
+                stack("minecraft:dirt", 1),
+                [0.5, -1.4, 0.5],
+                0.0,
+                90.0
+            )
+            .is_ok()
+        );
+        for _ in 0..30 {
+            it.step(&world, &mut ids, table());
+        }
+        let y = |it: &Items| {
+            it.entities()
+                .iter()
+                .find_map(|(_, e)| e.item().map(|i| i.position[1]))
+        };
+        assert_eq!(y(&it), Some(0.0));
+        world.floor_top = -3;
+        for _ in 0..30 {
+            it.step(&world, &mut ids, table());
+        }
+        assert_eq!(y(&it), Some(0.0), "resting items do not look at the world");
+        it.wake(BlockPos::new(0, -1, 0));
+        for _ in 0..30 {
+            it.step(&world, &mut ids, table());
+        }
+        assert_eq!(y(&it), Some(-3.0));
     }
 
     #[test]
@@ -788,5 +853,73 @@ mod tests {
             wire_item(table(), states, BlockIdMode::Sequential, None, Some(9)),
             ItemInstance::default()
         );
+    }
+    #[test]
+    #[ignore = "benchmark: cargo test --release -p lesslands-sim -- --ignored --nocapture"]
+    fn bench_item_step() -> Result<(), Box<dyn std::error::Error>> {
+        use crate::movement::{SolidBlocks, WorldView};
+        use lesslands_world::{FlatGenerator, Region};
+        let states = BlockStates::vanilla()?;
+        let generator = FlatGenerator::vanilla(&states)?;
+        let side = 14;
+        let mut region = Region::whole_world(4096);
+        for x in -side..side {
+            for z in -side..side {
+                region.adopt(generator.generate(ChunkPos::new(x, z)))?;
+            }
+        }
+        let solids = SolidBlocks::from_states(&states);
+        let world = WorldView::new(&region, &solids);
+        let kinds: Vec<_> = table().ids().take(512).collect();
+        let mut ids = RuntimeIds::new();
+        let mut it = Items::new(Caps::default(), 1 << 16, 3);
+        let mut rng = Rng::new(9);
+        let span = (side * 16) as u64;
+        for n in 0..200_000usize {
+            let x = (rng.next_u64() % (2 * span)) as i32 - side * 16;
+            let z = (rng.next_u64() % (2 * span)) as i32 - side * 16;
+            let item = kinds[n % kinds.len()];
+            let _ = it.spawn_block_drop(
+                &mut ids,
+                table(),
+                Stack::new(item, 1),
+                BlockPos::new(x, -60, z),
+            );
+        }
+        let settle = std::time::Instant::now();
+        for _ in 0..40 {
+            it.step(&world, &mut ids, table());
+        }
+        let falling = settle.elapsed() / 40;
+        for _ in 0..FRESH_TICKS {
+            it.step(&world, &mut ids, table());
+        }
+        let resting_from = std::time::Instant::now();
+        let rounds = 100;
+        for _ in 0..rounds {
+            std::hint::black_box(it.step(&world, &mut ids, table()));
+        }
+        let resting = resting_from.elapsed() / rounds;
+        let bodies: Vec<Aabb> = (0..100)
+            .map(|i| {
+                let x = (i % 10) as f32 * 40.0 - 200.0;
+                let z = (i / 10) as f32 * 40.0 - 200.0;
+                Aabb::new(vec3(x, -60.0, z), vec3(x + 0.6, -58.2, z + 0.6))
+            })
+            .collect();
+        let pick_from = std::time::Instant::now();
+        for _ in 0..rounds {
+            std::hint::black_box(it.pickups(&bodies));
+        }
+        let pick = pick_from.elapsed() / rounds;
+        println!(
+            "item step: {} items in {} chunks; {:.2} ms per tick while falling, {:.2} ms at rest after {FRESH_TICKS} ticks; pickup scan for 100 players {:.3} ms",
+            it.len(),
+            it.entities().indexed_chunks(),
+            falling.as_secs_f64() * 1e3,
+            resting.as_secs_f64() * 1e3,
+            pick.as_secs_f64() * 1e3,
+        );
+        Ok(())
     }
 }
