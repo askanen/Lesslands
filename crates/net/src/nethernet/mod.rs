@@ -10,3 +10,6 @@ pub mod sdp;
 pub mod stun;
 
 mod json;
+
+#[cfg(test)]
+mod properties;

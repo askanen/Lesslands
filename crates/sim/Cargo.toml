@@ -13,5 +13,8 @@ lesslands-proto = { path = "../proto" }
 lesslands-world = { path = "../world" }
 lesslands-guard = { path = "../guard" }
 
+[dev-dependencies]
+proptest.workspace = true
+
 [lints]
 workspace = true

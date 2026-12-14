@@ -16,5 +16,8 @@ base64ct = { version = "1.8.3", features = ["alloc"] }
 p384 = { version = "0.14.0", default-features = false, features = ["ecdsa", "pkcs8"] }
 rsa = { version = "0.10.0", default-features = false, features = ["pkcs1v15"] }
 
+[dev-dependencies]
+proptest.workspace = true
+
 [lints]
 workspace = true

@@ -21,6 +21,9 @@ mod token;
 #[cfg(test)]
 mod test_util;
 
+#[cfg(test)]
+mod properties;
+
 pub use client_data::{ClientData, PersonaPiece, PieceTintColor, Skin, SkinAnimation, SkinImage};
 pub use error::{AuthError, FieldProblem, JsonError, JwksError, JwksFileError, Part};
 pub use jwks::Jwks;
