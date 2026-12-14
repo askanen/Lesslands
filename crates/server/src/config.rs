@@ -66,6 +66,7 @@ pub struct FlatLayer {
 pub enum GeneratorKind {
     #[default]
     Flat,
+    Vanilla,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -342,7 +343,7 @@ impl Config {
              compression_threshold = {}\n\
              \n\
              [world]\n\
-             # \"flat\" only for now.\n\
+             # \"flat\" or \"vanilla\" (terrain shape, water and biomes; no surface, caves fill with water).\n\
              generator = {}\n\
              seed = {}\n\
              # Chunks from 0,0 along x or z past which nothing is generated, 1 to {MAX_RADIUS_LIMIT}.\n\
@@ -372,6 +373,7 @@ impl Config {
             n.compression_threshold,
             quote(match w.generator {
                 GeneratorKind::Flat => "flat",
+                GeneratorKind::Vanilla => "vanilla",
             }),
             w.seed,
             w.radius_limit,
@@ -629,13 +631,8 @@ fn apply(config: &mut Config, entry: &Entry) -> Result<(), String> {
         ("world", "generator") => {
             c.world.generator = match string(v)? {
                 "flat" => GeneratorKind::Flat,
-                "vanilla" => {
-                    return Err(
-                        "\"vanilla\" terrain is not available yet; only \"flat\" is supported"
-                            .into(),
-                    );
-                }
-                _ => return Err("expected \"flat\"".into()),
+                "vanilla" => GeneratorKind::Vanilla,
+                _ => return Err("expected \"flat\" or \"vanilla\"".into()),
             };
         }
         ("world", "seed") => c.world.seed = integer(v)?,
@@ -1068,11 +1065,12 @@ mod tests {
     }
 
     #[test]
-    fn vanilla_terrain_is_refused_with_a_reason() {
-        assert_eq!(
-            problem("[world]\ngenerator = \"vanilla\"").as_deref(),
-            Some("\"vanilla\" terrain is not available yet; only \"flat\" is supported")
-        );
+    fn vanilla_terrain_is_accepted() -> Result<(), Invalid> {
+        let config = Config::parse(b"[world]\ngenerator = \"vanilla\"")?;
+        assert_eq!(config.world.generator, GeneratorKind::Vanilla);
+        let written = Config::parse(config.render().as_bytes())?;
+        assert_eq!(written.world.generator, GeneratorKind::Vanilla);
+        Ok(())
     }
 
     #[test]

@@ -697,7 +697,7 @@ impl Harness {
                 _ => None,
             })
             .ok_or("no StartGame")?;
-        assert_eq!(start.world_seed, 7);
+        assert_eq!(start.world_seed, 0);
         assert!(start.block_network_ids_are_hashes);
         assert!((start.player_position.y - (-60.0 + 1.62)).abs() < 0.01);
         let stack = self

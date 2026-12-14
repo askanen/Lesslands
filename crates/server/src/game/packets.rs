@@ -117,7 +117,7 @@ pub fn start_game(
         player_position: eye,
         pitch: 0.0,
         yaw: 0.0,
-        world_seed: world.seed,
+        world_seed: 0,
         spawn_biome_type: SpawnBiomeType::Default,
         user_defined_biome_name: "plains".into(),
         dimension: Dimension::Overworld,
