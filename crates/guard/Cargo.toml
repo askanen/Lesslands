@@ -11,5 +11,8 @@ publish.workspace = true
 lesslands-types = { path = "../types" }
 lesslands-proto = { path = "../proto" }
 
+[dev-dependencies]
+proptest.workspace = true
+
 [lints]
 workspace = true

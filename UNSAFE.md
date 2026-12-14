@@ -72,3 +72,7 @@ The fuzz harness under `fuzz/` is not part of the server and is exempt: `libfuzz
 | `curve25519-dalek-derive` 0.1.1 | Build time only, target-feature macro of `curve25519-dalek` | Generates `unsafe fn` wrappers for `#[target_feature]` | Same as `proc-macro2` |
 | `rand` 0.10.5 | `dimpl` RNG wrapper; the seeded `StdRng` path is only enabled by `str0m`'s `_internal_test_exports` feature, which we never turn on | Thread-local generator access, buffer `transmute` | Review on each bump |
 | `semver` 1.0.28 | Build time only, `rustc_version` in the build script of `curve25519-dalek` | Packed small-string representation | Same as `proc-macro2` |
+| `proptest` 1.12.0 | Dev-only: property tests of every decoder (`dev-dependencies` of `proto`, `net`, `auth`, `world`, `sim`, `guard`); never in the server binary | Test-runner RNG state and scoped panic hook (raw pointer to the previous hook) | Review on each bump; dev-only |
+| `bitflags` 2.13.2 | Dev-only: flag types in `proptest` | `unsafe impl` of the optional `bytemuck` traits, never enabled here | Same as `proptest` |
+| `core_detect` 1.0.0 | Dev-only: CPU feature detection for `proptest` hardware RNG paths | `cpuid` and `xgetbv` intrinsics | Same as `proptest` |
+| `unarray` 0.1.4 | Dev-only: fixed-size array strategies in `proptest` | `MaybeUninit` initialisation of arrays | Same as `proptest` |

@@ -11,5 +11,8 @@ publish.workspace = true
 lesslands-types = { path = "../types" }
 miniz_oxide = { version = "0.9.1", default-features = false, features = ["with-alloc"] }
 
+[dev-dependencies]
+proptest.workspace = true
+
 [lints]
 workspace = true
