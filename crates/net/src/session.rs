@@ -35,6 +35,9 @@ pub enum NetCommand {
     Silence {
         session: SessionId,
     },
+    Strike {
+        session: SessionId,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

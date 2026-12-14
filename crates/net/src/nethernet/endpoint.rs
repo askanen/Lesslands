@@ -471,6 +471,11 @@ impl Endpoint {
                 self.drop_session(session, DisconnectReason::Silenced, now);
                 self.strike(ip, now);
             }
+            NetCommand::Strike { session } => {
+                if let Some(ip) = self.sessions.get(&session).map(|s| s.ip) {
+                    self.strike(ip, now);
+                }
+            }
         }
     }
 
