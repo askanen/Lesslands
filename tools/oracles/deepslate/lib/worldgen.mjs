@@ -1,8 +1,10 @@
-import { RandomState } from 'deepslate';
+import { ds, isLegacy, PACKAGE } from './deepslate.mjs';
 import { makeMeta } from './format.mjs';
 import { integerPoints } from './points.mjs';
 
-const ROUTER_FIELDS = [
+const { RandomState } = ds;
+
+const LEGACY_ROUTER_FIELDS = [
   ['barrier', 'barrier'],
   ['fluid_level_floodedness', 'fluidLevelFloodedness'],
   ['fluid_level_spread', 'fluidLevelSpread'],
@@ -20,8 +22,20 @@ const ROUTER_FIELDS = [
   ['vein_gap', 'veinGap'],
 ];
 
+const CURRENT_ROUTER_FIELDS = [
+  ['temperature', 'temperature'],
+  ['vegetation', 'vegetation'],
+  ['continents', 'continents'],
+  ['erosion', 'erosion'],
+  ['depth', 'depth'],
+  ['ridges', 'ridges'],
+  ['final_density', 'finalDensity'],
+];
+
+const ROUTER_FIELDS = isLegacy ? LEGACY_ROUTER_FIELDS : CURRENT_ROUTER_FIELDS;
+
 function packMeta(context, kind, extra) {
-  return makeMeta(kind, { pack: context.description, ...extra });
+  return makeMeta(kind, { pack: context.description, ...extra }, PACKAGE);
 }
 
 function evaluate(fn, x, y, z) {
@@ -55,14 +69,18 @@ export function routerVectors(context, seeds, pointCount = 64) {
   });
   return {
     meta: packMeta(context, 'router', {
-      note: 'values at block coordinates; final_density and any interpolated function use deepslate cell interpolation with the cell size of the noise settings',
+      note: isLegacy
+        ? 'values at block coordinates; final_density and any interpolated function use deepslate cell interpolation with the cell size of the noise settings'
+        : 'values at block coordinates; interpolated functions use deepslate cell interpolation with their own cell_size_xz and cell_size_y',
     }),
-    noise: {
-      min_y: context.settings.noise.minY,
-      height: context.settings.noise.height,
-      size_horizontal: context.settings.noise.xzSize,
-      size_vertical: context.settings.noise.ySize,
-    },
+    noise: isLegacy
+      ? {
+          min_y: context.settings.noise.minY,
+          height: context.settings.noise.height,
+          size_horizontal: context.settings.noise.xzSize,
+          size_vertical: context.settings.noise.ySize,
+        }
+      : { min_y: context.settings.noise.minY, height: context.settings.noise.height },
     points,
     seeds: perSeed,
   };

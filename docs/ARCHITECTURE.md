@@ -31,7 +31,7 @@ Read [DECISIONS.md](DECISIONS.md) first. This document says how the decisions ar
 | `server` | Binary: config, startup, shutdown, logs | 0 |
 | `leveldb` | Safe reader and writer for Mojang's LevelDB world format | 2 |
 | `storage` | Own world format (D17): region files, chunk records, world metadata, the storage I/O thread and the disk `ChunkSource` in front of generation (`docs/STORAGE.md`) | 2 (chunks done in phase 1) |
-| `worldgen` | Chunk source behind `world::ChunkSource`: scheduler, per-player limits, dedicated generation pool, generators (flat now, vanilla-like terrain under D36); random sources, noises and density functions (`docs/WORLDGEN.md`) | 0 (flat), W1+ (terrain) |
+| `worldgen` | Chunk source behind `world::ChunkSource`: scheduler, per-player limits, dedicated generation pool, generators (flat; vanilla terrain shape and biomes from the Java 26.3 definitions, D36, D39); random sources, noises, density functions, biome search (`docs/WORLDGEN.md`) | 0 (flat), W1+ (terrain) |
 | `plugin-api` | WIT interface and guest SDK (MIT OR Apache-2.0, D15) | 3 |
 | `plugin-host` | wasmtime host, limits, event batching | 3 |
 | `panel` | Built-in web panel | 4 |

@@ -58,6 +58,10 @@ use super::start_game::{
     GatheringJoinInfo, Generator, PlayerMovementSettings, PlayerPermissions, ServerJoinInformation,
     SpawnBiomeType, StartGame, StoreEntryPointInfo,
 };
+use super::survival::{
+    ActorEvent, MAX_TEXT_CHAT_ID_LEN, MAX_TEXT_LEN, MAX_TEXT_PARAMETERS, MAX_TEXT_SOURCE_LEN,
+    MAX_TEXT_XUID_LEN, PlayerActionPacket, Respawn, RespawnState, Text, TextKind,
+};
 use super::{ClientPacket, ServerPacket};
 use crate::io::{DecodeError, Reader, Writer};
 use crate::packet::{Packet, decode_body};
@@ -1303,6 +1307,104 @@ fn level_event() -> impl Strategy<Value = LevelEvent> {
     })
 }
 
+fn respawn() -> impl Strategy<Value = Respawn> {
+    (vec3(), 0u8..3, any::<u64>()).prop_map(|(position, state, entity_runtime_id)| Respawn {
+        position,
+        state: RespawnState::from_raw(state).unwrap(),
+        entity_runtime_id,
+    })
+}
+
+fn actor_event() -> impl Strategy<Value = ActorEvent> {
+    (
+        any::<u64>(),
+        any::<u8>(),
+        any::<i32>(),
+        prop::option::of(vec3()),
+    )
+        .prop_map(
+            |(entity_runtime_id, event, data, fire_at_position)| ActorEvent {
+                entity_runtime_id,
+                event,
+                data,
+                fire_at_position,
+            },
+        )
+}
+
+fn player_action_packet() -> impl Strategy<Value = PlayerActionPacket> {
+    (
+        any::<u64>(),
+        0i32..39,
+        block_pos(),
+        block_pos(),
+        any::<i32>(),
+    )
+        .prop_map(
+            |(entity_runtime_id, action, block_position, result_position, face)| {
+                PlayerActionPacket {
+                    entity_runtime_id,
+                    action: PlayerAction::from_raw(action).unwrap(),
+                    block_position,
+                    result_position,
+                    face,
+                }
+            },
+        )
+}
+
+fn text() -> impl Strategy<Value = Text> {
+    (
+        0u8..12,
+        any::<bool>(),
+        "\\PC{0,20}",
+        "\\PC{1,40}",
+        small(short(), MAX_TEXT_PARAMETERS),
+        any::<bool>(),
+        "[0-9]{0,20}",
+        short(),
+        prop::option::of(short()),
+    )
+        .prop_map(
+            |(
+                kind,
+                needs_translation,
+                source,
+                message,
+                parameters,
+                queue,
+                xuid,
+                chat,
+                filtered,
+            )| {
+                let kind = TextKind::from_raw(kind).unwrap();
+                let authored = matches!(
+                    kind,
+                    TextKind::Chat | TextKind::Whisper | TextKind::Announcement
+                );
+                let with_parameters = matches!(
+                    kind,
+                    TextKind::Translation | TextKind::Popup | TextKind::JukeboxPopup
+                );
+                Text {
+                    kind,
+                    needs_translation,
+                    source_name: if authored { source } else { String::new() },
+                    message,
+                    parameters: if with_parameters {
+                        parameters
+                    } else {
+                        Vec::new()
+                    },
+                    queue: with_parameters && queue,
+                    xuid,
+                    platform_chat_id: chat,
+                    filtered_message: filtered,
+                }
+            },
+        )
+}
+
 fn flips() -> impl Strategy<Value = Vec<(usize, u8)>> {
     prop::collection::vec((any::<usize>(), any::<u8>()), 0..4)
 }
@@ -1422,6 +1524,10 @@ packet_properties! {
     set_actor_data_round_trip: SetActorData = set_actor_data();
     update_block_round_trip: UpdateBlock = update_block();
     level_event_round_trip: LevelEvent = level_event();
+    respawn_round_trip: Respawn = respawn();
+    actor_event_round_trip: ActorEvent = actor_event();
+    player_action_packet_round_trip: PlayerActionPacket = player_action_packet();
+    text_round_trip: Text = text();
 }
 
 fn client_bounds(p: &ClientPacket) -> bool {
@@ -1460,7 +1566,9 @@ fn client_bounds(p: &ClientPacket) -> bool {
         | ClientPacket::SetLocalPlayerAsInitialised(_)
         | ClientPacket::ServerboundLoadingScreen(_)
         | ClientPacket::ClientMovementPredictionSync(_)
-        | ClientPacket::NetworkStackLatency(_) => true,
+        | ClientPacket::NetworkStackLatency(_)
+        | ClientPacket::Respawn(_)
+        | ClientPacket::PlayerActionPacket(_) => true,
     }
 }
 
@@ -1547,7 +1655,21 @@ fn server_bounds(p: &ServerPacket) -> bool {
                 && p.properties.ints.len() <= MAX_ENTITY_PROPERTIES
                 && p.properties.floats.len() <= MAX_ENTITY_PROPERTIES
         }
+        ServerPacket::Text(p) => {
+            p.message.len() <= MAX_TEXT_LEN
+                && !p.message.is_empty()
+                && p.source_name.len() <= MAX_TEXT_SOURCE_LEN
+                && p.parameters.len() <= MAX_TEXT_PARAMETERS
+                && p.parameters.iter().all(|x| x.len() <= MAX_TEXT_LEN)
+                && p.xuid.len() <= MAX_TEXT_XUID_LEN
+                && p.platform_chat_id.len() <= MAX_TEXT_CHAT_ID_LEN
+                && p.filtered_message
+                    .as_ref()
+                    .is_none_or(|m| m.len() <= MAX_TEXT_LEN)
+        }
         ServerPacket::NetworkSettings(_)
+        | ServerPacket::Respawn(_)
+        | ServerPacket::ActorEvent(_)
         | ServerPacket::UpdateBlock(_)
         | ServerPacket::LevelEvent(_)
         | ServerPacket::PlayStatus(_)
@@ -1574,6 +1696,8 @@ fn client_ids() -> Vec<u32> {
         ClientMovementPredictionSync::ID,
         NetworkStackLatency::ID,
         PacketViolationWarning::ID,
+        Respawn::ID,
+        PlayerActionPacket::ID,
     ]
 }
 
@@ -1604,6 +1728,9 @@ fn server_ids() -> Vec<u32> {
         SetActorData::ID,
         UpdateBlock::ID,
         LevelEvent::ID,
+        Respawn::ID,
+        ActorEvent::ID,
+        Text::ID,
     ]
 }
 

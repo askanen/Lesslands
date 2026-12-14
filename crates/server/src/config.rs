@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use lesslands_guard::GuardConfig;
+use lesslands_sim::survival::Difficulty;
 use lesslands_world::BlockIdMode;
 use lesslands_worldgen::settings::{
     self as worldgen, MAX_CACHE_MIB, MAX_IN_FLIGHT, MAX_QUEUE, MAX_RADIUS_LIMIT, MAX_RATE,
@@ -50,6 +51,7 @@ pub struct ServerSection {
     pub max_players: u32,
     pub view_distance: u32,
     pub game_mode: Mode,
+    pub difficulty: Difficulty,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -72,6 +74,7 @@ pub struct FlatLayer {
 pub enum GeneratorKind {
     #[default]
     Flat,
+    Vanilla,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -182,6 +185,7 @@ impl Default for Config {
                 max_players: 20,
                 view_distance: 8,
                 game_mode: Mode::Survival,
+                difficulty: Difficulty::Normal,
             },
             network: NetworkSection {
                 bind: IpAddr::V4(Ipv4Addr::UNSPECIFIED),
@@ -372,6 +376,8 @@ impl Config {
              view_distance = {}\n\
              # \"survival\" or \"creative\".\n\
              game_mode = {}\n\
+             # \"peaceful\", \"easy\", \"normal\" or \"hard\".\n\
+             difficulty = {}\n\
              \n\
              [network]\n\
              bind = {}\n\
@@ -386,7 +392,8 @@ impl Config {
              [world]\n\
              # Folder name of the world under {WORLDS_DIR}/, unless [storage] path is set.\n\
              level_name = {}\n\
-             # \"flat\" only for now. A saved world keeps its generator, seed and layers.\n\
+             # \"flat\" or \"vanilla\" (terrain shape, water and biomes; no surface, caves fill with water).\n\
+             # A saved world keeps its generator, seed and flat layers.\n\
              generator = {}\n\
              seed = {}\n\
              # Chunks from 0,0 along x or z past which nothing is generated, 1 to {MAX_RADIUS_LIMIT}.\n\
@@ -408,6 +415,7 @@ impl Config {
                 Mode::Survival => "survival",
                 Mode::Creative => "creative",
             }),
+            quote(s.difficulty.name()),
             quote(&n.bind.to_string()),
             n.udp_port,
             n.signaling_port,
@@ -417,6 +425,7 @@ impl Config {
             quote(&w.level_name),
             quote(match w.generator {
                 GeneratorKind::Flat => "flat",
+                GeneratorKind::Vanilla => "vanilla",
             }),
             w.seed,
             w.radius_limit,
@@ -678,6 +687,11 @@ fn apply(config: &mut Config, entry: &Entry) -> Result<(), String> {
                 _ => return Err("expected \"survival\" or \"creative\"".into()),
             };
         }
+        ("server", "difficulty") => {
+            c.server.difficulty = Difficulty::from_name(string(v)?).ok_or_else(|| {
+                "expected \"peaceful\", \"easy\", \"normal\" or \"hard\"".to_owned()
+            })?;
+        }
         ("network", "bind") => {
             c.network.bind = string(v)?
                 .parse()
@@ -694,13 +708,8 @@ fn apply(config: &mut Config, entry: &Entry) -> Result<(), String> {
         ("world", "generator") => {
             c.world.generator = match string(v)? {
                 "flat" => GeneratorKind::Flat,
-                "vanilla" => {
-                    return Err(
-                        "\"vanilla\" terrain is not available yet; only \"flat\" is supported"
-                            .into(),
-                    );
-                }
-                _ => return Err("expected \"flat\"".into()),
+                "vanilla" => GeneratorKind::Vanilla,
+                _ => return Err("expected \"flat\" or \"vanilla\"".into()),
             };
         }
         ("world", "level_name") => c.world.level_name = level_name(v)?,
@@ -1061,6 +1070,7 @@ mod tests {
         config.guard.blocks.reach = 6.5;
         config.guard.blocks.creative_reach = 12.0;
         config.server.game_mode = Mode::Creative;
+        config.server.difficulty = Difficulty::Hard;
         config.login = LoginSection {
             workers: 3,
             queue: 4096,
@@ -1159,6 +1169,8 @@ mod tests {
             "[guard.movement]\nmax_teleport_distance = 1.0",
             "[guard]\nmovement = \"strict\"",
             "[server]\ngame_mode = \"adventure\"",
+            "[server]\ndifficulty = \"insane\"",
+            "[server]\ndifficulty = 2",
             "[server]\ngame_mode = 1",
             "[guard.blocks]\nreach = 0",
             "[guard.blocks]\nreach = -3.0",
@@ -1184,11 +1196,12 @@ mod tests {
     }
 
     #[test]
-    fn vanilla_terrain_is_refused_with_a_reason() {
-        assert_eq!(
-            problem("[world]\ngenerator = \"vanilla\"").as_deref(),
-            Some("\"vanilla\" terrain is not available yet; only \"flat\" is supported")
-        );
+    fn vanilla_terrain_is_accepted() -> Result<(), Invalid> {
+        let config = Config::parse(b"[world]\ngenerator = \"vanilla\"")?;
+        assert_eq!(config.world.generator, GeneratorKind::Vanilla);
+        let written = Config::parse(config.render().as_bytes())?;
+        assert_eq!(written.world.generator, GeneratorKind::Vanilla);
+        Ok(())
     }
 
     #[test]

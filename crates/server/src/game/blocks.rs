@@ -298,6 +298,7 @@ impl Game {
             self.refuse(s, pos, Refusal::NotLoaded, now);
             return;
         }
+        self.block_broken(s);
         let ids = self.setup.ids;
         let old = self.states.network_id(breaking.state, ids).unwrap_or(0);
         let new = self.states.network_id(air, ids).unwrap_or(0);

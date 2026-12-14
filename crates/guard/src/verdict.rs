@@ -17,6 +17,7 @@ pub enum Reason {
     Corrections,
     Malformed,
     InflatedBytes,
+    LifeState,
 }
 
 #[must_use]

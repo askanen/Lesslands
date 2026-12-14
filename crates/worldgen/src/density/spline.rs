@@ -1,6 +1,6 @@
 use super::SplineRounding;
 use super::graph::UnaryOp;
-use crate::math::{clamp, round32};
+use crate::math::{clamp, float_lerp, round32};
 
 pub fn apply_unary(op: UnaryOp, value: f64) -> f64 {
     match op {
@@ -25,6 +25,7 @@ pub fn apply_unary(op: UnaryOp, value: f64) -> f64 {
             let c = clamp(value, -1.0, 1.0);
             c / 2.0 - c * c * c / 24.0
         }
+        UnaryOp::Negate => -value,
     }
 }
 
@@ -52,10 +53,6 @@ pub struct CompiledPoint {
 pub struct CompiledSpline {
     pub coordinate: u32,
     pub points: Vec<CompiledPoint>,
-}
-
-fn float_lerp(t: f64, a: f64, b: f64) -> f64 {
-    round32(a + round32(t * round32(b - a)))
 }
 
 fn interval_start(points: &[CompiledPoint], coordinate: f64) -> usize {

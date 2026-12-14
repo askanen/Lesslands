@@ -26,8 +26,22 @@ export function writeJson(path, object) {
   writeFileSync(path, `{\n${lines.join(',\n')}\n}\n`);
 }
 
-export function makeMeta(kind, extra = {}) {
-  const deepslate = readPackage('deepslate');
+const FORMATS = {
+  'deepslate-0.24': {
+    java_format:
+      'Java Edition 1.21.x data pack format, up to about 1.21.8 (deepslate 0.24.0 predates preliminary_surface_level, added in 0.25.0)',
+    precision: 'float64, except cubic splines which deepslate evaluates in float32',
+  },
+  deepslate: {
+    java_format:
+      'Java Edition 26.3 data pack format: fBm noise definitions, cache, interpolated with cell sizes, gradient, lerp, interval_select, aquifers and ore veins outside the router',
+    precision:
+      'float64, except cubic splines (float32 constants and arithmetic, coordinate kept in float64) and the lerp of the lerp function and of old_blended_noise (float32); Java 26.3 evaluates density functions and noises in single precision, deepslate does not',
+  },
+};
+
+export function makeMeta(kind, extra = {}, packageName = 'deepslate-0.24') {
+  const deepslate = readPackage(packageName);
   return {
     kind,
     generator: 'tools/oracles/deepslate/generate.mjs',
@@ -41,8 +55,7 @@ export function makeMeta(kind, extra = {}) {
         return [name, `${pkg.version} ${typeof pkg.license === 'string' ? pkg.license : JSON.stringify(pkg.license)}`];
       }),
     ),
-    java_format: 'Java Edition 1.21.x data pack format, up to about 1.21.8 (deepslate 0.24.0 predates preliminary_surface_level, added in 0.25.0)',
-    precision: 'float64, except cubic splines which deepslate evaluates in float32',
+    ...FORMATS[packageName],
     node: process.version,
     ...extra,
   };

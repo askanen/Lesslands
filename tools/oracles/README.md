@@ -8,7 +8,7 @@ Generators of test vectors from independent implementations. Their output is com
 | `bedsim/` (Go module) | `movement/`: per-tick inputs, position, velocity and on-ground for scripted and seeded random traces (walk, sprint, jump, sneak at an edge, step-up, fall), with the world they run in | bedsim commit 9c12b344afde (pulls Dragonfly 3e3556bddb5f and gophertunnel 1706d533aa80); observed against BDS up to 1.26.52 | MIT |
 | `login_vectors.py` | `login/`: connection requests (OIDC RS256 token, ES384 client data, JWKS, fixed time) with the verdict expected from RFC 7515/7519 and the protocol notes | Python 3.14.10, `cryptography` 51.0.1 | Apache-2.0 OR BSD-3-Clause |
 | `zlib_vectors.py` | `deflate/`: raw deflate streams (wbits=-15) at several levels and strategies, malformed and mutated streams with zlib's verdict | Python 3.14.10, zlib 1.3.1.zlib-ng | Zlib |
-| `deepslate/` (Node project) | world generation vectors, see below: `rng`, `noise`, `climate`, `router`, `biomes`, `height`; `compare.mjs` checks deepslate against cubiomes | deepslate 0.24.0 (npm) | MIT; dependencies gl-matrix MIT, md5 BSD-3-Clause, pako MIT AND Zlib, charenc and crypt BSD-3-Clause, is-buffer MIT |
+| `deepslate/` (Node project) | world generation vectors, see below: `rng`, `noise`, `climate`, `router`, `biomes`, `height`; `compare.mjs` checks deepslate against cubiomes | deepslate 0.24.0 (npm, Java 1.21 format) and 0.27.3 (npm, Java 26.3 format), both pinned | MIT; dependencies gl-matrix MIT, md5 BSD-3-Clause, pako MIT AND Zlib, charenc and crypt BSD-3-Clause, is-buffer MIT |
 | `cubiomes/` (C) | `build.sh` fetches and builds cubiomes; `dump.c` writes biome ids per quart, climate noise, RNG and noise samples as JSON | cubiomes commit e61f90580cbdd883214a8054670dacae655e59c0 (2024-11-10, up to Java 1.21 "WD") | MIT |
 | `bds-golden/` (Go module, Node script) | Bedrock terrain and biome summaries from a locally run BDS, and `compare.mjs` against deepslate or another BDS run, see below | BDS 1.26.70.3 (never redistributed); reads LevelDB with df-mc/goleveldb v1.1.9, NBT with gophertunnel v1.64.1, biome ids from Dragonfly v0.11.7-0.20261213220219-a17770d8eb50 | tool: AGPL-3.0-or-later; libraries BSD-3-Clause and MIT |
 
@@ -27,7 +27,7 @@ Movement traces are compared with a 1e-5 block tolerance: bedsim multiplies sin(
 
 ## World generation oracles
 
-Dev-only, nothing here is compiled into the server. Full outputs go to `tools/oracles/deepslate/out/`, `tools/oracles/cubiomes/out/` and `tools/oracles/bds-golden/out/` (git-ignored); a sample under 200 KB is committed in `tests/data/worldgen/` (provenance: `tests/data/worldgen/SOURCES.md`). Every JSON file carries a `meta` block with the oracle, its version, its licence and the data used.
+Dev-only, nothing here is compiled into the server. Full outputs go to `tools/oracles/deepslate/out/`, `tools/oracles/cubiomes/out/` and `tools/oracles/bds-golden/out/` (git-ignored); samples under 200 KB per oracle are committed in `tests/data/worldgen/` (provenance: `tests/data/worldgen/SOURCES.md`). Every JSON file carries a `meta` block with the oracle, its version, its licence and the data used.
 
 ### deepslate
 
@@ -39,7 +39,7 @@ node generate.mjs --out ../../../tests/data/worldgen/deepslate-synthetic --sampl
 node compare.mjs --report out/agreement.json
 ```
 
-`npm ci --ignore-scripts` installs the exact tree of `package-lock.json` (deepslate 0.24.0 pinned in `package.json` too) and runs no install script. Node 22 or later (tested with 26.15).
+`npm ci --ignore-scripts` installs the exact tree of `package-lock.json` and runs no install script. Node 22 or later (tested with 26.15). Two deepslate versions are pinned in `package.json`: 0.24.0 under the alias `deepslate-0.24` (Java 1.21 format: the synthetic pack and the 1.21.11 data) and 0.27.3 as `deepslate` (Java 26.3 format; MIT, published 2026-11-16, npm integrity `sha512-t2EhHT81xEDVG5qLAOvayU7A8HQCfdjmHyEE0TNRnCv3OH+EA4qSQ9Qs2kTETebZRp9jyv0/R+Vf5hOvxdr1eg==`, same dependencies). `DEEPSLATE=0.24` (default) or `DEEPSLATE=0.27` picks the one `router`, `biomes` and `height` use; `rng`, `noise`, `climate` and `compare.mjs` always use 0.24.0, whose vectors are committed.
 
 - `rng.json`: xoroshiro128++ for 8 seeds (including 0, -1 and the i64 limits): upgraded state, `nextLong`/`nextInt`/`nextFloat`/`nextDouble`, `fork`, `forkPositional`, `fromHashOf(name)` with the MD5 digest from `node:crypto`. Legacy section: `java.util.Random` values from the Java SE specification (reimplemented in `lib/random.mjs`) with a per-method verdict on deepslate.
 - `noise.json`: ImprovedNoise, PerlinNoise and NormalNoise for explicit xoroshiro states and for seed-derived named noises, and BlendedNoise (`old_blended_noise`). Octave parameters are test values chosen for coverage, not game data.
@@ -56,7 +56,20 @@ node generate.mjs --out out/vanilla --pack /path/to/pack-root --biome-list /path
 
 `--pack` is the directory that holds `data/<namespace>/worldgen/`. Without game data the harness runs on `fixtures/synthetic-pack/` (namespace `lesslands_test`, written for Lesslands, 67 synthetic biomes): its density graph uses every function type of the 1.21 format (splines, `weird_scaled_sampler`, `old_blended_noise`, `range_choice`, `interpolated`, the cache wrappers, `y_clamped_gradient`, `shifted_noise`...) with invented numbers, so it exercises a Rust evaluator but says nothing about vanilla terrain.
 
-Version: deepslate 0.24.0 (2025-07-06) reads the Java 1.21.x data format (router with `initial_density_without_jaggedness`; `preliminary_surface_level` arrives in 0.25.0, 2026-01-02, and the 26.3 single-precision format with `material_rule` in 0.27.x). The package does not name a Minecraft version; this is inferred from its fields. Newer formats need a deepslate bump and new fixtures.
+Version: deepslate 0.24.0 (2025-07-06) reads the Java 1.21.x data format (router with `initial_density_without_jaggedness`; `preliminary_surface_level` arrives in 0.25.0, 2026-01-02). deepslate 0.27.3 reads the 26.3 format: fBm noise definitions (`base_amplitude`, `base_octave`, `octave_count`, `amplitude_modifiers`), `cache`, `interpolated` with its own cell sizes, `gradient`, `lerp`, `interval_select`, `sub`, `div`, `negate`, a router of 8 fields with aquifers and veins moved to the noise settings. It evaluates in float64 like 0.24, except splines and the two `floatLerp`s (the `lerp` function and the end of `old_blended_noise`); Java 26.3 evaluates in single precision, so 0.27.3 is an oracle for the f64 mode of Lesslands, and the f32 mode is checked against it within a bound (`docs/WORLDGEN.md`). It reads `preliminary_surface_level`, which 26.3 renamed `chunk_surface_level` (a `find_top_surface`): that field is not compared. The package does not name a Minecraft version; this is inferred from its fields.
+
+Java 26.3 vectors (the committed sample in `tests/data/worldgen/deepslate-26.3/`, about 95 KB, and the full run):
+
+```sh
+J=~/.cache/lesslands/java-data/26.3/gen
+DEEPSLATE=0.27 node generate.mjs --out ../../../tests/data/worldgen/deepslate-26.3 --sample --grid 6 --step 37 --qy 15,-8,40 --router-points 24 \
+  --pack $J --noise-settings minecraft:overworld --biome-list $J/reports/biome_parameters/minecraft/overworld.json --sections router,biomes,height
+DEEPSLATE=0.27 node generate.mjs --out out/vanilla-26.3 --pack $J --noise-settings minecraft:overworld \
+  --biome-list $J/reports/biome_parameters/minecraft/overworld.json --sections router,biomes,height
+LESSLANDS_DEEPSLATE_26_3=$PWD/out/vanilla-26.3 cargo test --release -p lesslands-worldgen --test vectors_vanilla
+```
+
+The full run takes about 2 minutes 15 seconds (biomes and heights about 65 s each). With 0.27.3, the 26.3 heights equal the 1.21.11 heights of 0.24.0 in all 19,200 columns; 332 of 57,600 biome quarts change, from the new biome list.
 
 Known deepslate deviations (found while writing the vectors; the first is confirmed against the Java specification and cubiomes, the others come from its output and its published code):
 
@@ -64,6 +77,7 @@ Known deepslate deviations (found while writing the vectors; the first is confir
 - `PositionalRandom.at(x, y, z)` does not wrap the position seed to 64 bits (`lo` exceeds 2^64 for most positions) and multiplies in float64. The vectors keep a few examples under `at_defect` and no expected values. Aquifers and ore veins use it, so deepslate is not an oracle for them.
 - Climate parameters are searched unquantized in float64; the game quantizes targets to 1/10000.
 - Cubic splines are evaluated in float32 (`Math.fround`), the rest in float64; `interpolated` is deepslate's own cell interpolation, pointwise, not a full NoiseChunk.
+- The climate search keeps the last leaf found for the whole run (`RTree.last_leaf`), so where parameter boxes overlap (the 26.3 cave biomes) the answer depends on the previous queries. The Rust test replays deepslate's query order to compare exactly.
 
 ### cubiomes
 
@@ -121,6 +135,29 @@ Found while writing it (BDS 1.26.70.3, Linux):
 - `testforblock` and `setblock` work from the console with `allow-cheats=false`.
 
 Summary format (`meta` in each file repeats it): per chunk, for the columns at `-height-stride 4` (the deepslate layout): `height` = highest y whose layer-0 block is a natural terrain material (stone and its variants, deepslate, tuff, calcite, dirt variants, grass, podzol, mycelium, mud, clay, sand, sandstone, gravel, snow block, powder snow, packed ice, terracotta, ores...), skipping air, liquids, ice, plants, logs, leaves and snow layers; `top` = that block; `cover` = the highest non-air block; `wet` = water, lava or ice above the terrain top. That is the closest observable to deepslate's `final_density > 0` (no aquifer, carver, surface rule or feature), but BDS output includes all of them, so: surface rules change the material, not the height; features above the terrain (trees, plants) are skipped; features made of terrain material (icebergs, boulders of stone) and carvers that open the surface show up as outliers. Biomes: the stored biome at the quart's corner block `(4 qx, 4 qy, 4 qz)` for the levels `-qy` (default 15, -8, 40) and at the surface (quart y = BDS height >> 2), names mapped from Bedrock ids with Dragonfly's biome registry (`biome_ids.json`: id from `EncodeBiome`, Java name from the Go type name in snake case, except End, JungleEdge and WoodedBadlandsPlateau, renamed the_end, sparse_jungle and wooded_badlands as in Java 1.18). `-runs` adds the biome at every quart y of each quart column (run-length encoded) so `compare.mjs` can also read BDS at deepslate's surface height. `-sample DIR` writes a copy without `runs` and `cover`. `-biome-offset dx,dy,dz` reads another block of the quart instead of the corner.
+
+### Full 26.3 comparison (15/12/2026)
+
+Same 1200 chunks (BDS run again, `out/run1`), against deepslate 0.27.3 on the Java 26.3 data, and against Lesslands itself (`crates/worldgen/examples/vanilla_vectors.rs` writes the generator's heights and biomes in the deepslate format):
+
+```sh
+(cd tools/oracles/deepslate && DEEPSLATE=0.27 node generate.mjs --out out/vanilla-26.3 --pack $J/26.3/gen --noise-settings minecraft:overworld \
+  --biome-list $J/26.3/gen/reports/biome_parameters/minecraft/overworld.json --sections router,biomes,height)
+cargo run --release -p lesslands-worldgen --example vanilla_vectors -- --out tools/oracles/deepslate/out/lesslands-single --precision single
+cd tools/oracles/bds-golden
+node compare.mjs --bds out/run1 --deepslate ../deepslate/out/vanilla-26.3 --label "..." --report $R/report-26.3.json
+node compare.mjs --bds out/run1 --deepslate ../deepslate/out/lesslands-single --label "..." --report $R/report-lesslands-26.3.json
+```
+
+| BDS 1.26.70.3 against | deepslate 0.27.3, 26.3 data | Lesslands `VanillaGenerator` (Single; Double gives the same) |
+|---|---|---|
+| biomes, 3 levels | 95.50 % (qy 15: 95.69 %, qy 40: 96.47 %, qy -8: 94.33 %) | 95.51 % (95.69 %, 96.50 %, 94.34 %) |
+| biomes, surface (own heights) | 96.26 % | 96.27 % |
+| heights, exact | 96.21 % (dry 95.79 %, under water 96.67 %) | 96.21 % (same) |
+| heights, within ±1 / ±4 / ±8 | 97.21 % / 98.02 % / 98.44 % | same |
+| heights outside frozen oceans, exact / within ±4 | 97.31 % / 99.09 % | same |
+
+The full 26.3 router changes no height against the 1.21.11 router, so the height residue of the W0 probe stays: it is not the router version. The remaining biome confusions are `ice_caves` (Bedrock only) and borders (`plains`/`river`, `forest`/`river`, `deep_lukewarm_ocean`/`lukewarm_ocean`). Single and double precision agree on every sampled height, so BDS cannot tell them apart here; the generator follows 26.3 (single).
 
 ### Probe result (14/12/2026)
 

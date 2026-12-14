@@ -11,18 +11,18 @@ use crate::config::Config;
 pub const FLAT_GENERATOR: &str = "flat";
 pub const FLAT_VERSION: u32 = 1;
 
-pub struct Persisting<G> {
-    inner: G,
+pub struct Persisting<G: ?Sized> {
+    inner: Arc<G>,
     saver: Saver,
 }
 
-impl<G> Persisting<G> {
-    pub fn new(inner: G, saver: Saver) -> Self {
+impl<G: ?Sized> Persisting<G> {
+    pub fn new(inner: Arc<G>, saver: Saver) -> Self {
         Self { inner, saver }
     }
 }
 
-impl<G: Generator> Generator for Persisting<G> {
+impl<G: Generator + ?Sized> Generator for Persisting<G> {
     fn generate(&self, pos: ChunkPos) -> Result<Chunk, GenerateError> {
         let chunk = self.inner.generate(pos)?;
         if chunk.pos() == pos {

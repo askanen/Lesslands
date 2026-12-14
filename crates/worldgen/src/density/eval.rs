@@ -1,11 +1,12 @@
 use std::fmt;
 
-use super::compile::{Domain, Op, Pass, Program};
-use super::graph::{Rarity, UnaryOp};
+use super::Precision;
+use super::compile::{BlendKind, Domain, Op, Pass, Program};
+use super::graph::{Axis, Rarity, Tiling, UnaryOp};
 use super::grid::{Grid, GridError};
 use super::spline::{SplineEval, apply_unary};
-use crate::math::{clamp, clamped_map, java_max, java_min, lazy_lerp3};
-use crate::noise::{BlendedNoise, NormalNoise};
+use crate::math::{clamp, clamped_lerp, float_lerp, java_max, java_min, lazy_lerp3, round32};
+use crate::noise::{BlendedNoise, LayeredBlendedNoise, Sampler};
 use crate::rng::Xoroshiro;
 
 pub const BATCH: usize = 128;
@@ -35,11 +36,26 @@ impl From<GridError> for EvalError {
 }
 
 #[derive(Debug, Clone)]
+enum Blended {
+    Classic(BlendedNoise),
+    Layered(LayeredBlendedNoise),
+}
+
+impl Blended {
+    fn sample(&self, x: f64, y: f64, z: f64) -> f64 {
+        match self {
+            Self::Classic(noise) => noise.sample(x, y, z),
+            Self::Layered(noise) => noise.sample(x, y, z),
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
 pub struct Instance {
     program: Program,
     seed: i64,
-    noises: Vec<NormalNoise>,
-    blended: Vec<BlendedNoise>,
+    noises: Vec<Sampler>,
+    blended: Vec<Blended>,
 }
 
 impl Instance {
@@ -48,12 +64,20 @@ impl Instance {
         let noises = program
             .noises
             .iter()
-            .map(|def| NormalNoise::new(&mut random.from_hash_of(&def.name), &def.params))
+            .map(|def| Sampler::new(&mut random.from_hash_of(&def.name), &def.params))
             .collect();
         let blended = program
             .blended
             .iter()
-            .map(|params| BlendedNoise::new(&mut random.from_hash_of(TERRAIN_NOISE), params))
+            .map(|(params, kind)| {
+                let mut source = random.from_hash_of(TERRAIN_NOISE);
+                match kind {
+                    BlendKind::Classic => Blended::Classic(BlendedNoise::new(&mut source, params)),
+                    BlendKind::Layered => {
+                        Blended::Layered(LayeredBlendedNoise::new(&mut source, params))
+                    }
+                }
+            })
             .collect();
         Self {
             program,
@@ -169,6 +193,46 @@ fn map2(dst: &mut [f64], a: &[f64], b: &[f64], n: usize, f: impl Fn(f64, f64) ->
     }
 }
 
+fn gradient(
+    axis: Axis,
+    tiling: Tiling,
+    from: f64,
+    to: f64,
+    a: f64,
+    b: f64,
+) -> impl Fn(f64, f64, f64) -> f64 {
+    move |x, y, z| {
+        let range = to - from;
+        let position = match axis {
+            Axis::X => x,
+            Axis::Y => y,
+            Axis::Z => z,
+        };
+        let mut coordinate = position - from;
+        match tiling {
+            Tiling::ClampToEdge => {}
+            Tiling::Repeat => coordinate = ((coordinate % range) + range) % range,
+            Tiling::MirroredRepeat => {
+                let tile = (coordinate / range).floor();
+                let local = coordinate - tile * range;
+                coordinate = if (tile as i64) & 1 == 0 {
+                    local
+                } else {
+                    range - local
+                };
+            }
+        }
+        clamped_lerp(a, b, coordinate / range)
+    }
+}
+
+fn select(thresholds: &[f64], value: f64) -> usize {
+    thresholds
+        .iter()
+        .position(|t| value < *t)
+        .unwrap_or(thresholds.len())
+}
+
 fn rarity_of(rarity: Rarity, value: f64) -> f64 {
     match rarity {
         Rarity::Type1 => {
@@ -215,16 +279,16 @@ impl Child<'_> {
             .unwrap_or(f64::NAN)
     }
 
-    fn gather(&self, x: i32, y: i32, z: i32, cell_width: i32, cell_height: i32) -> f64 {
+    fn gather(&self, x: i32, y: i32, z: i32) -> f64 {
         let [ox, oy, oz] = self.grid.origin().map(i64::from);
         let [sx, _, sz] = self.grid.step().map(i64::from);
         let (x, y, z) = (i64::from(x), i64::from(y), i64::from(z));
         match self.domain {
             Domain::Quarts => self.at((x >> 2) - (ox >> 2), 0, (z >> 2) - (oz >> 2)),
             Domain::Columns => self.at((x - ox) / sx, 0, (z - oz) / sz),
-            Domain::Corners => {
-                let w = i64::from(cell_width);
-                let h = i64::from(cell_height);
+            Domain::Corners { width, height } => {
+                let w = i64::from(width);
+                let h = i64::from(height);
                 let fraction = |value: i64, size: i64| value.rem_euclid(size) as f64 / size as f64;
                 let ix = x.div_euclid(w) - ox / w;
                 let iy = y.div_euclid(h) - oy / h;
@@ -269,7 +333,6 @@ impl Evaluator {
 
     fn run_passes(&mut self, instance: &Instance, grid: &Grid) -> Result<(), EvalError> {
         let program = &instance.program;
-        let options = program.options;
         self.grids.clear();
         for pass in &program.passes {
             let derived = match pass.domain {
@@ -277,9 +340,7 @@ impl Evaluator {
                 domain => {
                     let parent = self.grids.get(pass.parent).ok_or(EvalError::Internal)?;
                     match domain {
-                        Domain::Corners => {
-                            parent.corners(options.cell_width, options.cell_height)?
-                        }
+                        Domain::Corners { width, height } => parent.corners(width, height)?,
                         Domain::Quarts => parent.quarts()?,
                         _ => parent.columns()?,
                     }
@@ -321,6 +382,7 @@ impl Evaluator {
         out: &mut Vec<f64>,
     ) -> Result<(), EvalError> {
         let grid = *self.grids.get(index).ok_or(EvalError::Internal)?;
+        let single = instance.program.options.precision == Precision::Single;
         let lanes = grid.lanes();
         out.clear();
         out.resize(pass.exports.len() * lanes, 0.0);
@@ -330,6 +392,12 @@ impl Evaluator {
             self.lanes.fill(&grid, start, n);
             for op in &pass.tape {
                 self.execute(instance, pass, op, n)?;
+                if single {
+                    let dst = op.dst();
+                    if let Some(values) = self.registers.get_mut(dst as usize) {
+                        values.iter_mut().take(n).for_each(|v| *v = round32(*v));
+                    }
+                }
             }
             for (slot, register) in pass.exports.iter().enumerate() {
                 let source = read(&self.registers, *register);
@@ -425,15 +493,19 @@ impl Evaluator {
             }
             Op::Gradient {
                 dst,
-                from_y,
-                to_y,
+                axis,
+                tiling,
+                from,
+                to,
                 from_value,
                 to_value,
             } => {
                 let mut d = take(registers, dst);
-                map1(&mut d, &lanes.y, n, |y| {
-                    clamped_map(y, from_y, to_y, from_value, to_value)
-                });
+                let f = gradient(axis, tiling, from, to, from_value, to_value);
+                let coords = lanes.x.iter().zip(&lanes.y).zip(&lanes.z);
+                for (v, ((x, y), z)) in d.iter_mut().zip(coords).take(n) {
+                    *v = f(*x, *y, *z);
+                }
                 put(registers, dst, d);
             }
             Op::Add { dst, a, b } => {
@@ -443,11 +515,69 @@ impl Evaluator {
                 });
                 put(registers, dst, d);
             }
+            Op::Sub { dst, a, b } => {
+                let mut d = take(registers, dst);
+                map2(&mut d, read(registers, a), read(registers, b), n, |a, b| {
+                    a - b
+                });
+                put(registers, dst, d);
+            }
             Op::Mul { dst, a, b } => {
                 let mut d = take(registers, dst);
                 map2(&mut d, read(registers, a), read(registers, b), n, |a, b| {
                     if a == 0.0 { 0.0 } else { a * b }
                 });
+                put(registers, dst, d);
+            }
+            Op::Div { dst, a, b } => {
+                let mut d = take(registers, dst);
+                map2(&mut d, read(registers, a), read(registers, b), n, |a, b| {
+                    if a == 0.0 { 0.0 } else { a / b }
+                });
+                put(registers, dst, d);
+            }
+            Op::Lerp {
+                dst,
+                alpha,
+                first,
+                second,
+            } => {
+                let mut d = take(registers, dst);
+                let values = read(registers, alpha)
+                    .iter()
+                    .zip(read(registers, first))
+                    .zip(read(registers, second));
+                for (v, ((t, a), b)) in d.iter_mut().zip(values).take(n) {
+                    *v = if *t == 0.0 {
+                        *a
+                    } else if *t == 1.0 {
+                        *b
+                    } else {
+                        float_lerp(*t, *a, *b)
+                    };
+                }
+                put(registers, dst, d);
+            }
+            Op::Select {
+                dst,
+                input,
+                select: index,
+            } => {
+                let mut d = take(registers, dst);
+                let compiled = pass
+                    .selects
+                    .get(index as usize)
+                    .ok_or(EvalError::Internal)?;
+                for (lane, (v, value)) in
+                    d.iter_mut().zip(read(registers, input)).enumerate().take(n)
+                {
+                    let arm = compiled
+                        .arms
+                        .get(select(&compiled.thresholds, *value))
+                        .copied()
+                        .unwrap_or(u32::MAX);
+                    *v = read(registers, arm).get(lane).copied().unwrap_or(f64::NAN);
+                }
                 put(registers, dst, d);
             }
             Op::Min { dst, a, b, bound } => {
@@ -561,7 +691,7 @@ impl Evaluator {
                 let mut d = take(registers, dst);
                 let coords = lanes.xi.iter().zip(&lanes.yi).zip(&lanes.zi);
                 for (v, ((x, y), z)) in d.iter_mut().zip(coords).take(n) {
-                    *v = source.gather(*x, *y, *z, options.cell_width, options.cell_height);
+                    *v = source.gather(*x, *y, *z);
                 }
                 put(registers, dst, d);
             }

@@ -62,6 +62,7 @@ fn reason() -> impl Strategy<Value = Reason> {
         Reason::Corrections,
         Reason::Malformed,
         Reason::InflatedBytes,
+        Reason::LifeState,
     ])
 }
 
