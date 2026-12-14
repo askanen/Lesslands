@@ -42,6 +42,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "sim_item_stack_request"
+path = "fuzz_targets/sim_item_stack_request.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "server_config"
 path = "fuzz_targets/server_config.rs"
 test = false

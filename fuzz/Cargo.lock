@@ -601,6 +601,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "lesslands-entity"
+version = "0.1.0"
+dependencies = [
+ "lesslands-types",
+ "lesslands-world",
+]
+
+[[package]]
 name = "lesslands-fuzz"
 version = "0.0.0"
 dependencies = [
@@ -654,6 +662,7 @@ name = "lesslands-server"
 version = "0.1.0"
 dependencies = [
  "lesslands-auth",
+ "lesslands-entity",
  "lesslands-guard",
  "lesslands-net",
  "lesslands-proto",
@@ -668,6 +677,7 @@ dependencies = [
 name = "lesslands-sim"
 version = "0.1.0"
 dependencies = [
+ "lesslands-entity",
  "lesslands-guard",
  "lesslands-proto",
  "lesslands-types",
