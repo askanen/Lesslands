@@ -10,6 +10,7 @@ Generators of test vectors from independent implementations. Their output is com
 | `zlib_vectors.py` | `deflate/`: raw deflate streams (wbits=-15) at several levels and strategies, malformed and mutated streams with zlib's verdict | Python 3.14.10, zlib 1.3.1.zlib-ng | Zlib |
 | `deepslate/` (Node project) | world generation vectors, see below: `rng`, `noise`, `climate`, `router`, `biomes`, `height`; `compare.mjs` checks deepslate against cubiomes | deepslate 0.24.0 (npm) | MIT; dependencies gl-matrix MIT, md5 BSD-3-Clause, pako MIT AND Zlib, charenc and crypt BSD-3-Clause, is-buffer MIT |
 | `cubiomes/` (C) | `build.sh` fetches and builds cubiomes; `dump.c` writes biome ids per quart, climate noise, RNG and noise samples as JSON | cubiomes commit e61f90580cbdd883214a8054670dacae655e59c0 (2024-11-10, up to Java 1.21 "WD") | MIT |
+| `bds-golden/` (Go module, Node script) | Bedrock terrain and biome summaries from a locally run BDS, and `compare.mjs` against deepslate or another BDS run, see below | BDS 1.26.70.3 (never redistributed); reads LevelDB with df-mc/goleveldb v1.1.9, NBT with gophertunnel v1.64.1, biome ids from Dragonfly v0.11.7-0.20261213220219-a17770d8eb50 | tool: AGPL-3.0-or-later; libraries BSD-3-Clause and MIT |
 
 All generators are deterministic (fixed seeds). Regenerate from the repository root:
 
@@ -26,7 +27,7 @@ Movement traces are compared with a 1e-5 block tolerance: bedsim multiplies sin(
 
 ## World generation oracles
 
-Dev-only, nothing here is compiled into the server. Full outputs go to `tools/oracles/deepslate/out/` and `tools/oracles/cubiomes/out/` (git-ignored); a sample under 200 KB is committed in `tests/data/worldgen/` (provenance: `tests/data/worldgen/SOURCES.md`). Every JSON file carries a `meta` block with the oracle, its version, its licence and the data used.
+Dev-only, nothing here is compiled into the server. Full outputs go to `tools/oracles/deepslate/out/`, `tools/oracles/cubiomes/out/` and `tools/oracles/bds-golden/out/` (git-ignored); a sample under 200 KB is committed in `tests/data/worldgen/` (provenance: `tests/data/worldgen/SOURCES.md`). Every JSON file carries a `meta` block with the oracle, its version, its licence and the data used.
 
 ### deepslate
 
@@ -72,7 +73,7 @@ tools/oracles/cubiomes/vectors.sh tools/oracles/cubiomes/out
 tools/oracles/cubiomes/build/cubiomes-dump biomes --seed 12345 --grid 20 --step 16 --qy 15,-8,40 --surface
 ```
 
-`build.sh` clones `github.com/Cubitect/cubiomes` into `tools/oracles/cubiomes/build/` (git-ignored; override with `CUBIOMES_BUILD_DIR`), checks out the pinned commit and builds `libcubiomes.a` and `cubiomes-dump` with plain `-O2`/`-O3 -fwrapv` (no `-ffast-math`, no `-march=native`). `vectors.sh OUT [GRID STEP QY MC SEEDS]` writes one `biomes_<seed>.json` per seed (default: the same 3 seeds, 400 chunks and levels as deepslate). `cubiomes-dump` modes: `biomes` (per chunk, 4x4 quarts per level; `--surface` adds the biome at the surface height that cubiomes estimates from the climate, which is an approximation), `points` (biome at explicit `qx:qy:qz` quarts), `climate` (raw climate noises and quantized climate at points), `rng`, `noise`. Versions: `--mc "1.21 WD"` (default, newest tables), `1.21.3`, `1.21.1`, `1.20`... Cubiomes stops at 1.21 "WD"; it has no real heights.
+`build.sh` clones `github.com/Cubitect/cubiomes` into `tools/oracles/cubiomes/build/` (git-ignored; override with `CUBIOMES_BUILD_DIR`), checks out the pinned commit and builds `libcubiomes.a` and `cubiomes-dump` with plain `-O2`/`-O3 -fwrapv` (no `-ffast-math`, no `-march=native`). `vectors.sh OUT [GRID STEP QY MC SEEDS]` writes one `biomes_<seed>.json` per seed (default: the same 3 seeds, 400 chunks and levels as deepslate). `cubiomes-dump` modes: `biomes` (per chunk, 4x4 quarts per level; `--surface` adds the biome at the surface height that cubiomes estimates from the climate, which is an approximation), `points` (biome at explicit `qx:qy:qz` quarts; `--scale 1` takes block coordinates and applies cubiomes' voronoi zoom), `climate` (raw climate noises and quantized climate at points), `rng`, `noise`. Versions: `--mc "1.21 WD"` (default, newest tables), `1.21.3`, `1.21.1`, `1.20`... Cubiomes stops at 1.21 "WD"; it has no real heights.
 
 ### Agreement (deepslate 0.24.0 vs cubiomes e61f905, 14/12/2026)
 
@@ -86,3 +87,64 @@ tools/oracles/cubiomes/build/cubiomes-dump biomes --seed 12345 --grid 20 --step 
 - Measured on 14/12/2026 with the Java 1.21.11 worldgen data and biome parameter list exported locally by the official server.jar data generator (`java -DbundlerMainClass=net.minecraft.data.Main -jar server.jar --server --reports`, kept outside the repository): 76,748 of 76,800 quarts agree (99.93 %). 32 of the 52 disagreements are `pale_garden` (deepslate) vs `dark_forest` (cubiomes): cubiomes "1.21 WD" predates the pale garden.
 
 Both oracles are derived from Mojang's game by other people (the research note's section 2.3): treat their agreement as evidence about the algorithm, not about Bedrock.
+
+### bds-golden: Bedrock against Java (W0 probe)
+
+```sh
+J=~/.cache/lesslands/java-data
+(cd tools/oracles/deepslate && node generate.mjs --out out/vanilla-1.21.11 --sections biomes,height --noise-settings minecraft:overworld \
+  --pack $J/1.21.11/gen --biome-list $J/1.21.11/gen/reports/biome_parameters/minecraft/overworld.json)
+(cd tools/oracles/deepslate && node generate.mjs --out out/router-1.21.11-list-26.3 --sections biomes --noise-settings minecraft:overworld \
+  --pack $J/1.21.11/gen --biome-list $J/26.3/gen/reports/biome_parameters/minecraft/overworld.json)
+cd tools/oracles/bds-golden
+go run . -out out/run1 -runs
+go run . -out out/run2 -runs -seeds 12345 -sample ../../../tests/data/worldgen/bds-1.26.70
+R=../../../tests/data/worldgen/bds-1.26.70
+node compare.mjs --bds out/run1 --deepslate ../deepslate/out/vanilla-1.21.11 --label "..." --report $R/report-1.21.11.json
+node compare.mjs --bds out/run1 --deepslate ../deepslate/out/router-1.21.11-list-26.3 --label "..." --report $R/report-list-26.3.json
+node compare.mjs --bds out/run2 --bds-b out/run1 --label "..." --report $R/report-self.json
+```
+
+`compare.mjs` (plain Node, no dependency) matches chunks by seed and position and reports biome agreement per level, at the surface (each side at its own height, and BDS at deepslate's height when `-runs` was used), the most frequent confusions, and the height difference (BDS minus reference) as percentiles, a histogram and subsets: dry, under water, dry with the same surface biome, outside frozen oceans; differences over 8 blocks are listed by BDS top block. Rules (research note on world generation, section 9): the BDS files are run, never read as a source of facts; only the worlds it writes are read; no BDS file, world or Mojang file is committed.
+
+What the tool does, per seed (`-seeds`, default the 3 deepslate seeds; `-grid 20 -step 16`, the same 400 chunks; `-chunk-list` also works):
+
+1. Copies the pristine BDS (`-bds`, default `~/.cache/lesslands/bds-1.26.70.3/server/`) into a fresh directory under `-work` and edits only the copy's `server.properties`: ports `-port`/`-portv6` (default 19150/19151; 19132 and 19133 are refused, the live test server uses them, and the tool checks the ports are free), `level-seed`, `level-name=probe_<seed>`, default world type, `online-mode=true`, LAN visibility off, `persistent-ticking-area-max-count` raised to the batch size.
+2. Starts `bedrock_server` with its console on a pipe (and a parent-death signal), sets `randomtickspeed 0`, `domobspawning false`, `doweathercycle false`, `dofiretick false`, clear weather, so the chunks change as little as possible after generation.
+3. Per batch of 50 chunks (`-batch`): one single-chunk ticking area per chunk; `testforblock x 100 z air` is polled until every chunk answers with a block (an unloaded chunk answers "Cannot test for block outside of the world"); then `setblock` bedrock and air again at y = 319 of each chunk; `save hold`, `save query` until "Data saved", `save resume`; `tickingarea remove_all`.
+4. `stop`, then reads `worlds/probe_<seed>` (level.dat must hold the seed) and writes `bds_<seed>.json`; the scratch copy is deleted unless `-keep`. `-world DIR -seeds S` summarizes an existing world without running BDS.
+
+Found while writing it (BDS 1.26.70.3, Linux):
+
+- BDS does not save a chunk that nothing modified: without the setblock pair, fewer than half of the loaded probe chunks reached the database, even 30 s after loading. With it, all 1200 were saved with `FinalizedState` 2.
+- 400 ticking areas at once stall: after 5 minutes the chunks tested were still not loaded. 10 at a time loads in under 10 s, 50 in about 30 s. Raising `persistent-ticking-area-max-count` is accepted.
+- `testforblock` and `setblock` work from the console with `allow-cheats=false`.
+
+Summary format (`meta` in each file repeats it): per chunk, for the columns at `-height-stride 4` (the deepslate layout): `height` = highest y whose layer-0 block is a natural terrain material (stone and its variants, deepslate, tuff, calcite, dirt variants, grass, podzol, mycelium, mud, clay, sand, sandstone, gravel, snow block, powder snow, packed ice, terracotta, ores...), skipping air, liquids, ice, plants, logs, leaves and snow layers; `top` = that block; `cover` = the highest non-air block; `wet` = water, lava or ice above the terrain top. That is the closest observable to deepslate's `final_density > 0` (no aquifer, carver, surface rule or feature), but BDS output includes all of them, so: surface rules change the material, not the height; features above the terrain (trees, plants) are skipped; features made of terrain material (icebergs, boulders of stone) and carvers that open the surface show up as outliers. Biomes: the stored biome at the quart's corner block `(4 qx, 4 qy, 4 qz)` for the levels `-qy` (default 15, -8, 40) and at the surface (quart y = BDS height >> 2), names mapped from Bedrock ids with Dragonfly's biome registry (`biome_ids.json`: id from `EncodeBiome`, Java name from the Go type name in snake case, except End, JungleEdge and WoodedBadlandsPlateau, renamed the_end, sparse_jungle and wooded_badlands as in Java 1.18). `-runs` adds the biome at every quart y of each quart column (run-length encoded) so `compare.mjs` can also read BDS at deepslate's surface height. `-sample DIR` writes a copy without `runs` and `cover`. `-biome-offset dx,dy,dz` reads another block of the quart instead of the corner.
+
+### Probe result (14/12/2026)
+
+3 seeds x 400 chunks = 1200 chunks, 57,600 quarts on 3 levels, 19,200 surface quarts, 19,200 columns. BDS 1.26.70.3 against deepslate 0.24.0 with the Java 1.21.11 data (`tests/data/worldgen/bds-1.26.70/report-1.21.11.json`):
+
+| | agreement |
+|---|---|
+| biomes, 3 levels | 94.99 % (qy 15: 95.60 %, qy 40: 96.41 %, qy -8: 92.96 %) |
+| biomes, surface | 96.18 % |
+| biomes with the 26.3 parameter list on the 1.21.11 router (hybrid, see below) | 95.50 % (qy -8: 94.33 %), surface 96.26 % |
+| heights, exact | 96.21 % (dry 95.79 %, under water 96.67 %) |
+| heights, within ±1 / ±4 / ±8 | 97.21 % / 98.02 % / 98.44 % |
+| heights outside frozen oceans, exact / within ±4 | 97.31 % / 99.09 % |
+
+Height difference (BDS - deepslate) over the 19,200 columns: 0: 18,472; +1..+8: 164; -1..-8: 265; +9..+32: 190; beyond +32: 44; -9..-32: 58; beyond -32: 7. The large positive differences are icebergs (packed ice and snow blocks: 199 of the 234 columns more than 8 blocks too high); most large negative ones are under water or ice (57 of 65), likely carvers.
+
+Biome disagreements: Bedrock-only or newer biomes (`ice_caves`, 319 quarts, 304 of them at qy -8, mostly under frozen and cold oceans; `sulfur_caves` and `dappled_forest`, which Java adds in 26.3), and borders: `plains`/`river`, `forest`/`river`, `deep_lukewarm_ocean`/`lukewarm_ocean`. At the surface levels, 78 % of the disagreeing quarts hold a biome that deepslate puts in a neighbouring quart.
+
+BDS against itself (seed 12345 generated five times; `report-self.json` holds the second run against the first): biomes and heights identical in every run; the only difference is the highest block of one column (vine against jungle leaves) in two runs. BDS generation is deterministic for these summaries.
+
+Reading of the numbers:
+
+- Terrain shape: Bedrock 1.26.70 follows the Java 1.21 density router. 97.3 % of the columns are exact away from frozen oceans and 99.1 % within 4 blocks; the large differences are features and carvers deepslate does not model. The small residue (about 2 % of columns off by 1 to 8 blocks) is not explained yet: features, Bedrock surface builders or float precision. Terrain parity looks reachable with a Java-equivalent router; bit-exactness still has to be shown column by column (W5).
+- Biomes: same climate and largely the same table, but Bedrock stores biomes per block, not per quart: in a BDS chunk only 88 to 90 % of the 4x4x4 quarts hold one biome, within 1.5 points whatever the alignment of the 4x4x4 grid (0 to 3 blocks of offset), and 96 % of the 2x2x2 cells. Reading the quart's corner block matches deepslate best (on 16 chunks: 94.5 %; other offsets in the quart 89 to 94 %); Java's voronoi zoom, computed by cubiomes at block scale, matches BDS 1 to 3 points worse than cubiomes per quart, so Bedrock does not use it. How Bedrock picks the biome of each block is not known; it is the main gap to biome parity, and Bedrock-only biomes (`ice_caves`) need their own rule.
+- The 26.3 data matters for biomes: the 26.3 list turns 92 `plains` boxes into `dappled_forest` and adds one `sulfur_caves` box; with it, the `sulfur_caves` and `dappled_forest` disagreements disappear (94.99 % to 95.50 %; 96.03 % if the Bedrock-only `ice_caves` quarts are left out). deepslate 0.24 cannot read the 26.3 density functions, so the hybrid keeps the 1.21.11 router; a full 26.3 comparison needs deepslate 0.27.x.
+
+Time per seed: about 1 s to copy and boot, 250 s to generate 400 chunks in batches of 50 (24 hardware threads), under a second to stop and summarize: about 4 min 15 s per seed, 12 min 40 s for the probe. BDS used up to 7 GB of memory with 400 areas queued, about 1.6 GB with batches of 50.
