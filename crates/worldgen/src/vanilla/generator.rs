@@ -4,18 +4,22 @@ use std::sync::Mutex;
 use lesslands_types::{BlockPos, ChunkPos};
 use lesslands_world::chunk::SECTION_COUNT;
 use lesslands_world::storage::VOLUME;
-use lesslands_world::{
-    BiomeId, Bits, BlockStates, Chunk, LocalPos, PalettedStorage, PropertyValue, StateId, SubChunk,
-};
+use lesslands_world::{BiomeId, Bits, BlockStates, Chunk, LocalPos, PalettedStorage, SubChunk};
 
 use super::biomes::{BIOMES, Biome};
 use super::{BiomeList, CLIMATE, OVERWORLD, Overworld, ROUTER};
 use crate::climate::{TreeError, Warm};
 use crate::density::{CompileError, EvalError, Evaluator, GraphError, Grid, Instance, Precision};
 use crate::generator::{GenerateError, Generator};
+use crate::terrain::{self, Block, Palette, Shape, Stage, Terrain, TerrainChunk};
 
 pub const QUARTS_Y: usize = (OVERWORLD.height / 4) as usize;
 pub const SPAWN_SEARCH_CHUNKS: i32 = 32;
+pub const SHAPE: Shape = Shape {
+    min_y: OVERWORLD.min_y,
+    height: OVERWORLD.height,
+    sea_level: OVERWORLD.sea_level,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum VanillaError {
@@ -23,6 +27,7 @@ pub enum VanillaError {
     Compile(CompileError),
     Tree(TreeError),
     MissingBlock(&'static str),
+    Rules(&'static str),
 }
 
 impl fmt::Display for VanillaError {
@@ -32,46 +37,18 @@ impl fmt::Display for VanillaError {
             Self::Compile(e) => write!(f, "overworld program: {e}"),
             Self::Tree(e) => write!(f, "overworld biome list: {e}"),
             Self::MissingBlock(name) => write!(f, "block data lacks {name}"),
+            Self::Rules(why) => write!(f, "overworld material rules: {why}"),
         }
     }
 }
 
 impl std::error::Error for VanillaError {}
 
-#[derive(Debug, Clone, Copy)]
-struct Blocks {
-    air: StateId,
-    stone: StateId,
-    water: StateId,
-    bedrock: StateId,
-}
-
-impl Blocks {
-    fn find(states: &BlockStates) -> Result<Self, VanillaError> {
-        let find = |name: &'static str, properties: &[(&str, PropertyValue)]| {
-            states
-                .find(name, properties)
-                .ok_or(VanillaError::MissingBlock(name))
-        };
-        Ok(Self {
-            air: states.air(),
-            stone: find("minecraft:stone", &[])?,
-            water: find(
-                "minecraft:water",
-                &[("liquid_depth", PropertyValue::Int(0))],
-            )?,
-            bedrock: find(
-                "minecraft:bedrock",
-                &[("infiniburn_bit", PropertyValue::Byte(0))],
-            )?,
-        })
-    }
-}
-
 #[derive(Debug, Default)]
 struct Scratch {
     terrain: Evaluator,
     climate: Evaluator,
+    pipeline: terrain::Scratch,
 }
 
 #[derive(Debug)]
@@ -81,7 +58,8 @@ pub struct VanillaGenerator {
     terrain: Instance,
     climate: Instance,
     biomes: BiomeList<i64>,
-    blocks: Blocks,
+    pipeline: Terrain,
+    palette: Palette,
     pool: Mutex<Vec<Scratch>>,
 }
 
@@ -108,7 +86,8 @@ impl VanillaGenerator {
             terrain: Instance::new(terrain, seed),
             climate: Instance::new(climate, seed),
             biomes: BiomeList::quantized().map_err(VanillaError::Tree)?,
-            blocks: Blocks::find(states)?,
+            pipeline: Terrain::new(SHAPE, precision, seed)?,
+            palette: Palette::resolve(states).map_err(|e| VanillaError::MissingBlock(e.0))?,
             pool: Mutex::new(Vec::new()),
         })
     }
@@ -120,9 +99,34 @@ impl VanillaGenerator {
             terrain: Instance::new(self.terrain.program().clone(), seed),
             climate: Instance::new(self.climate.program().clone(), seed),
             biomes: self.biomes.clone(),
-            blocks: self.blocks,
+            pipeline: self.pipeline.reseeded(seed),
+            palette: self.palette.clone(),
             pool: Mutex::new(Vec::new()),
         }
+    }
+
+    pub fn terrain(&self, pos: ChunkPos, stage: Stage) -> Result<TerrainChunk, GenerateError> {
+        let mut scratch = self.scratch();
+        let result = self.terrain_chunk(&mut scratch, pos, stage).map(|(t, _)| t);
+        self.recycle(scratch);
+        result
+    }
+
+    fn terrain_chunk(
+        &self,
+        scratch: &mut Scratch,
+        pos: ChunkPos,
+        stage: Stage,
+    ) -> Result<(TerrainChunk, Vec<Biome>), GenerateError> {
+        let quarts = self.chunk_biomes(&mut scratch.climate, pos)?;
+        let Scratch {
+            terrain, pipeline, ..
+        } = scratch;
+        let density = self.run_terrain(terrain, pos)?;
+        let chunk = self
+            .pipeline
+            .build(pipeline, pos, density, &quarts, QUARTS_Y, stage)?;
+        Ok((chunk, quarts))
     }
 
     pub fn seed(&self) -> i64 {
@@ -330,14 +334,13 @@ fn pack<T: Copy + Eq>(values: &[T]) -> Option<PalettedStorage<T>> {
 
 impl VanillaGenerator {
     fn build(&self, scratch: &mut Scratch, pos: ChunkPos) -> Result<Chunk, GenerateError> {
-        let quarts = self.chunk_biomes(&mut scratch.climate, pos)?;
-        let density = self.run_terrain(&mut scratch.terrain, pos)?;
+        let (chunk, quarts) = self.terrain_chunk(scratch, pos, Stage::Carvers)?;
         let height = OVERWORLD.height as usize;
-        let blocks = self.blocks;
+        let air = self.palette.state(Block::Air);
         let failed = GenerateError::Failed("could not pack a section");
         let mut sections: Vec<SubChunk> = Vec::with_capacity(SECTION_COUNT);
         let mut biomes: Vec<PalettedStorage<BiomeId>> = Vec::with_capacity(SECTION_COUNT);
-        let mut states = vec![blocks.air; VOLUME];
+        let mut states = vec![air; VOLUME];
         let mut ids = vec![BiomeId(0); VOLUME];
         for section in 0..SECTION_COUNT {
             for local in LocalPos::all() {
@@ -347,22 +350,13 @@ impl VanillaGenerator {
                     usize::from(local.z()),
                 );
                 let level = section * 16 + y;
-                let world_y = OVERWORLD.min_y + level as i32;
-                let value = density
+                let block = chunk
+                    .blocks
                     .get((x * 16 + z) * height + level)
                     .copied()
-                    .unwrap_or(0.0);
-                let state = if world_y == OVERWORLD.min_y {
-                    blocks.bedrock
-                } else if value > 0.0 {
-                    blocks.stone
-                } else if world_y < OVERWORLD.sea_level {
-                    blocks.water
-                } else {
-                    blocks.air
-                };
+                    .unwrap_or(Block::Air);
                 if let Some(slot) = states.get_mut(local.index()) {
-                    *slot = state;
+                    *slot = self.palette.state(block);
                 }
                 let quart = ((x >> 2) * 4 + (z >> 2)) * QUARTS_Y + (level >> 2);
                 let biome = quarts.get(quart).copied().unwrap_or(Biome::Plains);
@@ -379,7 +373,7 @@ impl VanillaGenerator {
         let sections: [SubChunk; SECTION_COUNT] = sections.try_into().map_err(|_| failed)?;
         let biomes: [PalettedStorage<BiomeId>; SECTION_COUNT] =
             biomes.try_into().map_err(|_| failed)?;
-        Ok(Chunk::from_sections(pos, blocks.air, sections, biomes))
+        Ok(Chunk::from_sections(pos, air, sections, biomes))
     }
 }
 
