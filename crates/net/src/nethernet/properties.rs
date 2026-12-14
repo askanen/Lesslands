@@ -25,9 +25,9 @@ use super::proxy::{
     last_forwarded_address, parse_proxy_v2,
 };
 use super::sdp::{
-    Answer, Candidate, CandidateKind, DEFAULT_REMOTE_MAX_MESSAGE_SIZE, Fingerprint, ICE_PWD_LEN,
-    ICE_UFRAG_LEN, IceCredentials, MAX_FOUNDATION_LEN, MAX_MID_LEN, OUR_MAX_MESSAGE_SIZE, Offer,
-    SCTP_PORT, SdpError, SdpLimits, Setup,
+    self, Answer, Candidate, CandidateKind, DEFAULT_REMOTE_MAX_MESSAGE_SIZE, Fingerprint,
+    ICE_PWD_LEN, ICE_UFRAG_LEN, IceCredentials, MAX_FOUNDATION_LEN, MAX_MID_LEN,
+    OUR_MAX_MESSAGE_SIZE, Offer, SCTP_PORT, SdpError, SdpLimits, Setup,
 };
 use super::stun::{self, Class, MAGIC_COOKIE, MAX_USERNAME_LEN, TRANSACTION_LEN};
 
@@ -542,12 +542,7 @@ fn usable_ip() -> impl Strategy<Value = IpAddr> {
         any::<u32>().prop_map(|v| IpAddr::V4(Ipv4Addr::from(v))),
         any::<u128>().prop_map(|v| IpAddr::V6(Ipv6Addr::from(v))),
     ]
-    .prop_filter("usable", |ip| {
-        !ip.is_unspecified()
-            && !ip.is_multicast()
-            && !ip.is_loopback()
-            && !matches!(ip, IpAddr::V4(v4) if v4.is_broadcast())
-    })
+    .prop_filter("usable", |ip| sdp::usable_address(*ip, false) == Some(*ip))
 }
 
 fn socket() -> impl Strategy<Value = SocketAddr> {
@@ -736,9 +731,11 @@ fn offer_is_bounded(offer: &Offer, limits: &SdpLimits) -> bool {
         && offer.candidates.iter().all(|c| {
             let ip = c.address.ip();
             c.address.port() != 0
+                && ip == ip.to_canonical()
                 && !ip.is_unspecified()
                 && !ip.is_multicast()
                 && (limits.allow_loopback || !ip.is_loopback())
+                && !matches!(ip, IpAddr::V4(v4) if v4.octets()[0] == 0 || v4.is_broadcast())
                 && !c.foundation.is_empty()
                 && c.foundation.len() <= MAX_FOUNDATION_LEN
                 && c.foundation

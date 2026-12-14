@@ -1284,6 +1284,39 @@ fn one_account_cannot_fill_the_half_open_table() -> TestResult {
     Ok(())
 }
 
+#[test]
+fn hostile_candidates_receive_no_connectivity_checks() -> TestResult {
+    let mut config = endpoint_config();
+    config
+        .advertised
+        .push(SocketAddr::from(([0x2001, 0xdb8, 0, 0, 0, 0, 0, 1], 19132)));
+    let mut net = Network::new(config)?;
+    let mut destinations = Vec::new();
+    for (i, target) in [
+        "[::ffff:127.0.0.1]:50000",
+        "[::ffff:224.0.0.1]:50000",
+        "[::ffff:0.0.0.0]:50000",
+        "0.1.2.3:50000",
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let target: SocketAddr = target.parse()?;
+        let player = u8::try_from(i)? + 1;
+        let (raw, _) = net.offer(target, player, u64::from(player))?;
+        assert_eq!(net.request(IpAddr::from([203, 0, 113, player]), &raw)?, 200);
+    }
+    for _ in 0..100 {
+        net.now += Duration::from_millis(100);
+        net.endpoint.handle_timeout(net.now);
+        while let Some(d) = net.endpoint.poll_transmit() {
+            destinations.push(d.destination);
+        }
+    }
+    assert!(destinations.is_empty(), "{destinations:?}");
+    Ok(())
+}
+
 struct LocalRuntime {
     signaling: SocketAddr,
     commands: Option<tokio::sync::mpsc::Sender<NetCommand>>,
