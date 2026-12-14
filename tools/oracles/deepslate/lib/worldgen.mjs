@@ -191,3 +191,78 @@ export function biomeVectors(context, seeds, chunks, levels = [15, -8, 40]) {
     seeds: perSeed,
   };
 }
+
+const TERRAIN_FIELDS = [
+  ['barrier', (s) => s.aquifers?.barrier],
+  ['fluid_level_floodedness', (s) => s.aquifers?.fluid_level_floodedness],
+  ['fluid_level_spread', (s) => s.aquifers?.fluid_level_spread],
+  ['lava', (s) => s.aquifers?.lava],
+  ['exclusion', (s) => s.aquifers?.exclusion],
+  ['copper_density', () => 'minecraft:overworld/ore_vein/copper_density'],
+  ['iron_density', () => 'minecraft:overworld/ore_vein/iron_density'],
+  ['richness', () => 'minecraft:overworld/ore_vein/richness'],
+  ['gap', () => 'minecraft:overworld/ore_vein/gap'],
+];
+
+function terrainPoints(count) {
+  const column = [];
+  for (let y = -64; y < 64; y += 4) {
+    column.push([5, y, -3]);
+  }
+  return [...column, ...integerPoints(0x7465727261696en, count, { yMin: -64, yMax: 64 })];
+}
+
+function quartColumns(count) {
+  const out = [];
+  for (let i = -8; i < 8; i += 1) {
+    out.push([i * 4, 0]);
+    out.push([0, i * 4]);
+  }
+  for (const [x, , z] of integerPoints(0x7073_6cn, count, { yMin: 0, yMax: 0 })) {
+    out.push([Math.floor(x / 4) * 4, Math.floor(z / 4) * 4]);
+  }
+  return out;
+}
+
+export function terrainVectors(context, seeds, settingsJson, pointCount = 64) {
+  if (isLegacy) {
+    throw new Error('the terrain section needs DEEPSLATE=0.27');
+  }
+  const { DensityFunction } = ds;
+  const points = terrainPoints(pointCount);
+  const columns = quartColumns(pointCount);
+  const first = new RandomState(context.settings, seeds[0]);
+  const firstVisitor = first.createVisitor(false);
+  for (const [name, yMin, yMax] of [['copper_density', 0, 49], ['iron_density', -60, -9]]) {
+    const fn = DensityFunction.fromJson(TERRAIN_FIELDS.find(([n]) => n === name)[1](settingsJson)).mapAll(firstVisitor);
+    let kept = 0;
+    for (const p of integerPoints(0x7665696en + BigInt(yMin + 64), 40000, { xz: 4000, yMin, yMax })) {
+      if (kept >= 48) break;
+      if (evaluate(fn, ...p) > 0) {
+        points.push(p);
+        kept += 1;
+      }
+    }
+  }
+  const surfaceJson = settingsJson.aquifers?.surface_level;
+  const perSeed = seeds.map((seed) => {
+    const state = new RandomState(context.settings, seed);
+    const visitor = state.createVisitor(false);
+    const fields = {};
+    for (const [name, pick] of TERRAIN_FIELDS) {
+      const fn = DensityFunction.fromJson(pick(settingsJson)).mapAll(visitor);
+      fields[name] = points.map(([x, y, z]) => evaluate(fn, x, y, z));
+    }
+    const surface = DensityFunction.fromJson(surfaceJson).mapAll(visitor);
+    const surfaceLevel = columns.map(([x, z]) => evaluate(surface, x, 0, z));
+    return { seed, fields, surface_level: surfaceLevel };
+  });
+  return {
+    meta: packMeta(context, 'terrain', {
+      note: 'aquifer density functions of the noise settings and the ore vein functions of the 26.3 material rule at block points; surface_level = aquifers.surface_level (find_top_surface) at quart-aligned columns, y 0',
+    }),
+    points,
+    columns,
+    seeds: perSeed,
+  };
+}

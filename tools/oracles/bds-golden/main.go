@@ -32,6 +32,7 @@ type options struct {
 	stride  int
 	levels  []int
 	runs    bool
+	bands   bool
 	keep    bool
 	timeout time.Duration
 	offset  [3]int
@@ -68,8 +69,9 @@ func parseOptions() (*options, error) {
 	flag.IntVar(&o.portV6, "portv6", 19151, "IPv6 port of the scratch server")
 	flag.IntVar(&o.stride, "height-stride", 4, "column spacing in blocks, divides 16")
 	flag.BoolVar(&o.runs, "runs", false, "add the biome of every quart y per quart column, run-length encoded")
+	flag.BoolVar(&o.bands, "bands", false, "add per-section block counts, with air and fluids under the terrain height counted apart")
 	flag.BoolVar(&o.keep, "keep", false, "keep the scratch copy and its world")
-	flag.StringVar(&o.sample, "sample", "", "also write a reduced copy (no runs, no cover) to this directory")
+	flag.StringVar(&o.sample, "sample", "", "also write a reduced copy (no runs, cover, bands or floor) to this directory")
 	flag.DurationVar(&o.timeout, "batch-timeout", 10*time.Minute, "time allowed for one batch to load")
 	flag.Parse()
 	if o.out == "" {
@@ -267,7 +269,7 @@ func summarizeWorld(o *options, seed int64, dir string, timing map[string]any) e
 		return err
 	}
 	defer w.close()
-	s := &summarizer{w: w, stride: o.stride, levels: o.levels, runs: o.runs, blocks: newPalette(), biomes: newPalette(), names: biomeNames(), offset: o.offset}
+	s := &summarizer{w: w, stride: o.stride, levels: o.levels, runs: o.runs, bands: o.bands, blocks: newPalette(), biomes: newPalette(), names: biomeNames(), offset: o.offset}
 	var rows []*chunkSummary
 	notFinal := 0
 	for _, c := range o.chunks {
@@ -305,6 +307,7 @@ func summarizeWorld(o *options, seed int64, dir string, timing map[string]any) e
 		"biome_sampling":    "biome stored at block (4 qx, 4 qy, 4 qz) of the chunk (corner of the quart); surface = quart y (height >> 2) at the corner column, with the BDS height above; runs = [qy, biome, qy, biome...] from qy -16 upwards, a new pair when the biome changes",
 		"biome_names":       "Bedrock ids mapped to Java names with Dragonfly's biome registry (github.com/df-mc/dragonfly server/world/biome, MIT): id from EncodeBiome, Java name from the Go type name in snake case, except End -> the_end, JungleEdge -> sparse_jungle, WoodedBadlandsPlateau -> wooded_badlands (Java 1.18 names); see biome_ids.json",
 		"layout":            "index = (dz / stride) * (16 / stride) + (dx / stride) for columns; qz * 4 + qx for quarts",
+		"bands":             "with -bands: per section from y -64 upwards, [block, count, block, count...] over the 4096 blocks of layer 0; air, water, flowing_water, lava and flowing_lava below the terrain height of their column (all 256 columns, height as above) are named with an @under suffix; floor: bedrock count per y from -64 to -57 over the 256 columns",
 		"method":            "fresh world per seed from a copy of the pristine BDS; per batch: one single-chunk ticking area per probe chunk, testforblock polled until every chunk answers, setblock bedrock then air at the top of each chunk (BDS only saves chunks it sees modified), save hold until save query reports the data saved, save resume, tickingarea remove_all; then stop and read the LevelDB",
 		"summarized_s":      round1(time.Since(start).Seconds()),
 	}
@@ -328,9 +331,9 @@ func summarizeWorld(o *options, seed int64, dir string, timing map[string]any) e
 	for i, dir := range dirs {
 		if i == 1 {
 			for _, r := range rows {
-				r.Runs, r.Cover = nil, nil
+				r.Runs, r.Cover, r.Bands, r.Floor = nil, nil, nil, nil
 			}
-			meta["sample"] = "reduced copy: no runs, no cover"
+			meta["sample"] = "reduced copy: no runs, no cover, no bands, no floor"
 			if err := os.MkdirAll(dir, 0o755); err != nil {
 				return err
 			}
