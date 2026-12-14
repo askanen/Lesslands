@@ -25,12 +25,12 @@ Every dependency is listed here before it is added. Status: candidate (not audit
 
 ## Game data
 
-Block states, item tables and hashes are data, not code; they ship with the server.
+Block states, item tables and hashes are data, not code; they ship with the server. Provenance, commits and SHA-256 of every file: `data/README.md`.
 
 | Source | License | State on 13/12/2026 | Status |
 |---|---|---|---|
-| CloudburstMC/Data | Apache-2.0 | 1.26.70 | Candidate; block palette used to cross-check ids, not embedded |
-| Dragonfly data files | MIT | 1.26.70 | In use: `data/block_states.nbt` (provenance in `data/README.md`) |
+| CloudburstMC/Data (commit `1e0c2ffd`) | Apache-2.0 | 1.26.70 | In use: `data/entity_identifiers.nbt` (gunzipped), licence in `data/LICENSE-cloudburst-data`. Block palette, item list and biome list used to cross-check, not embedded |
+| Dragonfly data files (commit `9e625a7c`) | MIT | 1.26.70 | In use: `data/block_states.nbt`, `vanilla_items.nbt`, `voxel_shapes.nbt`, `data_driven_blocks.nbt` copied unchanged; `data/biome_definitions.nbt` generated from its biome registry by `tools/oracles/gophertunnel` |
 | pmmp/BedrockData | CC0 | Stale (1.26.30) | Fallback |
 | Mojang bedrock-samples, bedrock-protocol-docs | Minecraft EULA | Current | Read only, never embedded |
 
