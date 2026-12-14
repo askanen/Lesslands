@@ -125,6 +125,13 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "worldgen_density"
+path = "fuzz_targets/worldgen_density.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
 members = ["."]
 
