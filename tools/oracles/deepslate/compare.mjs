@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { NormalNoise, XoroshiroRandom } from 'deepslate';
+import { NormalNoise, XoroshiroRandom } from 'deepslate-0.24';
 import { ROOT, stringify } from './lib/format.mjs';
 import { CLIMATE_NOISES } from './lib/climate.mjs';
 import { noiseVectors } from './lib/noise.mjs';

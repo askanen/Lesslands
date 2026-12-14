@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { LegacyRandom, XoroshiroRandom } from 'deepslate';
+import { LegacyRandom, XoroshiroRandom } from 'deepslate-0.24';
 import { makeMeta } from './format.mjs';
 
 const MASK48 = (1n << 48n) - 1n;

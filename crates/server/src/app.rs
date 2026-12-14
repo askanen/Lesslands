@@ -11,12 +11,14 @@ use lesslands_net::nethernet::http::{GameType, Motd};
 use lesslands_net::nethernet::identity::{DEFAULT_DOMAIN, ServerIdentity};
 use lesslands_net::runtime::{self, Channels, RuntimeConfig, Sockets};
 use lesslands_proto::packets::{GAME_VERSION, PROTOCOL_VERSION};
+use lesslands_types::BlockPos;
 use lesslands_world::chunk::PLAINS;
 use lesslands_world::{BlockStates, FlatGenerator, Layer, Vanilla};
-use lesslands_worldgen::Service;
+use lesslands_worldgen::vanilla::VanillaGenerator;
+use lesslands_worldgen::{Generator, Service};
 use tokio::sync::{mpsc, watch};
 
-use crate::config::{self, Config};
+use crate::config::{self, Config, GeneratorKind};
 use crate::console::{self, Control};
 use crate::game::logins::LoginLimits;
 use crate::game::{Game, GameSetup, TICK, World};
@@ -70,13 +72,12 @@ pub fn run(config_path: &Path) -> Result<(), String> {
         ServerIdentity::new(key, DEFAULT_DOMAIN).map_err(|e| format!("server identity: {e}"))?;
 
     let states = load_block_states(&config.resolve(&base, &config.paths.block_states))?;
-    let generator = flat_world(&config, &states)?;
-    let spawn = generator.spawn();
+    let (generator, spawn, level) = world_generator(&config, &states)?;
     let settings = config.worldgen_settings();
-    let source = Service::start(settings, Arc::new(generator))
-        .map_err(|e| format!("world generation: {e}"))?;
+    let source =
+        Service::start(settings, generator).map_err(|e| format!("world generation: {e}"))?;
     crate::info!(
-        "flat world, {} generation thread(s), {} chunks/s per player (burst {}, {} in flight), queue {}",
+        "{level} world, {} generation thread(s), {} chunks/s per player (burst {}, {} in flight), queue {}",
         source.threads(),
         settings.per_player_rate,
         settings.per_player_burst,
@@ -112,7 +113,7 @@ pub fn run(config_path: &Path) -> Result<(), String> {
             name: config.server.name.clone(),
             protocol: u32::try_from(PROTOCOL_VERSION).unwrap_or(0),
             version: GAME_VERSION.into(),
-            level: "flat".into(),
+            level: level.into(),
             players: 0,
             max_players: config.server.max_players,
             game_type: GameType::Survival,
@@ -281,6 +282,24 @@ fn load_block_states(path: &Path) -> Result<BlockStates, String> {
             Ok(states)
         }
         Err(e) => Err(format!("{}: {e}", path.display())),
+    }
+}
+
+type WorldGenerator = (Arc<dyn Generator>, BlockPos, &'static str);
+
+fn world_generator(config: &Config, states: &BlockStates) -> Result<WorldGenerator, String> {
+    match config.world.generator {
+        GeneratorKind::Flat => {
+            let generator = flat_world(config, states)?;
+            let spawn = generator.spawn();
+            Ok((Arc::new(generator), spawn, "flat"))
+        }
+        GeneratorKind::Vanilla => {
+            let generator = VanillaGenerator::new(states, config.world.seed)
+                .map_err(|e| format!("vanilla terrain: {e}"))?;
+            let spawn = generator.spawn();
+            Ok((Arc::new(generator), spawn, "vanilla"))
+        }
     }
 }
 

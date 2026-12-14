@@ -1,9 +1,12 @@
 use std::fmt;
 
 use super::bounds::{Bounds, node_bounds};
-use super::graph::{BinaryOp, Graph, Marker, Node, NodeId, Rarity, SplineValue, UnaryOp};
+use super::graph::{
+    Axis, BinaryOp, Graph, Marker, Node, NodeId, Rarity, SplineValue, Tiling, UnaryOp,
+};
 use super::spline::{CompiledPoint, CompiledSpline, CompiledValue, rounded_constant};
-use super::{Options, SplineRounding};
+use super::{Options, Precision, SplineRounding};
+use crate::math::round32;
 use crate::noise::BlendedParams;
 
 pub const MAX_PASSES: usize = 32;
@@ -16,19 +19,21 @@ const UNSET: u32 = u32::MAX;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Domain {
     Root,
-    Corners,
+    Corners { width: i32, height: i32 },
     Quarts,
     Columns,
 }
 
 impl Domain {
-    fn child_slot(self) -> usize {
-        match self {
-            Self::Root | Self::Corners => 0,
-            Self::Quarts => 1,
-            Self::Columns => 2,
-        }
+    fn spans_y(self) -> bool {
+        matches!(self, Self::Root | Self::Corners { .. })
     }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BlendKind {
+    Classic,
+    Layered,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -70,8 +75,10 @@ pub enum Op {
     },
     Gradient {
         dst: u32,
-        from_y: f64,
-        to_y: f64,
+        axis: Axis,
+        tiling: Tiling,
+        from: f64,
+        to: f64,
         from_value: f64,
         to_value: f64,
     },
@@ -80,10 +87,31 @@ pub enum Op {
         a: u32,
         b: u32,
     },
+    Sub {
+        dst: u32,
+        a: u32,
+        b: u32,
+    },
     Mul {
         dst: u32,
         a: u32,
         b: u32,
+    },
+    Div {
+        dst: u32,
+        a: u32,
+        b: u32,
+    },
+    Lerp {
+        dst: u32,
+        alpha: u32,
+        first: u32,
+        second: u32,
+    },
+    Select {
+        dst: u32,
+        input: u32,
+        select: u32,
     },
     Min {
         dst: u32,
@@ -134,6 +162,33 @@ pub enum Op {
 }
 
 impl Op {
+    pub(crate) fn dst(&self) -> u32 {
+        match *self {
+            Self::Constant { dst, .. }
+            | Self::Noise { dst, .. }
+            | Self::ShiftedNoise { dst, .. }
+            | Self::ShiftA { dst, .. }
+            | Self::ShiftB { dst, .. }
+            | Self::Shift { dst, .. }
+            | Self::Blended { dst, .. }
+            | Self::Gradient { dst, .. }
+            | Self::Add { dst, .. }
+            | Self::Sub { dst, .. }
+            | Self::Mul { dst, .. }
+            | Self::Div { dst, .. }
+            | Self::Lerp { dst, .. }
+            | Self::Select { dst, .. }
+            | Self::Min { dst, .. }
+            | Self::Max { dst, .. }
+            | Self::Unary { dst, .. }
+            | Self::Clamp { dst, .. }
+            | Self::RangeChoice { dst, .. }
+            | Self::Spline { dst, .. }
+            | Self::Weird { dst, .. }
+            | Self::Gather { dst, .. } => dst,
+        }
+    }
+
     fn dst_mut(&mut self) -> &mut u32 {
         match self {
             Self::Constant { dst, .. }
@@ -145,7 +200,11 @@ impl Op {
             | Self::Blended { dst, .. }
             | Self::Gradient { dst, .. }
             | Self::Add { dst, .. }
+            | Self::Sub { dst, .. }
             | Self::Mul { dst, .. }
+            | Self::Div { dst, .. }
+            | Self::Lerp { dst, .. }
+            | Self::Select { dst, .. }
             | Self::Min { dst, .. }
             | Self::Max { dst, .. }
             | Self::Unary { dst, .. }
@@ -161,12 +220,21 @@ impl Op {
         match self {
             Self::ShiftedNoise { x, y, z, .. } => [Some(x), Some(y), Some(z)],
             Self::Add { a, b, .. }
+            | Self::Sub { a, b, .. }
             | Self::Mul { a, b, .. }
+            | Self::Div { a, b, .. }
             | Self::Min { a, b, .. }
             | Self::Max { a, b, .. } => [Some(a), Some(b), None],
-            Self::Unary { input, .. } | Self::Clamp { input, .. } | Self::Weird { input, .. } => {
-                [Some(input), None, None]
-            }
+            Self::Lerp {
+                alpha,
+                first,
+                second,
+                ..
+            } => [Some(alpha), Some(first), Some(second)],
+            Self::Unary { input, .. }
+            | Self::Clamp { input, .. }
+            | Self::Weird { input, .. }
+            | Self::Select { input, .. } => [Some(input), None, None],
             Self::RangeChoice {
                 input,
                 inside,
@@ -186,6 +254,13 @@ pub struct Pass {
     pub registers: usize,
     pub exports: Vec<u32>,
     pub splines: Vec<CompiledSpline>,
+    pub selects: Vec<CompiledSelect>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct CompiledSelect {
+    pub thresholds: Vec<f64>,
+    pub arms: Vec<u32>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -193,7 +268,7 @@ pub struct Program {
     pub(crate) passes: Vec<Pass>,
     pub(crate) roots: usize,
     pub(crate) noises: Vec<super::graph::NoiseDef>,
-    pub(crate) blended: Vec<BlendedParams>,
+    pub(crate) blended: Vec<(BlendedParams, BlendKind)>,
     pub(crate) options: Options,
     pub(crate) max_registers: usize,
 }
@@ -229,15 +304,18 @@ struct PassBuild {
     domain: Domain,
     parent: usize,
     roots: Vec<NodeId>,
-    children: [Option<usize>; 3],
+    children: Vec<(Domain, usize)>,
 }
 
 struct Compiler<'g> {
     graph: &'g Graph,
     bounds: Vec<Bounds>,
+    y_dependent: Vec<bool>,
     rounding: SplineRounding,
+    precision: Precision,
+    options: Options,
     builds: Vec<PassBuild>,
-    blended: Vec<BlendedParams>,
+    blended: Vec<(BlendedParams, BlendKind)>,
 }
 
 impl Program {
@@ -263,12 +341,15 @@ impl Program {
         let mut compiler = Compiler {
             graph,
             bounds: node_bounds(graph, options.rounding),
+            y_dependent: y_dependence(graph),
             rounding: options.rounding,
+            precision: options.precision,
+            options,
             builds: vec![PassBuild {
                 domain: Domain::Root,
                 parent: 0,
                 roots: roots.to_vec(),
-                children: [None; 3],
+                children: Vec::new(),
             }],
             blended: Vec::new(),
         };
@@ -321,13 +402,90 @@ fn spline_coordinates(graph: &Graph, root: usize, out: &mut Vec<NodeId>) {
     }
 }
 
+fn y_dependence(graph: &Graph) -> Vec<bool> {
+    let mut dependent: Vec<bool> = Vec::with_capacity(graph.nodes().len());
+    let mut coordinates = Vec::new();
+    for node in graph.nodes() {
+        let of = |id: NodeId| dependent.get(id.index()).copied().unwrap_or(true);
+        let value = match *node {
+            Node::Constant(_) | Node::BlendAlpha | Node::BlendOffset | Node::Beardifier => false,
+            Node::ShiftA(_) | Node::ShiftB(_) => false,
+            Node::Shift(_)
+            | Node::OldBlendedNoise(_)
+            | Node::LayeredBlendedNoise(_)
+            | Node::YClampedGradient { .. }
+            | Node::WeirdScaledSampler { .. }
+            | Node::Interpolate { .. } => true,
+            Node::Noise { y_scale, .. } => y_scale != 0.0,
+            Node::ShiftedNoise {
+                y_scale,
+                shift_x,
+                shift_y,
+                shift_z,
+                ..
+            } => y_scale != 0.0 || of(shift_x) || of(shift_y) || of(shift_z),
+            Node::Gradient { axis, .. } => axis == Axis::Y,
+            Node::Binary { a, b, .. } => of(a) || of(b),
+            Node::Lerp {
+                alpha,
+                first,
+                second,
+            } => of(alpha) || of(first) || of(second),
+            Node::Unary { input, .. } | Node::Clamp { input, .. } | Node::BlendDensity(input) => {
+                of(input)
+            }
+            Node::RangeChoice {
+                input,
+                when_in_range,
+                when_out_of_range,
+                ..
+            } => of(input) || of(when_in_range) || of(when_out_of_range),
+            Node::Select(id) => graph
+                .select(id)
+                .is_none_or(|select| of(select.input) || select.functions.iter().any(|f| of(*f))),
+            Node::Spline(id) => {
+                coordinates.clear();
+                spline_coordinates(graph, id.index(), &mut coordinates);
+                coordinates.iter().any(|c| of(*c))
+            }
+            Node::Marker { kind, input } => match kind {
+                Marker::Interpolated => true,
+                Marker::FlatCache | Marker::Cache2d => false,
+                Marker::CacheOnce | Marker::CacheAllInCell => of(input),
+            },
+        };
+        dependent.push(value);
+    }
+    dependent
+}
+
 impl Compiler<'_> {
+    fn hoisted(&self, domain: Domain, id: NodeId) -> bool {
+        if !domain.spans_y() || self.y_dependent.get(id.index()).copied().unwrap_or(true) {
+            return false;
+        }
+        !matches!(
+            self.graph.node(id),
+            None | Some(
+                Node::Constant(_)
+                    | Node::BlendAlpha
+                    | Node::BlendOffset
+                    | Node::Beardifier
+                    | Node::Marker {
+                        kind: Marker::FlatCache | Marker::Cache2d,
+                        ..
+                    }
+            )
+        )
+    }
+
     fn child(&mut self, pass: usize, domain: Domain) -> Result<usize, CompileError> {
-        let slot = domain.child_slot();
-        let existing = self
-            .builds
-            .get(pass)
-            .and_then(|b| b.children.get(slot).copied().flatten());
+        let existing = self.builds.get(pass).and_then(|b| {
+            b.children
+                .iter()
+                .find(|(d, _)| *d == domain)
+                .map(|(_, child)| *child)
+        });
         if let Some(child) = existing {
             return Ok(child);
         }
@@ -339,14 +497,10 @@ impl Compiler<'_> {
             domain,
             parent: pass,
             roots: Vec::new(),
-            children: [None; 3],
+            children: Vec::new(),
         });
-        if let Some(entry) = self
-            .builds
-            .get_mut(pass)
-            .and_then(|b| b.children.get_mut(slot))
-        {
-            *entry = Some(child);
+        if let Some(build) = self.builds.get_mut(pass) {
+            build.children.push((domain, child));
         }
         Ok(child)
     }
@@ -369,7 +523,7 @@ impl Compiler<'_> {
         Ok((child as u32, slot as u32))
     }
 
-    fn reachable(&self, roots: &[NodeId]) -> Vec<bool> {
+    fn reachable(&self, domain: Domain, roots: &[NodeId]) -> Vec<bool> {
         let mut seen = vec![false; self.graph.nodes().len()];
         let mut stack: Vec<NodeId> = roots.to_vec();
         let mut coordinates = Vec::new();
@@ -377,6 +531,9 @@ impl Compiler<'_> {
             match seen.get_mut(id.index()) {
                 Some(flag) if !*flag => *flag = true,
                 _ => continue,
+            }
+            if self.hoisted(domain, id) {
+                continue;
             }
             let Some(node) = self.graph.node(id) else {
                 continue;
@@ -389,6 +546,17 @@ impl Compiler<'_> {
                     ..
                 } => stack.extend([shift_x, shift_y, shift_z]),
                 Node::Binary { a, b, .. } => stack.extend([a, b]),
+                Node::Lerp {
+                    alpha,
+                    first,
+                    second,
+                } => stack.extend([alpha, first, second]),
+                Node::Select(select) => {
+                    if let Some(select) = self.graph.select(select) {
+                        stack.push(select.input);
+                        stack.extend(select.functions.iter().copied());
+                    }
+                }
                 Node::Unary { input, .. }
                 | Node::Clamp { input, .. }
                 | Node::WeirdScaledSampler { input, .. }
@@ -415,13 +583,20 @@ impl Compiler<'_> {
         seen
     }
 
-    fn blended_index(&mut self, params: BlendedParams) -> u32 {
-        match self.blended.iter().position(|p| *p == params) {
+    fn blended_index(&mut self, params: BlendedParams, kind: BlendKind) -> u32 {
+        match self.blended.iter().position(|p| *p == (params, kind)) {
             Some(index) => index as u32,
             None => {
-                self.blended.push(params);
+                self.blended.push((params, kind));
                 self.blended.len() as u32 - 1
             }
+        }
+    }
+
+    fn value(&self, value: f64) -> f64 {
+        match self.precision {
+            Precision::Double => value,
+            Precision::Single => round32(value),
         }
     }
 
@@ -430,10 +605,11 @@ impl Compiler<'_> {
             let build = self.builds.get(index).ok_or(CompileError::Malformed)?;
             (build.domain, build.parent, build.roots.clone())
         };
-        let seen = self.reachable(&roots);
+        let seen = self.reachable(domain, &roots);
         let mut regs = vec![UNSET; self.graph.nodes().len()];
         let mut tape = Vec::new();
         let mut splines = Vec::new();
+        let mut selects = Vec::new();
         let mut spline_map: Vec<Option<u32>> = vec![None; self.graph.splines().len()];
         let mut next = 0u32;
         let reg = |regs: &[u32], id: NodeId| -> Result<u32, CompileError> {
@@ -447,6 +623,16 @@ impl Compiler<'_> {
                 continue;
             }
             let dst = next;
+            if self.hoisted(domain, NodeId::from_index(position)) {
+                let (pass, slot) =
+                    self.export(index, Domain::Columns, NodeId::from_index(position))?;
+                if let Some(entry) = regs.get_mut(position) {
+                    *entry = dst;
+                }
+                next += 1;
+                tape.push(Op::Gather { dst, pass, slot });
+                continue;
+            }
             let op = match *node {
                 Node::Marker {
                     kind: Marker::CacheOnce | Marker::CacheAllInCell,
@@ -459,7 +645,10 @@ impl Compiler<'_> {
                     }
                     continue;
                 }
-                Node::Constant(value) => Op::Constant { dst, value },
+                Node::Constant(value) => Op::Constant {
+                    dst,
+                    value: self.value(value),
+                },
                 Node::BlendAlpha => Op::Constant { dst, value: 1.0 },
                 Node::BlendOffset | Node::Beardifier => Op::Constant { dst, value: 0.0 },
                 Node::Noise {
@@ -502,7 +691,11 @@ impl Compiler<'_> {
                 },
                 Node::OldBlendedNoise(params) => Op::Blended {
                     dst,
-                    index: self.blended_index(params),
+                    index: self.blended_index(params, BlendKind::Classic),
+                },
+                Node::LayeredBlendedNoise(params) => Op::Blended {
+                    dst,
+                    index: self.blended_index(params, BlendKind::Layered),
                 },
                 Node::YClampedGradient {
                     from_y,
@@ -511,22 +704,95 @@ impl Compiler<'_> {
                     to_value,
                 } => Op::Gradient {
                     dst,
-                    from_y: f64::from(from_y),
-                    to_y: f64::from(to_y),
+                    axis: Axis::Y,
+                    tiling: Tiling::ClampToEdge,
+                    from: f64::from(from_y),
+                    to: f64::from(to_y),
+                    from_value: self.value(from_value),
+                    to_value: self.value(to_value),
+                },
+                Node::Gradient {
+                    axis,
+                    tiling,
+                    from,
+                    to,
                     from_value,
                     to_value,
+                } => Op::Gradient {
+                    dst,
+                    axis,
+                    tiling,
+                    from: f64::from(from),
+                    to: f64::from(to),
+                    from_value: self.value(from_value),
+                    to_value: self.value(to_value),
                 },
+                Node::Lerp {
+                    alpha,
+                    first,
+                    second,
+                } => Op::Lerp {
+                    dst,
+                    alpha: reg(&regs, alpha)?,
+                    first: reg(&regs, first)?,
+                    second: reg(&regs, second)?,
+                },
+                Node::Select(id) => {
+                    let select = self.graph.select(id).ok_or(CompileError::Malformed)?;
+                    let arms = select
+                        .functions
+                        .iter()
+                        .map(|f| reg(&regs, *f))
+                        .collect::<Result<Vec<u32>, CompileError>>()?;
+                    selects.push(CompiledSelect {
+                        thresholds: select.thresholds.iter().map(|t| self.value(*t)).collect(),
+                        arms,
+                    });
+                    Op::Select {
+                        dst,
+                        input: reg(&regs, select.input)?,
+                        select: selects.len() as u32 - 1,
+                    }
+                }
+                Node::Interpolate {
+                    input,
+                    cell_width,
+                    cell_height,
+                } => {
+                    let (pass, slot) = self.export(
+                        index,
+                        Domain::Corners {
+                            width: cell_width,
+                            height: cell_height,
+                        },
+                        input,
+                    )?;
+                    Op::Gather { dst, pass, slot }
+                }
                 Node::Binary { op, a, b } => {
                     let a_reg = reg(&regs, a)?;
                     let b_reg = reg(&regs, b)?;
-                    let b_bounds = self.bounds.get(b.index()).copied();
+                    let b_bounds = match self.precision {
+                        Precision::Double => self.bounds.get(b.index()).copied(),
+                        Precision::Single => None,
+                    };
                     match op {
                         BinaryOp::Add => Op::Add {
                             dst,
                             a: a_reg,
                             b: b_reg,
                         },
+                        BinaryOp::Sub => Op::Sub {
+                            dst,
+                            a: a_reg,
+                            b: b_reg,
+                        },
                         BinaryOp::Mul => Op::Mul {
+                            dst,
+                            a: a_reg,
+                            b: b_reg,
+                        },
+                        BinaryOp::Div => Op::Div {
                             dst,
                             a: a_reg,
                             b: b_reg,
@@ -553,8 +819,8 @@ impl Compiler<'_> {
                 Node::Clamp { input, min, max } => Op::Clamp {
                     dst,
                     input: reg(&regs, input)?,
-                    min,
-                    max,
+                    min: self.value(min),
+                    max: self.value(max),
                 },
                 Node::RangeChoice {
                     input,
@@ -565,8 +831,8 @@ impl Compiler<'_> {
                 } => Op::RangeChoice {
                     dst,
                     input: reg(&regs, input)?,
-                    min: min_inclusive,
-                    max: max_exclusive,
+                    min: self.value(min_inclusive),
+                    max: self.value(max_exclusive),
                     inside: reg(&regs, when_in_range)?,
                     outside: reg(&regs, when_out_of_range)?,
                 },
@@ -587,7 +853,10 @@ impl Compiler<'_> {
                 },
                 Node::Marker { kind, input } => {
                     let child_domain = match kind {
-                        Marker::Interpolated => Domain::Corners,
+                        Marker::Interpolated => Domain::Corners {
+                            width: self.options.cell_width,
+                            height: self.options.cell_height,
+                        },
                         Marker::FlatCache => Domain::Quarts,
                         _ => Domain::Columns,
                     };
@@ -612,6 +881,7 @@ impl Compiler<'_> {
             registers: next as usize,
             exports,
             splines,
+            selects,
         };
         allocate(&mut pass)?;
         Ok(pass)
@@ -684,7 +954,7 @@ fn spline_uses(splines: &[CompiledSpline], root: u32, out: &mut Vec<u32>) {
     }
 }
 
-fn op_uses(op: &Op, splines: &[CompiledSpline], out: &mut Vec<u32>) {
+fn op_uses(op: &Op, splines: &[CompiledSpline], selects: &[CompiledSelect], out: &mut Vec<u32>) {
     out.clear();
     let mut copy = *op;
     for input in copy.inputs_mut().into_iter().flatten() {
@@ -693,6 +963,11 @@ fn op_uses(op: &Op, splines: &[CompiledSpline], out: &mut Vec<u32>) {
     if let Op::Spline { spline, .. } = op {
         spline_uses(splines, *spline, out);
     }
+    if let Op::Select { select, .. } = op
+        && let Some(select) = selects.get(*select as usize)
+    {
+        out.extend(select.arms.iter().copied());
+    }
 }
 
 fn allocate(pass: &mut Pass) -> Result<(), CompileError> {
@@ -700,7 +975,7 @@ fn allocate(pass: &mut Pass) -> Result<(), CompileError> {
     let mut last_use = vec![0usize; pass.registers];
     let mut uses = Vec::new();
     for (position, op) in pass.tape.iter().enumerate() {
-        op_uses(op, &pass.splines, &mut uses);
+        op_uses(op, &pass.splines, &pass.selects, &mut uses);
         for value in &uses {
             if let Some(slot) = last_use.get_mut(*value as usize) {
                 *slot = (*slot).max(position);
@@ -720,10 +995,17 @@ fn allocate(pass: &mut Pass) -> Result<(), CompileError> {
         let Some(op) = pass.tape.get(position).copied() else {
             break;
         };
-        op_uses(&op, &pass.splines, &mut uses);
+        op_uses(&op, &pass.splines, &pass.selects, &mut uses);
         let mut rewritten = op;
         for input in rewritten.inputs_mut().into_iter().flatten() {
             *input = physical.get(*input as usize).copied().unwrap_or(UNSET);
+        }
+        if let Op::Select { select, .. } = op
+            && let Some(compiled) = pass.selects.get_mut(select as usize)
+        {
+            for arm in &mut compiled.arms {
+                *arm = physical.get(*arm as usize).copied().unwrap_or(UNSET);
+            }
         }
         if let Op::Spline { spline, .. } = op {
             let mut stack = vec![spline];

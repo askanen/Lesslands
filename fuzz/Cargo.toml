@@ -132,6 +132,13 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "worldgen_chunk"
+path = "fuzz_targets/worldgen_chunk.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
 members = ["."]
 
