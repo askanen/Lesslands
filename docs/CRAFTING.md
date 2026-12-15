@@ -1,6 +1,6 @@
-# Crafting, furnaces and eating
+# Crafting, furnaces, chests and eating
 
-The server owns every craft, every smelted item and every bite (D9). The client's predicted results are never trusted: requests are checked against the recipe book and the real inventory, on a copy, all or nothing (lot 23). Code: `crates/sim/src/recipes.rs` (recipe book), `crates/sim/src/inventory/crafting.rs` (crafting actions), `crates/sim/src/furnace.rs`, `crates/sim/src/eating.rs` (rules, no I/O); `crates/server/src/game/containers.rs` and `eating.rs` (windows, ticking, packets).
+The server owns every craft, every smelted item and every bite (D9). The client's predicted results are never trusted: requests are checked against the recipe book and the real inventory, on a copy, all or nothing (lot 23). Code: `crates/sim/src/recipes.rs` (recipe book), `crates/sim/src/inventory/crafting.rs` (crafting actions), `crates/sim/src/furnace.rs`, `crates/sim/src/chest.rs`, `crates/sim/src/eating.rs` (rules, no I/O); `crates/server/src/game/containers.rs`, `containers/chests.rs` and `eating.rs` (windows, ticking, packets).
 
 ## Recipe book
 
@@ -38,10 +38,26 @@ Furnaces, blast furnaces and smokers are block entities held by the game while t
 
 Furnaces tick only while active (lit or cooling down). A furnace with an open window keeps its viewers in sync: every change rewrites the player's copy of the three slots, and the player's request is written back to the furnace when it succeeds, so two viewers can never take the same item. Breaking a furnace drops its contents. A furnace state is written into the chunk on every change, so a stop, an autosave or an unload carries it. At most 65,536 live furnaces are held.
 
+## Chests and barrels
+
+Chests, trapped chests and barrels are block entities stored with their chunk (section 4, `docs/STORAGE.md`). Dragonfly's `server/block/chest.go`, `barrel.go` and `server/session/handler_container_close.go` at `a17770d8eb50` (MIT) were read as the reference for pairing, the double chest layout and the lid; `BlockEvent` and `BlockActorData` are checked against gophertunnel v1.64.1 vectors.
+
+| Rule | Behaviour |
+|---|---|
+| Opening | a click without sneaking sends `ContainerOpen` type 0 and `InventoryContent` with 27 slots, or 54 for a double chest. A record is written when a chest first opens; an empty, unpaired one is removed when its last viewer leaves. At most 65,536 chests are open at once |
+| Slots | chest slots come with container 7 (level entity), barrel slots with 58 or 7. A slot past the window (27 and up for a single chest, 54 and up for a double one) or a block container of another window (a furnace slot while a chest is open, 58 on a chest) is malformed and counts as a strike; a container slot while no window is open, which happens when the server closed it first, is only refused |
+| Viewers | several players may view one chest. An accepted request is written into the chunk at once and copied to the other viewers; the slots that changed get fresh stack ids for them, so a request built on what they saw before is refused (`stack id out of sync`) and their whole window is sent again |
+| Lid | the first viewer opens the lid for every player who has the chunk (`BlockEvent` type 1, data 1, on each half, sound `chest.open` at the centre), the last one closes it (data 0, `chest.closed`). A barrel flips its `open_bit` instead (`block.barrel.open`, `block.barrel.close`) |
+| Closing | `ContainerClose` with the window id (0xff closes any window and is not answered), reach + 2 blocks, death, the block changing, and leaving |
+| Double chests | a chest placed next to an unpaired chest of the same kind and facing pairs with it, the side on its left first, then its right. Both halves get `BlockActorData` with `pairx` and `pairz`, and chunks carry the chest block entities after their border byte so paired chests render paired when they load. The half whose partner is not on its right holds slots 0 to 26. Viewers of a single chest that becomes a double one are closed |
+| Breaking | hardness 2.5, axe; closes the viewers, drops the half's items through the entity gate and rewrites the other half unpaired, with a `BlockActorData` without the pair |
+
+A property test drives two viewers with stale views through any sequence of moves between the chest and their inventories and checks that no item is created or lost and that both views end equal to the chest; the `sim_container` fuzz target checks the same and loads hostile records.
+
 ## Eating
 
 The 2259 client eats with `InventoryTransaction` use-item `ClickAir` (or the same action inside `PlayerAuthInput`): the first one starts, a second one after the item's eat time finishes, and `ReleaseItem` cancels. The server checks the held item is a food, that the eat time has passed (32 ticks, 16 for dried kelp, minus 4 ticks of slack), and that the hunger bar is not full unless the food is always edible (golden apples, enchanted golden apple, honey bottle, suspicious stew). It then calls `eat(points, saturation)` from the survival rules, takes one item (not in creative) and gives back the bowl or bottle. Food values are the public ones of the game, cross-checked with Dragonfly's food items by `crates/sim/tests/differential_smelting.rs`.
 
 ## Not done yet
 
-Golden apple and suspicious stew effects, chorus fruit teleport, eating particles (`ActorEvent` 57) and sounds, furnace experience given to the player, hoppers, the crafter, the stonecutter and other stations, chests (opened by lot 27's hook but not handled here).
+Golden apple and suspicious stew effects, chorus fruit teleport, eating particles (`ActorEvent` 57) and sounds, furnace experience given to the player, hoppers, the crafter, the stonecutter and other stations, ender chests (they need a per-player inventory in the player file), the trapped chest's redstone signal, a block or cat above a chest keeping it shut, custom chest names (items carry no names yet), and the lid of an open chest for a player who loads its chunk while it is open.

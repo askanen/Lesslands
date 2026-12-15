@@ -363,19 +363,8 @@ impl Furnace {
         let kind = Smelter::of_block(&record.kind)?;
         let mut f = Self::new(kind);
         for (slot, stack) in &record.items {
-            let Some(cell) = f.slots.get_mut(usize::from(*slot)) else {
-                continue;
-            };
-            let Some(item) = items.by_name(&stack.name) else {
-                continue;
-            };
-            let count = stack.count.min(items.max_stack(item));
-            if count > 0 {
-                *cell = Some(Stack {
-                    item,
-                    count,
-                    damage: stack.damage,
-                });
+            if let Some(cell) = f.slots.get_mut(usize::from(*slot)) {
+                *cell = crate::chest::stack_from(stack, items);
             }
         }
         let value = |key, max: i64| record.value(key).unwrap_or(0).clamp(0, max);

@@ -26,7 +26,7 @@ use crate::packet::{Header, Packet, decode_body};
 pub use actor::{
     AddItemActor, MoveActorAbsolute, RemoveActor, SetActorData, SetActorMotion, TakeItemActor,
 };
-pub use block::{LevelEvent, UpdateBlock};
+pub use block::{BlockActorData, BlockEvent, LevelEvent, UpdateBlock};
 pub use chunk::{LevelChunk, NetworkChunkPublisherUpdate};
 pub use crafting::{ContainerSetData, CraftingData};
 pub use diagnostics::{NetworkStackLatency, PacketViolationWarning};
@@ -179,6 +179,8 @@ packet_enum!(ServerPacket {
     Text(Text),
     CraftingData(CraftingData),
     ContainerSetData(ContainerSetData),
+    BlockEvent(BlockEvent),
+    BlockActorData(BlockActorData),
 });
 
 #[cfg(test)]
@@ -309,6 +311,8 @@ mod tests {
             ContainerClose::ID,
             CraftingData::ID,
             ContainerSetData::ID,
+            BlockEvent::ID,
+            BlockActorData::ID,
             Respawn::ID,
             ActorEvent::ID,
             Text::ID,

@@ -3540,3 +3540,251 @@ fn a_craft_request_flood_stays_within_the_tick_budget_and_hostile_crafts_are_kic
     assert!(h.max_busy < Duration::from_millis(35), "{:?}", h.max_busy);
     Ok(())
 }
+
+fn place_named(
+    h: &mut Harness,
+    model: &ClientModel,
+    name: &str,
+    item: &str,
+    ground: BlockPos,
+) -> AnyResult<BlockPos> {
+    h.game.give(name, item, 1)?;
+    h.wait(TICK)?;
+    let id = item_id(h, &format!("minecraft:{item}"))?;
+    place_on(h, model, ground, id)?;
+    let at = BlockPos::new(ground.x, ground.y + 1, ground.z);
+    assert_eq!(
+        h.game.block_name(at),
+        Some(format!("minecraft:{item}").as_str())
+    );
+    Ok(at)
+}
+
+fn container_content(h: &Harness, window: u8) -> Option<Vec<ItemInstance>> {
+    h.received.iter().rev().find_map(|p| match p {
+        ServerPacket::InventoryContent(c) if c.window_id == u32::from(window) => {
+            Some(c.content.clone())
+        }
+        _ => None,
+    })
+}
+
+fn lid_events(h: &Harness, pos: BlockPos, open: i32) -> usize {
+    use lesslands_proto::packets::block::block_event;
+    h.count(|p| {
+        matches!(p, ServerPacket::BlockEvent(e)
+            if (e.position.x, e.position.y, e.position.z) == (pos.x, pos.y, pos.z)
+                && e.event_type == block_event::CHANGE_CHEST_STATE
+                && e.event_data == open)
+    })
+}
+
+fn chest_pair(h: &Harness, pos: BlockPos) -> Option<Option<(i32, i32)>> {
+    use lesslands_world::nbt::{self, Encoding, Tag};
+    h.received.iter().rev().find_map(|p| match p {
+        ServerPacket::BlockActorData(d)
+            if (d.position.x, d.position.y, d.position.z) == (pos.x, pos.y, pos.z) =>
+        {
+            let (_, tag) = nbt::read(&d.nbt, Encoding::NetworkLittleEndian).ok()?;
+            let Tag::Compound(fields) = tag else {
+                return None;
+            };
+            let int = |key: &str| {
+                fields.iter().find_map(|(k, v)| match v {
+                    Tag::Int(i) if &**k == key => Some(*i),
+                    _ => None,
+                })
+            };
+            Some(int("pairx").zip(int("pairz")))
+        }
+        _ => None,
+    })
+}
+
+fn close_window(h: &mut Harness, window_id: u8) -> TestResult {
+    h.send(&[lesslands_proto::packets::inventory::ContainerClose {
+        window_id,
+        container_type: 0,
+        server_side: false,
+    }
+    .into()])?;
+    h.wait(TICK)
+}
+
+#[test]
+fn a_chest_keeps_its_items_across_a_restart() -> TestResult {
+    let dir =
+        TempWorld(std::env::temp_dir().join(format!("lesslands-e2e-chest-{}", std::process::id())));
+    let _ = std::fs::remove_dir_all(&dir.0);
+    let mut storage = None;
+    let (mut h, model) = joined_with(Mode::Survival, stored_source(&dir.0, &mut storage))?;
+    let first = storage.ok_or("no storage")?;
+    h.game.attach_storage(first.saver(), None, h.now);
+    let name = h.game.players().first().cloned().ok_or("no player")?;
+    let at = place_named(&mut h, &model, &name, "chest", BlockPos::new(1, -61, 0))?;
+    h.game.give(&name, "stone", 10)?;
+    h.wait(TICK)?;
+    let window = open_block(&mut h, &model, at)?;
+    assert_eq!(opened(&h).last().map(|o| o.1), Some(0));
+    assert_eq!(container_content(&h, window).map(|c| c.len()), Some(27));
+    assert_eq!(lid_events(&h, at, 1), 1);
+    assert_eq!(
+        h.count(
+            |p| matches!(p, ServerPacket::LevelSoundEvent(e) if e.sound == sound_event::CHEST_OPEN)
+        ),
+        1
+    );
+    let stone = hotbar_id(&h, 0);
+    let r = request(
+        &mut h,
+        -41,
+        vec![StackAction::Place {
+            count: 10,
+            source: slot_ref(container::HOTBAR, 0, stone),
+            destination: slot_ref(container::LEVEL_ENTITY, 5, 0),
+        }],
+    )?;
+    assert_eq!(r.status, status::OK, "{r:?}");
+    assert_eq!(response_count(&r, container::LEVEL_ENTITY, 5), Some(10));
+    close_window(&mut h, window)?;
+    assert_eq!(lid_events(&h, at, 0), 1);
+    assert_eq!(h.game.open_chests(), 0);
+    h.game.shutdown(h.now);
+    drop(h);
+    let stats = first.close();
+    assert_eq!(stats.failed, 0);
+
+    let mut storage = None;
+    let (mut h, model) = joined_with(Mode::Survival, stored_source(&dir.0, &mut storage))?;
+    let second = storage.ok_or("no storage")?;
+    assert_eq!(h.game.block_name(at), Some("minecraft:chest"));
+    let window = open_block(&mut h, &model, at)?;
+    let stone = item_id(&h, "minecraft:stone")?;
+    let content = container_content(&h, window).ok_or("no content")?;
+    assert_eq!(content.len(), 27);
+    let held: Vec<(usize, i16, u16)> = content
+        .iter()
+        .enumerate()
+        .filter(|(_, i)| i.count > 0)
+        .map(|(n, i)| (n, i.network_id, i.count))
+        .collect();
+    assert_eq!(held, vec![(5, stone, 10)]);
+    drop(h);
+    second.close();
+    Ok(())
+}
+
+#[test]
+fn two_chests_side_by_side_open_as_one_and_drop_their_items_when_broken() -> TestResult {
+    let (mut h, mut model) = joined(Mode::Creative)?;
+    let name = h.game.players().first().cloned().ok_or("no player")?;
+    let west = place_named(&mut h, &model, &name, "chest", BlockPos::new(1, -61, 0))?;
+    let east = place_named(&mut h, &model, &name, "chest", BlockPos::new(2, -61, 0))?;
+    assert_eq!(chest_pair(&h, west), Some(Some((east.x, east.z))));
+    assert_eq!(chest_pair(&h, east), Some(Some((west.x, west.z))));
+    h.game.give(&name, "stone", 4)?;
+    h.wait(TICK)?;
+    let stone_slot = (0u8..9)
+        .rev()
+        .find(|s| {
+            slot_updates(&h, 0, u32::from(*s))
+                .last()
+                .is_some_and(|i| i.count == 4)
+        })
+        .ok_or("no stone in the hotbar")?;
+    let window = open_block(&mut h, &model, east)?;
+    assert_eq!(container_content(&h, window).map(|c| c.len()), Some(54));
+    assert_eq!(lid_events(&h, west, 1), 1);
+    assert_eq!(lid_events(&h, east, 1), 1);
+    let stone = hotbar_id(&h, stone_slot);
+    let r = request(
+        &mut h,
+        -51,
+        vec![StackAction::Place {
+            count: 4,
+            source: slot_ref(container::HOTBAR, stone_slot, stone),
+            destination: slot_ref(container::LEVEL_ENTITY, 50, 0),
+        }],
+    )?;
+    assert_eq!(r.status, status::OK, "{r:?}");
+    let r = request(
+        &mut h,
+        -53,
+        vec![StackAction::Take {
+            count: 1,
+            source: slot_ref(container::LEVEL_ENTITY, 54, 0),
+            destination: slot_ref(container::HOTBAR, 8, 0),
+        }],
+    )?;
+    assert_eq!(r.status, status::ERROR);
+    let before = item_adds(&h).len();
+    for (n, at) in [west, east].into_iter().enumerate() {
+        stand(
+            &mut h,
+            &mut model,
+            &[
+                (PlayerAction::START_BREAK, at),
+                (PlayerAction::PREDICT_DESTROY_BLOCK, at),
+            ],
+        )?;
+        h.wait(TICK * 2)?;
+        assert_eq!(h.game.block_name(at), Some("minecraft:air"));
+        if n == 0 {
+            assert_eq!(chest_pair(&h, east), Some(None));
+            let closed = h.count(|p| matches!(p, ServerPacket::ContainerClose(c) if c.server_side));
+            assert_eq!(closed, 1);
+        }
+    }
+    let stone = item_id(&h, "minecraft:stone")?;
+    let dropped: u16 = item_adds(&h)
+        .iter()
+        .skip(before)
+        .filter(|a| a.item.network_id == stone)
+        .map(|a| a.item.count)
+        .sum();
+    assert_eq!(dropped, 4);
+    assert_eq!(h.game.open_chests(), 0);
+    Ok(())
+}
+
+#[test]
+fn hostile_chest_requests_are_refused_until_the_player_is_kicked() -> TestResult {
+    use lesslands_proto::packets::crafting::furnace_container;
+    let (mut h, model) = joined(Mode::Survival)?;
+    let name = h.game.players().first().cloned().ok_or("no player")?;
+    let at = place_named(&mut h, &model, &name, "chest", BlockPos::new(1, -61, 0))?;
+    h.game.give(&name, "stone", 3)?;
+    h.wait(TICK)?;
+    open_block(&mut h, &model, at)?;
+    let stone = hotbar_id(&h, 0);
+    let hostile = [
+        (container::LEVEL_ENTITY, 27u8),
+        (container::BARREL, 0),
+        (furnace_container::RESULT, 2),
+        (container::LEVEL_ENTITY, 255),
+        (furnace_container::FUEL, 1),
+        (container::LEVEL_ENTITY, 40),
+    ];
+    for (n, (container_id, slot)) in (0i32..).zip(hostile) {
+        if h.closed.is_some() {
+            break;
+        }
+        h.send(&[ItemStackRequest {
+            requests: vec![StackRequest {
+                request_id: -61 - 2 * n,
+                actions: vec![StackAction::Place {
+                    count: 1,
+                    source: slot_ref(container::HOTBAR, 0, stone),
+                    destination: slot_ref(container_id, slot, 0),
+                }],
+                filter_strings: Vec::new(),
+                filter_cause: 0,
+            }],
+        }
+        .into()])?;
+        h.wait(Duration::from_millis(300))?;
+    }
+    h.run_until(|h| h.closed.is_some(), 2000)?;
+    assert!(responses(&h).iter().all(|r| r.status == status::ERROR));
+    Ok(())
+}

@@ -31,7 +31,7 @@ A strike is `Budgets::on_malformed` (D11): five within the window kick. Refusals
 
 ## Blocks with a UI
 
-Crafting tables, furnaces, smokers, blast furnaces, chests, barrels, ender chests, shulker boxes, enchanting tables, brewing stands, anvils, looms, stonecutters, grindstones, cartography and smithing tables, hoppers, dispensers, droppers, beacons, lecterns, crafters, doors, trapdoors, fence gates, buttons and levers take the click instead of a placement unless the player sneaks with an item in hand. `Game::on_interact(pos, state) -> Handled` in `placing.rs` is the hook: it opens the crafting table and furnace windows (`containers.rs`, `docs/CRAFTING.md`) and returns `Handled(true)` for every listed block (the click is consumed; the other blocks open nothing yet). `Handled(false)` lets the click fall through to a placement.
+Crafting tables, furnaces, smokers, blast furnaces, chests, barrels, ender chests, shulker boxes, enchanting tables, brewing stands, anvils, looms, stonecutters, grindstones, cartography and smithing tables, hoppers, dispensers, droppers, beacons, lecterns, crafters, doors, trapdoors, fence gates, buttons and levers take the click instead of a placement unless the player sneaks with an item in hand. `Game::on_interact(pos, state) -> Handled` in `placing.rs` is the hook: it opens the crafting table, furnace, chest, trapped chest and barrel windows (`containers.rs`, `docs/CRAFTING.md`) and returns `Handled(true)` for every listed block (the click is consumed; the other blocks open nothing yet). `Handled(false)` lets the click fall through to a placement.
 
 ## Creative menu
 
@@ -45,3 +45,4 @@ Taking an item from the menu is an `ItemStackRequest` with `CraftCreative` (crea
 - Stair corners, fences, walls, panes, buttons, levers, rails, signs, beds and the other blocks with neighbour-dependent or extra properties are refused.
 - Creative entries with metadata or NBT (potions, enchanted books, banners, fireworks, goat horns, suspicious stew...) are not in the menu.
 - Item entities are not an obstruction (vanilla ignores them too).
+- A chest opens even with a solid block above it, and an ender chest opens nothing.

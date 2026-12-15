@@ -33,6 +33,7 @@ pub const DROP_BURST: u32 = 40;
 pub const UI_SLOTS: usize = 54;
 pub const CREATED_SLOT: u32 = 50;
 pub const INVENTORY_WINDOW: u8 = 0;
+pub const CLOSE_ANY: u8 = 0xFF;
 pub const PLAYER_HALF_WIDTH: f32 = 0.3;
 pub const PLAYER_HEIGHT: f32 = 1.8;
 pub const MAX_REQUESTS_PER_PACKET: usize = 16;
@@ -413,16 +414,26 @@ impl Game {
         let Some(mut view) = s.view.take() else {
             return;
         };
-        let (changed, rest) = view.inventory.return_cursor(&self.item_table);
-        view.dirty.extend(changed);
-        self.close_open(&mut view, Some(now));
-        if let Some(rest) = rest
-            && view.inventory.take(Place::Cursor, rest.count).is_some()
-        {
-            view.dirty.push(Place::Cursor);
-            self.throw(&mut view, rest, now);
+        let other = view
+            .container
+            .window_id()
+            .is_some_and(|id| id != p.window_id && p.window_id != CLOSE_ANY);
+        if !other {
+            let (changed, rest) = view.inventory.return_cursor(&self.item_table);
+            view.dirty.extend(changed);
+            self.close_open(&mut view, Some(now));
+            if let Some(rest) = rest
+                && view.inventory.take(Place::Cursor, rest.count).is_some()
+            {
+                view.dirty.push(Place::Cursor);
+                self.throw(&mut view, rest, now);
+            }
         }
         s.view = Some(view);
+        self.flush_lids(Some(s));
+        if p.window_id == CLOSE_ANY {
+            return;
+        }
         push(
             &mut s.pending,
             ContainerClose {

@@ -29,6 +29,7 @@ pub mod furnace_data {
 }
 
 pub mod container_type {
+    pub const CONTAINER: u8 = 0;
     pub const WORKBENCH: u8 = 1;
     pub const FURNACE: u8 = 2;
     pub const BLAST_FURNACE: u8 = 27;

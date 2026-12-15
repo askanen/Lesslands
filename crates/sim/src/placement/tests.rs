@@ -562,6 +562,53 @@ fn furnaces_face_the_player_and_ui_blocks_are_interacted_with() {
 }
 
 #[test]
+fn barrels_face_the_player_or_up_and_down_when_close() {
+    let mut grid = Grid::new();
+    let held = Some("minecraft:barrel");
+    let facing = |grid: &Grid, actor: &Actor, req: &Request| {
+        let d = decide_in(grid, &[], actor, req);
+        let p = placed(&d);
+        assert_eq!(nth(&p, 0).1, "minecraft:barrel");
+        assert_eq!(get(&nth(&p, 0).2, "open_bit"), "0");
+        get(&nth(&p, 0).2, "facing_direction").to_owned()
+    };
+    assert_eq!(
+        facing(&grid, &actor(held, 0.0), &click(EAST, Face::Up, 1.0, held)),
+        "2"
+    );
+    let far = BlockPos::new(4, GROUND, 0);
+    assert_eq!(
+        facing(&grid, &actor(held, -90.0), &click(far, Face::Up, 1.0, held)),
+        "4"
+    );
+    let below_eye = BlockPos::new(1, GROUND, 0);
+    assert_eq!(
+        facing(
+            &grid,
+            &actor(held, -90.0),
+            &click(below_eye, Face::Up, 1.0, held)
+        ),
+        "4"
+    );
+    let low = BlockPos::new(1, GROUND - 1, 0);
+    grid.set(BlockPos::new(1, GROUND, 0), "minecraft:air");
+    assert_eq!(
+        facing(&grid, &actor(held, -90.0), &click(low, Face::Up, 1.0, held)),
+        "1"
+    );
+    let high = BlockPos::new(1, GROUND + 4, 0);
+    grid.set(high, "minecraft:stone");
+    assert_eq!(
+        facing(
+            &grid,
+            &actor(held, 0.0),
+            &click(high, Face::Down, 0.0, held)
+        ),
+        "0"
+    );
+}
+
+#[test]
 fn leaves_are_persistent_and_tall_grass_is_replaced_whole() {
     let mut grid = Grid::new();
     let held = Some("minecraft:oak_leaves");

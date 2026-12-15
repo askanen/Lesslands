@@ -6,6 +6,7 @@ use lesslands_proto::packets::stack_request::{
 };
 use lesslands_world::{ArmorSlot, ItemTable, Stack};
 
+use crate::chest;
 use crate::creative::Catalog;
 use crate::furnace::{self, Smelter};
 use crate::recipes::Recipes;
@@ -23,7 +24,7 @@ pub const GRID_SLOTS: usize = 13;
 pub const GRID_FIRST_SLOT: u8 = 28;
 pub const SMALL_GRID_SLOTS: u8 = 4;
 pub const CREATED_SLOT: u8 = 50;
-pub const BLOCK_SLOTS: usize = furnace::SLOTS;
+pub const BLOCK_SLOTS: usize = chest::DOUBLE_SLOTS;
 
 const OFFHAND_ITEMS: &[&str] = &[
     "minecraft:shield",
@@ -64,6 +65,21 @@ pub enum Window {
     None,
     Table,
     Smelter(Smelter),
+    Chest {
+        kind: chest::Kind,
+        double: bool,
+    },
+}
+
+impl Window {
+    pub const fn slots(self) -> usize {
+        match self {
+            Self::None | Self::Table => 0,
+            Self::Smelter(_) => furnace::SLOTS,
+            Self::Chest { double: false, .. } => chest::SLOTS,
+            Self::Chest { double: true, .. } => chest::DOUBLE_SLOTS,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -490,7 +506,7 @@ impl Inventory {
                 }
             }
             Place::Main(_) | Place::Cursor | Place::Grid(_) => Ok(()),
-            Place::Block(i) => crafting::block_accepts(i, &def.name),
+            Place::Block(i) => crafting::block_accepts(self.window, i, &def.name),
             Place::Created => Err(Problem::Invalid("the created output takes no items")),
         }
     }

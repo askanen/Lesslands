@@ -133,6 +133,7 @@ func main() {
 	writeSurvivalPackets(filepath.Join(out, "packets"), newGen(0x5e417a1))
 	writeCraftingPackets(filepath.Join(out, "packets"), newGen(0xc7af7))
 	writePlacingPackets(filepath.Join(out, "packets"), newGen(0x91ace5))
+	writeContainerPackets(filepath.Join(out, "packets"), newGen(0xc4e57))
 	writeNBT(filepath.Join(out, "nbt"), newGen(0x4e42540a))
 	writeChunks(filepath.Join(out, "chunks"), newGen(0xc4a7c5))
 	writeVanilla(filepath.Join(out, "vanilla"), os.Args[2])
