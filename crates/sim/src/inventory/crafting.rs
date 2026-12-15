@@ -1475,7 +1475,7 @@ mod tests {
                     actions.push(StackAction::Create { results_slot: u8::try_from(k).unwrap_or(0) });
                 }
             }
-            if let (Mode::TakeSome(k), Some(first)) = (mode, recipe.outputs.first()) {
+            if let (Mode::TakeSome(k), Some(first)) = (mode, recipe.outputs.last()) {
                 let total = u32::from(first.count) * u32::from(crafts);
                 let k = u8::try_from(u32::from(k).min(total).min(u32::from(max(first.item)))).unwrap_or(1);
                 actions.push(StackAction::Place { count: k, source: created(-8), destination: main_slot(&inv, 35) });

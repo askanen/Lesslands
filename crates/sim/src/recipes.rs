@@ -549,25 +549,38 @@ impl Recipes {
             .filter(|i| grid.get(*i).copied().flatten().is_some())
             .collect();
         match &recipe.shape {
-            Shape::Shaped {
-                width,
-                height,
-                cells,
-            } => {
-                let (w, h) = (usize::from(*width), usize::from(*height));
-                let rows = used.iter().map(|i| i / side);
-                let cols = used.iter().map(|i| i % side);
-                let (top, left) = (rows.clone().min()?, cols.clone().min()?);
-                let (bottom, right) = (rows.max()?, cols.max()?);
-                if bottom - top + 1 != h || right - left + 1 != w {
+            Shape::Shaped { width, cells, .. } => {
+                let w = usize::from(*width);
+                let filled: Vec<usize> = (0..cells.len())
+                    .filter(|i| cells.get(*i).copied().flatten().is_some())
+                    .collect();
+                if used.is_empty() || w == 0 {
                     return None;
                 }
-                let fits = |mirror: bool| {
-                    (0..h).all(|r| {
-                        (0..w).all(|c| {
-                            let rc = if mirror { w - 1 - c } else { c };
-                            let want = cells.get(r * w + rc).copied().flatten();
-                            let have = grid.get((top + r) * side + left + c).copied().flatten();
+                let (top, bottom) = (
+                    filled.iter().map(|i| i / w).min()?,
+                    filled.iter().map(|i| i / w).max()?,
+                );
+                let (left, right) = (
+                    filled.iter().map(|i| i % w).min()?,
+                    filled.iter().map(|i| i % w).max()?,
+                );
+                let (tw, th) = (right - left + 1, bottom - top + 1);
+                if tw > side || th > side {
+                    return None;
+                }
+                let fits = |ox: usize, oy: usize, mirror: bool| {
+                    (0..side).all(|r| {
+                        (0..side).all(|c| {
+                            let inside = (oy..oy + th).contains(&r) && (ox..ox + tw).contains(&c);
+                            let want = if inside {
+                                let pc = c - ox;
+                                let pc = if mirror { tw - 1 - pc } else { pc };
+                                cells.get((top + r - oy) * w + left + pc).copied().flatten()
+                            } else {
+                                None
+                            };
+                            let have = grid.get(r * side + c).copied().flatten();
                             match (want, have) {
                                 (None, None) => true,
                                 (Some(ing), Some(item)) => self.matches(ing, item),
@@ -576,7 +589,9 @@ impl Recipes {
                         })
                     })
                 };
-                (fits(false) || fits(true)).then_some(used)
+                let found = (0..=side - th)
+                    .any(|oy| (0..=side - tw).any(|ox| fits(ox, oy, false) || fits(ox, oy, true)));
+                found.then_some(used)
             }
             Shape::Shapeless(list) => {
                 if list.len() != used.len() {
@@ -952,6 +967,34 @@ mod tests {
         ]);
         assert!(r.match_grid(hoe, &left, 3).is_some());
         assert!(r.match_grid(hoe, &right, 3).is_some());
+        let crimson = grid(&[
+            Some("crimson_planks"),
+            Some("crimson_planks"),
+            None,
+            None,
+            Some("stick"),
+            None,
+            None,
+            Some("stick"),
+            None,
+        ]);
+        let wide: Vec<&Recipe> = r
+            .iter()
+            .filter(|x| {
+                matches!(&x.shape, Shape::Shaped { width: 3, cells, .. }
+                    if x.outputs.first().map(|o| o.item) == Some(id("wooden_hoe"))
+                        && cells.contains(&Some(Ingredient::Item(id("crimson_planks")))))
+            })
+            .collect();
+        assert!(!wide.is_empty());
+        for recipe in wide {
+            assert!(r.match_grid(recipe, &crimson, 3).is_some());
+            let shifted: Vec<Option<ItemId>> = [None]
+                .into_iter()
+                .chain(crimson.iter().take(8).copied())
+                .collect();
+            assert!(r.match_grid(recipe, &shifted, 3).is_some());
+        }
         let table = find("crafting_table", 1);
         assert!(!table.needs_table());
         assert!(pick.needs_table());
