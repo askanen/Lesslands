@@ -180,6 +180,12 @@ impl Chunk {
         Some(section.blocks.get(pos))
     }
 
+    pub fn liquid(&self, x: u8, y: i32, z: u8) -> Option<StateId> {
+        let pos = local(x, y, z)?;
+        let section = self.sections.get(section_of(y)?)?;
+        Some(section.liquid.as_ref().map_or(self.air, |l| l.get(pos)))
+    }
+
     pub fn set_block(&mut self, x: u8, y: i32, z: u8, state: StateId) -> Result<(), ChunkError> {
         let pos = local(x, y, z).ok_or(ChunkError::ColumnOutOfRange { x, z })?;
         let section = section_of(y)
@@ -316,6 +322,17 @@ mod tests {
         assert_eq!(c.block(3, -64, 4), Some(STONE));
         assert_eq!(c.block(3, -63, 4), Some(AIR));
         assert_eq!(c.block(3, 1000, 4), None);
+        assert_eq!(c.liquid(3, -64, 4), Some(AIR));
+        assert_eq!(c.liquid(3, 1000, 4), None);
+        assert_eq!(c.liquid(16, 0, 4), None);
+        if let Some(section) = c.section_mut(0) {
+            let mut liquid = PalettedStorage::uniform(AIR);
+            liquid.set(LocalPos::new(3, 0, 4), STONE);
+            section.liquid = Some(liquid);
+        }
+        assert_eq!(c.liquid(3, -64, 4), Some(STONE));
+        assert_eq!(c.liquid(3, -63, 4), Some(AIR));
+        assert_eq!(c.block(3, -64, 4), Some(STONE));
         assert_eq!(c.filled_sections(), section_of(100).map_or(0, |s| s + 1));
         assert_eq!(c.highest_block(3, 4), Some(100));
         assert_eq!(c.highest_block(0, 0), None);
