@@ -6,10 +6,12 @@ use lesslands_proto::packets::survival::{
     ActorEvent, PlayerActionPacket, RESPAWN_ACTION, Respawn, RespawnState, Text, actor_event,
 };
 use lesslands_proto::packets::{PlayerAuthInput, UpdateAttributes};
+use lesslands_sim::movement::{FluidKind, WorldView, eye_fluid};
 use lesslands_sim::survival::hunger::{BREAK_EXHAUSTION, MAX_FOOD, START_SATURATION};
 use lesslands_sim::survival::vitals::{MAX_ABSORPTION, MAX_HEALTH};
-use lesslands_sim::survival::{Damage, DamageSource, Difficulty, Stats, Vitals};
+use lesslands_sim::survival::{Breath, Damage, DamageSource, Difficulty, Stats, Vitals};
 
+use super::packets::{PlayerState, air_metadata};
 use super::{End, Game, Mode, Session, Stage, push};
 
 pub const RESPAWN_GRACE_TICKS: u64 = 40;
@@ -20,6 +22,8 @@ pub(super) struct Health {
     vitals: Vitals,
     sent: Stats,
     respawned: Option<u64>,
+    breath: Breath,
+    shown_breath: Breath,
 }
 
 impl Health {
@@ -29,6 +33,8 @@ impl Health {
             sent: vitals.stats(),
             vitals,
             respawned: None,
+            breath: Breath::default(),
+            shown_breath: Breath::default(),
         }
     }
 
@@ -54,6 +60,8 @@ impl Health {
             sent: Vitals::new(creative).stats(),
             vitals: Vitals::restored(stats, creative),
             respawned: None,
+            breath: Breath::default(),
+            shown_breath: Breath::default(),
         }
     }
 
@@ -135,6 +143,11 @@ impl Game {
         Some(view.health.vitals.stats())
     }
 
+    pub fn player_air(&self, session: SessionId) -> Option<i16> {
+        let view = self.sessions.get(&session)?.view.as_ref()?;
+        Some(view.health.breath.air())
+    }
+
     pub fn player_alive(&self, session: SessionId) -> Option<bool> {
         let view = self.sessions.get(&session)?.view.as_ref()?;
         Some(view.health.vitals.is_alive())
@@ -151,6 +164,10 @@ impl Game {
         if !view.health.vitals.is_alive() {
             return;
         }
+        let submerged = !view.health.vitals.creative() && {
+            let world = WorldView::new(&self.region, &self.solids);
+            eye_fluid(&world, view.player.body()) == Some(Some(FluidKind::Water))
+        };
         let motion = view.player.take_motion();
         let vitals = &mut view.health.vitals;
         vitals.exhaust(motion.exhaustion(), difficulty);
@@ -158,11 +175,15 @@ impl Game {
         if let Some(distance) = motion.landing {
             hits.push(vitals.fall(distance, tick));
         }
+        if let Some(amount) = view.health.breath.tick(submerged) {
+            hits.push(vitals.damage(DamageSource::Drowning, amount, tick));
+        }
         hits.extend(vitals.tick(tick, difficulty, view.player.feet().y));
         for hit in hits {
             self.hit(s, hit);
         }
         sync_attributes(s);
+        sync_breath(s, tick);
     }
 
     pub(super) fn block_broken(&mut self, s: &mut Session) {
@@ -348,6 +369,7 @@ impl Game {
             return;
         }
         view.health.respawned = Some(tick);
+        view.health.breath.reset();
         view.resync = true;
         view.player.respawn(feet);
         let position = view.player.network_position();
@@ -380,10 +402,33 @@ impl Game {
             },
         );
         sync_attributes(s);
+        sync_breath(s, tick);
         if let Some(name) = &s.name {
             crate::info!("{name} respawned");
         }
     }
+}
+
+pub(super) fn sync_breath(s: &mut Session, tick: u64) {
+    let Some(view) = s.view.as_mut() else {
+        return;
+    };
+    let (now, shown) = (view.health.breath, view.health.shown_breath);
+    if now.shown_air() == shown.shown_air() && now.breathing() == shown.breathing() {
+        return;
+    }
+    view.health.shown_breath = now;
+    let body = view.player.body();
+    let state = PlayerState {
+        breathing: now.breathing(),
+        sneaking: body.sneaking,
+        sprinting: body.sprinting,
+        swimming: body.swimming,
+    };
+    push(
+        &mut s.pending,
+        air_metadata(view.runtime_id, now.air(), state, tick),
+    );
 }
 
 pub(super) fn sync_attributes(s: &mut Session) {

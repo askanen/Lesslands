@@ -98,6 +98,7 @@ mod tests {
     use crate::movement::aabb::vec3;
     use crate::movement::physics::{Controls, step};
     use crate::movement::testkit::TestWorld;
+    use crate::movement::world::FluidKind;
 
     fn run(tracker: &mut MotionTracker, body: &mut Body, controls: &Controls, world: &TestWorld) {
         let before = *body;
@@ -118,6 +119,45 @@ mod tests {
         assert_eq!(motion.landing, Some(10.0));
         assert_eq!(super::super::fall_damage(10.0), 7.0);
         assert_eq!(tracker.take(), Motion::default());
+    }
+
+    #[test]
+    fn falling_into_water_deals_nothing_even_when_shallow() {
+        for bottom in [-3, -1] {
+            let mut world = TestWorld::flat();
+            world.pool((-3, bottom, -3), (3, -1, 3), FluidKind::Water);
+            let mut body = Body::at_feet(vec3(0.5, 20.0, 0.5));
+            let mut tracker = MotionTracker::default();
+            let mut landed = false;
+            for _ in 0..120 {
+                run(&mut tracker, &mut body, &Controls::default(), &world);
+                landed |= body.on_ground;
+            }
+            assert!(
+                landed && body.feet().y == bottom as f32,
+                "{:?}",
+                body.feet()
+            );
+            let motion = tracker.take();
+            assert_eq!(motion.landing, None, "bottom {bottom}");
+            assert!(motion.in_water);
+            assert_eq!(tracker.fall_distance(body.feet().y), 0.0);
+        }
+    }
+
+    #[test]
+    fn climbing_resets_the_fall() {
+        let mut world = TestWorld::flat();
+        for y in 0..12 {
+            world.set_climbable(0, y, 0);
+        }
+        let mut body = Body::at_feet(vec3(0.5, 11.0, 0.5));
+        let mut tracker = MotionTracker::default();
+        for _ in 0..200 {
+            run(&mut tracker, &mut body, &Controls::default(), &world);
+        }
+        assert!(body.on_ground);
+        assert_eq!(tracker.take().landing, None);
     }
 
     #[test]

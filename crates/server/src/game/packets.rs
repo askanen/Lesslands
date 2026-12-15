@@ -36,7 +36,7 @@ pub const ABILITY_MAY_FLY: u32 = 1 << 10;
 pub const ABILITY_INSTANT_BUILD: u32 = 1 << 11;
 pub const CREATIVE_ABILITIES: u32 =
     DEFAULT_ABILITIES | ABILITY_INVULNERABLE | ABILITY_MAY_FLY | ABILITY_INSTANT_BUILD;
-pub const AIR_SUPPLY_TICKS: i16 = 300;
+pub const AIR_SUPPLY_TICKS: i16 = lesslands_sim::survival::breath::MAX_AIR;
 pub const PLAYER_WIDTH: f32 = 0.6;
 pub const PLAYER_HEIGHT: f32 = 1.8;
 pub const FLY_SPEED: f32 = 0.05;
@@ -428,18 +428,53 @@ impl SpawnData {
     }
 }
 
-pub fn player_metadata(runtime_id: u64, name: &str, tick: u64) -> SetActorData {
-    let mut m = EntityMetadata::new();
-    for flag in [
-        actor_flag::HAS_GRAVITY,
-        actor_flag::CLIMB,
-        actor_flag::BREATHING,
-        actor_flag::HAS_COLLISION,
-        actor_flag::SHOW_NAME,
-        actor_flag::ALWAYS_SHOW_NAME,
-    ] {
+pub const PLAYER_FLAGS: [u32; 5] = [
+    actor_flag::HAS_GRAVITY,
+    actor_flag::CLIMB,
+    actor_flag::HAS_COLLISION,
+    actor_flag::SHOW_NAME,
+    actor_flag::ALWAYS_SHOW_NAME,
+];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct PlayerState {
+    pub breathing: bool,
+    pub sneaking: bool,
+    pub sprinting: bool,
+    pub swimming: bool,
+}
+
+fn player_flags(m: &mut EntityMetadata, state: PlayerState) {
+    for flag in PLAYER_FLAGS {
         m.set_flag(flag, true);
     }
+    m.set_flag(actor_flag::BREATHING, state.breathing);
+    m.set_flag(actor_flag::SNEAKING, state.sneaking);
+    m.set_flag(actor_flag::SPRINTING, state.sprinting);
+    m.set_flag(actor_flag::SWIMMING, state.swimming);
+}
+
+pub fn air_metadata(runtime_id: u64, air: i16, state: PlayerState, tick: u64) -> SetActorData {
+    let mut m = EntityMetadata::new();
+    player_flags(&mut m, state);
+    m.set(metadata_key::AIR_SUPPLY, MetadataValue::Short(air.max(0)));
+    SetActorData {
+        entity_runtime_id: runtime_id,
+        metadata: m,
+        properties: EntityProperties::default(),
+        tick,
+    }
+}
+
+pub fn player_metadata(runtime_id: u64, name: &str, tick: u64) -> SetActorData {
+    let mut m = EntityMetadata::new();
+    player_flags(
+        &mut m,
+        PlayerState {
+            breathing: true,
+            ..PlayerState::default()
+        },
+    );
     m.set(metadata_key::FLAGS_TWO, MetadataValue::Long(0));
     m.set(metadata_key::COLOR_INDEX, MetadataValue::Byte(0));
     m.set(metadata_key::NAME, MetadataValue::String(name.to_owned()));
@@ -508,6 +543,38 @@ mod tests {
         for key in [7, 42] {
             assert_eq!(data.metadata.get(key), Some(&MetadataValue::Short(300)));
         }
+    }
+
+    #[test]
+    fn air_updates_keep_the_base_flags_and_mirror_the_pose() {
+        let state = PlayerState {
+            breathing: false,
+            swimming: true,
+            sprinting: true,
+            sneaking: false,
+        };
+        let data = air_metadata(7, -12, state, 9);
+        for flag in [49, 48, 19, 14, 15, 57, 3] {
+            assert!(data.metadata.flag(flag), "flag {flag} unset");
+        }
+        for flag in [35, 1] {
+            assert!(!data.metadata.flag(flag), "flag {flag} set");
+        }
+        assert_eq!(data.metadata.get(7), Some(&MetadataValue::Short(0)));
+        assert_eq!(data.metadata.len(), 2);
+        let full = air_metadata(
+            7,
+            300,
+            PlayerState {
+                breathing: true,
+                ..PlayerState::default()
+            },
+            9,
+        );
+        assert_eq!(
+            full.metadata.get(0),
+            player_metadata(7, "Alex", 9).metadata.get(0)
+        );
     }
 
     #[test]

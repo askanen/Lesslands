@@ -41,6 +41,7 @@ fn source() -> impl Strategy<Value = DamageSource> {
         (0.0f32..64.0).prop_map(DamageSource::fall),
         Just(DamageSource::Void),
         Just(DamageSource::Starvation),
+        Just(DamageSource::Drowning),
         any::<u64>().prop_map(|attacker| DamageSource::Attack { attacker }),
     ]
 }

@@ -5,6 +5,7 @@
     clippy::panic
 )]
 
+pub mod breath;
 pub mod fall;
 pub mod hunger;
 pub mod motion;
@@ -13,6 +14,7 @@ pub mod vitals;
 #[cfg(test)]
 mod properties;
 
+pub use breath::Breath;
 pub use fall::{FallTracker, fall_damage};
 pub use hunger::Hunger;
 pub use motion::{Motion, MotionTracker};
