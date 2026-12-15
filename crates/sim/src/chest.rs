@@ -190,17 +190,18 @@ impl Chest {
                 *cell = stack_from(named, items);
             }
         }
-        let coord = |key| record.value(key).and_then(|v| i32::try_from(v).ok());
-        if kind.pairs()
-            && let (Some(x), Some(z)) = (coord(KEY_PAIR_X), coord(KEY_PAIR_Z))
-        {
-            let pair = BlockPos::new(x, record.pos.y, z);
-            if adjacent(record.pos, pair) {
-                chest.pair = Some(pair);
-            }
-        }
+        chest.pair = stored_pair(record);
         Some(chest)
     }
+}
+
+pub fn stored_pair(record: &BlockEntity) -> Option<BlockPos> {
+    if !Kind::of_block(&record.kind)?.pairs() {
+        return None;
+    }
+    let coord = |key| record.value(key).and_then(|v| i32::try_from(v).ok());
+    let pair = BlockPos::new(coord(KEY_PAIR_X)?, record.pos.y, coord(KEY_PAIR_Z)?);
+    adjacent(record.pos, pair).then_some(pair)
 }
 
 pub fn network_nbt(kind: Kind, pos: BlockPos, pair: Option<BlockPos>) -> Result<Vec<u8>, NbtError> {

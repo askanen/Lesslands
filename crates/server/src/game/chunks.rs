@@ -5,6 +5,7 @@ use lesslands_sim::chunk_encode::{self, ChunkEncoding, ChunkMode};
 use lesslands_types::ChunkPos;
 use lesslands_world::{ChunkReady, ChunkRequest, RegionError, RequesterId};
 
+use super::containers::chunk_entities;
 use super::{End, Game, Session, Stage, View, push, refresh_view, within};
 
 pub const MAX_INSERTS_PER_TICK: usize = 256;
@@ -156,7 +157,8 @@ impl Game {
                     view.queue.push_front(pos);
                     continue;
                 };
-                send(&mut s.pending, chunk, &self.states, encoding, pos)?;
+                let extra = chunk_entities(&self.region, &self.states, pos);
+                send(&mut s.pending, chunk, &self.states, encoding, pos, extra)?;
                 view.sent.insert(pos);
                 sent += 1;
             }
@@ -173,9 +175,12 @@ impl Game {
                 continue;
             }
             match self.region.restore(pos) {
-                Ok(Some(chunk)) => {
+                Ok(Some(_)) => {
                     self.loaded.insert(pos);
-                    send(&mut s.pending, chunk, &self.states, encoding, pos)?;
+                    let extra = chunk_entities(&self.region, &self.states, pos);
+                    if let Some(chunk) = self.region.chunk(pos) {
+                        send(&mut s.pending, chunk, &self.states, encoding, pos, extra)?;
+                    }
                     view.sent.insert(pos);
                     view.queue.pop_front();
                     sent += 1;
@@ -245,9 +250,11 @@ fn send(
     states: &lesslands_world::BlockStates,
     encoding: ChunkEncoding,
     pos: ChunkPos,
+    extra: Vec<u8>,
 ) -> Result<(), End> {
     match chunk_encode::level_chunk(chunk, states, encoding) {
-        Ok(packet) => {
+        Ok(mut packet) => {
+            packet.raw_payload.extend(extra);
             push(pending, packet);
             Ok(())
         }

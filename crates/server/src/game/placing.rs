@@ -275,6 +275,9 @@ impl Game {
                 .into(),
             );
         }
+        for &(pos, _) in &plan.blocks {
+            self.chest_placed(s, pos);
+        }
         if plan.consume
             && let Some(view) = s.view.as_mut()
         {
