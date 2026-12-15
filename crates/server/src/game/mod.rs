@@ -265,7 +265,12 @@ impl Game {
         let item_table = ItemTable::new(&world.vanilla.items, &world.states)
             .map_err(|e| std::io::Error::other(format!("item table: {e:?}")))?;
         let placing = placing::Shared::new(&item_table, &world.states, setup.ids)?;
-        let containers = containers::Containers::new(&item_table, &world.states, setup.ids)?;
+        let containers = containers::Containers::new(
+            &item_table,
+            &world.states,
+            setup.ids,
+            setup.compression_threshold,
+        )?;
         if setup.entities.validate().is_err() {
             setup.entities = Caps::default();
         }

@@ -69,6 +69,7 @@ impl Containers {
         items: &ItemTable,
         states: &BlockStates,
         ids: BlockIdMode,
+        compression_threshold: u16,
     ) -> std::io::Result<Self> {
         let recipes =
             Recipes::vanilla(items).map_err(|e| std::io::Error::other(format!("recipes: {e}")))?;
@@ -76,13 +77,19 @@ impl Containers {
             recipes.packet(items, states, ids),
         ))
         .map_err(std::io::Error::other)?;
-        Ok(Self {
+        let mut containers = Self {
             recipes,
             crafting_data,
             compressed: Vec::new(),
             furnaces: HashMap::new(),
             full_reported: false,
-        })
+        };
+        containers
+            .crafting_message(codec::Compression::On {
+                threshold: compression_threshold,
+            })
+            .map_err(std::io::Error::other)?;
+        Ok(containers)
     }
 
     pub(super) fn recipes(&self) -> &Recipes {
