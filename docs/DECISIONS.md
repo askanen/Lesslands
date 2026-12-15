@@ -163,3 +163,7 @@ Binding for humans and agents. A decision is amended by a new entry, never rewri
 ## Disk I/O on a dedicated thread (D40) — approved on 14/12/2026
 - **Decision**: world storage reads and writes run on a dedicated OS thread, not on Tokio. Amends D18 for disk I/O; network I/O stays on Tokio.
 - **Why**: blocking file calls and fsync do not belong on the async runtime, and one owner of the region files keeps the commit order simple (docs/STORAGE.md).
+
+## Block updates and fluids (D41) — approved on 15/12/2026
+- **Decision**: block updates, scheduled ticks, falling blocks and fluids run in one server engine owned by the world simulation. Vanilla rules are kept, including infinite water sources, but the engine is our own: per-chunk tick queues with deduplication, a per-tick cost budget that defers work to later ticks instead of stretching the tick, bounded flow searches, and block changes batched per sub-chunk before they are sent. Results are deterministic and do not depend on thread count or update order inside a tick. Pending ticks are saved with the chunk.
+- **Why**: vanilla fluid and gravity updates are a known source of lag and lag machines; a budget that degrades speed of flow under load keeps the tick within D-budgets (security > performance > vanilla fidelity).
