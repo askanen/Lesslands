@@ -165,6 +165,7 @@ pub enum Kind {
     Torch,
     FacingOut,
     FacingLeft,
+    FacingAll,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -295,6 +296,7 @@ pub fn classify(states: &BlockStates, base: StateId) -> Option<Kind> {
         ] => Kind::Door,
         ["torch_facing_direction"] => Kind::Torch,
         ["minecraft:cardinal_direction"] => Kind::FacingOut,
+        ["facing_direction", "open_bit"] => Kind::FacingAll,
         _ => return None,
     };
     Some(kind)
@@ -483,6 +485,8 @@ mod tests {
         assert_eq!(kind("minecraft:torch"), Some(Kind::Torch));
         assert_eq!(kind("minecraft:furnace"), Some(Kind::FacingOut));
         assert_eq!(kind("minecraft:chest"), Some(Kind::FacingOut));
+        assert_eq!(kind("minecraft:trapped_chest"), Some(Kind::FacingOut));
+        assert_eq!(kind("minecraft:barrel"), Some(Kind::FacingAll));
         assert_eq!(kind("minecraft:anvil"), Some(Kind::FacingLeft));
         assert_eq!(kind("minecraft:oak_leaves"), Some(Kind::Leaves));
         assert_eq!(kind("minecraft:oak_sapling"), Some(Kind::Plain));
