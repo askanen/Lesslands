@@ -2129,6 +2129,333 @@ fn falling_into_the_void_kills_then_respawns_at_spawn_without_corrections() -> T
     Ok(())
 }
 
+const LAKE_BOTTOM: i32 = -63;
+const LAKE_TOP: i32 = -61;
+const LAKE_HALF_WIDTH: i32 = 4;
+
+struct Lake {
+    flat: FlatGenerator,
+    water: lesslands_world::StateId,
+    xs: std::ops::RangeInclusive<i32>,
+}
+
+impl Lake {
+    fn new(
+        states: &BlockStates,
+        flat: FlatGenerator,
+        xs: std::ops::RangeInclusive<i32>,
+    ) -> AnyResult<Self> {
+        let water = states.default_state("minecraft:water").ok_or("no water")?;
+        Ok(Self { flat, water, xs })
+    }
+
+    fn chunk(&self, pos: ChunkPos) -> lesslands_world::Chunk {
+        let mut chunk = self.flat.generate(pos);
+        for lx in 0..16u8 {
+            for lz in 0..16u8 {
+                let (x, z) = (pos.x * 16 + i32::from(lx), pos.z * 16 + i32::from(lz));
+                if !self.xs.contains(&x) || z.abs() > LAKE_HALF_WIDTH {
+                    continue;
+                }
+                for y in LAKE_BOTTOM..=LAKE_TOP {
+                    if chunk.set_block(lx, y, lz, self.water).is_err() {
+                        return chunk;
+                    }
+                }
+            }
+        }
+        chunk
+    }
+}
+
+impl lesslands_worldgen::Generator for Lake {
+    fn generate(
+        &self,
+        pos: ChunkPos,
+    ) -> Result<lesslands_world::Chunk, lesslands_worldgen::GenerateError> {
+        Ok(self.chunk(pos))
+    }
+}
+
+fn lake_harness(xs: std::ops::RangeInclusive<i32>, lift: i32) -> AnyResult<(Harness, ClientModel)> {
+    let lake_xs = xs.clone();
+    let mut h = Harness::connect_full(Mode::Survival, Ground::Grass, lift, |generator| {
+        let states = BlockStates::vanilla()?;
+        Ok(Box::new(Service::start(
+            Settings {
+                threads: 2,
+                ..Settings::default()
+            },
+            Arc::new(Lake::new(&states, generator, lake_xs)?),
+        )?))
+    })?;
+    h.spawn()?;
+    let (states, generator) = flat_world()?;
+    let spawn = generator.spawn();
+    let lake = Lake::new(&states, generator, xs)?;
+    let mut region = Region::whole_world(256);
+    for x in -3..=3 {
+        for z in -3..=3 {
+            region.adopt(lake.chunk(ChunkPos::new(x, z)))?;
+        }
+    }
+    let mut model = ClientModel {
+        body: Body::at_feet(Vec3 {
+            x: spawn.x as f32 + 0.5,
+            y: (spawn.y + lift) as f32,
+            z: spawn.z as f32 + 0.5,
+        }),
+        tick: 0,
+        region,
+        solids: SolidBlocks::from_states(&states),
+    };
+    h.send(&[model.acknowledge().into()])?;
+    h.wait(TICK)?;
+    Ok((h, model))
+}
+
+impl ClientModel {
+    fn act(&mut self, controls: &Controls) -> PlayerAuthInput {
+        let world = WorldView::new(&self.region, &self.solids);
+        step(&mut self.body, controls, &world);
+        self.tick += 1;
+        let mut input = self.input(controls);
+        input.pitch = controls.pitch;
+        for (on, flag) in [
+            (controls.jump_start, InputFlag::StartJumping),
+            (controls.jump_held, InputFlag::Jumping),
+            (controls.jump_held, InputFlag::JumpDown),
+            (controls.sprint_start, InputFlag::StartSprinting),
+            (controls.sprint_stop, InputFlag::StopSprinting),
+            (controls.swim_start, InputFlag::StartSwimming),
+            (controls.swim_stop, InputFlag::StopSwimming),
+            (controls.want_down, InputFlag::WantDown),
+            (self.body.sprinting, InputFlag::Sprinting),
+        ] {
+            if on {
+                input.input_flags.insert(flag);
+            }
+        }
+        input
+    }
+}
+
+fn act(h: &mut Harness, model: &mut ClientModel, controls: &Controls) -> TestResult {
+    let input = model.act(controls);
+    h.send(&[input.into()])?;
+    h.wait(TICK)
+}
+
+fn swim_east(jump: bool) -> Controls {
+    Controls {
+        raw_move: Vec2 { x: 0.0, y: 1.0 },
+        yaw: -90.0,
+        jump_held: jump,
+        ..Controls::default()
+    }
+}
+
+fn air_updates(h: &Harness) -> Vec<(i16, bool)> {
+    h.received
+        .iter()
+        .filter_map(|p| match p {
+            ServerPacket::SetActorData(d) if d.metadata.get(metadata_key::NAME).is_none() => {
+                match d.metadata.get(metadata_key::AIR_SUPPLY) {
+                    Some(MetadataValue::Short(air)) => {
+                        Some((*air, d.metadata.flag(actor_flag::BREATHING)))
+                    }
+                    _ => None,
+                }
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+fn dive(h: &mut Harness, model: &mut ClientModel) -> TestResult {
+    for _ in 0..80 {
+        if model.body.feet().x > 7.0 {
+            break;
+        }
+        act(h, model, &swim_east(false))?;
+    }
+    for _ in 0..40 {
+        act(h, model, &Controls::default())?;
+    }
+    if model.body.feet().y > (LAKE_BOTTOM as f32) + 0.01 {
+        return Err(format!("the model did not sink: {:?}", model.body.feet()).into());
+    }
+    Ok(())
+}
+
+#[test]
+fn swimming_across_a_lake_and_climbing_out_needs_no_correction() -> TestResult {
+    use lesslands_proto::packets::survival::actor_event;
+    let (mut h, mut model) = lake_harness(3..=14, 0)?;
+    let session = h.session()?;
+    let mut lowest = f32::MAX;
+    let mut swam = false;
+    for _ in 0..500 {
+        act(&mut h, &mut model, &swim_east(true))?;
+        let feet = h.game.player_feet(session).ok_or("no player")?;
+        lowest = lowest.min(feet.y);
+        swam |= model.body.in_water && feet.x > 8.0;
+        if feet.x > 17.0 && model.body.on_ground {
+            break;
+        }
+    }
+    let feet = h.game.player_feet(session).ok_or("no player")?;
+    assert!(swam, "never swam");
+    assert!(lowest < -60.5, "{lowest}");
+    assert!(feet.x > 17.0 && feet.y == -60.0, "{feet:?}");
+    assert_eq!(feet, model.body.feet());
+    assert_eq!(corrections(&h), 0);
+    assert_eq!(actor_events(&h, actor_event::HURT), 0);
+    assert_eq!(h.game.player_air(session), Some(300));
+    assert_eq!(h.game.player_alive(session), Some(true));
+    assert_eq!(h.closed, None);
+    Ok(())
+}
+
+#[test]
+fn sprint_swimming_dives_and_surfaces_without_correction() -> TestResult {
+    let (mut h, mut model) = lake_harness(3..=14, 0)?;
+    let session = h.session()?;
+    let mut started = None;
+    let mut stopped = false;
+    let mut posed = false;
+    for t in 0..500 {
+        let mut c = swim_east(false);
+        match started {
+            None if model.body.in_water => {
+                c.sprint_start = true;
+                c.swim_start = true;
+                started = Some(t);
+            }
+            Some(at) if !stopped => {
+                c.pitch = if t < at + 25 { 40.0 } else { -35.0 };
+                if model.body.feet().x > 13.0 {
+                    c.swim_stop = true;
+                    c.sprint_stop = true;
+                    stopped = true;
+                }
+            }
+            Some(_) => c.jump_held = true,
+            None => {}
+        }
+        act(&mut h, &mut model, &c)?;
+        posed |= model.body.swim_pose();
+        if model.body.feet().x > 17.0 && model.body.on_ground {
+            break;
+        }
+    }
+    let feet = h.game.player_feet(session).ok_or("no player")?;
+    assert!(posed && stopped, "posed {posed} stopped {stopped}");
+    assert!(feet.x > 17.0 && feet.y == -60.0, "{feet:?}");
+    assert_eq!(feet, model.body.feet());
+    let swimming = h.count(|p| {
+        matches!(p, ServerPacket::SetActorData(d)
+            if d.metadata.get(metadata_key::NAME).is_none() && d.metadata.flag(actor_flag::SWIMMING))
+    });
+    assert!(swimming > 0);
+    assert_eq!(corrections(&h), 0);
+    assert_eq!(h.game.player_air(session), Some(300));
+    assert_eq!(h.closed, None);
+    Ok(())
+}
+
+#[test]
+fn staying_under_water_drowns_the_player() -> TestResult {
+    use lesslands_proto::packets::survival::actor_event;
+    let (mut h, mut model) = lake_harness(3..=14, 0)?;
+    let session = h.session()?;
+    dive(&mut h, &mut model)?;
+    let mut died = None;
+    for t in 0..700 {
+        if h.game.player_alive(session) == Some(false) {
+            died = Some(t);
+            break;
+        }
+        act(&mut h, &mut model, &Controls::default())?;
+    }
+    h.wait(TICK)?;
+    let died = died.ok_or("the player never drowned")?;
+    assert!((400..=700).contains(&died), "died after {died} ticks");
+    let updates = air_updates(&h);
+    assert!(
+        updates
+            .iter()
+            .all(|(air, breathing)| !breathing && (0..300).contains(air))
+    );
+    assert!(updates.contains(&(0, false)));
+    assert!(
+        updates.windows(2).take(250).all(|w| w[1].0 < w[0].0),
+        "{updates:?}"
+    );
+    assert!(actor_events(&h, actor_event::HURT) >= 10);
+    assert_eq!(actor_events(&h, actor_event::DEATH), 1);
+    assert_eq!(health_updates(&h).last(), Some(&0.0));
+    let message = h.received.iter().find_map(|p| match p {
+        ServerPacket::Text(t) => Some(t.message.clone()),
+        _ => None,
+    });
+    assert!(
+        message.as_deref().is_some_and(|m| m.ends_with(" drowned")),
+        "{message:?}"
+    );
+    assert_eq!(corrections(&h), 0);
+    Ok(())
+}
+
+#[test]
+fn surfacing_refills_the_air_and_shows_breathing_again() -> TestResult {
+    let (mut h, mut model) = lake_harness(3..=14, 0)?;
+    let session = h.session()?;
+    dive(&mut h, &mut model)?;
+    for _ in 0..60 {
+        act(&mut h, &mut model, &Controls::default())?;
+    }
+    let air = h.game.player_air(session).ok_or("no player")?;
+    assert!((150..280).contains(&air), "{air}");
+    let rise = Controls {
+        jump_held: true,
+        ..Controls::default()
+    };
+    for _ in 0..80 {
+        act(&mut h, &mut model, &rise)?;
+    }
+    assert_eq!(h.game.player_air(session), Some(300));
+    let updates = air_updates(&h);
+    assert_eq!(updates.last(), Some(&(300, true)), "{updates:?}");
+    assert!(updates.iter().filter(|(_, breathing)| *breathing).count() == 1);
+    let lowest = updates
+        .iter()
+        .map(|(air, _)| *air)
+        .min()
+        .ok_or("no updates")?;
+    assert!(lowest < 280);
+    assert_eq!(corrections(&h), 0);
+    assert_eq!(h.closed, None);
+    Ok(())
+}
+
+#[test]
+fn falling_into_a_lake_costs_no_health() -> TestResult {
+    use lesslands_proto::packets::survival::actor_event;
+    let (mut h, mut model) = lake_harness(-4..=4, 14)?;
+    let session = h.session()?;
+    for _ in 0..80 {
+        act(&mut h, &mut model, &Controls::default())?;
+    }
+    let feet = h.game.player_feet(session).ok_or("no player")?;
+    assert!(feet.y < -60.0, "{feet:?}");
+    assert_eq!(actor_events(&h, actor_event::HURT), 0);
+    let stats = h.game.player_stats(session).ok_or("no stats")?;
+    assert_eq!(stats.health, 20.0);
+    assert_eq!(corrections(&h), 0);
+    Ok(())
+}
+
 #[test]
 fn actions_while_dead_are_refused_until_the_player_is_kicked() -> TestResult {
     let mut h = void_west_harness()?;
