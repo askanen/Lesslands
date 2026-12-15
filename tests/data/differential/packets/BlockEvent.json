@@ -1,0 +1,199 @@
+{
+ "packet": "BlockEvent",
+ "id": 26,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "0277010202",
+   "fields": {
+    "event_data": 1,
+    "event_type": 1,
+    "position": [
+     1,
+     -60,
+     -1
+    ]
+   }
+  },
+  {
+   "body": "0277010200",
+   "fields": {
+    "event_data": 0,
+    "event_type": 1,
+    "position": [
+     1,
+     -60,
+     -1
+    ]
+   }
+  },
+  {
+   "body": "ac02f204feff019a01c0b31e",
+   "fields": {
+    "event_data": 249056,
+    "event_type": 77,
+    "position": [
+     150,
+     313,
+     16383
+    ]
+   }
+  },
+  {
+   "body": "e6c302861cd607d409d60b",
+   "fields": {
+    "event_data": 747,
+    "event_type": 618,
+    "position": [
+     20723,
+     1795,
+     491
+    ]
+   }
+  },
+  {
+   "body": "003cf401fe01e401",
+   "fields": {
+    "event_data": 114,
+    "event_type": 127,
+    "position": [
+     0,
+     30,
+     122
+    ]
+   }
+  },
+  {
+   "body": "c8061c1200f278",
+   "fields": {
+    "event_data": 7737,
+    "event_type": 0,
+    "position": [
+     420,
+     14,
+     9
+    ]
+   }
+  },
+  {
+   "body": "fe01dc93990d02c2ef917bfc03",
+   "fields": {
+    "event_data": 254,
+    "event_type": 129121249,
+    "position": [
+     127,
+     13837550,
+     1
+    ]
+   }
+  },
+  {
+   "body": "f2abc456e482d85d0002a48b36",
+   "fields": {
+    "event_data": 443090,
+    "event_type": 1,
+    "position": [
+     90737401,
+     98238642,
+     0
+    ]
+   }
+  },
+  {
+   "body": "963fd64bacdca803feffffff0ffeff01",
+   "fields": {
+    "event_data": 16383,
+    "event_type": 2147483647,
+    "position": [
+     4043,
+     4843,
+     3479318
+    ]
+   }
+  },
+  {
+   "body": "d290d102f8dcb6a00310b2cbde8003ecb9e144",
+   "fields": {
+    "event_data": 72101494,
+    "event_type": 403428057,
+    "position": [
+     2761769,
+     436655932,
+     8
+    ]
+   }
+  },
+  {
+   "body": "904d00decc04f0e76c01",
+   "fields": {
+    "event_data": -1,
+    "event_type": 891384,
+    "position": [
+     4936,
+     0,
+     37679
+    ]
+   }
+  },
+  {
+   "body": "fcb202c6e29c441caeb89c8701840c",
+   "fields": {
+    "event_data": 770,
+    "event_type": 141790743,
+    "position": [
+     19646,
+     71538851,
+     14
+    ]
+   }
+  },
+  {
+   "body": "018a02ffffffff0fac03feffffff0f",
+   "fields": {
+    "event_data": 2147483647,
+    "event_type": 214,
+    "position": [
+     -1,
+     133,
+     -2147483648
+    ]
+   }
+  },
+  {
+   "body": "90dd0300ca03a8cceb01a0b21b",
+   "fields": {
+    "event_data": 224400,
+    "event_type": 1930004,
+    "position": [
+     30536,
+     0,
+     229
+    ]
+   }
+  },
+  {
+   "body": "3882eeb503d6e703f0c0988605dc01",
+   "fields": {
+    "event_data": 110,
+    "event_type": 677580856,
+    "position": [
+     28,
+     3586945,
+     31211
+    ]
+   }
+  },
+  {
+   "body": "d28010feff019c83e201feffffff0fa0d97b",
+   "fields": {
+    "event_data": 1013328,
+    "event_type": 2147483647,
+    "position": [
+     131113,
+     16383,
+     1851598
+    ]
+   }
+  }
+ ]
+}
