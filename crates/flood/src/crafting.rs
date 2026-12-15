@@ -17,7 +17,7 @@ pub const LOG: &str = "minecraft:oak_log";
 pub const PLANKS_PER_LOG: i32 = 4;
 pub const GRID_SLOT: u8 = 28;
 pub const CREATED_SLOT: u8 = 50;
-pub const HOSTILE_ONE_IN: usize = 10;
+pub const HOSTILE_ONE_IN: usize = 200;
 pub const REQUESTS_PER_PACKET: usize = 4;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
