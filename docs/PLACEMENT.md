@@ -31,7 +31,7 @@ A strike is `Budgets::on_malformed` (D11): five within the window kick. Refusals
 
 ## Blocks with a UI
 
-Crafting tables, furnaces, smokers, blast furnaces, chests, barrels, ender chests, shulker boxes, enchanting tables, brewing stands, anvils, looms, stonecutters, grindstones, cartography and smithing tables, hoppers, dispensers, droppers, beacons, lecterns, crafters, doors, trapdoors, fence gates, buttons and levers take the click instead of a placement unless the player sneaks with an item in hand. `Game::on_interact(pos, state) -> Handled` in `placing.rs` is the hook: it returns `Handled(true)` today (the click is consumed, nothing opens). The lot that adds the UIs opens the container there; `Handled(false)` lets the click fall through to a placement.
+Crafting tables, furnaces, smokers, blast furnaces, chests, barrels, ender chests, shulker boxes, enchanting tables, brewing stands, anvils, looms, stonecutters, grindstones, cartography and smithing tables, hoppers, dispensers, droppers, beacons, lecterns, crafters, doors, trapdoors, fence gates, buttons and levers take the click instead of a placement unless the player sneaks with an item in hand. `Game::on_interact(pos, state) -> Handled` in `placing.rs` is the hook: it opens the crafting table and furnace windows (`containers.rs`, `docs/CRAFTING.md`) and returns `Handled(true)` for every listed block (the click is consumed; the other blocks open nothing yet). `Handled(false)` lets the click fall through to a placement.
 
 ## Creative menu
 

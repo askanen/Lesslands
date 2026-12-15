@@ -19,6 +19,7 @@ Sources: Bedrock facts from the Minecraft Wiki (Hunger, Void pages, read 2026-12
 | Starvation | food 0: 1 damage every 80 ticks while health is above 10 (easy), 1 (normal), always (hard) | wiki |
 | Peaceful | no drain, food +1 every 10 ticks, health +1 every 20 ticks | Dragonfly |
 | Creative | no hunger, no damage except the void | D35 |
+| Eating | the item's food points and saturation (`eat`), after its eat time; refused with a full bar unless the food is always edible | `docs/CRAFTING.md` |
 
 The wiki lists the fast saturated regeneration as Java only; Dragonfly implements it for Bedrock. Lesslands follows Dragonfly until a capture against BDS says otherwise (`SATURATED_REGEN_INTERVAL` in `vitals.rs`).
 
