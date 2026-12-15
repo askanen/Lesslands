@@ -332,6 +332,14 @@ impl Game {
         open
     }
 
+    pub(super) fn release_containers(&mut self, s: &mut Session) {
+        let Some(mut view) = s.view.take() else {
+            return;
+        };
+        self.close_open(&mut view, None);
+        s.view = Some(view);
+    }
+
     fn drop_at_feet(&mut self, view: &View, stack: Stack) {
         let feet = view.player.feet();
         let pos = BlockPos::new(

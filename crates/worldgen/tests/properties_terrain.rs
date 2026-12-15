@@ -5,7 +5,6 @@ use std::sync::OnceLock;
 
 use lesslands_types::ChunkPos;
 use lesslands_world::BlockStates;
-use lesslands_worldgen::Generator;
 use lesslands_worldgen::terrain::{BLOCKS, Block, Palette, Stage, TerrainChunk};
 use lesslands_worldgen::vanilla::{OVERWORLD, VanillaGenerator};
 use proptest::prelude::*;
@@ -126,7 +125,7 @@ proptest! {
     #[test]
     fn every_written_state_is_known(seed in any::<i64>(), x in -RADIUS_CHUNKS..RADIUS_CHUNKS, z in -RADIUS_CHUNKS..RADIUS_CHUNKS) {
         let generator = VanillaGenerator::new(states(), seed).expect("generator");
-        let chunk = generator.generate(ChunkPos::new(x, z)).expect("chunk");
+        let chunk = generator.undecorated(ChunkPos::new(x, z)).expect("chunk");
         let palette = Palette::resolve(states()).expect("palette");
         let allowed: BTreeSet<_> = BLOCKS.iter().map(|b| palette.state(*b)).collect();
         for lx in 0..16u8 {

@@ -14,8 +14,10 @@ use lesslands_world::{
 
 use crate::blocks::Blocks;
 use crate::chunk::{decode_record, encode_record};
+use crate::meta::sync_dir;
+use crate::player::{self, PlayerData};
 use crate::region::{RegionPos, Write};
-use crate::store::{DiskError, Log, Severity, WorldStore};
+use crate::store::{DiskError, Log, PLAYERS_DIR, Severity, WorldStore};
 
 pub const DEFAULT_IN_FLIGHT: u32 = 16;
 pub const DEFAULT_QUEUE: usize = 4096;
@@ -31,6 +33,8 @@ pub const MAX_GENERATED_BYTES: usize = 256 * 1024 * 1024;
 pub const MESSAGES_PER_PUMP: usize = 4096;
 pub const MAX_STALE: usize = 65_536;
 pub const STOP_ATTEMPTS: usize = 3;
+pub const COMMIT_PLAYERS: usize = 256;
+pub const MAX_PLAYER_LOADS: usize = 65_536;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Settings {
@@ -52,6 +56,8 @@ pub struct Report {
     pub round: u64,
     pub saved: u64,
     pub unsaved: usize,
+    pub players: u64,
+    pub unsaved_players: usize,
     pub elapsed: Duration,
 }
 
@@ -63,12 +69,33 @@ pub struct Stats {
     pub saved: u64,
     pub failed: u64,
     pub dropped: u64,
+    pub players_loaded: u64,
+    pub players_saved: u64,
+    pub players_set_aside: u64,
+    pub players_failed: u64,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum PlayerOutcome {
+    Found(Box<PlayerData>),
+    New,
+    SetAside(String),
+    Failed(String),
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct PlayerLoad {
+    pub ticket: u64,
+    pub xuid: u64,
+    pub outcome: PlayerOutcome,
 }
 
 enum Msg {
     Load(Ticket),
     Save(Box<Chunk>),
     Encoded(ChunkPos, Vec<u8>),
+    SavePlayer(u64, Box<PlayerData>),
+    LoadPlayer(u64, u64),
     Flush(u64),
     Stop,
 }
@@ -249,6 +276,12 @@ struct Counters {
     saved: AtomicU64,
     failed: AtomicU64,
     dropped: AtomicU64,
+    player_tickets: AtomicU64,
+    player_loads: Mutex<Vec<PlayerLoad>>,
+    players_loaded: AtomicU64,
+    players_saved: AtomicU64,
+    players_set_aside: AtomicU64,
+    players_failed: AtomicU64,
 }
 
 impl Counters {
@@ -260,6 +293,10 @@ impl Counters {
             saved: self.saved.load(Ordering::Relaxed),
             failed: self.failed.load(Ordering::Relaxed),
             dropped: self.dropped.load(Ordering::Relaxed),
+            players_loaded: self.players_loaded.load(Ordering::Relaxed),
+            players_saved: self.players_saved.load(Ordering::Relaxed),
+            players_set_aside: self.players_set_aside.load(Ordering::Relaxed),
+            players_failed: self.players_failed.load(Ordering::Relaxed),
         }
     }
 
@@ -309,10 +346,12 @@ impl Storage {
             loads: Vec::new(),
             deferred: VecDeque::new(),
             saves: HashMap::new(),
+            players: BTreeMap::new(),
             save_bytes: 0,
             first_pending: None,
             flush: None,
             saved_since_report: 0,
+            players_since_report: 0,
             round_started: None,
             retry_at: None,
             stale: HashSet::new(),
@@ -427,6 +466,24 @@ impl Saver {
         let round = self.counters.rounds.fetch_add(1, Ordering::Relaxed) + 1;
         let _ = self.tx.send(Msg::Flush(round));
         round
+    }
+
+    pub fn save_player(&self, xuid: u64, data: PlayerData) -> bool {
+        if self.tx.send(Msg::SavePlayer(xuid, Box::new(data))).is_ok() {
+            return true;
+        }
+        self.counters.players_failed.fetch_add(1, Ordering::Relaxed);
+        false
+    }
+
+    pub fn load_player(&self, xuid: u64) -> Option<u64> {
+        let ticket = self.counters.player_tickets.fetch_add(1, Ordering::Relaxed) + 1;
+        self.tx.send(Msg::LoadPlayer(xuid, ticket)).ok()?;
+        Some(ticket)
+    }
+
+    pub fn player_loads(&self) -> Vec<PlayerLoad> {
+        std::mem::take(&mut *lock(&self.counters.player_loads))
     }
 
     pub fn backlog(&self) -> usize {
@@ -572,10 +629,12 @@ struct Worker {
     loads: Vec<Ticket>,
     deferred: VecDeque<Ticket>,
     saves: HashMap<ChunkPos, Item>,
+    players: BTreeMap<u64, Box<PlayerData>>,
     save_bytes: usize,
     first_pending: Option<Instant>,
     flush: Option<u64>,
     saved_since_report: u64,
+    players_since_report: u64,
     round_started: Option<Instant>,
     retry_at: Option<Instant>,
     stale: HashSet<ChunkPos>,
@@ -638,7 +697,7 @@ impl Worker {
         if !self.deferred.is_empty() {
             return Some(DEFER_POLL);
         }
-        if self.saves.is_empty() {
+        if !self.pending() {
             return None;
         }
         let due = self
@@ -660,12 +719,141 @@ impl Worker {
             Msg::Load(ticket) => self.loads.push(ticket),
             Msg::Save(chunk) => self.queue_save(chunk.pos(), Item::Chunk(chunk)),
             Msg::Encoded(pos, record) => self.queue_save(pos, Item::Encoded(record)),
+            Msg::SavePlayer(xuid, data) => {
+                self.players.insert(xuid, data);
+                self.first_pending.get_or_insert_with(Instant::now);
+            }
+            Msg::LoadPlayer(xuid, ticket) => self.load_player(xuid, ticket),
             Msg::Flush(round) => {
                 self.flush = Some(self.flush.map_or(round, |r| r.max(round)));
                 self.round_started.get_or_insert_with(Instant::now);
             }
             Msg::Stop => self.stopping = true,
         }
+    }
+
+    fn pending(&self) -> bool {
+        !self.saves.is_empty() || !self.players.is_empty()
+    }
+
+    fn load_player(&mut self, xuid: u64, ticket: u64) {
+        let outcome = match self.players.get(&xuid) {
+            Some(data) => PlayerOutcome::Found(data.clone()),
+            None => self.read_player(xuid),
+        };
+        let mut loads = lock(&self.counters.player_loads);
+        if loads.len() < MAX_PLAYER_LOADS {
+            loads.push(PlayerLoad {
+                ticket,
+                xuid,
+                outcome,
+            });
+        }
+    }
+
+    fn read_player(&mut self, xuid: u64) -> PlayerOutcome {
+        let dir = self.store.root().join(PLAYERS_DIR);
+        let file = player::path(&dir, xuid);
+        let bytes = match player::read(&dir, xuid) {
+            Ok(Some(bytes)) => bytes,
+            Ok(None) => return PlayerOutcome::New,
+            Err(e) => {
+                self.counters.players_failed.fetch_add(1, Ordering::Relaxed);
+                self.log(
+                    Severity::Error,
+                    &format!("{}: cannot read the player data: {e}", file.display()),
+                );
+                return PlayerOutcome::Failed(e.to_string());
+            }
+        };
+        let why = match player::decode(&bytes, xuid) {
+            Ok(decoded) => {
+                self.counters.players_loaded.fetch_add(1, Ordering::Relaxed);
+                return PlayerOutcome::Found(Box::new(decoded.data));
+            }
+            Err(why) => why,
+        };
+        match player::set_aside(&dir, xuid, player::unix_now()) {
+            Ok(aside) => {
+                self.counters
+                    .players_set_aside
+                    .fetch_add(1, Ordering::Relaxed);
+                self.log(
+                    Severity::Warn,
+                    &format!(
+                        "{}: {why}; moved to {} and the player starts again with default data",
+                        file.display(),
+                        aside.display()
+                    ),
+                );
+                PlayerOutcome::SetAside(why.to_string())
+            }
+            Err(e) => {
+                self.counters.players_failed.fetch_add(1, Ordering::Relaxed);
+                self.log(
+                    Severity::Error,
+                    &format!("{}: {why}, and it cannot be set aside: {e}", file.display()),
+                );
+                PlayerOutcome::Failed(format!("{why}; {e}"))
+            }
+        }
+    }
+
+    fn commit_players(&mut self) -> Result<u64, ()> {
+        if self.players.is_empty() {
+            return Ok(0);
+        }
+        let dir = self.store.root().join(PLAYERS_DIR);
+        let saved_at = player::unix_now();
+        let xuids: Vec<u64> = self.players.keys().copied().collect();
+        let mut written = 0u64;
+        let mut failed = false;
+        for xuid in xuids {
+            let Some(data) = self.players.get(&xuid) else {
+                continue;
+            };
+            let bytes = match player::encode(xuid, saved_at, data) {
+                Ok(bytes) => bytes,
+                Err(e) => {
+                    self.players.remove(&xuid);
+                    self.counters.players_failed.fetch_add(1, Ordering::Relaxed);
+                    self.log(
+                        Severity::Error,
+                        &format!("player {xuid}: cannot encode the player data: {e}"),
+                    );
+                    continue;
+                }
+            };
+            match player::write(&dir, xuid, &bytes) {
+                Ok(()) => {
+                    self.players.remove(&xuid);
+                    written += 1;
+                }
+                Err(e) => {
+                    failed = true;
+                    self.log(
+                        Severity::Error,
+                        &format!(
+                            "{}: cannot save the player data: {e}; retrying in {} s",
+                            player::path(&dir, xuid).display(),
+                            RETRY_DELAY.as_secs()
+                        ),
+                    );
+                }
+            }
+        }
+        if written > 0
+            && let Err(e) = sync_dir(&dir)
+        {
+            self.log(
+                Severity::Warn,
+                &format!("{}: cannot sync the folder: {e}", dir.display()),
+            );
+        }
+        self.counters
+            .players_saved
+            .fetch_add(written, Ordering::Relaxed);
+        if failed { Err(()) } else { Ok(written) }
     }
 
     fn queue_save(&mut self, pos: ChunkPos, item: Item) {
@@ -842,7 +1030,7 @@ impl Worker {
     }
 
     fn commit_due(&self, now: Instant) -> bool {
-        if self.saves.is_empty() {
+        if !self.pending() {
             return self.flush.is_some();
         }
         if self.retry_at.is_some_and(|at| now < at) {
@@ -850,6 +1038,7 @@ impl Worker {
         }
         self.flush.is_some()
             || self.saves.len() >= COMMIT_CHUNKS
+            || self.players.len() >= COMMIT_PLAYERS
             || self.save_bytes >= COMMIT_BYTES
             || self
                 .first_pending
@@ -956,13 +1145,23 @@ impl Worker {
                 }
             }
         }
+        let players = match self.commit_players() {
+            Ok(n) => n,
+            Err(()) => {
+                failed = true;
+                0
+            }
+        };
+        self.players_since_report += players;
         self.retry_at = failed.then(|| now + RETRY_DELAY);
-        self.first_pending = (!self.saves.is_empty()).then_some(now);
+        self.first_pending = self.pending().then_some(now);
         if let Some(round) = self.flush.take() {
             let report = Report {
                 round,
                 saved: std::mem::take(&mut self.saved_since_report),
                 unsaved: self.saves.len(),
+                players: std::mem::take(&mut self.players_since_report),
+                unsaved_players: self.players.len(),
                 elapsed: self
                     .round_started
                     .take()
@@ -978,7 +1177,7 @@ impl Worker {
             book.open = false;
         }
         for attempt in 0..STOP_ATTEMPTS {
-            if self.saves.is_empty() {
+            if !self.pending() {
                 break;
             }
             if attempt > 0 {
@@ -1000,6 +1199,17 @@ impl Worker {
             self.log(
                 Severity::Error,
                 &format!("{n} chunk(s) could not be saved before stopping"),
+            );
+        }
+        if !self.players.is_empty() {
+            let n = self.players.len();
+            self.counters
+                .players_failed
+                .fetch_add(n as u64, Ordering::Relaxed);
+            self.players.clear();
+            self.log(
+                Severity::Error,
+                &format!("{n} player file(s) could not be saved before stopping"),
             );
         }
     }

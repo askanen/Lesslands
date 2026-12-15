@@ -22,10 +22,10 @@ A phase is closed when its exit criteria are met, `tools/verify.sh full` is gree
 - A break is refused, and the real block resent to the breaker, when the block is out of reach (8 blocks from the eyes to the block centre, 14 in creative, `[guard.blocks]`), finished too fast, unbreakable, changed meanwhile, or sent in an input that the guard dropped or that exceeded the action budget.
 - `[server] game_mode = "creative"` breaks blocks at once.
 - **Not done yet**: no drops, items, tools, enchantments, haste or mining fatigue, inventory or block placing. Breaking only turns the block into air.
-- **Edits are saved** in the world folder (`docs/STORAGE.md`): autosave every `[storage] autosave_seconds`, on unload, on `save-all`, and on stop, Ctrl-C or SIGTERM. Generated chunks are saved too. Up to 16 384 chunks may be edited while loaded at once; entities, block entities and player data are not saved yet.
+- **Edits are saved** in the world folder (`docs/STORAGE.md`): autosave every `[storage] autosave_seconds`, on unload, on `save-all`, and on stop, Ctrl-C or SIGTERM. Generated chunks are saved too. Up to 16 384 chunks may be edited while loaded at once; entities and block entities are not saved yet. Players are saved by XUID (position, rotation, vitals, inventory) when they leave, on autosave, `save-all` and stop.
 
 ## Phase 2 — survival
-- Bedrock world import and export (`leveldb`). Own storage format: chunks done (`docs/STORAGE.md`); entities, block entities and player data (`players/`) to come.
+- Bedrock world import and export (`leveldb`). Own storage format: chunks and player data done (`docs/STORAGE.md`); entities and block entities to come.
 - Vanilla generation (terrain and biomes first), lighting, mobs and AI, redstone with update budgets, per-chunk entity limits.
 - Regions split and merge (D18).
 - **Exit**: a survival server with 100 dispersed players holds p99 tick ≤ 35 ms on 8 cores.

@@ -47,6 +47,19 @@ impl Health {
     pub(super) fn exhaust(&mut self, points: f32, difficulty: Difficulty) {
         self.vitals.exhaust(points, difficulty);
     }
+
+    pub(super) fn restored(mode: Mode, stats: Stats) -> Self {
+        let creative = mode == Mode::Creative;
+        Self {
+            sent: Vitals::new(creative).stats(),
+            vitals: Vitals::restored(stats, creative),
+            respawned: None,
+        }
+    }
+
+    pub(super) fn vitals(&self) -> &Vitals {
+        &self.vitals
+    }
 }
 
 fn attribute(name: &str, max: f32, default: f32, value: f32) -> Attribute {
@@ -373,7 +386,7 @@ impl Game {
     }
 }
 
-fn sync_attributes(s: &mut Session) {
+pub(super) fn sync_attributes(s: &mut Session) {
     let Some(view) = s.view.as_mut() else {
         return;
     };

@@ -18,7 +18,7 @@ use crate::check::{self, Model, Op};
 use crate::schedule::{Action, Scheduler};
 use crate::service::Service;
 use crate::settings::Settings;
-use crate::testkit::{flat, patterned};
+use crate::testkit::{flat, patterned, spill};
 
 fn config(cases: u32) -> Config {
     Config {
@@ -28,16 +28,31 @@ fn config(cases: u32) -> Config {
     }
 }
 
-fn open(threads: usize) -> Settings {
+fn open(threads: usize, cache_bytes: usize) -> Settings {
     Settings {
         threads,
         per_player_rate: 10_000,
         per_player_burst: 10_000,
         per_player_in_flight: 4096,
         queue: 4096,
-        cache_bytes: 0,
+        cache_bytes,
         outbox: 64,
         ..Settings::default()
+    }
+}
+
+struct Static(&'static dyn crate::generator::Generator);
+
+impl crate::generator::Generator for Static {
+    fn generate(
+        &self,
+        pos: ChunkPos,
+    ) -> Result<lesslands_world::Chunk, crate::generator::GenerateError> {
+        self.0.generate(pos)
+    }
+
+    fn staged(&self) -> Option<&dyn crate::pipeline::Staged> {
+        self.0.staged()
     }
 }
 
@@ -46,8 +61,17 @@ pub fn generate_all(
     order: &[ChunkPos],
 ) -> Result<BTreeMap<ChunkPos, ChunkReady>, String> {
     let generator = patterned().ok_or("no test generator")?;
-    let service =
-        Service::start(open(threads), Arc::new(Patterned(generator))).map_err(|e| e.to_string())?;
+    generate_with(Static(generator), threads, 0, order)
+}
+
+fn generate_with(
+    generator: Static,
+    threads: usize,
+    cache_bytes: usize,
+    order: &[ChunkPos],
+) -> Result<BTreeMap<ChunkPos, ChunkReady>, String> {
+    let service = Service::start(open(threads, cache_bytes), Arc::new(generator))
+        .map_err(|e| e.to_string())?;
     let region = RegionId(0);
     for (i, pos) in order.iter().enumerate() {
         let requester = RequesterId(i as u64 % 7);
@@ -81,17 +105,6 @@ pub fn generate_all(
     Ok(out)
 }
 
-struct Patterned(&'static crate::testkit::Patterned);
-
-impl crate::generator::Generator for Patterned {
-    fn generate(
-        &self,
-        pos: ChunkPos,
-    ) -> Result<lesslands_world::Chunk, crate::generator::GenerateError> {
-        self.0.generate(pos)
-    }
-}
-
 fn positions(max: usize) -> impl Strategy<Value = Vec<ChunkPos>> {
     prop::collection::btree_set((-40i32..40, -40i32..40), 1..max)
         .prop_map(|set| set.into_iter().map(|(x, z)| ChunkPos::new(x, z)).collect())
@@ -103,6 +116,13 @@ proptest! {
     #[test]
     fn arbitrary_operations_keep_every_invariant(data in prop::collection::vec(any::<u8>(), 0..1500)) {
         let generator = flat().unwrap();
+        let result = check::run_bytes(generator, &data);
+        prop_assert!(result.is_ok(), "{result:?}");
+    }
+
+    #[test]
+    fn arbitrary_operations_keep_every_invariant_with_stages(data in prop::collection::vec(any::<u8>(), 0..1500)) {
+        let generator = spill().unwrap();
         let result = check::run_bytes(generator, &data);
         prop_assert!(result.is_ok(), "{result:?}");
     }
@@ -131,7 +151,7 @@ proptest! {
         let keys: Vec<u128> = out
             .iter()
             .map(|a| match a {
-                Action::Run(p) => (0..centers.len()).map(|r| s.priority(RequesterId(r as u64), *p)).min().unwrap(),
+                Action::Run(w) => (0..centers.len()).map(|r| s.priority(RequesterId(r as u64), w.job.pos)).min().unwrap(),
                 Action::Deliver { .. } => panic!("nothing is cached"),
             })
             .collect();
@@ -158,6 +178,54 @@ proptest! {
         for (pos, ready) in &alone {
             prop_assert_eq!(ready, &ChunkReady::Generated(crate::generator::Generator::generate(generator, *pos).unwrap()));
         }
+    }
+}
+
+proptest! {
+    #![proptest_config(config(6))]
+
+    #[test]
+    fn staged_chunks_do_not_depend_on_threads_order_or_neighbours(
+        spots in prop::collection::btree_set((-12i32..12, -12i32..12), 1..60)
+            .prop_map(|set| set.into_iter().map(|(x, z)| ChunkPos::new(x, z)).collect::<Vec<_>>())
+            .prop_shuffle(),
+        threads in 2usize..9,
+        cached in any::<bool>(),
+    ) {
+        let generator = spill().unwrap();
+        let cache = if cached { 8 << 20 } else { 0 };
+        let mut sorted = spots.clone();
+        sorted.sort();
+        let alone = generate_with(Static(generator), 1, cache, &sorted).unwrap();
+        let crowd = generate_with(Static(generator), threads, cache, &spots).unwrap();
+        prop_assert_eq!(alone.len(), spots.len());
+        prop_assert!(alone == crowd);
+        for (pos, ready) in &alone {
+            let fresh = crate::pipeline::alone(generator, *pos).unwrap();
+            prop_assert_eq!(ready, &ChunkReady::Generated(fresh));
+        }
+    }
+}
+
+proptest! {
+    #![proptest_config(config(3))]
+
+    #[test]
+    fn decorated_chunks_do_not_depend_on_threads_or_order(
+        spots in prop::collection::btree_set((-6i32..6, -6i32..6), 1..14)
+            .prop_map(|set| set.into_iter().map(|(x, z)| ChunkPos::new(x, z)).collect::<Vec<_>>())
+            .prop_shuffle(),
+        threads in 2usize..7,
+    ) {
+        let generator = crate::vanilla::features::hills::Hills::shared().unwrap();
+        let mut sorted = spots.clone();
+        sorted.sort();
+        let alone = generate_with(Static(generator), 1, 0, &sorted).unwrap();
+        let crowd = generate_with(Static(generator), threads, 32 << 20, &spots).unwrap();
+        prop_assert!(alone == crowd);
+        let first = spots[0];
+        let fresh = crate::pipeline::alone(generator, first).unwrap();
+        prop_assert_eq!(&alone[&first], &ChunkReady::Generated(fresh));
     }
 }
 

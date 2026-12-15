@@ -470,7 +470,7 @@ impl Inventory {
         Ok(place)
     }
 
-    fn accepts(&self, items: &ItemTable, place: Place, stack: &Stack) -> Result<(), Problem> {
+    pub fn accepts(&self, items: &ItemTable, place: Place, stack: &Stack) -> Result<(), Problem> {
         let def = items
             .get(stack.item)
             .ok_or(Problem::Invalid("unknown item"))?;

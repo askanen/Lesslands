@@ -5,7 +5,6 @@ use std::time::Instant;
 
 use lesslands_types::ChunkPos;
 use lesslands_world::BlockStates;
-use lesslands_worldgen::Generator;
 use lesslands_worldgen::density::Precision;
 use lesslands_worldgen::terrain::Stage;
 use lesslands_worldgen::vanilla::VanillaGenerator;
@@ -59,8 +58,8 @@ fn vanilla_chunk_cost() {
                 black_box(generator.terrain(pos, stage).expect("terrain"));
             });
         }
-        measure(&format!("{precision:?} whole chunk"), 64, |pos| {
-            black_box(generator.generate(pos).expect("chunk"));
+        measure(&format!("{precision:?} undecorated chunk"), 64, |pos| {
+            black_box(generator.undecorated(pos).expect("chunk"));
         });
     }
 }

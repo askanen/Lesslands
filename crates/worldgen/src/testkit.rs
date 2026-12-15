@@ -72,3 +72,14 @@ impl Generator for Patterned {
         Ok(chunk)
     }
 }
+
+pub fn states() -> Option<&'static BlockStates> {
+    static CELL: OnceLock<Option<BlockStates>> = OnceLock::new();
+    CELL.get_or_init(|| BlockStates::vanilla().ok()).as_ref()
+}
+
+pub fn spill() -> Option<&'static crate::check::Spill> {
+    static CELL: OnceLock<Option<crate::check::Spill>> = OnceLock::new();
+    CELL.get_or_init(|| states().and_then(crate::check::Spill::new))
+        .as_ref()
+}

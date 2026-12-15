@@ -8,6 +8,7 @@ mod inventory;
 pub mod logins;
 pub mod packets;
 mod placing;
+mod players;
 mod saving;
 
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
@@ -153,6 +154,7 @@ struct Session {
     pending: Vec<Vec<u8>>,
     view: Option<View>,
     login: Option<Cancel>,
+    profile: players::Profile,
 }
 
 impl Session {
@@ -367,6 +369,7 @@ impl Game {
             NetEvent::Disconnected { session, reason } => {
                 self.outbox.forget(session);
                 if let Some(s) = self.sessions.remove(&session) {
+                    self.leave(&s);
                     self.forget_chunks(&s);
                     if let Some(name) = &s.name {
                         crate::info!("{name} left ({reason})");
@@ -378,6 +381,7 @@ impl Game {
 
     pub fn tick(&mut self, clock: Clock) {
         self.poll_logins(clock);
+        self.poll_profiles(clock.now);
         self.drain_world();
         self.tick = self.tick.wrapping_add(1);
         self.tick_items();
@@ -464,6 +468,7 @@ impl Game {
                 pending: Vec::new(),
                 view: None,
                 login: None,
+                profile: players::Profile::None,
             },
         );
     }
@@ -796,6 +801,7 @@ impl Game {
         if players >= self.setup.max_players {
             return Err(End::Refuse(PlayStatusKind::LoginFailedServerFull));
         }
+        s.profile = self.request_profile(xuid, id)?;
         let name = printable(&identity.name, MAX_NAME_CHARS);
         crate::info!("{name} logged in (session {})", id.get());
         s.name = Some(name);
@@ -821,8 +827,11 @@ impl Game {
     }
 
     fn start_game(&mut self, s: &mut Session, id: SessionId, now: Instant) -> Result<(), End> {
-        let feet = self.spawn_feet();
-        let mut player = Player::new(feet, &self.player_config, self.elapsed(now));
+        let Some(restored) = self.take_profile(s) else {
+            return Ok(());
+        };
+        let mut player = Player::new(restored.feet, &self.player_config, self.elapsed(now));
+        player.set_rotation(restored.rotation);
         player.set_may_fly(self.setup.game_mode == Mode::Creative);
         let Some(runtime_id) = self.ids.allocate().map(|id| id.get()) else {
             return Err(End::Disconnect(DisconnectReason::UNKNOWN, "Server error"));
@@ -842,16 +851,16 @@ impl Game {
         let unique_id = i64::try_from(runtime_id).unwrap_or(i64::MAX);
         s.pending
             .extend(self.spawn_packets.before_start.iter().cloned());
-        push(
-            &mut s.pending,
-            packets::start_game(
-                &world,
-                runtime_id,
-                player.network_position(),
-                self.spawn_packets.blocks.clone(),
-                self.setup.game_mode,
-            ),
+        let mut start = packets::start_game(
+            &world,
+            runtime_id,
+            player.network_position(),
+            self.spawn_packets.blocks.clone(),
+            self.setup.game_mode,
         );
+        start.pitch = restored.rotation.pitch;
+        start.yaw = restored.rotation.yaw;
+        push(&mut s.pending, start);
         s.pending
             .extend(self.spawn_packets.after_start.iter().cloned());
         s.pending.push(self.placing.content().to_vec());
@@ -878,7 +887,7 @@ impl Game {
             breaking: None,
             refused_breaks: 0,
             break_reported: None,
-            inventory: Inventory::new(),
+            inventory: restored.inventory,
             known: HashMap::new(),
             dirty: Vec::new(),
             resync: false,
@@ -888,11 +897,12 @@ impl Game {
                 self.elapsed(now),
             ),
             refused_stacks: 0,
-            health: health::Health::new(self.setup.game_mode),
+            health: restored.health,
             placing: placing::Placing::new(self.elapsed(now)),
             container: containers::Viewer::default(),
             eating: None,
         });
+        health::sync_attributes(s);
         self.send_inventory(s);
         s.stage = Stage::ChunkRadius;
         s.deadline = now + SPAWN_TIMEOUT;
@@ -1120,6 +1130,8 @@ impl Game {
     }
 
     fn end(&mut self, id: SessionId, mut s: Session, end: End, now: Instant) {
+        self.release_containers(&mut s);
+        self.leave(&s);
         self.forget_chunks(&s);
         let label = s
             .name
@@ -1296,6 +1308,9 @@ fn refresh_view(view: &mut View, pending: &mut Vec<Vec<u8>>) {
 
 #[cfg(test)]
 mod login_tests;
+
+#[cfg(test)]
+mod players_tests;
 
 #[cfg(test)]
 mod tests {

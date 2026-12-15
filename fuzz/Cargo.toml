@@ -155,6 +155,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "storage_player"
+path = "fuzz_targets/storage_player.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "worldgen_chunk"
 path = "fuzz_targets/worldgen_chunk.rs"
 test = false
