@@ -11,7 +11,7 @@ use crate::args::{Game, Options};
 use crate::authority::{AnyError, Authority, Player};
 use crate::client::{self, Client};
 use crate::util::{Pacer, Rng, Tally};
-use crate::{elytra, items, legit, placing};
+use crate::{crafting, elytra, items, legit, placing};
 
 pub const PLAY_LIMIT: usize = 1024 * 1024;
 pub const LOGIN_LIMIT: usize = 2 * 1024 * 1024;
@@ -218,9 +218,13 @@ fn session(
                 "period-2 pattern inflating to 2 MiB before Login",
                 payloads.slow_login.clone(),
             ),
-            Game::Input | Game::Clients | Game::Elytra | Game::Items | Game::Place | Game::Mix => {
-                hostile_input(rng, client, n, base)
-            }
+            Game::Input
+            | Game::Clients
+            | Game::Elytra
+            | Game::Items
+            | Game::Place
+            | Game::Craft
+            | Game::Mix => hostile_input(rng, client, n, base),
         };
         match client.send_raw(&message) {
             Ok(()) => tally.bump(format!("sent: {label}")),
@@ -300,6 +304,10 @@ fn attacker(
                     tally,
                     &mut rng,
                 );
+            }
+            Ok(mut client) if kind == Game::Craft => {
+                tally.bump("joined");
+                crafting::session(&mut client, rate, deadline, tally, &mut rng);
             }
             Ok(mut client) => {
                 tally.bump("joined");

@@ -3,6 +3,7 @@
 mod args;
 mod authority;
 mod client;
+mod crafting;
 mod elytra;
 mod http;
 mod items;
