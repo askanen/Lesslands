@@ -137,6 +137,7 @@ fn type_of(window: Window) -> u8 {
         Window::Smelter(Smelter::Furnace) => container_type::FURNACE,
         Window::Smelter(Smelter::BlastFurnace) => container_type::BLAST_FURNACE,
         Window::Smelter(Smelter::Smoker) => container_type::SMOKER,
+        Window::Chest { .. } => container_type::CONTAINER,
     }
 }
 
@@ -396,21 +397,18 @@ impl Game {
         let Some(live) = self.containers.furnaces.get_mut(&open.pos) else {
             return;
         };
-        if live.furnace.slots == stacks {
+        if live.furnace.slots[..] == stacks[..] {
             return;
         }
-        live.furnace.slots = stacks;
+        for (cell, stack) in live.furnace.slots.iter_mut().zip(&stacks) {
+            *cell = *stack;
+        }
         persist(&mut self.region, &self.item_table, open.pos, &live.furnace);
         let viewers = live.viewers.clone();
         self.sync_viewers(open.pos, &viewers, &stacks);
     }
 
-    fn sync_viewers(
-        &mut self,
-        pos: BlockPos,
-        viewers: &[SessionId],
-        stacks: &[Option<Stack>; SLOTS],
-    ) {
+    fn sync_viewers(&mut self, pos: BlockPos, viewers: &[SessionId], stacks: &[Option<Stack>]) {
         for id in viewers {
             let Some(view) = self.sessions.get_mut(id).and_then(|s| s.view.as_mut()) else {
                 continue;

@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+pub mod chest;
 pub mod chunk_encode;
 pub mod creative;
 pub mod eating;

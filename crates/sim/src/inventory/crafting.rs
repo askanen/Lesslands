@@ -7,6 +7,7 @@ use super::{
     BLOCK_SLOTS, CREATED_SLOT, GRID_FIRST_SLOT, GRID_SLOTS, HOTBAR_SLOTS, Inventory, MAIN_SLOTS,
     Place, Problem, SMALL_GRID_SLOTS, Slot, Window,
 };
+use crate::chest;
 use crate::furnace::{self, Smelter, fuel_of};
 use crate::recipes::{Ingredient, Recipes};
 
@@ -54,7 +55,7 @@ pub(super) fn is_created(slot: &SlotRef) -> bool {
 fn grid_range(window: Window) -> std::ops::Range<u8> {
     match window {
         Window::Table => SMALL_GRID_SLOTS..GRID_SLOTS as u8,
-        Window::None | Window::Smelter(_) => 0..SMALL_GRID_SLOTS,
+        Window::None | Window::Smelter(_) | Window::Chest { .. } => 0..SMALL_GRID_SLOTS,
     }
 }
 
@@ -79,25 +80,51 @@ pub(super) fn grid_place(slot: &SlotRef, window: Window) -> Result<Place, Proble
 }
 
 pub(super) fn block_place(id: u8, index: u8, window: Window) -> Result<Place, Problem> {
-    let Window::Smelter(_) = window else {
-        return Err(Problem::Refused("container not open"));
+    let other = || {
+        if chest::is_block_container(id) {
+            Problem::Invalid("wrong container for the open window")
+        } else {
+            Problem::Refused("container not open")
+        }
     };
-    let expected = match id {
-        furnace_container::INGREDIENT
-        | furnace_container::BLAST_FURNACE_INGREDIENT
-        | furnace_container::SMOKER_INGREDIENT => furnace::INPUT,
-        furnace_container::FUEL => furnace::FUEL,
-        furnace_container::RESULT => furnace::OUTPUT,
-        _ => return Err(Problem::Refused("container not open")),
-    };
-    if usize::from(index) == expected {
-        Ok(Place::Block(index))
-    } else {
-        Err(Problem::Invalid("furnace slot out of range"))
+    match window {
+        Window::None | Window::Table => Err(Problem::Refused("container not open")),
+        Window::Chest { kind, .. } => {
+            if !kind.accepts_container(id) {
+                return Err(other());
+            }
+            if usize::from(index) < window.slots() {
+                Ok(Place::Block(index))
+            } else {
+                Err(Problem::Invalid("container slot out of range"))
+            }
+        }
+        Window::Smelter(_) => {
+            let expected = match id {
+                furnace_container::INGREDIENT
+                | furnace_container::BLAST_FURNACE_INGREDIENT
+                | furnace_container::SMOKER_INGREDIENT => furnace::INPUT,
+                furnace_container::FUEL => furnace::FUEL,
+                furnace_container::RESULT => furnace::OUTPUT,
+                _ => return Err(other()),
+            };
+            if usize::from(index) == expected {
+                Ok(Place::Block(index))
+            } else {
+                Err(Problem::Invalid("furnace slot out of range"))
+            }
+        }
     }
 }
 
-pub(super) fn block_accepts(index: u8, name: &str) -> Result<(), Problem> {
+pub(super) fn block_accepts(window: Window, index: u8, name: &str) -> Result<(), Problem> {
+    if let Window::Chest { .. } = window {
+        return if usize::from(index) < window.slots() {
+            Ok(())
+        } else {
+            Err(Problem::Invalid("container slot out of range"))
+        };
+    }
     match usize::from(index) {
         furnace::INPUT => Ok(()),
         furnace::FUEL if fuel_of(name).is_some() => Ok(()),
@@ -115,6 +142,13 @@ fn slot_ref(place: Place, window: Window) -> SlotRef {
         Place::Cursor => (container::CURSOR, 0),
         Place::Grid(i) => (container::CRAFTING_INPUT, GRID_FIRST_SLOT + i),
         Place::Created => (container::CREATED_OUTPUT, CREATED_SLOT),
+        Place::Block(i) if matches!(window, Window::Chest { .. }) => {
+            let id = match window {
+                Window::Chest { kind, .. } => kind.container(),
+                _ => container::LEVEL_ENTITY,
+            };
+            (id, i)
+        }
         Place::Block(i) => {
             let input = match window {
                 Window::Smelter(Smelter::BlastFurnace) => {
@@ -298,13 +332,17 @@ impl Inventory {
         (changed, rest)
     }
 
-    pub fn block_stacks(&self) -> [Option<Stack>; BLOCK_SLOTS] {
-        self.block.map(|s| s.map(|s| s.stack))
+    pub fn block_stacks(&self) -> Vec<Option<Stack>> {
+        self.block
+            .iter()
+            .take(self.window.slots())
+            .map(|s| s.map(|s| s.stack))
+            .collect()
     }
 
-    pub fn sync_block(&mut self, stacks: &[Option<Stack>; BLOCK_SLOTS]) -> Vec<Place> {
+    pub fn sync_block(&mut self, stacks: &[Option<Stack>]) -> Vec<Place> {
         let mut changed = Vec::new();
-        for (i, want) in (0u8..).zip(stacks) {
+        for (i, want) in (0u8..).zip(stacks.iter().take(self.window.slots())) {
             let place = Place::Block(i);
             if self.get(place).map(|s| s.stack) != *want {
                 self.put(place, *want);
