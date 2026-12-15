@@ -13,7 +13,7 @@ pub mod vitals;
 #[cfg(test)]
 mod properties;
 
-pub use fall::{FallTracker, fall_damage, medium_of};
+pub use fall::{FallTracker, fall_damage};
 pub use hunger::Hunger;
 pub use motion::{Motion, MotionTracker};
 pub use vitals::{Damage, DamageSource, Life, LifeError, Stats, Vitals};

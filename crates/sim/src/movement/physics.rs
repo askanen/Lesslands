@@ -1,14 +1,18 @@
 use lesslands_proto::packets::common::{Vec2, Vec3};
 use lesslands_proto::packets::player_auth_input::{InputFlag, PlayerAuthInput};
+use lesslands_types::BlockPos;
 
 use super::aabb::{Aabb, Axis, add, along, axis, clip, horizontal_sq, is_finite, neg, vec3};
 use super::constants::*;
-use super::world::{BlockQuery, for_each_box, intersects_any};
+use super::fluid;
+use super::pose;
+use super::world::{BlockQuery, FluidKind, Medium, for_each_box, intersects_any};
 
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct Controls {
     pub raw_move: Vec2,
     pub yaw: f32,
+    pub pitch: f32,
     pub sprint_start: bool,
     pub sprint_stop: bool,
     pub sneak_start: bool,
@@ -17,6 +21,14 @@ pub struct Controls {
     pub descend: bool,
     pub jump_start: bool,
     pub jump_held: bool,
+    pub swim_start: bool,
+    pub swim_stop: bool,
+    pub crawl_start: bool,
+    pub crawl_stop: bool,
+    pub want_down: bool,
+    pub want_down_slow: bool,
+    pub ascend: bool,
+    pub auto_jump_in_water: bool,
 }
 
 fn finite_or_zero(v: f32) -> f32 {
@@ -32,6 +44,7 @@ impl Controls {
                 y: finite_or_zero(input.raw_move_vector.y),
             },
             yaw: finite_or_zero(input.yaw),
+            pitch: finite_or_zero(input.pitch),
             sprint_start: f.contains(InputFlag::StartSprinting),
             sprint_stop: f.contains(InputFlag::StopSprinting),
             sneak_start: f.contains(InputFlag::StartSneaking),
@@ -40,7 +53,23 @@ impl Controls {
             descend: f.contains(InputFlag::DescendBlock),
             jump_start: f.contains(InputFlag::StartJumping),
             jump_held: f.contains(InputFlag::Jumping) || f.contains(InputFlag::JumpDown),
+            swim_start: f.contains(InputFlag::StartSwimming),
+            swim_stop: f.contains(InputFlag::StopSwimming),
+            crawl_start: f.contains(InputFlag::StartCrawling),
+            crawl_stop: f.contains(InputFlag::StopCrawling),
+            want_down: f.contains(InputFlag::WantDown),
+            want_down_slow: f.contains(InputFlag::WantDownSlow),
+            ascend: f.contains(InputFlag::AscendBlock),
+            auto_jump_in_water: f.contains(InputFlag::AutoJumpingInWater),
         }
+    }
+
+    pub fn rising(&self) -> bool {
+        self.jump_held || self.auto_jump_in_water || self.ascend
+    }
+
+    pub fn sinking(&self) -> bool {
+        self.descend || self.sneak_down
     }
 }
 
@@ -50,10 +79,16 @@ pub struct Body {
     pub velocity: Vec3,
     pub on_ground: bool,
     pub sneaking: bool,
+    pub crawling: bool,
+    pub swimming: bool,
     pub sprinting: bool,
     pub jump_delay: u8,
     pub horizontal_collision: bool,
     pub vertical_collision: bool,
+    pub swim_amount: f32,
+    pub swim_grace: u8,
+    pub in_water: bool,
+    pub medium: Medium,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -83,8 +118,36 @@ impl Body {
         add(self.feet(), vec3(0.0, PLAYER_HEIGHT_OFFSET, 0.0))
     }
 
-    fn set_height(&mut self, height: f32) {
-        self.bounds.max.y = self.bounds.min.y + height;
+    pub fn swim_pose(&self) -> bool {
+        self.swimming && (self.in_water || self.swim_grace > 0)
+    }
+
+    pub fn compact(&self) -> bool {
+        self.swim_pose() || self.crawling
+    }
+
+    pub fn pose_height(&self) -> f32 {
+        if self.compact() {
+            CRAWLING_HEIGHT
+        } else if self.sneaking {
+            SNEAKING_HEIGHT
+        } else {
+            STANDING_HEIGHT
+        }
+    }
+
+    pub fn eye_height(&self) -> f32 {
+        if self.compact() {
+            COMPACT_EYE_HEIGHT
+        } else if self.sneaking {
+            SNEAKING_EYE_HEIGHT
+        } else {
+            EYE_HEIGHT
+        }
+    }
+
+    pub fn fit_height(&mut self) {
+        self.bounds.max.y = self.bounds.min.y + self.pose_height();
     }
 
     pub fn movement_speed(&self) -> f32 {
@@ -96,7 +159,7 @@ impl Body {
     }
 }
 
-fn box_at(feet: Vec3, height: f32) -> Aabb {
+pub(super) fn box_at(feet: Vec3, height: f32) -> Aabb {
     let half = PLAYER_WIDTH * 0.5;
     Aabb::new(
         vec3(feet.x - half, feet.y, feet.z - half),
@@ -125,7 +188,7 @@ fn is_finite_body(b: &Body) -> bool {
 }
 
 fn advance<W: BlockQuery + ?Sized>(b: &mut Body, c: &Controls, world: &W) -> Option<()> {
-    update_pose(b, c, world)?;
+    let stopped_swimming = pose::apply_input(b, c, world)?;
     let moving = processed_move(b, c);
     update_sprint(b, c, moving);
     if !c.jump_held {
@@ -137,7 +200,71 @@ fn advance<W: BlockQuery + ?Sized>(b: &mut Body, c: &Controls, world: &W) -> Opt
         floor(b.velocity.y),
         floor(b.velocity.z),
     );
+    let immersion = pose::observe(b, world)?;
+    let impulse = Vec2 {
+        x: moving.x * IMPULSE_SCALE,
+        y: moving.y * IMPULSE_SCALE,
+    };
+    let water_travel =
+        immersion.water.touching || (b.swimming && b.swim_grace > 0 && !immersion.lava.touching);
+    if water_travel {
+        b.velocity = add(b.velocity, immersion.water.push);
+        fluid::travel(
+            b,
+            c,
+            world,
+            fluid::Travel {
+                kind: FluidKind::Water,
+                touching: immersion.water.touching,
+                impulse,
+                stopped_swimming,
+            },
+        )?;
+    } else if immersion.lava.touching {
+        b.velocity = add(b.velocity, immersion.lava.push);
+        fluid::travel(
+            b,
+            c,
+            world,
+            fluid::Travel {
+                kind: FluidKind::Lava,
+                touching: true,
+                impulse,
+                stopped_swimming,
+            },
+        )?;
+    } else {
+        walk(b, c, world, impulse)?;
+    }
+    pose::settle(b, immersion.water.touching, world)?;
+    b.jump_delay = b.jump_delay.saturating_sub(1);
+    Some(())
+}
 
+pub(super) fn clamp_velocity(b: &mut Body) {
+    let clamp = |v: f32| v.clamp(-MAX_AXIS_VELOCITY, MAX_AXIS_VELOCITY);
+    b.velocity = vec3(
+        clamp(b.velocity.x),
+        clamp(b.velocity.y),
+        clamp(b.velocity.z),
+    );
+}
+
+pub(super) fn climbable_at_feet<W: BlockQuery + ?Sized>(world: &W, b: &Body) -> Option<bool> {
+    let feet = b.feet();
+    world.climbable(BlockPos::new(
+        feet.x.floor() as i32,
+        feet.y.floor() as i32,
+        feet.z.floor() as i32,
+    ))
+}
+
+fn walk<W: BlockQuery + ?Sized>(
+    b: &mut Body,
+    c: &Controls,
+    world: &W,
+    impulse: Vec2,
+) -> Option<()> {
     let friction = DEFAULT_FRICTION;
     let (drag, acceleration) = if b.on_ground {
         let ratio = (AIR_DRAG * DEFAULT_FRICTION) / (friction * AIR_DRAG);
@@ -150,46 +277,39 @@ fn advance<W: BlockQuery + ?Sized>(b: &mut Body, c: &Controls, world: &W) -> Opt
     } else {
         (AIR_DRAG, WALK_AIR_SPEED)
     };
-    let impulse = Vec2 {
-        x: moving.x * IMPULSE_SCALE,
-        y: moving.y * IMPULSE_SCALE,
-    };
     move_relative(b, impulse, acceleration, c.yaw);
-    if c.jump_start && b.on_ground && b.jump_delay == 0 {
+    let climbable = climbable_at_feet(world, b)?;
+    if climbable && (c.rising() || c.jump_start) {
+        b.velocity.y = CLIMB_SPEED;
+    } else if c.jump_start && b.on_ground && b.jump_delay == 0 {
         jump(b, c.yaw);
         b.jump_delay = JUMP_DELAY_TICKS;
     }
-    let clamp = |v: f32| v.clamp(-MAX_AXIS_VELOCITY, MAX_AXIS_VELOCITY);
-    b.velocity = vec3(
-        clamp(b.velocity.x),
-        clamp(b.velocity.y),
-        clamp(b.velocity.z),
-    );
+    if climbable {
+        b.velocity.y = b.velocity.y.max(-CLIMB_SPEED);
+        if b.sneaking && b.velocity.y < 0.0 {
+            b.velocity.y = 0.0;
+        }
+    }
+    clamp_velocity(b);
+    if !is_finite(b.velocity) {
+        return None;
+    }
 
     let retained = avoid_edge(b, world)?;
-    let requested = b.velocity;
-    let moved = move_with_collisions(b, world)?;
-    let collide = |a: Axis| (axis(requested, a) - axis(moved, a)).abs() > COLLISION_EPSILON;
-    let (cx, cy, cz) = (collide(Axis::X), collide(Axis::Y), collide(Axis::Z));
-    b.on_ground = (cy && requested.y < 0.0) || (b.on_ground && !cy && requested.y == 0.0);
-    b.horizontal_collision = cx || cz;
-    b.vertical_collision = cy;
-
-    let mut v = moved;
+    let hit = collide(b, world)?;
+    let mut v = hit.moved;
     if let Some(r) = retained {
         v.x = r.x;
         v.z = r.z;
     }
-    if cx {
-        v.x = 0.0;
+    hit.clear_blocked(&mut v);
+    let auto_climb = (hit.x || hit.z) && climbable_at_feet(world, b)?;
+    if auto_climb {
+        v.y = CLIMB_SPEED;
+    } else {
+        v.y = (v.y - GRAVITY) * VERTICAL_DRAG;
     }
-    if cy {
-        v.y = 0.0;
-    }
-    if cz {
-        v.z = 0.0;
-    }
-    v.y = (v.y - GRAVITY) * VERTICAL_DRAG;
     let damp = |v: f32| {
         if v.abs() <= COLLISION_EPSILON {
             0.0
@@ -200,37 +320,53 @@ fn advance<W: BlockQuery + ?Sized>(b: &mut Body, c: &Controls, world: &W) -> Opt
     v.x = damp(v.x);
     v.z = damp(v.z);
     b.velocity = v;
-    b.jump_delay = b.jump_delay.saturating_sub(1);
+    b.medium = if climbable || auto_climb {
+        Medium::Climbable
+    } else {
+        Medium::Air
+    };
     Some(())
 }
 
-fn update_pose<W: BlockQuery + ?Sized>(b: &mut Body, c: &Controls, world: &W) -> Option<()> {
-    let can_stand = |b: &Body| -> Option<bool> {
-        if !b.sneaking {
-            return Some(true);
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) struct Hit {
+    pub moved: Vec3,
+    pub x: bool,
+    pub y: bool,
+    pub z: bool,
+}
+
+impl Hit {
+    pub(super) fn clear_blocked(&self, v: &mut Vec3) {
+        if self.x {
+            v.x = 0.0;
         }
-        let standing = Aabb::new(
-            b.bounds.min,
-            vec3(
-                b.bounds.max.x,
-                b.bounds.min.y + STANDING_HEIGHT,
-                b.bounds.max.z,
-            ),
-        );
-        intersects_any(world, &standing).map(|hit| !hit)
+        if self.y {
+            v.y = 0.0;
+        }
+        if self.z {
+            v.z = 0.0;
+        }
+    }
+}
+
+pub(super) fn collide<W: BlockQuery + ?Sized>(b: &mut Body, world: &W) -> Option<Hit> {
+    if !is_finite(b.velocity) {
+        return None;
+    }
+    let requested = b.velocity;
+    let moved = move_with_collisions(b, world)?;
+    let blocked = |a: Axis| (axis(requested, a) - axis(moved, a)).abs() > COLLISION_EPSILON;
+    let hit = Hit {
+        moved,
+        x: blocked(Axis::X),
+        y: blocked(Axis::Y),
+        z: blocked(Axis::Z),
     };
-    let sneaking = if c.sneak_start || (!c.sneak_stop && c.sneak_down) {
-        true
-    } else {
-        b.sneaking && !can_stand(b)?
-    };
-    b.sneaking = sneaking;
-    b.set_height(if sneaking {
-        SNEAKING_HEIGHT
-    } else {
-        STANDING_HEIGHT
-    });
-    Some(())
+    b.on_ground = (hit.y && requested.y < 0.0) || (b.on_ground && !hit.y && requested.y == 0.0);
+    b.horizontal_collision = hit.x || hit.z;
+    b.vertical_collision = hit.y;
+    Some(hit)
 }
 
 fn processed_move(b: &Body, c: &Controls) -> Vec2 {
@@ -243,7 +379,8 @@ fn processed_move(b: &Body, c: &Controls) -> Vec2 {
             y: m.y / length,
         };
     }
-    if b.sneaking || c.sneak_down || c.descend {
+    let slowed = b.sneaking || b.crawling || c.sneak_down || c.descend;
+    if slowed && !b.swimming && !b.in_water {
         m = Vec2 {
             x: m.x * SNEAK_IMPULSE,
             y: m.y * SNEAK_IMPULSE,
@@ -262,7 +399,7 @@ fn update_sprint(b: &mut Body, c: &Controls, m: Vec2) {
     };
 }
 
-fn move_relative(b: &mut Body, impulse: Vec2, speed: f32, yaw: f32) {
+pub(super) fn move_relative(b: &mut Body, impulse: Vec2, speed: f32, yaw: f32) {
     let force_sq = impulse.y * impulse.y + impulse.x * impulse.x;
     if force_sq < MIN_IMPULSE_SQ {
         return;

@@ -383,3 +383,76 @@ fn non_finite_controls_freeze_the_body_instead_of_poisoning_it() {
     assert_eq!(b.bounds, before.bounds);
     assert_eq!(b.velocity, Vec3::default());
 }
+
+#[test]
+fn a_nan_impulse_freezes_instead_of_jumping_across_the_world() {
+    let mut world = TestWorld::flat();
+    world.set(-6, 4, 0, Shape::Full);
+    world.set(-5, 4, -2, Shape::Full);
+    let mut b = Body::at_feet(vec3(0.0, 4.591_257, -3.711_359));
+    b.velocity = vec3(-8.015_711, 0.0, 0.744_812_1);
+    let push = |x: f32| Controls {
+        raw_move: Vec2 { x, y: 0.0 },
+        ..Controls::default()
+    };
+    for c in [push(f32::MAX), Controls::default()] {
+        let before = b;
+        assert_eq!(step(&mut b, &c, &world), StepOutcome::Moved);
+        assert!((b.feet().x - before.feet().x).abs() <= MAX_AXIS_VELOCITY + 1e-3);
+    }
+    let before = b;
+    assert_eq!(step(&mut b, &push(f32::NAN), &world), StepOutcome::Frozen);
+    assert_eq!(b.bounds, before.bounds);
+    assert_eq!(b.velocity, Vec3::default());
+}
+
+#[test]
+fn input_flags_reach_the_controls() {
+    use crate::movement::testkit::base_input;
+    let mut input = base_input(vec3(0.0, 0.0, 0.0), 1);
+    for flag in [
+        InputFlag::StartSwimming,
+        InputFlag::StopSwimming,
+        InputFlag::StartCrawling,
+        InputFlag::StopCrawling,
+        InputFlag::WantDown,
+        InputFlag::WantDownSlow,
+        InputFlag::AscendBlock,
+        InputFlag::AutoJumpingInWater,
+        InputFlag::DescendBlock,
+    ] {
+        input.input_flags.insert(flag);
+    }
+    input.pitch = 33.0;
+    let c = Controls::from_input(&input);
+    assert!(c.swim_start && c.swim_stop && c.crawl_start && c.crawl_stop);
+    assert!(c.want_down && c.want_down_slow && c.ascend && c.auto_jump_in_water);
+    assert!(c.descend && c.rising() && c.sinking());
+    assert_eq!(c.pitch, 33.0);
+    input.pitch = f32::NAN;
+    assert_eq!(Controls::from_input(&input).pitch, 0.0);
+}
+
+#[test]
+fn input_flag_bits_match_the_protocol() {
+    for (flag, bit) in [
+        (InputFlag::Ascend, 0),
+        (InputFlag::Descend, 1),
+        (InputFlag::AscendBlock, 21),
+        (InputFlag::DescendBlock, 22),
+        (InputFlag::Jumping, 6),
+        (InputFlag::AutoJumpingInWater, 7),
+        (InputFlag::Sneaking, 8),
+        (InputFlag::SneakDown, 9),
+        (InputFlag::WantUp, 16),
+        (InputFlag::WantDown, 17),
+        (InputFlag::WantDownSlow, 18),
+        (InputFlag::StartSwimming, 29),
+        (InputFlag::StopSwimming, 30),
+        (InputFlag::StartJumping, 31),
+        (InputFlag::StartCrawling, 40),
+        (InputFlag::StopCrawling, 41),
+    ] {
+        assert_eq!(flag.to_raw(), bit, "{flag:?}");
+    }
+}

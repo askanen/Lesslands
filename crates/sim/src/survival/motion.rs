@@ -1,9 +1,10 @@
 use crate::movement::aabb::{horizontal_sq, sub};
 use crate::movement::constants::{JUMP_DELAY_TICKS, MAX_AXIS_VELOCITY};
+use crate::movement::fluid;
 use crate::movement::physics::Body;
-use crate::movement::world::{BlockQuery, Medium};
+use crate::movement::world::{BlockQuery, FluidKind, Medium};
 
-use super::fall::{FallTracker, medium_of};
+use super::fall::FallTracker;
 use super::hunger::{JUMP_EXHAUSTION, SPRINT_EXHAUSTION_PER_BLOCK, SPRINT_JUMP_EXHAUSTION};
 
 pub const MAX_PENDING_DISTANCE: f32 = 1.0e4;
@@ -25,6 +26,21 @@ impl Motion {
     }
 }
 
+fn landing_medium<W: BlockQuery + ?Sized>(before: &Body, after: &Body, world: &W) -> Medium {
+    if after.medium != Medium::Air || !after.on_ground || before.on_ground {
+        return after.medium;
+    }
+    for (kind, medium) in [
+        (FluidKind::Water, Medium::Water),
+        (FluidKind::Lava, Medium::Lava),
+    ] {
+        if fluid::touching(world, &after.bounds, kind).is_some_and(|c| c.touching) {
+            return medium;
+        }
+    }
+    Medium::Air
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct MotionTracker {
     fall: FallTracker,
@@ -33,7 +49,7 @@ pub struct MotionTracker {
 
 impl MotionTracker {
     pub fn record<W: BlockQuery + ?Sized>(&mut self, before: &Body, after: &Body, world: &W) {
-        let medium = medium_of(world, &after.bounds);
+        let medium = landing_medium(before, after, world);
         let p = &mut self.pending;
         if after.jump_delay == JUMP_DELAY_TICKS.saturating_sub(1) && JUMP_DELAY_TICKS > 0 {
             if after.sprinting {
@@ -49,7 +65,7 @@ impl MotionTracker {
                     (p.sprinted + moved.min(2.0 * MAX_AXIS_VELOCITY)).min(MAX_PENDING_DISTANCE);
             }
         }
-        p.in_water |= medium == Medium::Water;
+        p.in_water |= after.in_water || medium == Medium::Water;
         if let Some(distance) =
             self.fall
                 .observe(before.feet().y, after.feet().y, after.on_ground, medium)

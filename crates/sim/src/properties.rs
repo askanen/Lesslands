@@ -26,7 +26,7 @@ use crate::chunk_encode::{
 use crate::movement::constants::MAX_AXIS_VELOCITY;
 use crate::movement::testkit::{TestWorld, base_input};
 use crate::movement::world::intersects_any;
-use crate::movement::{Aabb, Body, Controls, Shape, StepOutcome, step};
+use crate::movement::{Aabb, Body, Controls, Fluid, FluidKind, Shape, StepOutcome, step};
 
 fn config(cases: u32) -> Config {
     Config {
@@ -340,18 +340,39 @@ fn shape() -> impl Strategy<Value = Shape> {
     ]
 }
 
+fn fluid() -> impl Strategy<Value = Fluid> {
+    (any::<bool>(), 0u8..16).prop_map(|(lava, depth)| {
+        Fluid::new(
+            if lava {
+                FluidKind::Lava
+            } else {
+                FluidKind::Water
+            },
+            depth,
+        )
+    })
+}
+
 fn test_world() -> impl Strategy<Value = TestWorld> {
     (
         -3i32..8,
         prop_oneof![Just(256i32), 0i32..40],
         prop::collection::vec((-6i32..6, -3i32..8, -6i32..6, shape()), 0..60),
+        prop::collection::vec((-6i32..6, -3i32..8, -6i32..6, fluid()), 0..60),
+        prop::collection::vec((-6i32..6, -3i32..8, -6i32..6), 0..12),
     )
-        .prop_map(|(floor_top, loaded, blocks)| {
+        .prop_map(|(floor_top, loaded, blocks, fluids, climbables)| {
             let mut world = TestWorld::flat();
             world.floor_top = floor_top;
             world.loaded = loaded;
             for (x, y, z, shape) in blocks {
                 world.set(x, y, z, shape);
+            }
+            for (x, y, z, f) in fluids {
+                world.set_fluid(x, y, z, f);
+            }
+            for (x, y, z) in climbables {
+                world.set_climbable(x, y, z);
             }
             world
         })
@@ -359,14 +380,16 @@ fn test_world() -> impl Strategy<Value = TestWorld> {
 
 fn controls() -> impl Strategy<Value = Controls> {
     (
-        (any_f32(), any_f32(), any_f32()),
+        (any_f32(), any_f32(), any_f32(), any_f32()),
+        prop::array::uniform8(any::<bool>()),
         prop::array::uniform8(any::<bool>()),
         any::<bool>(),
         any::<bool>(),
     )
-        .prop_map(|((mx, my, yaw), f, jh, jump_start)| Controls {
+        .prop_map(|((mx, my, yaw, pitch), f, g, jh, jump_start)| Controls {
             raw_move: Vec2 { x: mx, y: my },
             yaw,
+            pitch,
             sprint_start: f[0],
             sprint_stop: f[1],
             sneak_start: f[2],
@@ -375,6 +398,14 @@ fn controls() -> impl Strategy<Value = Controls> {
             descend: f[5],
             jump_start: f[6] || jump_start,
             jump_held: f[7] || jh,
+            swim_start: g[0],
+            swim_stop: g[1],
+            crawl_start: g[2],
+            crawl_stop: g[3],
+            want_down: g[4],
+            want_down_slow: g[5],
+            ascend: g[6],
+            auto_jump_in_water: g[7],
         })
 }
 
@@ -390,7 +421,7 @@ fn body() -> impl Strategy<Value = Body> {
     (
         start_position(),
         (finite_f32(), finite_f32(), finite_f32()),
-        prop::array::uniform5(any::<bool>()),
+        prop::array::uniform8(any::<bool>()),
         any::<u8>(),
     )
         .prop_map(|(feet, (vx, vy, vz), flags, jump_delay)| {
@@ -405,7 +436,13 @@ fn body() -> impl Strategy<Value = Body> {
             b.sprinting = flags[2];
             b.horizontal_collision = flags[3];
             b.vertical_collision = flags[4];
+            b.swimming = flags[5];
+            b.crawling = flags[6];
+            b.in_water = flags[7];
+            b.swim_grace = jump_delay % 16;
+            b.swim_amount = f32::from(jump_delay % 11) / 10.0;
             b.jump_delay = jump_delay;
+            b.fit_height();
             b
         })
 }
@@ -471,7 +508,9 @@ proptest! {
                 }
             }
             let height = current.bounds.max.y - current.bounds.min.y;
-            prop_assert!(height > 1.0 && height < 2.0);
+            prop_assert!(height > 0.5 && height < 2.0);
+            prop_assert!((height - current.pose_height()).abs() < 1e-3);
+            prop_assert!((0.0..=1.0).contains(&current.swim_amount));
         }
     }
 
