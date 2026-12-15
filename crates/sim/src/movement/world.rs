@@ -87,9 +87,10 @@ pub const WATERLOGGED_BLOCKS: [&str; 3] = [
     "minecraft:kelp",
     "minecraft:bubble_column",
 ];
-pub const CLIMBABLE_BLOCKS: [&str; 7] = [
+pub const CLIMBABLE_BLOCKS: [&str; 8] = [
     "minecraft:ladder",
     "minecraft:vine",
+    "minecraft:scaffolding",
     "minecraft:twisting_vines",
     "minecraft:weeping_vines",
     "minecraft:cave_vines",
@@ -97,6 +98,7 @@ pub const CLIMBABLE_BLOCKS: [&str; 7] = [
     "minecraft:cave_vines_head_with_berries",
 ];
 pub const LADDER: &str = "minecraft:ladder";
+pub const SCAFFOLDING: &str = "minecraft:scaffolding";
 
 const SHAPE_EMPTY: u8 = 0;
 const SHAPE_FULL: u8 = 1;
@@ -193,6 +195,8 @@ impl SolidBlocks {
                     .filter(|f| ladder_box(*f).is_some())
                     .and_then(|f| u8::try_from(f).ok())
                     .unwrap_or(SHAPE_FULL)
+            } else if name == SCAFFOLDING {
+                SHAPE_FULL
             } else if climbs || fluid.is_some() || !states.is_solid(id) {
                 SHAPE_EMPTY
             } else {
@@ -417,7 +421,12 @@ mod tests {
             );
             assert_eq!(solids.shape(id), Shape::Empty, "{name}");
         }
-        for name in CLIMBABLE_BLOCKS.iter().filter(|n| **n != LADDER) {
+        let scaffolding = states.default_state(SCAFFOLDING).ok_or(SCAFFOLDING)?;
+        assert_eq!(solids.shape(scaffolding), Shape::Full);
+        for name in CLIMBABLE_BLOCKS
+            .iter()
+            .filter(|n| **n != LADDER && **n != SCAFFOLDING)
+        {
             let id = states.default_state(name).ok_or(*name)?;
             assert_eq!(solids.shape(id), Shape::Empty, "{name}");
             assert!(solids.is_climbable(id));

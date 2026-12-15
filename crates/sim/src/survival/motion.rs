@@ -1,13 +1,16 @@
+use lesslands_types::BlockPos;
+
 use crate::movement::aabb::{horizontal_sq, sub};
 use crate::movement::constants::{JUMP_DELAY_TICKS, MAX_AXIS_VELOCITY};
 use crate::movement::fluid;
 use crate::movement::physics::Body;
-use crate::movement::world::{BlockQuery, FluidKind, Medium};
+use crate::movement::world::{BlockQuery, FluidKind, Medium, Shape};
 
 use super::fall::FallTracker;
 use super::hunger::{JUMP_EXHAUSTION, SPRINT_EXHAUSTION_PER_BLOCK, SPRINT_JUMP_EXHAUSTION};
 
 pub const MAX_PENDING_DISTANCE: f32 = 1.0e4;
+const SUPPORT_PROBE: f32 = 1e-3;
 
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct Motion {
@@ -26,9 +29,22 @@ impl Motion {
     }
 }
 
+fn on_climbable_block<W: BlockQuery + ?Sized>(after: &Body, world: &W) -> bool {
+    let feet = after.feet();
+    let below = BlockPos::new(
+        feet.x.floor() as i32,
+        (feet.y - SUPPORT_PROBE).floor() as i32,
+        feet.z.floor() as i32,
+    );
+    world.climbable(below) == Some(true) && world.shape(below) == Some(Shape::Full)
+}
+
 fn landing_medium<W: BlockQuery + ?Sized>(before: &Body, after: &Body, world: &W) -> Medium {
     if after.medium != Medium::Air || !after.on_ground || before.on_ground {
         return after.medium;
+    }
+    if on_climbable_block(after, world) {
+        return Medium::Climbable;
     }
     for (kind, medium) in [
         (FluidKind::Water, Medium::Water),
@@ -158,6 +174,26 @@ mod tests {
         }
         assert!(body.on_ground);
         assert_eq!(tracker.take().landing, None);
+    }
+
+    #[test]
+    fn landing_on_scaffolding_deals_nothing() {
+        let mut world = TestWorld::flat();
+        world.set(0, 0, 0, crate::movement::world::Shape::Full);
+        world.set_climbable(0, 0, 0);
+        let mut body = Body::at_feet(vec3(0.5, 12.0, 0.5));
+        let mut tracker = MotionTracker::default();
+        for _ in 0..60 {
+            run(&mut tracker, &mut body, &Controls::default(), &world);
+        }
+        assert!(body.on_ground && body.feet().y == 1.0);
+        assert_eq!(tracker.take().landing, None);
+        world.climbables.clear();
+        let mut body = Body::at_feet(vec3(0.5, 12.0, 0.5));
+        for _ in 0..60 {
+            run(&mut tracker, &mut body, &Controls::default(), &world);
+        }
+        assert_eq!(tracker.take().landing, Some(11.0));
     }
 
     #[test]
