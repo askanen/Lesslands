@@ -10,7 +10,7 @@ use lesslands_world::{BlockStates, FlatGenerator, Region};
 
 use super::aabb::{Aabb, vec3};
 use super::physics::{self, Body, Controls};
-use super::world::{BlockQuery, Shape, SolidBlocks};
+use super::world::{BlockQuery, Fluid, FluidKind, Shape, SolidBlocks};
 
 pub type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -19,6 +19,8 @@ pub struct TestWorld {
     pub floor_top: i32,
     pub loaded: i32,
     pub blocks: HashMap<BlockPos, Shape>,
+    pub fluids: HashMap<BlockPos, Fluid>,
+    pub climbables: HashMap<BlockPos, bool>,
 }
 
 impl TestWorld {
@@ -27,7 +29,32 @@ impl TestWorld {
             floor_top: 0,
             loaded: 256,
             blocks: HashMap::new(),
+            fluids: HashMap::new(),
+            climbables: HashMap::new(),
         }
+    }
+
+    pub fn set_fluid(&mut self, x: i32, y: i32, z: i32, fluid: Fluid) {
+        self.fluids.insert(BlockPos::new(x, y, z), fluid);
+    }
+
+    pub fn pool(&mut self, min: (i32, i32, i32), max: (i32, i32, i32), kind: FluidKind) {
+        for x in min.0..=max.0 {
+            for y in min.1..=max.1 {
+                for z in min.2..=max.2 {
+                    self.set(x, y, z, Shape::Empty);
+                    self.set_fluid(x, y, z, Fluid::source(kind));
+                }
+            }
+        }
+    }
+
+    pub fn set_climbable(&mut self, x: i32, y: i32, z: i32) {
+        self.climbables.insert(BlockPos::new(x, y, z), true);
+    }
+
+    fn loaded(&self, pos: BlockPos) -> bool {
+        pos.x.abs() <= self.loaded && pos.z.abs() <= self.loaded
     }
 
     pub fn set(&mut self, x: i32, y: i32, z: i32, shape: Shape) {
@@ -41,7 +68,7 @@ impl TestWorld {
 
 impl BlockQuery for TestWorld {
     fn shape(&self, pos: BlockPos) -> Option<Shape> {
-        if pos.x.abs() > self.loaded || pos.z.abs() > self.loaded {
+        if !self.loaded(pos) {
             return None;
         }
         if let Some(shape) = self.blocks.get(&pos) {
@@ -52,6 +79,15 @@ impl BlockQuery for TestWorld {
         } else {
             Shape::Empty
         })
+    }
+
+    fn fluid(&self, pos: BlockPos) -> Option<Option<Fluid>> {
+        self.loaded(pos).then(|| self.fluids.get(&pos).copied())
+    }
+
+    fn climbable(&self, pos: BlockPos) -> Option<bool> {
+        self.loaded(pos)
+            .then(|| self.climbables.get(&pos).copied().unwrap_or(false))
     }
 }
 
@@ -141,6 +177,14 @@ pub fn input_for(body: &Body, c: &Controls, tick: u64) -> PlayerAuthInput {
         (c.jump_start, InputFlag::StartJumping),
         (c.jump_held, InputFlag::Jumping),
         (c.jump_held, InputFlag::JumpDown),
+        (c.swim_start, InputFlag::StartSwimming),
+        (c.swim_stop, InputFlag::StopSwimming),
+        (c.crawl_start, InputFlag::StartCrawling),
+        (c.crawl_stop, InputFlag::StopCrawling),
+        (c.want_down, InputFlag::WantDown),
+        (c.want_down_slow, InputFlag::WantDownSlow),
+        (c.ascend, InputFlag::AscendBlock),
+        (c.auto_jump_in_water, InputFlag::AutoJumpingInWater),
         (body.sprinting, InputFlag::Sprinting),
         (body.sneaking, InputFlag::Sneaking),
         (body.vertical_collision, InputFlag::VerticalCollision),
@@ -151,6 +195,7 @@ pub fn input_for(body: &Body, c: &Controls, tick: u64) -> PlayerAuthInput {
         }
     }
     PlayerAuthInput {
+        pitch: c.pitch,
         yaw: c.yaw,
         head_yaw: c.yaw,
         interact_yaw: c.yaw,

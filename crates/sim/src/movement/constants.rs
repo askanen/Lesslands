@@ -1,3 +1,4 @@
+use lesslands_proto::packets::common::Vec3;
 use std::f32::consts::{FRAC_1_SQRT_2, PI};
 
 pub const GRAVITY: f32 = 0.08;
@@ -34,3 +35,44 @@ pub const MAX_AXIS_VELOCITY: f32 = 10.0;
 pub const MAX_EDGE_ITERATIONS: u32 = 256;
 pub const MAX_SCAN_BLOCKS: i64 = 4096;
 pub const REWIND_TICKS: usize = 40;
+
+pub const CRAWLING_HEIGHT: f32 = 0.6;
+pub const EYE_HEIGHT: f32 = 1.62;
+pub const SNEAKING_EYE_HEIGHT: f32 = 1.27;
+pub const COMPACT_EYE_HEIGHT: f32 = 0.4;
+
+pub const WATER_CONTACT_INSET: Vec3 = Vec3 {
+    x: 0.001,
+    y: 0.401,
+    z: 0.001,
+};
+pub const LAVA_CONTACT_INSET: Vec3 = Vec3 {
+    x: 0.1,
+    y: 0.4,
+    z: 0.1,
+};
+pub const LIQUID_SPEED: f32 = 0.02;
+pub const WATER_DRAG: f32 = 0.8;
+pub const WATER_SPRINT_DRAG: f32 = 0.9;
+pub const WATER_VERTICAL_DRAG: f32 = 0.8;
+pub const LAVA_DRAG: f32 = 0.5;
+pub const WATER_GRAVITY: f32 = 0.005;
+pub const LAVA_GRAVITY: f32 = 0.02;
+pub const LIQUID_JUMP_ACCELERATION: f32 = 0.04;
+pub const WATER_SINK_ACCELERATION: f32 = 0.04;
+pub const WATER_FLOW_STRENGTH: f32 = 0.014;
+pub const LAVA_FLOW_STRENGTH: f32 = 0.0035;
+pub const FLOW_MIN_LENGTH: f32 = 1e-4;
+pub const FALLING_FLOW_DOWN: f32 = 6.0;
+pub const SWIM_PITCH_RATE: f32 = 0.06;
+pub const SWIM_DIVE_RATE: f32 = 0.085;
+pub const SWIM_DIVE_THRESHOLD: f32 = -0.2;
+pub const SWIM_SURFACE_PROBE: f32 = 0.52;
+pub const SWIM_SURFACE_LIQUID_PROBE: f32 = 0.42;
+pub const SWIM_AMOUNT_STEP: f32 = 0.1;
+pub const SWIM_WATER_GRACE_TICKS: u8 = 10;
+pub const LIQUID_EXIT_STEP: f32 = 0.6;
+pub const LIQUID_EXIT_VELOCITY: f32 = 0.3;
+pub const CLIMB_SPEED: f32 = 0.2;
+pub const LADDER_DEPTH: f32 = 0.8125;
+pub const MAX_LIQUID_SCAN: i64 = 64;

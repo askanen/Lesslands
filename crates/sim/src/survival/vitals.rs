@@ -27,6 +27,7 @@ pub enum DamageSource {
     Fall { blocks: u16 },
     Void,
     Starvation,
+    Drowning,
     Attack { attacker: u64 },
 }
 
@@ -70,6 +71,7 @@ impl DamageSource {
             Self::Fall { .. } => format!("{name} hit the ground too hard"),
             Self::Void => format!("{name} fell out of the world"),
             Self::Starvation => format!("{name} starved to death"),
+            Self::Drowning => format!("{name} drowned"),
             Self::Attack { .. } => format!("{name} was slain"),
         }
     }
@@ -451,6 +453,9 @@ pub(crate) mod tests {
             DamageSource::Starvation.death_message("Alex"),
             "Alex starved to death"
         );
+        assert_eq!(DamageSource::Drowning.death_message("Alex"), "Alex drowned");
+        assert!(!DamageSource::Drowning.hurts_creative());
+        assert!(!DamageSource::Drowning.bypasses_invulnerability());
     }
 
     #[test]
