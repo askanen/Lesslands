@@ -9,6 +9,6 @@ Generated data only; no third-party code. Generators and regeneration commands: 
 | `chunks/*.json` | `tools/oracles/gophertunnel` | Dragonfly v0.11.7-0.20261213220219-a17770d8eb50 (df-mc/dragonfly, commit a17770d8eb50) | MIT |
 | `vanilla/smelting.json` | `tools/oracles/gophertunnel` (`crafting.go`) | Dragonfly a17770d8eb50 (food, fuel and smelting data of its items) | MIT |
 | `vanilla/vanilla.json` | `tools/oracles/gophertunnel` (`vanilla.go`) | Dragonfly a17770d8eb50 (voxel shapes, biome registry) and gophertunnel v1.64.1 (packet bodies, NBT decoding of the files in `data/`) | MIT |
-| `movement/bedsim_traces.json` | `tools/oracles/bedsim` | bedsim (oomph-ac/bedsim) commit 9c12b344afde, 2026-10-07 | MIT |
+| `movement/bedsim_traces.json` | `tools/oracles/bedsim` | bedsim (oomph-ac/bedsim) commit 9c12b344afde, 2026-10-07; water, lava, ladder and vine blocks from the Dragonfly it pulls (3e3556bddb5f) | MIT |
 | `login/vectors.json` | `tools/oracles/login_vectors.py` | Python 3.14.10, `cryptography` 51.0.1 | PSF-2.0; Apache-2.0 OR BSD-3-Clause |
 | `deflate/zlib.json` | `tools/oracles/zlib_vectors.py` | Python 3.14.10, zlib 1.3.1.zlib-ng | PSF-2.0; Zlib |
