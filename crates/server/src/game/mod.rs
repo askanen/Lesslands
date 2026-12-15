@@ -1318,6 +1318,9 @@ mod login_tests;
 mod players_tests;
 
 #[cfg(test)]
+mod chests_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
