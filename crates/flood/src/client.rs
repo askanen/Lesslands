@@ -117,6 +117,7 @@ pub struct Client {
     pub items_taken: u64,
     pub creative_block: Option<(u32, i16)>,
     pub block_updates: u64,
+    pub craft: crate::crafting::Book,
 }
 
 fn hotbar_entry(item: &lesslands_proto::packets::item::ItemInstance) -> Option<(i32, u16)> {
@@ -270,6 +271,7 @@ impl Client {
             items_taken: 0,
             creative_block: None,
             block_updates: 0,
+            craft: crate::crafting::Book::default(),
         };
         client.wait_for("data channels", Duration::from_secs(10), |c| c.opened >= 2)?;
         Ok(client)
@@ -439,7 +441,10 @@ impl Client {
             }
             ServerPacket::AddItemActor(_) => self.items_seen += 1,
             ServerPacket::UpdateBlock(_) => self.block_updates += 1,
+            ServerPacket::ItemRegistry(r) => self.craft.items(&r),
+            ServerPacket::CraftingData(c) => self.craft.recipes(&c),
             ServerPacket::CreativeContent(c) => {
+                self.craft.creative(&c);
                 self.creative_block = c
                     .items
                     .iter()

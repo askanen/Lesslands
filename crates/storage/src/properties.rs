@@ -11,7 +11,9 @@ use std::sync::LazyLock;
 use lesslands_types::{BlockPos, ChunkPos};
 use lesslands_world::chunk::{MIN_Y, SECTION_COUNT};
 use lesslands_world::storage::LocalPos;
-use lesslands_world::{BiomeId, BlockIdMode, BlockStates, Chunk, PalettedStorage, StateId};
+use lesslands_world::{
+    BiomeId, BlockEntity, BlockIdMode, BlockStates, Chunk, NamedStack, PalettedStorage, StateId,
+};
 use proptest::prelude::*;
 use proptest::test_runner::Config;
 
@@ -51,25 +53,33 @@ struct Recipe {
     biomes: Vec<(u16, u8, u16)>,
     liquids: Vec<(u8, u16, u32)>,
     dense: Option<(u8, u32)>,
+    entities: Vec<(u16, u8, u8, i64)>,
 }
 
 fn recipe() -> impl Strategy<Value = Recipe> {
     (
-        (any::<i32>(), any::<i32>()),
+        prop_oneof![
+            (any::<i32>(), any::<i32>()),
+            (-4096i32..4096, -4096i32..4096)
+        ],
         any::<u16>(),
         prop::collection::vec((any::<u16>(), any::<u8>(), any::<u32>()), 0..300),
         prop::collection::vec((any::<u16>(), any::<u8>(), 0u16..200), 0..40),
         prop::collection::vec((any::<u8>(), any::<u16>(), any::<u32>()), 0..20),
         prop::option::of((any::<u8>(), any::<u32>())),
+        prop::collection::vec((any::<u16>(), any::<u8>(), 1u8..=64, any::<i64>()), 0..6),
     )
-        .prop_map(|(pos, biome, blocks, biomes, liquids, dense)| Recipe {
-            pos,
-            biome,
-            blocks,
-            biomes,
-            liquids,
-            dense,
-        })
+        .prop_map(
+            |(pos, biome, blocks, biomes, liquids, dense, entities)| Recipe {
+                pos,
+                biome,
+                blocks,
+                biomes,
+                liquids,
+                dense,
+                entities,
+            },
+        )
 }
 
 fn build(r: &Recipe) -> Chunk {
@@ -101,6 +111,26 @@ fn build(r: &Recipe) -> Chunk {
             let n = seed.wrapping_add(u32::from(p.index() as u16).wrapping_mul(2_654_435_761));
             sub.blocks.set(p, state(n % 5000));
         }
+    }
+    let height = SECTION_COUNT as u32 * 16;
+    for &(local, y, count, value) in &r.entities {
+        let p = LocalPos::from_index(local);
+        let y = MIN_Y + i32::try_from(u32::from(y) * 3 % height).unwrap();
+        let (Some(bx), Some(bz)) = (r.pos.0.checked_mul(16), r.pos.1.checked_mul(16)) else {
+            continue;
+        };
+        let pos = BlockPos::new(bx + i32::from(p.x()), y, bz + i32::from(p.z()));
+        let mut e = BlockEntity::new(pos, "minecraft:furnace");
+        e.items.push((
+            count % 3,
+            NamedStack {
+                name: "minecraft:coal".into(),
+                count,
+                damage: u16::from(count),
+            },
+        ));
+        e.values.push(("burn".into(), value));
+        chunk.set_block_entity(e).unwrap();
     }
     chunk
 }
@@ -327,6 +357,7 @@ fn storage_unknown_states_are_reported() {
         biomes: Vec::new(),
         liquids: Vec::new(),
         dense: None,
+        entities: vec![(5, 30, 2, 77)],
     });
     let payload = encode_payload(&chunk, &BLOCKS).unwrap();
     let target = BLOCKS.key(state(3)).unwrap().to_vec();

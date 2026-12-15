@@ -16,6 +16,7 @@ pub const RESPAWN_ACTION: i32 = 7;
 pub mod actor_event {
     pub const HURT: u8 = 2;
     pub const DEATH: u8 = 3;
+    pub const FEED: u8 = 57;
 }
 
 wire_enum!(RespawnState: u8 {

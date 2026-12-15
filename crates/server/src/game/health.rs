@@ -36,6 +36,18 @@ impl Health {
         self.vitals.is_alive()
     }
 
+    pub(super) fn food(&self) -> u8 {
+        self.vitals.stats().food
+    }
+
+    pub(super) fn eat(&mut self, points: u32, saturation: f32) -> bool {
+        self.vitals.eat(points, saturation).is_ok()
+    }
+
+    pub(super) fn exhaust(&mut self, points: f32, difficulty: Difficulty) {
+        self.vitals.exhaust(points, difficulty);
+    }
+
     pub(super) fn restored(mode: Mode, stats: Stats) -> Self {
         let creative = mode == Mode::Creative;
         Self {

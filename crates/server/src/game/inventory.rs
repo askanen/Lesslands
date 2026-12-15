@@ -17,7 +17,9 @@ use lesslands_proto::packets::player_auth_input::{InventorySourceType, UseItemAc
 use lesslands_proto::packets::stack_request::{
     ItemStackResponse, StackRequest, StackResponse, status,
 };
-use lesslands_sim::inventory::{Context, Inventory, MAIN_SLOTS, Place, Problem};
+use lesslands_sim::inventory::{
+    Books, Context, GRID_FIRST_SLOT, GRID_SLOTS, Inventory, MAIN_SLOTS, Place, Problem,
+};
 use lesslands_sim::items::wire_item;
 use lesslands_sim::movement::{Aabb, WorldView};
 use lesslands_types::BlockPos;
@@ -37,13 +39,15 @@ pub const MAX_REQUESTS_PER_PACKET: usize = 16;
 pub const MAX_GIVE: u32 = 64 * MAX_SLOTS_U32;
 const MAX_SLOTS_U32: u32 = MAIN_SLOTS as u32;
 
-fn window_of(place: Place) -> (u32, u32) {
+fn window_of(place: Place, container: u32) -> (u32, u32) {
     match place {
         Place::Main(i) => (window::INVENTORY, u32::from(i)),
         Place::Armor(i) => (window::ARMOUR, u32::from(i)),
         Place::Offhand => (window::OFFHAND, 0),
         Place::Cursor => (window::UI, 0),
         Place::Created => (window::UI, CREATED_SLOT),
+        Place::Grid(i) => (window::UI, u32::from(GRID_FIRST_SLOT + i)),
+        Place::Block(i) => (container, u32::from(i)),
     }
 }
 
@@ -82,7 +86,7 @@ fn body(view: &View) -> Aabb {
 }
 
 impl Game {
-    fn item_instance(
+    pub(super) fn item_instance(
         &self,
         slot: Option<lesslands_sim::inventory::Slot>,
     ) -> lesslands_proto::packets::item::ItemInstance {
@@ -114,6 +118,12 @@ impl Game {
         if let Some(first) = ui.first_mut() {
             *first = self.item_instance(inv.cursor());
         }
+        for (i, cell) in (0u8..).zip(ui.iter_mut().skip(usize::from(GRID_FIRST_SLOT))) {
+            if usize::from(i) >= GRID_SLOTS {
+                break;
+            }
+            *cell = self.item_instance(inv.get(Place::Grid(i)));
+        }
         let lists = [
             (window::INVENTORY, main),
             (window::OFFHAND, vec![self.item_instance(inv.offhand())]),
@@ -131,6 +141,7 @@ impl Game {
                 },
             );
         }
+        self.send_container_content(s);
     }
 
     pub(super) fn flush_inventory(&self, s: &mut Session) {
@@ -150,10 +161,12 @@ impl Game {
         dirty.sort_unstable();
         dirty.dedup();
         let held = view.inventory.held_slot();
+        let container = view.container.window_id();
         let updates: Vec<InventorySlot> = dirty
             .iter()
+            .filter(|place| !matches!(place, Place::Block(_)) || container.is_some())
             .map(|&place| {
-                let (window_id, slot) = window_of(place);
+                let (window_id, slot) = window_of(place, container.map_or(0, u32::from));
                 InventorySlot {
                     window_id,
                     slot,
@@ -196,7 +209,7 @@ impl Game {
         room.min(u16::try_from(tokens).unwrap_or(u16::MAX))
     }
 
-    fn throw(&mut self, view: &mut View, stack: Stack, now: Instant) {
+    pub(super) fn throw(&mut self, view: &mut View, stack: Stack, now: Instant) {
         let feet = view.player.feet();
         let rotation = view.player.rotation();
         view.drops.spend(self.elapsed(now), 1);
@@ -325,7 +338,10 @@ impl Game {
                 &self.item_table,
                 request,
                 ctx,
-                Some(self.placing.catalog()),
+                Books {
+                    creative: Some(self.placing.catalog()),
+                    recipes: Some(self.recipes()),
+                },
             );
             for stack in outcome.drops {
                 self.throw(&mut view, stack, now);
@@ -337,6 +353,7 @@ impl Game {
             s.view = Some(view);
             responses.push(outcome.response);
         }
+        self.store_container(s);
         responses.extend(refused);
         push(&mut s.pending, ItemStackResponse { responses });
         for problem in problems {
@@ -398,6 +415,7 @@ impl Game {
         };
         let (changed, rest) = view.inventory.return_cursor(&self.item_table);
         view.dirty.extend(changed);
+        self.close_open(&mut view, Some(now));
         if let Some(rest) = rest
             && view.inventory.take(Place::Cursor, rest.count).is_some()
         {
@@ -431,6 +449,13 @@ impl Game {
             }
             TransactionData::UseItem(t) if t.action_type == UseItemAction::ClickBlock => {
                 return self.use_item_on_block(s, t, now);
+            }
+            TransactionData::UseItem(t) if t.action_type == UseItemAction::ClickAir => {
+                return self.use_item_in_air(s, t, now);
+            }
+            TransactionData::ReleaseItem(_) => {
+                self.stop_eating(s);
+                return Ok(());
             }
             _ => return Ok(()),
         }
@@ -741,9 +766,13 @@ mod tests {
 
     #[test]
     fn places_map_to_their_windows() {
-        assert_eq!(window_of(Place::Main(35)), (0, 35));
-        assert_eq!(window_of(Place::Armor(3)), (120, 3));
-        assert_eq!(window_of(Place::Offhand), (119, 0));
-        assert_eq!(window_of(Place::Cursor), (124, 0));
+        assert_eq!(window_of(Place::Main(35), 4), (0, 35));
+        assert_eq!(window_of(Place::Armor(3), 4), (120, 3));
+        assert_eq!(window_of(Place::Offhand, 4), (119, 0));
+        assert_eq!(window_of(Place::Cursor, 4), (124, 0));
+        assert_eq!(window_of(Place::Grid(0), 4), (124, 28));
+        assert_eq!(window_of(Place::Grid(12), 4), (124, 40));
+        assert_eq!(window_of(Place::Created, 4), (124, 50));
+        assert_eq!(window_of(Place::Block(2), 4), (4, 2));
     }
 }

@@ -6,6 +6,7 @@
     clippy::panic
 )]
 
+pub mod block_entities;
 pub mod blocks;
 pub mod bytes;
 pub mod chunk;

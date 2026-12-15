@@ -7,6 +7,7 @@ use lesslands_world::storage::StorageError;
 use lesslands_world::{BiomeId, Bits, Chunk, PalettedStorage, StateId, SubChunk};
 use miniz_oxide::inflate::{self, TINFLStatus};
 
+use crate::block_entities;
 use crate::blocks::{Blocks, read_key};
 use crate::bytes::{Reader, put_i32, put_u8, put_u16, put_u32};
 use crate::crc::Crc32;
@@ -60,6 +61,7 @@ pub enum ChunkError {
     Storage(StorageError),
     BiomeCount(usize),
     UnknownState(StateId),
+    BlockEntity(&'static str),
 }
 
 impl fmt::Display for ChunkError {
@@ -104,6 +106,7 @@ impl fmt::Display for ChunkError {
             Self::Storage(e) => e.fmt(f),
             Self::BiomeCount(n) => write!(f, "{n} biome sections, expected {SECTION_COUNT}"),
             Self::UnknownState(id) => write!(f, "block state {} is not known", id.get()),
+            Self::BlockEntity(what) => write!(f, "block entities: {what}"),
         }
     }
 }
@@ -207,11 +210,19 @@ pub fn encode_payload(chunk: &Chunk, blocks: &Blocks) -> Result<Vec<u8>, ChunkEr
     for storage in biomes {
         put_storage(&mut biome_body, storage, |b: BiomeId| Ok(b.0))?;
     }
+    let entity_body = if chunk.block_entities().is_empty() {
+        None
+    } else {
+        Some(block_entities::encode(chunk.block_entities())?)
+    };
     let mut out = Vec::with_capacity(block_body.len() + sub_body.len() + biome_body.len() + 20);
-    put_u16(&mut out, 3);
+    put_u16(&mut out, if entity_body.is_some() { 4 } else { 3 });
     put_section(&mut out, TAG_BLOCKS, &block_body)?;
     put_section(&mut out, TAG_SUB_CHUNKS, &sub_body)?;
     put_section(&mut out, TAG_BIOMES, &biome_body)?;
+    if let Some(body) = &entity_body {
+        put_section(&mut out, TAG_BLOCK_ENTITIES, body)?;
+    }
     if out.len() > MAX_PAYLOAD {
         return Err(ChunkError::TooLarge(out.len()));
     }
@@ -429,7 +440,7 @@ pub fn decode_payload(
     if count > MAX_SECTIONS {
         return Err(ChunkError::TooManySections(count));
     }
-    let (mut table_body, mut sub_body, mut biome_body) = (None, None, None);
+    let (mut table_body, mut sub_body, mut biome_body, mut entity_body) = (None, None, None, None);
     for _ in 0..count {
         let tag = r.u16().ok_or(ChunkError::Truncated("section"))?;
         let len =
@@ -439,6 +450,7 @@ pub fn decode_payload(
             TAG_BLOCKS => &mut table_body,
             TAG_SUB_CHUNKS => &mut sub_body,
             TAG_BIOMES => &mut biome_body,
+            TAG_BLOCK_ENTITIES => &mut entity_body,
             _ => continue,
         };
         if slot.replace(body).is_some() {
@@ -532,10 +544,15 @@ pub fn decode_payload(
     let biomes: [PalettedStorage<BiomeId>; SECTION_COUNT] = biomes
         .try_into()
         .map_err(|_| ChunkError::BiomeCount(SECTION_COUNT))?;
-    Ok((
-        Chunk::from_sections(pos, air, sections, biomes),
-        substituted,
-    ))
+    let mut chunk = Chunk::from_sections(pos, air, sections, biomes);
+    if let Some(body) = entity_body {
+        for entity in block_entities::decode(body, pos)? {
+            chunk
+                .set_block_entity(entity)
+                .map_err(|_| ChunkError::BlockEntity("invalid block entity"))?;
+        }
+    }
+    Ok((chunk, substituted))
 }
 
 #[cfg(test)]

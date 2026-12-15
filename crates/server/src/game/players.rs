@@ -61,7 +61,9 @@ fn slot_of(place: Place) -> Option<u8> {
         Place::Armor(i) if i < SLOT_OFFHAND - MAIN_SLOTS => Some(MAIN_SLOTS + i),
         Place::Offhand => Some(SLOT_OFFHAND),
         Place::Cursor => Some(SLOT_CURSOR),
-        Place::Main(_) | Place::Armor(_) | Place::Created => None,
+        Place::Main(_) | Place::Armor(_) | Place::Created | Place::Grid(_) | Place::Block(_) => {
+            None
+        }
     }
 }
 
@@ -145,10 +147,12 @@ pub(super) fn snapshot(items: &ItemTable, mode: Mode, view: &View) -> PlayerData
     let feet = view.player.feet();
     let rotation = view.player.rotation();
     let stats = view.health.vitals().stats();
+    let mut inventory = view.inventory.clone();
+    let _ = inventory.close_window(items);
     let saved = Inventory::places()
         .filter_map(|place| {
             let slot = slot_of(place)?;
-            let stack = view.inventory.get(place)?.stack;
+            let stack = inventory.get(place)?.stack;
             let name = items.get(stack.item)?.name.as_ref();
             valid_item_name(name).then(|| SavedItem {
                 slot,
@@ -400,13 +404,17 @@ mod tests {
     fn slots_map_one_to_one_onto_inventory_places() {
         assert_eq!(usize::from(MAIN_SLOTS), SIM_MAIN);
         assert_eq!(usize::from(SLOT_OFFHAND - MAIN_SLOTS), ARMOR_SLOTS);
-        let places: Vec<Place> = Inventory::places().collect();
+        let places: Vec<Place> = Inventory::places()
+            .filter(|p| !matches!(p, Place::Grid(_)))
+            .collect();
         assert_eq!(places.len(), usize::from(SLOTS));
         for place in places {
             let slot = slot_of(place);
             assert_eq!(slot.and_then(place_of), Some(place));
         }
         assert_eq!(slot_of(Place::Created), None);
+        assert_eq!(slot_of(Place::Grid(0)), None);
+        assert_eq!(slot_of(Place::Block(0)), None);
         assert_eq!(place_of(SLOTS), None);
     }
 

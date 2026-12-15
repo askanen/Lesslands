@@ -1,7 +1,8 @@
 use std::fmt;
 
-use lesslands_types::ChunkPos;
+use lesslands_types::{BlockPos, ChunkPos};
 
+use crate::block_entity::{BlockEntity, BlockEntityError, MAX_BLOCK_ENTITIES};
 use crate::block_states::StateId;
 use crate::storage::{LocalPos, PalettedStorage};
 
@@ -82,6 +83,7 @@ pub struct Chunk {
     air: StateId,
     sections: Vec<SubChunk>,
     biomes: Vec<PalettedStorage<BiomeId>>,
+    block_entities: Vec<BlockEntity>,
 }
 
 impl Chunk {
@@ -91,6 +93,7 @@ impl Chunk {
             air,
             sections: vec![SubChunk::empty(air); SECTION_COUNT],
             biomes: vec![PalettedStorage::uniform(biome); SECTION_COUNT],
+            block_entities: Vec::new(),
         }
     }
 
@@ -105,6 +108,7 @@ impl Chunk {
             air,
             sections: sections.into(),
             biomes: biomes.into(),
+            block_entities: Vec::new(),
         }
     }
 
@@ -134,6 +138,33 @@ impl Chunk {
 
     pub fn biomes(&self) -> &[PalettedStorage<BiomeId>] {
         &self.biomes
+    }
+
+    pub fn block_entities(&self) -> &[BlockEntity] {
+        &self.block_entities
+    }
+
+    pub fn block_entity(&self, pos: BlockPos) -> Option<&BlockEntity> {
+        self.block_entities.iter().find(|e| e.pos == pos)
+    }
+
+    pub fn set_block_entity(&mut self, entity: BlockEntity) -> Result<(), BlockEntityError> {
+        if entity.pos.chunk() != self.pos {
+            return Err(BlockEntityError::OutsideChunk);
+        }
+        entity.validate()?;
+        let full = self.block_entities.len() >= MAX_BLOCK_ENTITIES;
+        match self.block_entities.iter_mut().find(|e| e.pos == entity.pos) {
+            Some(slot) => *slot = entity,
+            None if full => return Err(BlockEntityError::TooMany),
+            None => self.block_entities.push(entity),
+        }
+        Ok(())
+    }
+
+    pub fn remove_block_entity(&mut self, pos: BlockPos) -> Option<BlockEntity> {
+        let i = self.block_entities.iter().position(|e| e.pos == pos)?;
+        Some(self.block_entities.swap_remove(i))
     }
 
     pub fn filled_sections(&self) -> usize {
@@ -192,9 +223,47 @@ impl Chunk {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::block_entity::NamedStack;
 
     const AIR: StateId = StateId(0);
     const STONE: StateId = StateId(1);
+
+    #[test]
+    fn block_entities_stay_inside_their_chunk_and_replace_by_position() {
+        let mut chunk = Chunk::new(ChunkPos::new(1, -1), AIR, BiomeId(0));
+        let pos = BlockPos::new(17, 5, -3);
+        let mut e = BlockEntity::new(pos, "minecraft:furnace");
+        assert_eq!(chunk.set_block_entity(e.clone()), Ok(()));
+        e.items.push((
+            2,
+            NamedStack {
+                name: "minecraft:iron_ingot".into(),
+                count: 1,
+                damage: 0,
+            },
+        ));
+        assert_eq!(chunk.set_block_entity(e.clone()), Ok(()));
+        assert_eq!(chunk.block_entities().len(), 1);
+        assert_eq!(chunk.block_entity(pos), Some(&e));
+        assert_eq!(
+            chunk.set_block_entity(BlockEntity::new(BlockPos::new(0, 5, 0), "x")),
+            Err(BlockEntityError::OutsideChunk)
+        );
+        for i in 1..MAX_BLOCK_ENTITIES as i32 {
+            let p = BlockPos::new(16 + (i & 15), MIN_Y + (i >> 8), -16 + ((i >> 4) & 15));
+            assert_eq!(
+                chunk.set_block_entity(BlockEntity::new(p, "x")),
+                Ok(()),
+                "{i}"
+            );
+        }
+        assert_eq!(
+            chunk.set_block_entity(BlockEntity::new(BlockPos::new(16, 200, -16), "x")),
+            Err(BlockEntityError::TooMany)
+        );
+        assert_eq!(chunk.remove_block_entity(pos), Some(e));
+        assert_eq!(chunk.remove_block_entity(pos), None);
+    }
 
     #[test]
     fn audit_wsg13_columns_past_15_are_refused_instead_of_wrapping() {

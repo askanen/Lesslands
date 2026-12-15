@@ -97,7 +97,7 @@ The raw payload is a u16 section count (at most 64) followed by sections `{u16 t
 | 1 | Block table: u32 count (at most 65 536), then one block key per entry | yes |
 | 2 | Sub-chunks: u8 count (at most 24), then per sub-chunk an i8 index (-4 to 19), a u8 layer count (1 blocks, 2 blocks and liquid), then the storages | yes |
 | 3 | Biomes: u8 count = 24, then 24 storages of u16 biome ids | yes |
-| 4 | Block entities | reserved |
+| 4 | Block entities: u32 count (at most 4,096), then per entity i32 x, y, z (inside the chunk, y −64 to 319), the kind (u16 length + name, at most 128 bytes, e.g. `minecraft:furnace`), u8 item count (at most 64) and per item u8 slot, u16 length + item name, u8 count (≥ 1), u16 damage, then u8 value count (at most 32) and per value u16 length + key and an i64. Slots and keys are unique. Written only when the chunk holds one | no |
 | 5 | Entities | reserved |
 | 6 | Pending ticks | reserved |
 
@@ -228,4 +228,4 @@ Copying a chunk on the region thread costs about 2.5 µs and encoding it about 7
 
 ## Not stored yet
 
-Entities, block entities, pending ticks and lighting; for players, spawn points, experience, effects and the ender chest. Chunk sections 4 to 6 and player sections 5 and 6 are reserved for them. Bedrock LevelDB import and export are separate (`leveldb`, phase 2).
+Entities, block entities other than furnaces, blast furnaces and smokers, pending ticks and lighting; for players, spawn points, experience, effects and the ender chest. Chunk sections 5 and 6 and player sections 5 and 6 are reserved for them. A furnace record holds slots 0 (input), 1 (fuel) and 2 (output) and the values `burn`, `burn_max`, `cook` and `xp` (thousandths of a point); values out of range are clamped on load, unknown items dropped (`docs/CRAFTING.md`). Bedrock LevelDB import and export are separate (`leveldb`, phase 2).

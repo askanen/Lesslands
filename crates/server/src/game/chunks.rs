@@ -87,6 +87,7 @@ impl Game {
                     match self.region.adopt(chunk) {
                         Ok(_) => {
                             self.loaded.insert(pos);
+                            self.load_block_entities(pos);
                             Arrival::Inserted
                         }
                         Err(e) => {

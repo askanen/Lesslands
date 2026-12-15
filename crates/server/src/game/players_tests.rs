@@ -686,3 +686,66 @@ fn damaged_player_data_starts_fresh_and_unreadable_data_refuses_the_login() -> T
     assert_eq!(stats.players_set_aside, 1);
     Ok(())
 }
+
+#[test]
+fn items_left_in_a_crafting_grid_are_saved_in_the_inventory() -> TestResult {
+    let world = TempWorld::new("grid");
+    let mut server = Server::start(&world.0)?;
+    let (id, _) = server.join(XUID)?;
+    server.game.give("P77", "oak_log", 3)?;
+    server.game.give("P77", "stick", 2)?;
+    let grid = |server: &mut Server, id| -> TestResult {
+        let view = server
+            .game
+            .sessions
+            .get_mut(&id)
+            .and_then(|s| s.view.as_mut())
+            .ok_or("no view")?;
+        let log = view.inventory.take(Place::Main(0), 3).ok_or("no log")?;
+        view.inventory.set(Place::Grid(0), Some(log));
+        let stick = view.inventory.take(Place::Main(1), 2).ok_or("no stick")?;
+        view.inventory.set(Place::Grid(3), Some(stick));
+        Ok(())
+    };
+    grid(&mut server, id)?;
+    let names = |state: &State| -> Vec<(Place, u8)> {
+        state.stacks.iter().map(|(p, s)| (*p, s.count)).collect()
+    };
+    assert_eq!(
+        names(&server.state(id)?),
+        vec![(Place::Grid(0), 3), (Place::Grid(3), 2)]
+    );
+    let view = server
+        .game
+        .sessions
+        .get(&id)
+        .and_then(|s| s.view.as_ref())
+        .ok_or("no view")?;
+    let saved = super::players::snapshot(&server.game.item_table, Mode::Survival, view);
+    let saved: Vec<(u8, &str, u8)> = saved
+        .items
+        .iter()
+        .map(|i| (i.slot, i.name.as_str(), i.count))
+        .collect();
+    assert_eq!(
+        saved,
+        vec![(0, "minecraft:oak_log", 3), (1, "minecraft:stick", 2)]
+    );
+    server.leave(id)?;
+    let (id, _) = server.join(XUID)?;
+    assert_eq!(
+        names(&server.state(id)?),
+        vec![(Place::Main(0), 3), (Place::Main(1), 2)]
+    );
+    grid(&mut server, id)?;
+    let stats = server.stop()?;
+    assert_eq!(stats.players_failed, 0);
+    let mut server = Server::start(&world.0)?;
+    let (id, _) = server.join(XUID)?;
+    assert_eq!(
+        names(&server.state(id)?),
+        vec![(Place::Main(0), 3), (Place::Main(1), 2)]
+    );
+    server.stop()?;
+    Ok(())
+}

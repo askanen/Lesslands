@@ -129,7 +129,7 @@ impl Catalog {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::inventory::{Context, Inventory, Place};
+    use crate::inventory::{Books, Context, Inventory, Place};
     use lesslands_proto::Writer;
     use lesslands_proto::packet::{Packet, decode_body};
     use lesslands_proto::packets::inventory::{FullContainerName, container};
@@ -222,7 +222,10 @@ mod tests {
             &table,
             &take(-1, n, 64, slot(container::HOTBAR, 0, 0)),
             creative,
-            Some(&catalog),
+            Books {
+                creative: Some(&catalog),
+                recipes: None,
+            },
         );
         assert_eq!(out.problem, None);
         assert_eq!(out.response.status, status::OK);
@@ -238,7 +241,10 @@ mod tests {
             &table,
             &take(-3, n, 5, slot(container::CURSOR, 0, 0)),
             creative,
-            Some(&catalog),
+            Books {
+                creative: Some(&catalog),
+                recipes: None,
+            },
         );
         assert_eq!(out.problem, None);
         assert_eq!(partial.total(), 5);
@@ -281,7 +287,15 @@ mod tests {
                 Some(&catalog),
             ),
         ] {
-            let out = inv.handle_with(&table, &request, ctx, catalog);
+            let out = inv.handle_with(
+                &table,
+                &request,
+                ctx,
+                Books {
+                    creative: catalog,
+                    recipes: None,
+                },
+            );
             assert!(out.problem.is_some(), "{request:?}");
             assert_eq!(inv, before);
         }
@@ -300,9 +314,17 @@ mod tests {
             filter_cause: 0,
         };
         assert!(
-            inv.handle_with(&table, &into_output, creative, Some(&catalog))
-                .problem
-                .is_some()
+            inv.handle_with(
+                &table,
+                &into_output,
+                creative,
+                Books {
+                    creative: Some(&catalog),
+                    recipes: None,
+                }
+            )
+            .problem
+            .is_some()
         );
         assert_eq!(inv, before);
         Ok(())

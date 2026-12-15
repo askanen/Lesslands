@@ -340,6 +340,24 @@ const TABLE: &[(&str, BreakInfo, Drop)] = &[
     ("minecraft:end_stone", needs(3.0, PICK, 1), Drop::Itself),
     ("minecraft:furnace", needs(3.5, PICK, 1), Drop::Itself),
     (
+        "minecraft:lit_furnace",
+        needs(3.5, PICK, 1),
+        Drop::Item("minecraft:furnace", 1, 1),
+    ),
+    ("minecraft:blast_furnace", needs(3.5, PICK, 1), Drop::Itself),
+    (
+        "minecraft:lit_blast_furnace",
+        needs(3.5, PICK, 1),
+        Drop::Item("minecraft:blast_furnace", 1, 1),
+    ),
+    ("minecraft:smoker", needs(3.5, PICK, 1), Drop::Itself),
+    (
+        "minecraft:lit_smoker",
+        needs(3.5, PICK, 1),
+        Drop::Item("minecraft:smoker", 1, 1),
+    ),
+    ("minecraft:crafting_table", hand(2.5, AXE), Drop::Itself),
+    (
         "minecraft:coal_ore",
         needs(3.0, PICK, 1),
         Drop::Item("minecraft:coal", 1, 1),

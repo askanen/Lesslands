@@ -1,0 +1,5233 @@
+{
+ "packet": "CraftingData",
+ "id": 52,
+ "direction": "server",
+ "cases": [
+  {
+   "body": "010cc3a90a5a39f09f9880312d3a04060601046e616d650d6d696e6563726166743a622061fcef1501010474616773276322202ee282ac202d2f630959e282acf09f9880225fc3a9f09f9880095a59615f313a59625831feff03f00a00feff03e8aab73500feff03a60200feff035201086974656d5f746167146d696e6563726166743a2d225f20302f20c3a920feff03f40101aa04cba9fd01c4c68aeb0b10000000000000020000000000020009584bea59bfa32513bee9adfbad740e44570c092d3a62c3a92d593a30c3a9c6b906000106008b010002b352f2cc3dd757fd48bd3e3682f684e0555815f1c378e58d77f208edf6040fa847560123582d5a2d580a200930582f2fc3a9615c613909315c583058e282ace282ac6220e282ac0401047461677308092020e282ac2e62feff03feffffff0f00feff03e88bd6b80701047461677309315831c3a963225f2dfeff030200feff03feffffff0f01ee091a4b17f8aeaa013cffff010a00000a0700646973706c61790804004e616d650500e282ac5f6300000200000001003004002263092f0100000009002d5962e282ac20312e3f188e17102a8ae270a4be64321dd9e41361092e0a2020e282ac2f620a2f616262585f22c60300dcb79d020000000000000001",
+   "fields": {
+    "clear_recipes": true,
+    "multi": [
+     {
+      "network_id": 85,
+      "uuid": "fd57d73dccf252b3e084f682363ebd48"
+     },
+     {
+      "network_id": 86,
+      "uuid": "778de578c3f1155847a80f04f6ed08f2"
+     }
+    ],
+    "shaped": [
+     {
+      "assume_symmetry": false,
+      "block": "\t-:bé-Y:0é",
+      "height": 3,
+      "input": [
+       {
+        "count": -1,
+        "kind": "name",
+        "metadata": 179198,
+        "name": "minecraft:b a"
+       },
+       {
+        "count": 696,
+        "expression": "c\" .€ -/c\tY€😀\"_é😀\tZYa_1:YbX1",
+        "kind": "tags"
+       },
+       {
+        "count": 56027828,
+        "kind": "invalid"
+       },
+       {
+        "count": 147,
+        "kind": "invalid"
+       },
+       {
+        "count": 41,
+        "kind": "invalid"
+       },
+       {
+        "count": 122,
+        "kind": "item_tag",
+        "tag": "minecraft:-\"_ 0/ é "
+       }
+      ],
+      "network_id": 139,
+      "output": [
+       {
+        "block_runtime_id": 1588679074,
+        "count": 43467,
+        "metadata": 253,
+        "network_id": 277,
+        "user_data": "00000000000002000000000002000958"
+       }
+      ],
+      "priority": 52835,
+      "recipe_id": "é\nZ9😀1-:",
+      "unlock": {
+       "context": 3,
+       "ingredients": []
+      },
+      "uuid": "be1325a3bf59ea4b57440e74adfbade9",
+      "width": 2
+     }
+    ],
+    "shapeless": [],
+    "user_data_shapeless": [
+     {
+      "block": "a\t.\n  €/b\n/abbX_\"",
+      "input": [
+       {
+        "count": 2147483647,
+        "expression": "\t  €.b",
+        "kind": "tags"
+       },
+       {
+        "count": 998949620,
+        "kind": "invalid"
+       },
+       {
+        "count": 1,
+        "expression": "1X1éc\"_-",
+        "kind": "tags"
+       },
+       {
+        "count": 2147483647,
+        "kind": "invalid"
+       }
+      ],
+      "network_id": 4676572,
+      "output": [
+       {
+        "block_runtime_id": 1395644,
+        "count": 19226,
+        "metadata": 23,
+        "network_id": 631,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650500e282ac5f6300000200000001003004002263092f0100000009002d5962e282ac20312e"
+       }
+      ],
+      "priority": 227,
+      "recipe_id": "X-Z-X\n \t0X//éa\\a9\t1\\X0X€€b €",
+      "unlock": null,
+      "uuid": "e28a2a10178e183fe4d91d3264bea470"
+     }
+    ]
+   }
+  },
+  {
+   "body": "000000000000000000000000",
+   "fields": {
+    "clear_recipes": false,
+    "multi": [],
+    "shaped": [],
+    "shapeless": [],
+    "user_data_shapeless": []
+   }
+  },
+  {
+   "body": "021f0a2d58615a3931c3a920592e22f09f9880c3a90961202d5a5cc3a9e282ac6104060600feff0300010474616773135c59302e6320595a092fe282ac3931f09f9880feff032401046e616d65126d696e6563726166743ae282ac5f315c222f9ad601a40f00feff038cd0140104746167730658300a09c3a9feff03b0bfcc3401086974656d5f746167116d696e6563726166743a5f30220a20593afeff030202f603d1a689d0a607fa021100000000000001000000050022623a3a5fdc1de4d1bd0180e6ae011e00000200000007005c5c0a2fe282ac090031635f582039e282ac00000000b630ed2d34dd4698c49b21b247c0508f0c2f612d2f3a5c2d595c62c3a9a0c8a41f01010200af051c615a3a392e3af09f98803130f09f98805ae282ac612e2230f09f988002020101086974656d5f746167176d696e6563726166743a2f613a22302d0af09f98803058feff03dad80b02881293b8d4c7b701d2200a000000000000000000008606bc143cbe0219000001000000050039f09f9880000000004e67162013e430009eedc4c4b0216ec019d7b3fc9c291c0405222f5cc3a9de8ec70301010200f6d5dbc2030002ec01eac54b3018eb545cf0de2743a7d682a53e1c83814babbbabd62ba796e77a73a234e9c779000000000000000000",
+   "fields": {
+    "clear_recipes": false,
+    "multi": [
+     {
+      "network_id": 1020546,
+      "uuid": "eb18304bc5ea01ecd6a74327def05c54"
+     },
+     {
+      "network_id": 1991657,
+      "uuid": "d6abbbab4b81831c34a2737ae796a72b"
+     }
+    ],
+    "shaped": [
+     {
+      "assume_symmetry": true,
+      "block": "/a-/:\\-Y\\bé",
+      "height": 3,
+      "input": [
+       {
+        "count": 0,
+        "kind": "invalid"
+       },
+       {
+        "count": 18,
+        "expression": "\\Y0.c YZ\t/€91😀",
+        "kind": "tags"
+       },
+       {
+        "count": 978,
+        "kind": "name",
+        "metadata": 13709,
+        "name": "minecraft:€_1\\\"/"
+       },
+       {
+        "count": 168966,
+        "kind": "invalid"
+       },
+       {
+        "count": 55152600,
+        "expression": "X0\n\té",
+        "kind": "tags"
+       },
+       {
+        "count": 1,
+        "kind": "item_tag",
+        "tag": "minecraft:_0\"\n Y:"
+       }
+      ],
+      "network_id": 687,
+      "output": [
+       {
+        "block_runtime_id": 189,
+        "count": 42705,
+        "metadata": 15312905,
+        "network_id": 251,
+        "user_data": "00000000000001000000050022623a3a5f"
+       },
+       {
+        "block_runtime_id": 1431936,
+        "count": 53732,
+        "metadata": 189,
+        "network_id": 1902,
+        "user_data": "00000200000007005c5c0a2fe282ac090031635f582039e282ac00000000"
+       }
+      ],
+      "priority": 32805392,
+      "recipe_id": "\n-XaZ91é Y.\"😀é\ta -Z\\é€a",
+      "unlock": {
+       "context": 1,
+       "ingredients": []
+      },
+      "uuid": "9846dd342ded30b68f50c047b2219bc4",
+      "width": 2
+     },
+     {
+      "assume_symmetry": true,
+      "block": "\"/\\é",
+      "height": 1,
+      "input": [
+       {
+        "count": 95789,
+        "kind": "item_tag",
+        "tag": "minecraft:/a:\"0-\n😀0X"
+       }
+      ],
+      "network_id": 945220342,
+      "output": [
+       {
+        "block_runtime_id": 2089,
+        "count": 47251,
+        "metadata": 3007444,
+        "network_id": 1156,
+        "user_data": "00000000000000000000"
+       },
+       {
+        "block_runtime_id": 159,
+        "count": 5308,
+        "metadata": 60,
+        "network_id": 387,
+        "user_data": "000001000000050039f09f9880000000004e67162013e43000"
+       }
+      ],
+      "priority": 3728303,
+      "recipe_id": "aZ:9.:😀10😀Z€a.\"0😀",
+      "unlock": {
+       "context": 1,
+       "ingredients": []
+      },
+      "uuid": "c06e21b0c4c4ed9e041c299cfcb3d719",
+      "width": 1
+     }
+    ],
+    "shapeless": [],
+    "user_data_shapeless": []
+   }
+  },
+  {
+   "body": "0322313a2d39f09f9880202d5a633a2dc3a95c622ef09f9880095cc3a92d2e3a2f2f31580602030104746167732458e282ac2d2dc3a9c3a931f09f98803a395f30c3a92030312f6320632f205ce282acc3a9feff039aaf0600feff0380b4010104746167731b0a595a5a0a5c0a2d3939595a63e282ac0a3039095a0a2d5f095f09feff038a0f01880ffcfbac08e60d0a00000000000000000000a2c2027ffc2ac2b2b4c1f65ad454e1ad143a623a2f30222f622f2f585a3062e282ac2e300acc0200010600fff4cf10062dc3a92f3a5802060301046e616d650c6d696e6563726166743a316108ccdcb5fd0c00feff03fa030104746167730b3059c3a93109622e20625afeff03ca0102c401a24ffd010a1400000100000008005f5f392d2e59312e000000008606c009e39388bc09d4fec5fe043fffff010a00000a0700646973706c61790804004e616d6509003030092e585f625f5a00000000000002000000020039630500632ee282ac5fb4bcb219000000a94f7078200faba515ade8fd54860ac100fcbe0100010200161459e282ac3a5c2e203a305862202fe282ac2dc3a90604060104746167731c0af09f9880205a222f302d5f5c58396120f09f988058633162e282acfeff03aa0200feff03bc0200feff039ea5edd40d01047461677325202e0a22392e205a2f3ae282ac22623a0a205f092f202e30095c2e5f2222e282ac3a2f5a5cfeff03ec878e950101046e616d65176d696e6563726166743a6131595a092d205cc3a959615ae202a6868e1a01086974656d5f7461671e6d696e6563726166743a6131612f63c3a95859592f2d315a302df09f9880feff030403d417f8a400b80938ffff010a00000a0700646973706c61790804004e616d6505005f5a62390a0000000000000200000000000c00093a5a09585a595861625a0aea03829307f40233ffff010a00000a0700646973706c61790804004e616d65040039226262000000000000010000000a00633a2d222df09f988062fa0d8b8902feffffff0f13000001000000070039093163582e3900000000565c91ecb8cbf9537d5ccb876287d6e8120a61392dc3a9092d6361c3a93a310a59613986b1f3ad040001000100cb13020f2222202f2e205a393a5cf09f98805f060104746167730c635f30220af09f988058582ffeff03bc9a0501086974656d5f7461670a6d696e6563726166743afeff03d84300feff03fdc2ada40501046e616d650c6d696e6563726166743a635ad2030201086974656d5f746167176d696e6563726166743a2e2d63305861310a5ff09f9880feff03ccd5de0301046e616d65176d696e6563726166743a5c610a2f2031395c6362313a3ada01ffffffff0f018606b6f1129afd043affff010a00000a0700646973706c61790804004e616d6501005a000000000000010000000c00592f6361e282ac3058c3a95f0100000000000000edf774ad44d32861de8b677ec8d35ca300b2a8be07010600d29a02020959080104746167730f203a2ee282ac5a63302d3af09f9880feff03c82901046e616d651c6d696e6563726166743a22580a5f59c3a92e5f3a3a0909593a0a222e80800282b519010474616773022061feff0388a70f0104746167732758f09f9880312e202f30c3a9623ac3a95f395963593a31f09f988062222e632d61620af09f9880feff03861e01047461677300feff0380c67601046e616d65176d696e6563726166743a63225c0ae282ac202d5c096339b407e686020104746167731c095a6209225909223a2f225f3a5f30223a31e282ac5f306209e282acfeff03eed59b830201046e616d650d6d696e6563726166743a61225a02920303bc1222fd00e89aa52a1d0000010000000b00585c595c2d20310962c3a9010000000400615a31639c19311bf4bf170213000001000000070062612e635c2e2e00000000a21e967300c896bb701800000200000000000a005820595f2d2f5f3a5a2f0000000014b52ec5df7daf58533e1b9cf04422e709c3a93a5f5a3ae282acf2dce20b010200f801025518d61c579d885f1fa581e54197963bc5dab01453474ab8ce716d9fbcc5460dcd638c6587a6da03000000000000000001",
+   "fields": {
+    "clear_recipes": true,
+    "multi": [
+     {
+      "network_id": 42741061,
+      "uuid": "5f889d571cd618553b969741e581a51f"
+     },
+     {
+      "network_id": 7770887,
+      "uuid": "9f6d71ceb84a4753658c63cd0d46c5bc"
+     }
+    ],
+    "shaped": [
+     {
+      "assume_symmetry": false,
+      "block": ":b:/0\"/b//XZ0b€.0\n",
+      "height": 1,
+      "input": [
+       {
+        "count": 52173,
+        "expression": "X€--éé1😀:9_0é 01/c c/ \\€é",
+        "kind": "tags"
+       },
+       {
+        "count": 11520,
+        "kind": "invalid"
+       },
+       {
+        "count": 965,
+        "expression": "\nYZZ\n\\\n-99YZc€\n09\tZ\n-_\t_\t",
+        "kind": "tags"
+       }
+      ],
+      "network_id": 34863743,
+      "output": [
+       {
+        "block_runtime_id": 883,
+        "count": 64508,
+        "metadata": 1068,
+        "network_id": 964,
+        "user_data": "00000000000000000000"
+       }
+      ],
+      "priority": 166,
+      "recipe_id": "1:-9😀 -Zc:-é\\b.😀\t\\é-.://1X",
+      "unlock": {
+       "context": 3,
+       "ingredients": []
+      },
+      "uuid": "b2c22afc7f02c2a2ade154d45af6c1b4",
+      "width": 3
+     },
+     {
+      "assume_symmetry": false,
+      "block": "",
+      "height": 3,
+      "input": [
+       {
+        "count": 1742124838,
+        "kind": "name",
+        "metadata": 4,
+        "name": "minecraft:1a"
+       },
+       {
+        "count": 253,
+        "kind": "invalid"
+       },
+       {
+        "count": 101,
+        "expression": "0Yé1\tb. bZ",
+        "kind": "tags"
+       }
+      ],
+      "network_id": 22,
+      "output": [
+       {
+        "block_runtime_id": 5,
+        "count": 20386,
+        "metadata": 253,
+        "network_id": 98,
+        "user_data": "00000100000008005f5f392d2e59312e00000000"
+       },
+       {
+        "block_runtime_id": 669564842,
+        "count": 2496,
+        "metadata": 2541881827,
+        "network_id": 387,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d6509003030092e585f625f5a00000000000002000000020039630500632ee282ac5fb4bcb219000000"
+       }
+      ],
+      "priority": 12222,
+      "recipe_id": "-é/:X",
+      "unlock": {
+       "context": 1,
+       "ingredients": []
+      },
+      "uuid": "a5ab0f2078704fa9c10a8654fde8ad15",
+      "width": 1
+     },
+     {
+      "assume_symmetry": false,
+      "block": "\na9-é\t-caé:1\nYa9",
+      "height": 2,
+      "input": [
+       {
+        "count": 149,
+        "expression": "\n😀 Z\"/0-_\\X9a 😀Xc1b€",
+        "kind": "tags"
+       },
+       {
+        "count": 158,
+        "kind": "invalid"
+       },
+       {
+        "count": 1833806159,
+        "kind": "invalid"
+       },
+       {
+        "count": 156353014,
+        "expression": " .\n\"9. Z/:€\"b:\n _\t/ .0\t\\._\"\"€:/Z\\",
+        "kind": "tags"
+       },
+       {
+        "count": 27378067,
+        "kind": "name",
+        "metadata": 177,
+        "name": "minecraft:a1YZ\t- \\éYaZ"
+       },
+       {
+        "count": 2,
+        "kind": "item_tag",
+        "tag": "minecraft:a1a/céXYY/-1Z0-😀"
+       }
+      ],
+      "network_id": 2507,
+      "output": [
+       {
+        "block_runtime_id": 604,
+        "count": 42232,
+        "metadata": 0,
+        "network_id": 1514,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d6505005f5a62390a0000000000000200000000000c00093a5a09585a595861625a0a"
+       },
+       {
+        "block_runtime_id": 186,
+        "count": 37762,
+        "metadata": 7,
+        "network_id": 245,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d65040039226262000000000000010000000a00633a2d222df09f988062"
+       },
+       {
+        "block_runtime_id": 2147483647,
+        "count": 35211,
+        "metadata": 2,
+        "network_id": 893,
+        "user_data": "000001000000070039093163582e3900000000"
+       }
+      ],
+      "priority": 585002051,
+      "recipe_id": "Y€:\\. :0Xb /€-é",
+      "unlock": {
+       "context": 0,
+       "ingredients": []
+      },
+      "uuid": "53f9cbb8ec915c56e8d6876287cb5c7d",
+      "width": 3
+     }
+    ],
+    "shapeless": [
+     {
+      "block": "",
+      "input": [
+       {
+        "count": 42654,
+        "expression": "c_0\"\n😀XX/",
+        "kind": "tags"
+       },
+       {
+        "count": 4332,
+        "kind": "item_tag",
+        "tag": "minecraft:"
+       },
+       {
+        "count": -709210303,
+        "kind": "invalid"
+       },
+       {
+        "count": 1,
+        "kind": "name",
+        "metadata": 233,
+        "name": "minecraft:cZ"
+       },
+       {
+        "count": 3921254,
+        "kind": "item_tag",
+        "tag": "minecraft:.-c0Xa1\n_😀"
+       },
+       {
+        "count": -2147483648,
+        "kind": "name",
+        "metadata": 109,
+        "name": "minecraft:\\a\n/ 19\\cb1::"
+       }
+      ],
+      "network_id": 36178,
+      "output": [
+       {
+        "block_runtime_id": 40781,
+        "count": 61878,
+        "metadata": 18,
+        "network_id": 387,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d6501005a000000000000010000000c00592f6361e282ac3058c3a95f0100000000000000"
+       }
+      ],
+      "priority": 7850521,
+      "recipe_id": "\"\" /. Z9:\\😀_",
+      "unlock": {
+       "context": 3,
+       "ingredients": []
+      },
+      "uuid": "6128d344ad74f7eda35cd3c87e678bde"
+     },
+     {
+      "block": "é:_Z:€",
+      "input": [
+       {
+        "count": 2660,
+        "expression": " :.€Zc0-:😀",
+        "kind": "tags"
+       },
+       {
+        "count": 208193,
+        "kind": "name",
+        "metadata": 16384,
+        "name": "minecraft:\"X\n_Yé._::\t\tY:\n\"."
+       },
+       {
+        "count": 125380,
+        "expression": " a",
+        "kind": "tags"
+       },
+       {
+        "count": 1923,
+        "expression": "X😀1. /0éb:é_9YcY:1😀b\".c-ab\n😀",
+        "kind": "tags"
+       },
+       {
+        "count": 971136,
+        "expression": "",
+        "kind": "tags"
+       },
+       {
+        "count": 16819,
+        "kind": "name",
+        "metadata": 474,
+        "name": "minecraft:c\"\\\n€ -\\\tc9"
+       },
+       {
+        "count": 271807863,
+        "expression": "\tZb\t\"Y\t\":/\"_:_0\":1€_0b\t€",
+        "kind": "tags"
+       },
+       {
+        "count": 201,
+        "kind": "name",
+        "metadata": 1,
+        "name": "minecraft:a\"Z"
+       }
+      ],
+      "network_id": 248,
+      "output": [
+       {
+        "block_runtime_id": 44345012,
+        "count": 64802,
+        "metadata": 0,
+        "network_id": 1182,
+        "user_data": "0000010000000b00585c595c2d20310962c3a9010000000400615a3163"
+       },
+       {
+        "block_runtime_id": 1,
+        "count": 6961,
+        "metadata": 385012,
+        "network_id": 1614,
+        "user_data": "000001000000070062612e635c2e2e00000000"
+       },
+       {
+        "block_runtime_id": 117925284,
+        "count": 29590,
+        "metadata": 0,
+        "network_id": 1937,
+        "user_data": "00000200000000000a005820595f2d2f5f3a5a2f00000000"
+       }
+      ],
+      "priority": 12343097,
+      "recipe_id": "\tY",
+      "unlock": {
+       "context": 1,
+       "ingredients": []
+      },
+      "uuid": "58af7ddfc52eb514e72244f09c1b3e53"
+     }
+    ],
+    "user_data_shapeless": []
+   }
+  },
+  {
+   "body": "011861590a2d395f093a5c615a2f2e2e2d396230625f63305a6202020101046e616d650b6d696e6563726166743a2052fe0103c807f6f0ffb0030241ffff010a00000a0700646973706c61790804004e616d650a005a3a3a5a0a2f30615a2e0000010000000900c3a92e2d22f09f9880020000000300c3a95f02002f229e1057c9ff7fe6b5b5ce031e000000000000020000000c003a39615a2e095a63f09f98800400f09f9880e81e7fc7fef5b1050a0a00000000000000000000b815c3e486542c3d03007bb3ab67fc310b5fe282ac5a390a3130593ae6b7fed90200010200c2f30101202f2fe282ac58e282ac61315a582e585fe282ac203a2d5a20613a0a09f09f98800701086974656d5f746167126d696e6563726166743a585f592d0959315ffeff038eb695db0101086974656d5f7461671a6d696e6563726166743a2f5961592e5c635ce282ac3163316161feff03daca8a9305010474616773192f2e2f2d2ec3a95f223af09f9880e282ac225c22632fe282acfeff034e00feff03e80201047461677320612f2d62595c39c3a95f595c623a315c582f2ec3a958623022390a200922c3a9feff03b6a0d62601086974656d5f7461670e6d696e6563726166743a2d5c090afeff03b49eb6ec0700feff03feff01029e045c120086c5061b00000200000004003a315a2e090058303a3059092f3a5a00000000b607757c0082630e00000000000001000000020022633f6c0619e6f16f7f52122ed100195025113158f09f98800a2fc3a95c0a2062e282ac0600fe03028af3bcb61c70ee6f966a060b264a2674f6da045917c57faebd7cbe1a3ddf130153bf041a0105f09f9880610200feff03feffffff0f00feff03feffffff0f01a80f20a685019e94fe012c000002000000050063f09f98800500c3a93a59610200000008003009585f58e282ac0800630a3a5959e282accd3b25973522f1b0764d95e6ec59359b1363395a2de282acc3a95a5c22f09f988031580a00008197220000000000000001",
+   "fields": {
+    "clear_recipes": true,
+    "multi": [
+     {
+      "network_id": 77174,
+      "uuid": "6fee701cb6bcf38a74264a260b066a96"
+     },
+     {
+      "network_id": 26,
+      "uuid": "be7cbdae7fc5175904bf530113df3d1a"
+     }
+    ],
+    "shaped": [
+     {
+      "assume_symmetry": false,
+      "block": "_€Z9\n10Y:",
+      "height": 1,
+      "input": [
+       {
+        "count": 127,
+        "kind": "name",
+        "metadata": 41,
+        "name": "minecraft: "
+       }
+      ],
+      "network_id": 31170,
+      "output": [
+       {
+        "block_runtime_id": 1,
+        "count": 61686,
+        "metadata": 55423,
+        "network_id": 484,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650a005a3a3a5a0a2f30615a2e0000010000000900c3a92e2d22f09f9880020000000300c3a95f02002f22"
+       },
+       {
+        "block_runtime_id": 484879731,
+        "count": 51543,
+        "metadata": 16383,
+        "network_id": 1039,
+        "user_data": "000000000000020000000c003a39615a2e095a63f09f98800400f09f9880"
+       },
+       {
+        "block_runtime_id": 5,
+        "count": 51071,
+        "metadata": 11303678,
+        "network_id": 1972,
+        "user_data": "00000000000000000000"
+       }
+      ],
+      "priority": 362794483,
+      "recipe_id": "aY\n-9_\t:\\aZ/..-9b0b_c0Zb",
+      "unlock": {
+       "context": 1,
+       "ingredients": []
+      },
+      "uuid": "3d2c5486e4c315b831fc67abb37b0003",
+      "width": 1
+     }
+    ],
+    "shapeless": [
+     {
+      "block": "1X😀\n/é\\\n b€",
+      "input": [
+       {
+        "count": 229813639,
+        "kind": "item_tag",
+        "tag": "minecraft:X_Y-\tY1_"
+       },
+       {
+        "count": 691098285,
+        "kind": "item_tag",
+        "tag": "minecraft:/YaY.\\c\\€1c1aa"
+       },
+       {
+        "count": 39,
+        "expression": "/./-.é_\":😀€\"\\\"c/€",
+        "kind": "tags"
+       },
+       {
+        "count": 180,
+        "kind": "invalid"
+       },
+       {
+        "count": 40552475,
+        "expression": "a/-bY\\9é_Y\\b:1\\X/.éXb0\"9\n \t\"é",
+        "kind": "tags"
+       },
+       {
+        "count": 1053214618,
+        "kind": "item_tag",
+        "tag": "minecraft:-\\\t\n"
+       },
+       {
+        "count": 16383,
+        "kind": "invalid"
+       }
+      ],
+      "network_id": 510,
+      "output": [
+       {
+        "block_runtime_id": 53571,
+        "count": 4700,
+        "metadata": 0,
+        "network_id": 271,
+        "user_data": "00000200000004003a315a2e090058303a3059092f3a5a00000000"
+       },
+       {
+        "block_runtime_id": 6337,
+        "count": 31861,
+        "metadata": 0,
+        "network_id": 475,
+        "user_data": "0000000000000100000002002263"
+       }
+      ],
+      "priority": 3,
+      "recipe_id": "//€X€a1ZX.X_€ :-Z a:\n\t😀",
+      "unlock": null,
+      "uuid": "7f6ff1e619066c3f25501900d12e1252"
+     }
+    ],
+    "user_data_shapeless": [
+     {
+      "block": "c9Z-€éZ\\\"😀1X\n",
+      "input": [
+       {
+        "count": 2147483647,
+        "kind": "invalid"
+       },
+       {
+        "count": 2147483647,
+        "kind": "invalid"
+       }
+      ],
+      "network_id": 560001,
+      "output": [
+       {
+        "block_runtime_id": 2082063,
+        "count": 42528,
+        "metadata": 133,
+        "network_id": 980,
+        "user_data": "000002000000050063f09f98800500c3a93a59610200000008003009585f58e282ac0800630a3a5959e282ac"
+       }
+      ],
+      "priority": 0,
+      "recipe_id": "😀a",
+      "unlock": null,
+      "uuid": "b0f1223597253bcd9b3559ece6954d76"
+     }
+    ]
+   }
+  },
+  {
+   "body": "00020ef09f9880e282ac203a592e63303a0002be01dcde9b148202100000000000000100000004005a0961598001b5038fe833a401140000000000000100000008005f092e0a0a5c31309243c67b4138542a7a5b853be0947e2e0c302f62395c392e09f09f988012010001010104746167730a5a6222615f0a220ac3a9feff03e2a2d236002120623ac3a92e5f2222395cc3a95858f09f9880635c2d3a5822390a595f5a59092d0701047461677328316361595c5cc3a920612d3a2f3a0a300a632d095c630ac3a930c3a961225c593a2d2f592e20223afeff03a4a7d50301086974656d5f746167196d696e6563726166743a2e635c2fc3a9303a58623158e282acfeff036401046e616d65136d696e6563726166743a5f226109630ae282acbe02feff010104746167732559303a2e2d20092d59c3a9205f622e2220090a39315a3ac3a93a0a2d315f2f09310a313022feff03f43800feff0386839faf0100feff030000feff03fe0501e412994f99d1f96be0f1f80228ffff010a00000a0700646973706c61790804004e616d6505002f5c395c58000000000000000000002f306a0a8941ee2590cd655a4c682eb106220ae282ac2d2c010400800102f37614447976e1576c26b6612e20ef82df9317ef437c99b8c72f44752f9d862c61544fea50000000000000000000",
+   "fields": {
+    "clear_recipes": false,
+    "multi": [
+     {
+      "network_id": 379359,
+      "uuid": "57e17679441476f382ef202e61b6266c"
+     },
+     {
+      "network_id": 10346,
+      "uuid": "442fc7b8997c43ef4f54612c869d2f75"
+     }
+    ],
+    "shaped": [],
+    "shapeless": [
+     {
+      "block": "0/b9\\9.\t😀",
+      "input": [],
+      "network_id": 0,
+      "output": [
+       {
+        "block_runtime_id": 129,
+        "count": 57052,
+        "metadata": 2587,
+        "network_id": 95,
+        "user_data": "0000000000000100000004005a096159"
+       },
+       {
+        "block_runtime_id": 82,
+        "count": 949,
+        "metadata": 848911,
+        "network_id": 64,
+        "user_data": "0000000000000100000008005f092e0a0a5c3130"
+       }
+      ],
+      "priority": 9,
+      "recipe_id": "😀€ :Y.c0:",
+      "unlock": {
+       "context": 0,
+       "ingredients": [
+        {
+         "count": 57297073,
+         "expression": "Zb\"a_\n\"\né",
+         "kind": "tags"
+        }
+       ]
+      },
+      "uuid": "2a5438417bc643922e7e94e03b855b7a"
+     },
+     {
+      "block": "\"\n€-",
+      "input": [
+       {
+        "count": 3844562,
+        "expression": "1caY\\\\é a-:/:\n0\nc-\t\\c\né0éa\"\\Y:-/Y. \":",
+        "kind": "tags"
+       },
+       {
+        "count": 50,
+        "kind": "item_tag",
+        "tag": "minecraft:.c\\/é0:Xb1X€"
+       },
+       {
+        "count": 16383,
+        "kind": "name",
+        "metadata": 159,
+        "name": "minecraft:_\"a\tc\n€"
+       },
+       {
+        "count": 3642,
+        "expression": "Y0:.- \t-Yé _b.\" \t\n91Z:é:\n-1_/\t1\n10\"",
+        "kind": "tags"
+       },
+       {
+        "count": 183754947,
+        "kind": "invalid"
+       },
+       {
+        "count": 0,
+        "kind": "invalid"
+       },
+       {
+        "count": 383,
+        "kind": "invalid"
+       }
+      ],
+      "network_id": 128,
+      "output": [
+       {
+        "block_runtime_id": 3087472,
+        "count": 20377,
+        "metadata": 226388121,
+        "network_id": 1202,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d6505002f5c395c5800000000000000000000"
+       }
+      ],
+      "priority": 22,
+      "recipe_id": " b:é._\"\"9\\éXX😀c\\-:X\"9\nY_ZY\t-",
+      "unlock": {
+       "context": 2,
+       "ingredients": []
+      },
+      "uuid": "25ee41890a6a302fb12e684c5a65cd90"
+     }
+    ],
+    "user_data_shapeless": []
+   }
+  },
+  {
+   "body": "031f3a22613ae282ac2d5a5c31095f0a225c2d2f2262c3a9f09f98803a22e282ac04040401086974656d5f7461671b6d696e6563726166743a5922f09f98802d582e395f0a59c3a92d62feff03d0ab07010474616773105a5a313a59635a39223a5c623a2e0a62feff03060104746167732839c3a9e282ac3958e282ace282ac222d39582ef09f98805c5f222f62592f632e62635f0a633a093afeff038a030104746167730f5c20223930635f30092e626309205afeff03ee0e02c81cac4dafeab803d00f21000000000000020000000800222f5f2ef09f98800b002f58302e2ff09f9880612dbc15d87d19ceb8a70234ffff010a00000a0700646973706c61790804004e616d650600c3a95961312d0000010000000900f09f98802e22592e58000000000ade498c0ce1b7bb81f309fc1871e2ae1231f09f988020592f5c3a222fc3a931613059f00500000603095c0904040401086974656d5f746167176d696e6563726166743a305c5f61e282ac615c5922c3a9feff039e1f010474616773283a3a62095f313030313030582039f09f988020583a63225c616358300a5858615f22595f3059c3a9feff03900101086974656d5f7461670a6d696e6563726166743afeff03de0301046e616d651c6d696e6563726166743a3930315c5f5cc3a931315af09f9880302d5f9c27caf3160194099f8c938dcd05e0a62b4cffff010a00000a0700646973706c61790804004e616d650700e282ac2d5a6120000002000000070020e282ac2d5c390b0031205a3163e282ac5959090200000008006120626330632e5800005a3067eb91d9595bcc204b49cefe921e0f305809596330392dc3a939f09f9880f4abf70d00010200800121222230c3a9222e3a09e282ac615ae282ac2f5839c3a9095f313a585839f09f988002020100feff038202019805d4a7fc9b905ace030a00000000000000000000f2e5997b412f20a50ca7344877a0b3a10459612f2f829d960201007f02000301086974656d5f746167126d696e6563726166743a20595f2020090962feff030101046e616d651a6d696e6563726166743a5f3ae282ac2d5c5f2e2d5f5f39e282acbed0026401046e616d651a6d696e6563726166743a2fe282ace282ac5830f09f98805cc3a99442ce990d02d0064bbbacd203ce90010a00000000000000000000b0142f98f2e493ca01221a00000100000000000200000005002ef09f98800500203959580aa7e429b44d03fa7eefe8086ba1ebc3d40032010600000ef09f98802f2d202239315c2ec3a90300feff03ae928e7101046e616d650f6d696e6563726166743a5c630a2031060001086974656d5f7461670e6d696e6563726166743a2ee282acfeff032e03a61aa5239008dc014effff010a00000a0700646973706c61790804004e616d65020009610000020000000700585a315a205f3a0c00096158092f395c2f5ae282ac020000000c0062e282acf09f98805f090a220200622e121ab20c1018000000000000020000000600e282ace282ac0400582f2d30d61d5ab9f0e63ee2deb7c50328ffff010a00000a0700646973706c61790804004e616d65050062612f5830000000000000000000007df2deea15280f758b1e2b09421b010611586158f09f98802022f09f9880f09f9880f846009e2d00011c63302d623af09f98805f312f62223af09f9880635c5c5962f09f98800701046e616d650b6d696e6563726166743a5caaac62dab1e10f01086974656d5f7461671d6d696e6563726166743a22e282ac223061093a20c3a922f09f9880205ffeff03a49cbf0101046e616d65166d696e6563726166743a59390a623a61615963630a5a00d80201086974656d5f7461671e6d696e6563726166743a6222220939e282ac6159f09f9880c3a9e282ac22feff03f401010474616773045a633920feff03deece8f40101047461677307092e5ce282ac2efeff030401046e616d651a6d696e6563726166743a2f2f0a63622f2e2f6358315922623931d40102029c118950018080020a00000000000000000000ce05bd1a8001011500000000000002000000030020c3a904005958312d87169f9810899fd3ef3776d4f7ee1a080c2f39223a2f583a5f0922222de2b403004d0000000000000000",
+   "fields": {
+    "clear_recipes": false,
+    "multi": [],
+    "shaped": [
+     {
+      "assume_symmetry": false,
+      "block": "1😀 Y/\\:\"/é1a0Y",
+      "height": 2,
+      "input": [
+       {
+        "count": 60136,
+        "kind": "item_tag",
+        "tag": "minecraft:Y\"😀-X.9_\nYé-b"
+       },
+       {
+        "count": 3,
+        "expression": "ZZ1:YcZ9\":\\b:.\nb",
+        "kind": "tags"
+       },
+       {
+        "count": 197,
+        "expression": "9é€9X€€\"-9X.😀\\_\"/bY/c.bc_\nc:\t:",
+        "kind": "tags"
+       },
+       {
+        "count": 951,
+        "expression": "\\ \"90c_0\t.bc\t Z",
+        "kind": "tags"
+       }
+      ],
+      "network_id": 6,
+      "output": [
+       {
+        "block_runtime_id": 1000,
+        "count": 19884,
+        "metadata": 7222575,
+        "network_id": 1828,
+        "user_data": "000000000000020000000800222f5f2ef09f98800b002f58302e2ff09f9880612d"
+       },
+       {
+        "block_runtime_id": 2420263,
+        "count": 32216,
+        "metadata": 25,
+        "network_id": 1374,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650600c3a95961312d0000010000000900f09f98802e22592e5800000000"
+       }
+      ],
+      "priority": 376,
+      "recipe_id": ":\"a:€-Z\\1\t_\n\"\\-/\"bé😀:\"€",
+      "unlock": null,
+      "uuid": "bbb7e10c8c49de0aaee27118fc09f381",
+      "width": 2
+     },
+     {
+      "assume_symmetry": false,
+      "block": "0X\tYc09-é9😀",
+      "height": 2,
+      "input": [
+       {
+        "count": 1999,
+        "kind": "item_tag",
+        "tag": "minecraft:0\\_a€a\\Y\"é"
+       },
+       {
+        "count": 72,
+        "expression": "::b\t_100100X 9😀 X:c\"\\acX0\nXXa_\"Y_0Yé",
+        "kind": "tags"
+       },
+       {
+        "count": 239,
+        "kind": "item_tag",
+        "tag": "minecraft:"
+       },
+       {
+        "count": 187621,
+        "kind": "name",
+        "metadata": 2510,
+        "name": "minecraft:901\\_\\é11Z😀0-_"
+       }
+      ],
+      "network_id": 128,
+      "output": [
+       {
+        "block_runtime_id": 354736,
+        "count": 35999,
+        "metadata": 11749011,
+        "network_id": 586,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650700e282ac2d5a6120000002000000070020e282ac2d5c390b0031205a3163e282ac5959090200000008006120626330632e580000"
+       }
+      ],
+      "priority": 14609146,
+      "recipe_id": "\t\\\t",
+      "unlock": {
+       "context": 1,
+       "ingredients": []
+      },
+      "uuid": "5b59d991eb67305a1e92fece494b20cc",
+      "width": 2
+     },
+     {
+      "assume_symmetry": true,
+      "block": "Ya//",
+      "height": 1,
+      "input": [
+       {
+        "count": 129,
+        "kind": "invalid"
+       }
+      ],
+      "network_id": 127,
+      "output": [
+       {
+        "block_runtime_id": 231,
+        "count": 42964,
+        "metadata": 189009404,
+        "network_id": 332,
+        "user_data": "00000000000000000000"
+       }
+      ],
+      "priority": 2279233,
+      "recipe_id": "\"\"0é\".:\t€aZ€/X9é\t_1:XX9😀",
+      "unlock": null,
+      "uuid": "a5202f417b99e5f2a1b3a0774834a70c",
+      "width": 1
+     }
+    ],
+    "shapeless": [
+     {
+      "block": "",
+      "input": [
+       {
+        "count": -1,
+        "kind": "item_tag",
+        "tag": "minecraft: Y_  \t\tb"
+       },
+       {
+        "count": 50,
+        "kind": "name",
+        "metadata": 21535,
+        "name": "minecraft:_:€-\\_.-__9€"
+       },
+       {
+        "count": 108135,
+        "kind": "name",
+        "metadata": 4234,
+        "name": "minecraft:/€€X0😀\\é"
+       }
+      ],
+      "network_id": 0,
+      "output": [
+       {
+        "block_runtime_id": 9255,
+        "count": 47947,
+        "metadata": 59692,
+        "network_id": 424,
+        "user_data": "00000000000000000000"
+       },
+       {
+        "block_runtime_id": 17,
+        "count": 38959,
+        "metadata": 423948914,
+        "network_id": 1304,
+        "user_data": "00000100000000000200000005002ef09f98800500203959580a"
+       }
+      ],
+      "priority": 25,
+      "recipe_id": "",
+      "unlock": {
+       "context": 3,
+       "ingredients": []
+      },
+      "uuid": "7efa034db429e4a7d4c3eba16b08e8ef"
+     },
+     {
+      "block": "XaX😀 \"😀😀",
+      "input": [
+       {
+        "count": 118604951,
+        "kind": "invalid"
+       },
+       {
+        "count": 0,
+        "kind": "name",
+        "metadata": 3,
+        "name": "minecraft:\\c\n 1"
+       },
+       {
+        "count": 23,
+        "kind": "item_tag",
+        "tag": "minecraft:.€"
+       }
+      ],
+      "network_id": 5790,
+      "output": [
+       {
+        "block_runtime_id": 110,
+        "count": 9125,
+        "metadata": 1040,
+        "network_id": 1683,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d65020009610000020000000700585a315a205f3a0c00096158092f395c2f5ae282ac020000000c0062e282acf09f98805f090a220200622e"
+       },
+       {
+        "block_runtime_id": 8,
+        "count": 45594,
+        "metadata": 12,
+        "network_id": 9,
+        "user_data": "000000000000020000000600e282ace282ac0400582f2d30"
+       },
+       {
+        "block_runtime_id": 475461553,
+        "count": 47450,
+        "metadata": 1028976,
+        "network_id": 1899,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d65050062612f583000000000000000000000"
+       }
+      ],
+      "priority": 4540,
+      "recipe_id": "😀/- \"91\\.é",
+      "unlock": null,
+      "uuid": "750f2815eadef27d06011b42092b1e8b"
+     }
+    ],
+    "user_data_shapeless": [
+     {
+      "block": "/9\":/X:_\t\"\"-",
+      "input": [
+       {
+        "count": 16526445,
+        "kind": "name",
+        "metadata": 805653,
+        "name": "minecraft:\\"
+       },
+       {
+        "count": 1566482,
+        "kind": "item_tag",
+        "tag": "minecraft:\"€\"0a\t: é\"😀 _"
+       },
+       {
+        "count": 172,
+        "kind": "name",
+        "metadata": 0,
+        "name": "minecraft:Y9\nb:aaYcc\nZ"
+       },
+       {
+        "count": 122,
+        "kind": "item_tag",
+        "tag": "minecraft:b\"\"\t9€aY😀é€\""
+       },
+       {
+        "count": 256711471,
+        "expression": "Zc9 ",
+        "kind": "tags"
+       },
+       {
+        "count": 2,
+        "expression": "\t.\\€.",
+        "kind": "tags"
+       },
+       {
+        "count": 1,
+        "kind": "name",
+        "metadata": 106,
+        "name": "minecraft://\ncb/./cX1Y\"b91"
+       }
+      ],
+      "network_id": 77,
+      "output": [
+       {
+        "block_runtime_id": 16384,
+        "count": 20617,
+        "metadata": 1,
+        "network_id": 1102,
+        "user_data": "00000000000000000000"
+       },
+       {
+        "block_runtime_id": -1,
+        "count": 6845,
+        "metadata": 128,
+        "network_id": 359,
+        "user_data": "00000000000002000000030020c3a904005958312d"
+       }
+      ],
+      "priority": 27953,
+      "recipe_id": "c0-b:😀_1/b\":😀c\\\\Yb😀",
+      "unlock": null,
+      "uuid": "d39f8910989f1687081aeef7d47637ef"
+     }
+    ]
+   }
+  },
+  {
+   "body": "010663303a625f5c06040601046e616d650a6d696e6563726166743afad7e71d988ae90b01086974656d5f746167156d696e6563726166743a63c3a92dc3a9302e5c2f5ffeff03fe0101046e616d65186d696e6563726166743a5c303af09f98803909c3a9620920028efade0101047461677311c3a9e282ac312d31c3a92e5a3a5c20395ffeff03ac0401086974656d5f746167186d696e6563726166743a2e0a0a592fe282ac2e5a0a5c2d63feff03000104746167731e0a5a0a2f61203af09f9880630a6231c3a9612e092ee282ac22616331202ffeff038a5703ba0a13eb07fe012effff010a00000a0700646973706c61790804004e616d650600e282ac30612f000001000000030058300900000000be157653349c8cb603230000010000000500e282ac310a020000000400092f61620a00300a315a20583a632e62b20af02af4018aaca2012cffff010a00000a0700646973706c61790804004e616d65050058e282ac090000000000000100000002002e2e7086590062c7fa87742b17d919e45dd10b2f31c3a92f3958f09f9880fe0201010600ffffffff0f030731e282ac092e5c0701086974656d5f746167176d696e6563726166743a306163200a2e5f3a592e3a3130feff032001046e616d650e6d696e6563726166743a58592059f2fe11feffffff0f01086974656d5f746167196d696e6563726166743a62c3a931205f2ef09f98800a5f5830feff03f0b0cad00101086974656d5f746167176d696e6563726166743a3a205f6320f09f988061392d2dfeff038e850100feff03e40100feff03e00301086974656d5f7461670b6d696e6563726166743a0afeff03ea0201f40e95c44da6800e0e0000000000000100000002003030e6f68a1e280492fa757024f0a8fe49d303222d2dcc8ab1840800848eda061d30632d30395a0ae282ac612e0a205c09f09f98805c5c623a30e282ac390501047461677306633909093a09feff03c6b4f6ba0101086974656d5f7461670d6d696e6563726166743ae282acfeff039ebd31010474616773245a22632d3159c3a9f09f9880c3a9303a5c2f205f58202f5f5c0a39c3a909223af09f9880feff030201086974656d5f7461670a6d696e6563726166743afeff03000104746167731631e282ac2d2f5c0a5c58392e5c0af09f988063396139feff039e0302800d7378ffffffff0fb80738ffff010a00000a0700646973706c61790804004e616d6504005c2ec3a9000001000000050022f09f98800100000008005962583959e282acf81b1d528001c00d21000000000000020000000c003ac3a9f09f98803a59e282ac0700313a59092f302ffb8c0c604165307ec37a3b369bafa7cc02c3a99206010600e7ebfd8c0627625931582009225a2f30303059f09f9880c3a920305c3a3a22e282ac2d2d62092d393a2d0ac3a90401046e616d650a6d696e6563726166743a0c800201046e616d65196d696e6563726166743af09f988062e282ac58613058612e2d8637c6e3f70101086974656d5f746167186d696e6563726166743a5c220a0a202e30622f39f09f9880feff03fe0101046e616d65186d696e6563726166743ae282ac0a2f5f2f635a2d39395c30c2eab502be0101ba03a535acbe028aa3dda20117000002000000010059080062096330582e5c5800000000c5d044319d1068e8f8ce8f7d141dcd90065c593ae282acc287b1d408010200000217c6b5179f1a2194fdd7865d6bf3b571f6010b04d95c2e86eb3b958a9b3fd141e14c010219635f2d39c3a930202e582231f09f98805c5a625a63f09f98800003da1ac7d08ff3cb0b4a0e00000100000002002e3900000000800a2608ffffffff0f90a9fa0c230000010000000b005cc3a9e282ac0922090a20010000000a00c3a9e282ac092ee282acf019c58effffffff0ff82a2100000200000002000a2f0c00092030e282ac5f39222d59630100000003002e3920e0d3b1e5faee0474199ad8c711f215f90c223a2e2f3a0931315a5a612218010400c8b0a203042e2d5f20090104746167730a3a5a3a39306362c3a95cfeff03a6d0c6f50f01046e616d650e6d696e6563726166743a2e313a58c29b01808ce40d01086974656d5f7461670e6d696e6563726166743a2ee282acfeff039a0201086974656d5f7461671c6d696e6563726166743a0ac3a939090a0a22222d39202e2f632e3a2dfeff038099ba880401086974656d5f7461671b6d696e6563726166743a095ff09f9880393a58c3a930315f313a5cfeff03daa4af0201086974656d5f746167146d696e6563726166743af09f9880586322316331feff03961601086974656d5f746167156d696e6563726166743a0920585f593a393a2d2061feff03e00101046e616d650c6d696e6563726166743a5a2232feff0100feff03885c02b0178c2cc2c8e30180023bffff010a00000a0700646973706c61790804004e616d65020022620000020000000400f09f988003000a5a3a0200000005002261e282ac0200c3a9fc0718cabcf903feff01140000020000000100090500e282ac595c00000000ddf93162889e435d8fbc12c6f6a680bc0330632e0c00620000000000000000",
+   "fields": {
+    "clear_recipes": false,
+    "multi": [
+     {
+      "network_id": 246,
+      "uuid": "94211a9f17b5c61771b5f36b5d86d7fd"
+     },
+     {
+      "network_id": 1,
+      "uuid": "3beb862e5cd9040b4ce141d13f9b8a95"
+     }
+    ],
+    "shaped": [
+     {
+      "assume_symmetry": true,
+      "block": "/1é/9X😀",
+      "height": 2,
+      "input": [
+       {
+        "count": 12395148,
+        "kind": "name",
+        "metadata": 31258109,
+        "name": "minecraft:"
+       },
+       {
+        "count": 127,
+        "kind": "item_tag",
+        "tag": "minecraft:cé-é0.\\/_"
+       },
+       {
+        "count": 1826439,
+        "kind": "name",
+        "metadata": 1,
+        "name": "minecraft:\\0:😀9\téb\t "
+       },
+       {
+        "count": 278,
+        "expression": "é€1-1é.Z:\\ 9_",
+        "kind": "tags"
+       },
+       {
+        "count": 0,
+        "kind": "item_tag",
+        "tag": "minecraft:.\n\nY/€.Z\n\\-c"
+       },
+       {
+        "count": 5573,
+        "expression": "\nZ\n/a :😀c\nb1éa.\t.€\"ac1 /",
+        "kind": "tags"
+       }
+      ],
+      "network_id": 4294967295,
+      "output": [
+       {
+        "block_runtime_id": 127,
+        "count": 60179,
+        "metadata": 7,
+        "network_id": 669,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650600e282ac30612f000001000000030058300900000000"
+       },
+       {
+        "block_runtime_id": 3588878,
+        "count": 21366,
+        "metadata": 52,
+        "network_id": 1375,
+        "user_data": "0000010000000500e282ac310a020000000400092f61620a00300a315a20583a632e62"
+       },
+       {
+        "block_runtime_id": 1329925,
+        "count": 10992,
+        "metadata": 244,
+        "network_id": 665,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d65050058e282ac090000000000000100000002002e2e"
+       }
+      ],
+      "priority": 191,
+      "recipe_id": "c0:b_\\",
+      "unlock": {
+       "context": 3,
+       "ingredients": []
+      },
+      "uuid": "87fac76200598670d15de419d9172b74",
+      "width": 3
+     }
+    ],
+    "shapeless": [
+     {
+      "block": "\"--",
+      "input": [
+       {
+        "count": 16,
+        "kind": "item_tag",
+        "tag": "minecraft:0ac \n._:Y.:10"
+       },
+       {
+        "count": 2147483647,
+        "kind": "name",
+        "metadata": 147385,
+        "name": "minecraft:XY Y"
+       },
+       {
+        "count": 218713144,
+        "kind": "item_tag",
+        "tag": "minecraft:bé1 _.😀\n_X0"
+       },
+       {
+        "count": 8519,
+        "kind": "item_tag",
+        "tag": "minecraft:: _c 😀a9--"
+       },
+       {
+        "count": 114,
+        "kind": "invalid"
+       },
+       {
+        "count": 240,
+        "kind": "invalid"
+       },
+       {
+        "count": 181,
+        "kind": "item_tag",
+        "tag": "minecraft:\n"
+       }
+      ],
+      "network_id": 14059268,
+      "output": [
+       {
+        "block_runtime_id": 114707,
+        "count": 50325,
+        "metadata": 77,
+        "network_id": 954,
+        "user_data": "0000000000000100000002003030"
+       }
+      ],
+      "priority": 1078338214,
+      "recipe_id": "1€\t.\\",
+      "unlock": null,
+      "uuid": "fa9204281e8af6e6d349fea8f0247075"
+     },
+     {
+      "block": "é",
+      "input": [
+       {
+        "count": 196005155,
+        "expression": "c9\t\t:\t",
+        "kind": "tags"
+       },
+       {
+        "count": 405327,
+        "kind": "item_tag",
+        "tag": "minecraft:€"
+       },
+       {
+        "count": 1,
+        "expression": "Z\"c-1Yé😀é0:\\/ _X /_\\\n9é\t\":😀",
+        "kind": "tags"
+       },
+       {
+        "count": 0,
+        "kind": "item_tag",
+        "tag": "minecraft:"
+       },
+       {
+        "count": 207,
+        "expression": "1€-/\\\n\\X9.\\\n😀c9a9",
+        "kind": "tags"
+       }
+      ],
+      "network_id": 1637840359,
+      "output": [
+       {
+        "block_runtime_id": 476,
+        "count": 30835,
+        "metadata": 4294967295,
+        "network_id": 832,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d6504005c2ec3a9000001000000050022f09f98800100000008005962583959e282ac"
+       },
+       {
+        "block_runtime_id": 864,
+        "count": 21021,
+        "metadata": 128,
+        "network_id": 1788,
+        "user_data": "000000000000020000000c003ac3a9f09f98803a59e282ac0700313a59092f302f"
+       }
+      ],
+      "priority": 393,
+      "recipe_id": "0c-09Z\n€a.\n \\\t😀\\\\b:0€9",
+      "unlock": {
+       "context": 3,
+       "ingredients": []
+      },
+      "uuid": "7e306541600c8cfbcca7af9b363b7ac3"
+     },
+     {
+      "block": "\\Y:€",
+      "input": [
+       {
+        "count": 128,
+        "kind": "name",
+        "metadata": 6,
+        "name": "minecraft:"
+       },
+       {
+        "count": 2029795,
+        "kind": "name",
+        "metadata": 3523,
+        "name": "minecraft:😀b€Xa0Xa.-"
+       },
+       {
+        "count": 127,
+        "kind": "item_tag",
+        "tag": "minecraft:\\\"\n\n .0b/9😀"
+       },
+       {
+        "count": 95,
+        "kind": "name",
+        "metadata": 2538145,
+        "name": "minecraft:€\n/_/cZ-99\\0"
+       }
+      ],
+      "network_id": 0,
+      "output": [
+       {
+        "block_runtime_id": 170633413,
+        "count": 13733,
+        "metadata": 40748,
+        "network_id": 221,
+        "user_data": "000002000000010059080062096330582e5c5800000000"
+       }
+      ],
+      "priority": 1162224097,
+      "recipe_id": "bY1X \t\"Z/000Y😀é 0\\::\"€--b\t-9:-\né",
+      "unlock": {
+       "context": 1,
+       "ingredients": []
+      },
+      "uuid": "e868109d3144d0c590cd1d147d8fcef8"
+     }
+    ],
+    "user_data_shapeless": [
+     {
+      "block": "\":./:\t11ZZa\"",
+      "input": [],
+      "network_id": 6854728,
+      "output": [
+       {
+        "block_runtime_id": 37,
+        "count": 53447,
+        "metadata": 24312207,
+        "network_id": 1709,
+        "user_data": "00000100000002002e3900000000"
+       },
+       {
+        "block_runtime_id": 13584968,
+        "count": 2086,
+        "metadata": 4294967295,
+        "network_id": 640,
+        "user_data": "0000010000000b005cc3a9e282ac0922090a20010000000a00c3a9e282ac092ee282ac"
+       },
+       {
+        "block_runtime_id": 2748,
+        "count": 36549,
+        "metadata": 4294967295,
+        "network_id": 1656,
+        "user_data": "00000200000002000a2f0c00092030e282ac5f39222d59630100000003002e3920"
+       }
+      ],
+      "priority": 12,
+      "recipe_id": "c_-9é0 .X\"1😀\\ZbZc😀",
+      "unlock": {
+       "context": 2,
+       "ingredients": []
+      },
+      "uuid": "7404eefae5b1d3e0f915f211c7d89a19"
+     },
+     {
+      "block": "0c.",
+      "input": [
+       {
+        "count": 2136527891,
+        "expression": ":Z:90cbé\\",
+        "kind": "tags"
+       },
+       {
+        "count": 14451456,
+        "kind": "name",
+        "metadata": 9953,
+        "name": "minecraft:.1:X"
+       },
+       {
+        "count": 141,
+        "kind": "item_tag",
+        "tag": "minecraft:.€"
+       },
+       {
+        "count": 545736256,
+        "kind": "item_tag",
+        "tag": "minecraft:\né9\t\n\n\"\"-9 ./c.:-"
+       },
+       {
+        "count": 2484525,
+        "kind": "item_tag",
+        "tag": "minecraft:\t_😀9:Xé01_1:\\"
+       },
+       {
+        "count": 1419,
+        "kind": "item_tag",
+        "tag": "minecraft:😀Xc\"1c1"
+       },
+       {
+        "count": 112,
+        "kind": "item_tag",
+        "tag": "minecraft:\t X_Y:9:- a"
+       },
+       {
+        "count": 16383,
+        "kind": "name",
+        "metadata": 25,
+        "name": "minecraft:Z\""
+       },
+       {
+        "count": 5892,
+        "kind": "invalid"
+       }
+      ],
+      "network_id": 98,
+      "output": [
+       {
+        "block_runtime_id": 128,
+        "count": 11404,
+        "metadata": 3728450,
+        "network_id": 1496,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d65020022620000020000000400f09f988003000a5a3a0200000005002261e282ac0200c3a9"
+       },
+       {
+        "block_runtime_id": 16383,
+        "count": 51736,
+        "metadata": 64700,
+        "network_id": 510,
+        "user_data": "0000020000000100090500e282ac595c00000000"
+       }
+      ],
+      "priority": 6,
+      "recipe_id": ".-_ ",
+      "unlock": null,
+      "uuid": "5d439e886231f9ddbc80a6f6c612bc8f"
+     }
+    ]
+   }
+  },
+  {
+   "body": "00010e3a592de282ac223a3163615a635f0501046e616d65116d696e6563726166743a635c0909e282ac000001086974656d5f746167116d696e6563726166743a59f09f98802220feff03b8d8e10100feff030201086974656d5f7461671d6d696e6563726166743a5c20f09f98800a5ac3a9615f58615c2e0ac3a9feff0384d0890101086974656d5f746167146d696e6563726166743ae282ac200a582e3a580afeff03d6c1df0103ec030ff81402320000020000000c000a615a2dc3a9e282ac302d3a0800310a59f09f988039020000000a00e282ac22302e58623a6102003a2d9e0462fe983590d3111000000100000002002f3001000000000098184d09c40194a1b70327ffff010a00000a0700646973706c61790804004e616d650400205c312d000000000000000000007df02a79e3f4e24c80bf8aac3daf588f0a223a630a312e20592d304001020007025a49a95bac98aafa1b49ce0cfcead66b8ea382c6033289be22df5acc62c2b8d4a7e8968127caa79702020c6131615c2f615c63f09f98800901047461677313582009395a3a5f5a623a20f09f988020e282acfeff03a80200feff03b00100feff03a595a6e20401046e616d651c6d696e6563726166743a586130f09f9880305f6131e282acf09f9880a48b01d08a9c8e0c01086974656d5f746167106d696e6563726166743a62220ae282acfeff03d00200feff030a01046e616d65196d696e6563726166743a2f5c6359625f615f5939623031582e0c0001086974656d5f746167176d696e6563726166743ac3a9393a5f39615cf09f988063feff03a0bbb61501047461677325633af09f98805ff09f9880625f20c3a9612e3022616122613a62225fe282ac2261625c223afeff036c03f20d0b6af8a805b28fd60b1f0000020000000a00203161f09f9880595a09050030f09f9880010000000000a4169fce11eca8c5071b00000100000003005c2f2e010000000a0030312f610a632f39395986068fbf80010e2600000200000006005a3a2d3031590a005f095af09f98805f2f61000000005f72c4eb8de001005e0e642c0c14fcaf6662f2538ff27db7015cb4070100010201047461677327e282ac303930202f61622d30093961090a5c0a0ae282ac2d2f5f59582e2fe282ac625c61583a62feff03800201086974656d5f746167176d696e6563726166743a2d61392ff09f9880f09f98800afeff03e204c51a26e282ac3109302d625f2d20c3a92f205f2de282acf09f988020092ef09f9880620a2df09f98800801047461677300feff038c83fea20501046e616d65156d696e6563726166743ac3a92f2e396358623ac3a9aed7ad01feffffff0f00feff03beea855e00feff03f2b20100feff03a6c70601046e616d65186d696e6563726166743ae282ac5c630a6322392df09f9880f602cc0200feff039cd52901086974656d5f7461671b6d696e6563726166743a2222225a6259622f5f5c5ff09f9880623afeff03fc01038e17672317c2042fffff010a00000a0700646973706c61790804004e616d650000000001000000030030c3a90100000005005cf09f9880e0158c430bae0f150000000000000200000006003ac3a959c3a901000afc0cb8c398d7eb0396a00136ffff010a00000a0700646973706c61790804004e616d6506000af09f98800900000000000002000000000009002d30302220090961589df4cb16e17530ee4ca0b9707a5da4440e633a2d3130f09f98800af09f98809c992300abaa020000000000000000",
+   "fields": {
+    "clear_recipes": false,
+    "multi": [
+     {
+      "network_id": 952144270,
+      "uuid": "faaa98ac5ba9495a6bd6eafc0cce491b"
+     },
+     {
+      "network_id": 4576202,
+      "uuid": "62cc5adf22be8932278196e8a7d4b8c2"
+     }
+    ],
+    "shaped": [],
+    "shapeless": [
+     {
+      "block": "\":c\n1. Y-0",
+      "input": [
+       {
+        "count": 0,
+        "kind": "name",
+        "metadata": 0,
+        "name": "minecraft:c\\\t\t€"
+       },
+       {
+        "count": 1848860,
+        "kind": "item_tag",
+        "tag": "minecraft:Y😀\" "
+       },
+       {
+        "count": 1,
+        "kind": "invalid"
+       },
+       {
+        "count": 1127426,
+        "kind": "item_tag",
+        "tag": "minecraft:\\ 😀\nZéa_Xa\\.\né"
+       },
+       {
+        "count": 1831019,
+        "kind": "item_tag",
+        "tag": "minecraft:€ \nX.:X\n"
+       }
+      ],
+      "network_id": 7,
+      "output": [
+       {
+        "block_runtime_id": 1,
+        "count": 63503,
+        "metadata": 20,
+        "network_id": 246,
+        "user_data": "0000020000000c000a615a2dc3a9e282ac302d3a0800310a59f09f988039020000000a00e282ac22302e58623a6102003a2d"
+       },
+       {
+        "block_runtime_id": 144584,
+        "count": 65122,
+        "metadata": 6808,
+        "network_id": 271,
+        "user_data": "00000100000002002f30010000000000"
+       },
+       {
+        "block_runtime_id": 3598410,
+        "count": 2381,
+        "metadata": 196,
+        "network_id": 1548,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650400205c312d00000000000000000000"
+       }
+      ],
+      "priority": 32,
+      "recipe_id": ":Y-€\":1caZc_",
+      "unlock": {
+       "context": 1,
+       "ingredients": []
+      },
+      "uuid": "4ce2f4e3792af07d8f58af3dac8abf80"
+     }
+    ],
+    "user_data_shapeless": [
+     {
+      "block": "\\",
+      "input": [
+       {
+        "count": 148,
+        "expression": "X \t9Z:_Zb: 😀 €",
+        "kind": "tags"
+       },
+       {
+        "count": 88,
+        "kind": "invalid"
+       },
+       {
+        "count": -639944019,
+        "kind": "invalid"
+       },
+       {
+        "count": 1625522856,
+        "kind": "name",
+        "metadata": 8914,
+        "name": "minecraft:Xa0😀0_a1€😀"
+       },
+       {
+        "count": 168,
+        "kind": "item_tag",
+        "tag": "minecraft:b\"\n€"
+       },
+       {
+        "count": 5,
+        "kind": "invalid"
+       },
+       {
+        "count": 0,
+        "kind": "name",
+        "metadata": 6,
+        "name": "minecraft:/\\cYb_a_Y9b01X."
+       },
+       {
+        "count": 22466256,
+        "kind": "item_tag",
+        "tag": "minecraft:é9:_9a\\😀c"
+       },
+       {
+        "count": 54,
+        "expression": "c:😀_😀b_ éa.0\"aa\"a:b\"_€\"ab\\\":",
+        "kind": "tags"
+       }
+      ],
+      "network_id": 3397,
+      "output": [
+       {
+        "block_runtime_id": 12239833,
+        "count": 27147,
+        "metadata": 87160,
+        "network_id": 889,
+        "user_data": "0000020000000a00203161f09f9880595a09050030f09f9880010000000000"
+       },
+       {
+        "block_runtime_id": 7907894,
+        "count": 52895,
+        "metadata": 17,
+        "network_id": 1426,
+        "user_data": "00000100000003005c2f2e010000000a0030312f610a632f393959"
+       },
+       {
+        "block_runtime_id": 7,
+        "count": 49039,
+        "metadata": 128,
+        "network_id": 387,
+        "user_data": "00000200000006005a3a2d3031590a005f095af09f98805f2f61000000005f72c4eb8de00100"
+       }
+      ],
+      "priority": 474,
+      "recipe_id": "a1a\\/a\\c😀",
+      "unlock": {
+       "context": 0,
+       "ingredients": [
+        {
+         "count": 128,
+         "expression": "€090 /ab-0\t9a\t\n\\\n\n€-/_YX./€b\\aX:b",
+         "kind": "tags"
+        },
+        {
+         "count": 305,
+         "kind": "item_tag",
+         "tag": "minecraft:-a9/😀😀\n"
+        }
+       ]
+      },
+      "uuid": "affc140c2c640e5eb77df28f53f26266"
+     },
+     {
+      "block": "c:-10😀\n😀",
+      "input": [
+       {
+        "count": 707772614,
+        "expression": "",
+        "kind": "tags"
+       },
+       {
+        "count": 2147483647,
+        "kind": "name",
+        "metadata": 1422807,
+        "name": "minecraft:é/.9cXb:é"
+       },
+       {
+        "count": 98613919,
+        "kind": "invalid"
+       },
+       {
+        "count": 11449,
+        "kind": "invalid"
+       },
+       {
+        "count": 53715,
+        "kind": "invalid"
+       },
+       {
+        "count": 166,
+        "kind": "name",
+        "metadata": 187,
+        "name": "minecraft:€\\c\nc\"9-😀"
+       },
+       {
+        "count": 341326,
+        "kind": "invalid"
+       },
+       {
+        "count": 126,
+        "kind": "item_tag",
+        "tag": "minecraft:\"\"\"ZbYb/_\\_😀b:"
+       }
+      ],
+      "network_id": 38187,
+      "output": [
+       {
+        "block_runtime_id": 289,
+        "count": 9063,
+        "metadata": 23,
+        "network_id": 1479,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650000000001000000030030c3a90100000005005cf09f9880"
+       },
+       {
+        "block_runtime_id": 983,
+        "count": 17292,
+        "metadata": 11,
+        "network_id": 1392,
+        "user_data": "0000000000000200000006003ac3a959c3a901000a"
+       },
+       {
+        "block_runtime_id": 10251,
+        "count": 50104,
+        "metadata": 8055704,
+        "network_id": 830,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d6506000af09f98800900000000000002000000000009002d3030222009096158"
+       }
+      ],
+      "priority": 288334,
+      "recipe_id": "€1\t0-b_- é/ _-€😀 \t.😀b\n-😀",
+      "unlock": null,
+      "uuid": "ee3075e116cbf49d44a45d7a70b9a04c"
+     }
+    ]
+   }
+  },
+  {
+   "body": "000002e2f848bd6fdd5cbf3e08801d970579e7dd015efe63efd9418b5b4febc7066f6e7bf307020e31593962225f0a2dc3a93920613a0101046e616d65146d696e6563726166743a095f2e3031313922585a483003f005d3fd01a4a1f7fc014affff010a00000a0700646973706c61790804004e616d650400635f3a6300000200000006006362f09f988004005c202063020000000c000a3020200a2e392f5859616105003020610a2f94017d919d27feffffff0f38ffff010a00000a0700646973706c61790804004e616d6503005fc3a900000200000000000a002d2d2fc3a93059e282ac0100000002003930e2062e3d78fca8091e0000020000000c0063f09f9880313131f09f988004002ee282ac00000000ebdae3f609c19256deb6305bf2c9083e03e282acb6010086010c61f09f98802e5c635f2d092e0901086974656d5f746167176d696e6563726166743a39e282ac5958c3a90a39c3a931feff0396b8ab0200feff038ac31600feff03f02a01046e616d65146d696e6563726166743a3a595c2ef09f98802d59ffffffff0f0001086974656d5f7461670e6d696e6563726166743af09f9880feff03800200feff03be0b00feff038aef030104746167730e593159615c63395a5a59f09f9880feff03b4e00101086974656d5f7461670b6d696e6563726166743a22feff032e02d41629bbe3a9cb15022600000100000005002259e282ac020000000a002022225af09f9880c3a907005c0a3059632061d807c6efadfac02ba00248ffff010a00000a0700646973706c61790804004e616d65030020225a0000010000000b0022205922e282ac2f61206302000000090059f09f9880585f20620800f09f988031e282ac44ed93e9f889f1b1479d0be0167019d20e0a63312f3a3a315c092d315f2f58c8aa44010200de790000000000000001",
+   "fields": {
+    "clear_recipes": true,
+    "multi": [
+     {
+      "network_id": 221,
+      "uuid": "bf5cdd6fbd48f8e2e77905971d80083e"
+     },
+     {
+      "network_id": 7,
+      "uuid": "5b8b41d9ef63fe5ef37b6e6f06c7eb4f"
+     }
+    ],
+    "shaped": [],
+    "shapeless": [],
+    "user_data_shapeless": [
+     {
+      "block": "€",
+      "input": [
+       {
+        "count": 24,
+        "kind": "name",
+        "metadata": 36,
+        "name": "minecraft:\t_.0119\"XZ"
+       }
+      ],
+      "network_id": 134,
+      "output": [
+       {
+        "block_runtime_id": 265218130,
+        "count": 64979,
+        "metadata": 1,
+        "network_id": 376,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650400635f3a6300000200000006006362f09f988004005c202063020000000c000a3020200a2e392f5859616105003020610a2f"
+       },
+       {
+        "block_runtime_id": 2147483647,
+        "count": 37245,
+        "metadata": 5021,
+        "network_id": 74,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d6503005fc3a900000200000000000a002d2d2fc3a93059e282ac0100000002003930"
+       },
+       {
+        "block_runtime_id": 76350,
+        "count": 15662,
+        "metadata": 120,
+        "network_id": 433,
+        "user_data": "0000020000000c0063f09f9880313131f09f988004002ee282ac00000000"
+       }
+      ],
+      "priority": 91,
+      "recipe_id": "1Y9b\"_\n-é9 a:",
+      "unlock": null,
+      "uuid": "5692c109f6e3daeb3e08c9f25b30b6de"
+     },
+     {
+      "block": "\nc1/::1\\\t-1_/X",
+      "input": [
+       {
+        "count": 2453003,
+        "kind": "item_tag",
+        "tag": "minecraft:9€YXé\n9é1"
+       },
+       {
+        "count": 184517,
+        "kind": "invalid"
+       },
+       {
+        "count": 2744,
+        "kind": "invalid"
+       },
+       {
+        "count": 0,
+        "kind": "name",
+        "metadata": -2147483648,
+        "name": "minecraft::Y\\.😀-Y"
+       },
+       {
+        "count": 128,
+        "kind": "item_tag",
+        "tag": "minecraft:😀"
+       },
+       {
+        "count": 735,
+        "kind": "invalid"
+       },
+       {
+        "count": 31685,
+        "kind": "invalid"
+       },
+       {
+        "count": 14362,
+        "expression": "Y1Ya\\c9ZZY😀",
+        "kind": "tags"
+       },
+       {
+        "count": 23,
+        "kind": "item_tag",
+        "tag": "minecraft:\""
+       }
+      ],
+      "network_id": 15582,
+      "output": [
+       {
+        "block_runtime_id": 1,
+        "count": 47913,
+        "metadata": 45274339,
+        "network_id": 1450,
+        "user_data": "00000100000005002259e282ac020000000a002022225af09f9880c3a907005c0a3059632061"
+       },
+       {
+        "block_runtime_id": 144,
+        "count": 61382,
+        "metadata": 91241773,
+        "network_id": 492,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d65030020225a0000010000000b0022205922e282ac2f61206302000000090059f09f9880585f20620800f09f988031e282ac"
+       }
+      ],
+      "priority": 559780,
+      "recipe_id": "a😀.\\c_-\t.",
+      "unlock": {
+       "context": 1,
+       "ingredients": []
+      },
+      "uuid": "b1f189f8e993ed44d2197016e00b9d47"
+     }
+    ]
+   }
+  },
+  {
+   "body": "02250a09c3a9622f3059302d615958c3a95c63202261f09f988061316158392f615ff09f98803a06060901046e616d65156d696e6563726166743a63585f5f200958225a5f31c601dc89d00101046e616d65196d696e6563726166743a31632d22e282ac5f31585c3909315cc8010401046e616d651e6d696e6563726166743a222e582d2030203a202e2d5f5fc3a95c2ee282ace20394aba80100feff039ea4bfda0601046e616d651e6d696e6563726166743ac3a95a2f5a305a58590a5f2f2f58c3a959093122d491b0d9037201046e616d650c6d696e6563726166743a5f5f9add030a00feff03dccdc6b802010474616773032e2239feff03b4ab0100feff03c4bcacce0401f208afdb7a0c2700000100000009005a5ff09f988039c3a90200000005003939e282ac09002f3a30200af09f9880c13fc960e0c2b28f45b3c6c67b39869a0d22633a2fc3a958c3a9f09f9880b4a6d8ed02010100010300feff03feff010104746167730ef09f98805a2e5a392f6262c3a931feff03740104746167732520585f6320c3a9585839305ae282ac62620a6320c3a95a095c2222615a30305f62f09f9880feff03b6012e1809c3a95f395a58f09f98802d20e282acc3a9395f5a58623a02060301086974656d5f746167106d696e6563726166743a200a30e282acfeff03fe1c01086974656d5f746167126d696e6563726166743a3158c3a95a592e39feff03d0b14401086974656d5f7461670a6d696e6563726166743afeff03b00102aa168ac3a57d2a15000000000000020000000500590a5830300200205af6110649c7c6044623000002000000000008006209e282ac09395c02000000000009005c585f632e5a2f5c308f3ff930f55733523846265765bd4a6d0e3022202e59e282ac222d5a61c3a901010061010e2d5a0a62e282ac62595c2e5f62300301086974656d5f746167116d696e6563726166743a63583a0ac3a95afeff03d283d1d20201046e616d65116d696e6563726166743a200af09f98805cba01ca1201086974656d5f7461671d6d696e6563726166743ac3a95ac3a909633959205f095f623162c3a959feff03dc2601ba089273d6e8ea64c20e36ffff010a00000a0700646973706c61790804004e616d65050058585a5a0900000200000000000300625a31010000000500c3a958395c16b35a355b16428119f6fb056ec5e3ae10595f0a6209c3a962613a31c3a9c3a90a800200980102d6fda6835f3dd11a69d60d76d2d55f350b16b3b9dad9d9b9f58a44523b5402e680cfccdd0301215c31e282ac09592d0a09592d592f5c5c58595c222d5a61612d0a2d5a61f09f98800201086974656d5f746167176d696e6563726166743a3958e282ac2dc3a95f095f5859feff03d2e41d0104746167730a5c0ac3a963392f0ac3a9feff03ca1502be0d8bcf08cac73437ffff010a00000a0700646973706c61790804004e616d6505006161e282ac00000200000001002e0a0030632ff09f988063632e00000000ae04a4dacbffc8643e19000000000000020000000300c3a92d08002d2df09f9880305f7a36cf3e089685bd42b1226a7b7fde080ef09f9880e282ac3a5ce282ac3a63b2ed0200f0ee96c6020000000000000001",
+   "fields": {
+    "clear_recipes": true,
+    "multi": [
+     {
+      "network_id": 11,
+      "uuid": "1ad13d5f83a6fdd6355fd5d2760dd669"
+     },
+     {
+      "network_id": 7824975,
+      "uuid": "f5b9d9d9dab9b31680e602543b52448a"
+     }
+    ],
+    "shaped": [
+     {
+      "assume_symmetry": true,
+      "block": "\"c:/éXé😀",
+      "height": 3,
+      "input": [
+       {
+        "count": 1704558,
+        "kind": "name",
+        "metadata": 99,
+        "name": "minecraft:cX__ \tX\"Z_1"
+       },
+       {
+        "count": 2,
+        "kind": "name",
+        "metadata": 100,
+        "name": "minecraft:1c-\"€_1X\\9\t1\\"
+       },
+       {
+        "count": 1379018,
+        "kind": "name",
+        "metadata": 241,
+        "name": "minecraft:\".X- 0 : .-__é\\.€"
+       },
+       {
+        "count": 900196623,
+        "kind": "invalid"
+       },
+       {
+        "count": 57,
+        "kind": "name",
+        "metadata": 496370794,
+        "name": "minecraft:éZ/Z0ZXY\n_//XéY\t1\""
+       },
+       {
+        "count": 5,
+        "kind": "name",
+        "metadata": 30541,
+        "name": "minecraft:__"
+       },
+       {
+        "count": 327734126,
+        "kind": "invalid"
+       },
+       {
+        "count": 10970,
+        "expression": ".\"9",
+        "kind": "tags"
+       },
+       {
+        "count": 619024162,
+        "kind": "invalid"
+       }
+      ],
+      "network_id": 46,
+      "output": [
+       {
+        "block_runtime_id": 6,
+        "count": 56239,
+        "metadata": 122,
+        "network_id": 569,
+        "user_data": "00000100000009005a5ff09f988039c3a90200000005003939e282ac09002f3a30200af09f9880"
+       }
+      ],
+      "priority": 383453594,
+      "recipe_id": "\n\téb/0Y0-aYXé\\c \"a😀a1aX9/a_😀:",
+      "unlock": {
+       "context": 0,
+       "ingredients": [
+        {
+         "count": 16383,
+         "kind": "invalid"
+        },
+        {
+         "count": 58,
+         "expression": "😀Z.Z9/bbé1",
+         "kind": "tags"
+        },
+        {
+         "count": 91,
+         "expression": " X_c éXX90Z€bb\nc éZ\t\\\"\"aZ00_b😀",
+         "kind": "tags"
+        }
+       ]
+      },
+      "uuid": "8fb2c2e060c93fc19a86397bc6c6b345",
+      "width": 3
+     },
+     {
+      "assume_symmetry": true,
+      "block": "0\" .Y€\"-Zaé",
+      "height": 3,
+      "input": [
+       {
+        "count": 1855,
+        "kind": "item_tag",
+        "tag": "minecraft: \n0€"
+       },
+       {
+        "count": 560232,
+        "kind": "item_tag",
+        "tag": "minecraft:1XéZY.9"
+       },
+       {
+        "count": 88,
+        "kind": "item_tag",
+        "tag": "minecraft:"
+       }
+      ],
+      "network_id": 97,
+      "output": [
+       {
+        "block_runtime_id": 21,
+        "count": 50058,
+        "metadata": 16037,
+        "network_id": 1429,
+        "user_data": "000000000000020000000500590a5830300200205a"
+       },
+       {
+        "block_runtime_id": 35,
+        "count": 18694,
+        "metadata": 74567,
+        "network_id": 1147,
+        "user_data": "000002000000000008006209e282ac09395c02000000000009005c585f632e5a2f5c30"
+       }
+      ],
+      "priority": -1,
+      "recipe_id": "\té_9ZX😀- €é9_ZXb:",
+      "unlock": null,
+      "uuid": "523357f530f93f8f6d4abd6557264638",
+      "width": 1
+     }
+    ],
+    "shapeless": [
+     {
+      "block": "Y_\nb\téba:1éé\n",
+      "input": [
+       {
+        "count": 355082473,
+        "kind": "item_tag",
+        "tag": "minecraft:cX:\néZ"
+       },
+       {
+        "count": 1189,
+        "kind": "name",
+        "metadata": 93,
+        "name": "minecraft: \n😀\\"
+       },
+       {
+        "count": 2478,
+        "kind": "item_tag",
+        "tag": "minecraft:éZé\tc9Y _\t_b1béY"
+       }
+      ],
+      "network_id": 152,
+      "output": [
+       {
+        "block_runtime_id": 929,
+        "count": 29586,
+        "metadata": 211465302,
+        "network_id": 541,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d65050058585a5a0900000200000000000300625a31010000000500c3a958395c"
+       }
+      ],
+      "priority": 128,
+      "recipe_id": "-Z\nb€bY\\._b0",
+      "unlock": null,
+      "uuid": "8142165b355ab316aee3c56e05fbf619"
+     }
+    ],
+    "user_data_shapeless": [
+     {
+      "block": "😀€:\\€:c",
+      "input": [
+       {
+        "count": 244009,
+        "kind": "item_tag",
+        "tag": "minecraft:9X€-é_\t_XY"
+       },
+       {
+        "count": 1381,
+        "expression": "\\\néc9/\né",
+        "kind": "tags"
+       }
+      ],
+      "network_id": 684046192,
+      "output": [
+       {
+        "block_runtime_id": 430565,
+        "count": 53131,
+        "metadata": 8,
+        "network_id": 863,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d6505006161e282ac00000200000001002e0a0030632ff09f988063632e00000000"
+       },
+       {
+        "block_runtime_id": 31,
+        "count": 55972,
+        "metadata": 210911179,
+        "network_id": 279,
+        "user_data": "000000000000020000000300c3a92d08002d2df09f9880305f"
+       }
+      ],
+      "priority": 23385,
+      "recipe_id": "\\1€\tY-\n\tY-Y/\\\\XY\\\"-Zaa-\n-Za😀",
+      "unlock": null,
+      "uuid": "bd8596083ecf367a08de7f7b6a22b142"
+     }
+    ]
+   }
+  },
+  {
+   "body": "010f315f582e6131c3a9306159f09f988002060301086974656d5f7461671d6d696e6563726166743a62202d2d3ae282ac39202e5c0a2e622f5f0a30feff03ba0200feff03c4b1e8890401086974656d5f7461671e6d696e6563726166743a625a092de282ac2d612259c3a93009c3a92fc3a9feff03a2020302bfa1a6a70fdbd4efae0f1e000002000000040059e282ac01005c0200000003003062300400610a30619207100cd701f470260000020000000a00200a31582ee282ac633a070063e282ac39090902000000000003005f395ab20a2150e701a2d84b0a00000000000000000000a2399ec65f0bcd5c0c6db7d4d8c7a4310c0a2d2d622e31c3a95a5ac3a90201001402000300feff03fe0101086974656d5f7461670e6d696e6563726166743af09f9880feff03fe0101086974656d5f7461671a6d696e6563726166743a5858620a593930582df09f9880222d09feff03e01503da17e8f7d6a18c01f8d19c01210000020000000700392e62633020630c003a305a312d585c31632262300000000094132bc2cea41c8401210000010000000400095a2e0a02000000030058582d0a0030315c6158592d5f3909b41e81ec80bb13880148ffff010a00000a0700646973706c61790804004e616d6505002d6358c3a900000200000009000a6222f09f988030610800e282ac2e0a2258310100000009005c0a2f6220c3a9612d52b7b0d9d185e0492b1973dbf11010570de282ac2e59302f5c3a615c2d58808002010600ffffffff0f22613931396261f09f988020312f3061392d5f3a30c3a9303ac3a92e312009c3a9300a0800feff03cafd8eb3020104746167730462e282acfeff038085ef0301046e616d650c6d696e6563726166743ac3a9a012c03801086974656d5f7461671e6d696e6563726166743ac3a909625ae282ac22312e2de282ac31f09f9880feff03b2aad0fd0301046e616d65176d696e6563726166743a6159f09f9880095f2ff09f9880fe018abbc003010474616773285f590931e282ac582030c3a922395f22c3a9612f0a2f2e302d30582020225a63e282ac22f09f9880feff037601086974656d5f7461671e6d696e6563726166743af09f98802e2e3a623109316361393a62095f5930feff0390d60201046e616d65176d696e6563726166743a2059c3a92d2e3ac3a9f09f98808891cc8d01f80103e414a14d00e2e4df2b120000010000000100310100000003003139228c0685b708941347ffff010a00000a0700646973706c61790804004e616d6503000a592f0000020000000700616109615909200500e282ac613a0200000009002e315f5c092f305c0a0400f09f9880de0a6c5bf701a091a31e250000020000000b00e282ac62582de282ac20590c002d205a22e282acc3a95f613900000000cbd7f3120251cbb8cdb1852b4b8aaae014586120625c2d59f09f988061090961615a5cc3a9f0330106003d0002085c205958c3a9313105010474616773100a0ac3a9302e592ec3a9590931e282acfeff030e01046e616d651a6d696e6563726166743ae282ac5a303a302f0a09225f615f3062a2038cb2f63b01046e616d650b6d696e6563726166743a22fceac3080201086974656d5f7461670a6d696e6563726166743afeff039ca3c61e01086974656d5f7461671b6d696e6563726166743a31302e5fe282ac62626231315af09f9880feff03d2d5fa2f01e8181f72a90186a45b0a00000000000000000000193ca647a2cf54e7827ca94c2d9d278412635f58315c0a2d63616330590a58302f0a39660100010101086974656d5f746167186d696e6563726166743a39226158395a3a09595f302e3063feff03b49a019ca9e1e407200a0a5a0a095f0a30f09f9880e282acc3a9c3a92d30095a2d5f39f09f9880633a040104746167730a63593ae282ac0963612ffeff03b23100feff030000feff03c0d4ede601010474616773055f5f5f5931feff03000194125c61b2060c2200000100000004002e632f620200000005002d6163220909005cf09f98802d222059652f2daad7d5cb5db5e09b8d99aae64c105af09f98805c5c3a200959205c3a0a583400ffffffff070000000000000000",
+   "fields": {
+    "clear_recipes": false,
+    "multi": [],
+    "shaped": [
+     {
+      "assume_symmetry": true,
+      "block": "\n--b.1éZZé",
+      "height": 3,
+      "input": [
+       {
+        "count": 157,
+        "kind": "item_tag",
+        "tag": "minecraft:b --:€9 .\\\n.b/_\n0"
+       },
+       {
+        "count": 547163234,
+        "kind": "invalid"
+       },
+       {
+        "count": 145,
+        "kind": "item_tag",
+        "tag": "minecraft:bZ\t-€-a\"Yé0\té/é"
+       }
+      ],
+      "network_id": 20,
+      "output": [
+       {
+        "block_runtime_id": -2062415150,
+        "count": 41407,
+        "metadata": 250790,
+        "network_id": 1,
+        "user_data": "000002000000040059e282ac01005c0200000003003062300400610a3061"
+       },
+       {
+        "block_runtime_id": 7226,
+        "count": 3088,
+        "metadata": 215,
+        "network_id": 457,
+        "user_data": "0000020000000a00200a31582ee282ac633a070063e282ac39090902000000000003005f395a"
+       },
+       {
+        "block_runtime_id": 620049,
+        "count": 20513,
+        "metadata": 231,
+        "network_id": 665,
+        "user_data": "00000000000000000000"
+       }
+      ],
+      "priority": 1,
+      "recipe_id": "1_X.a1é0aY😀",
+      "unlock": null,
+      "uuid": "5ccd0b5fc69e39a231a4c7d8d4b76d0c",
+      "width": 1
+     }
+    ],
+    "shapeless": [
+     {
+      "block": "€.Y0/\\:a\\-X",
+      "input": [
+       {
+        "count": 127,
+        "kind": "invalid"
+       },
+       {
+        "count": 127,
+        "kind": "item_tag",
+        "tag": "minecraft:😀"
+       },
+       {
+        "count": 1392,
+        "kind": "item_tag",
+        "tag": "minecraft:XXb\nY90X-😀\"-\t"
+       }
+      ],
+      "network_id": 4294967295,
+      "output": [
+       {
+        "block_runtime_id": 1283196,
+        "count": 63464,
+        "metadata": 2298070,
+        "network_id": 1517,
+        "user_data": "0000020000000700392e62633020630c003a305a312d585c316322623000000000"
+       },
+       {
+        "block_runtime_id": 66,
+        "count": 49707,
+        "metadata": 463438,
+        "network_id": 1226,
+        "user_data": "0000010000000400095a2e0a02000000030058582d0a0030315c6158592d5f3909"
+       },
+       {
+        "block_runtime_id": 68,
+        "count": 60545,
+        "metadata": 318848,
+        "network_id": 1946,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d6505002d6358c3a900000200000009000a6222f09f988030610800e282ac2e0a2258310100000009005c0a2f6220c3a9612d"
+       }
+      ],
+      "priority": 16384,
+      "recipe_id": "",
+      "unlock": {
+       "context": 3,
+       "ingredients": []
+      },
+      "uuid": "49e085d1d9b0b752571010f1db73192b"
+     },
+     {
+      "block": "Xa b\\-Y😀a\t\taaZ\\é",
+      "input": [
+       {
+        "count": 322035557,
+        "kind": "invalid"
+       },
+       {
+        "count": 4055360,
+        "expression": "b€",
+        "kind": "tags"
+       },
+       {
+        "count": 3616,
+        "kind": "name",
+        "metadata": 1168,
+        "name": "minecraft:é"
+       },
+       {
+        "count": 534383257,
+        "kind": "item_tag",
+        "tag": "minecraft:é\tbZ€\"1.-€1😀"
+       },
+       {
+        "count": 3673797,
+        "kind": "name",
+        "metadata": 127,
+        "name": "minecraft:aY😀\t_/😀"
+       },
+       {
+        "count": 59,
+        "expression": "_Y\t1€X 0é\"9_\"éa/\n/.0-0X  \"Zc€\"😀",
+        "kind": "tags"
+       },
+       {
+        "count": 21896,
+        "kind": "item_tag",
+        "tag": "minecraft:😀..:b1\t1ca9:b\t_Y0"
+       },
+       {
+        "count": 124,
+        "kind": "name",
+        "metadata": 148472900,
+        "name": "minecraft: Yé-.:é😀"
+       }
+      ],
+      "network_id": 61,
+      "output": [
+       {
+        "block_runtime_id": 45873457,
+        "count": 19873,
+        "metadata": 0,
+        "network_id": 1330,
+        "user_data": "000001000000010031010000000300313922"
+       },
+       {
+        "block_runtime_id": 1226,
+        "count": 46981,
+        "metadata": 8,
+        "network_id": 390,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d6503000a592f0000020000000700616109615909200500e282ac613a0200000009002e315f5c092f305c0a0400f09f9880"
+       },
+       {
+        "block_runtime_id": 31745104,
+        "count": 23404,
+        "metadata": 247,
+        "network_id": 687,
+        "user_data": "0000020000000b00e282ac62582de282ac20590c002d205a22e282acc3a95f613900000000"
+       }
+      ],
+      "priority": 3320,
+      "recipe_id": "a919ba😀 1/0a9-_:0é0:é.1 \té0\n",
+      "unlock": {
+       "context": 3,
+       "ingredients": []
+      },
+      "uuid": "b8cb510212f3d7cbe0aa8a4b2b85b1cd"
+     }
+    ],
+    "user_data_shapeless": [
+     {
+      "block": "c_X1\\\n-cac0Y\nX0/\n9",
+      "input": [
+       {
+        "count": 7,
+        "expression": "\n\né0.Y.éY\t1€",
+        "kind": "tags"
+       },
+       {
+        "count": 62835846,
+        "kind": "name",
+        "metadata": 209,
+        "name": "minecraft:€Z0:0/\n\t\"_a_0b"
+       },
+       {
+        "count": 1,
+        "kind": "name",
+        "metadata": 8944318,
+        "name": "minecraft:\""
+       },
+       {
+        "count": 32032974,
+        "kind": "item_tag",
+        "tag": "minecraft:"
+       },
+       {
+        "count": 50287977,
+        "kind": "item_tag",
+        "tag": "minecraft:10._€bbb11Z😀"
+       }
+      ],
+      "network_id": 2090357916,
+      "output": [
+       {
+        "block_runtime_id": 747779,
+        "count": 29215,
+        "metadata": 169,
+        "network_id": 1588,
+        "user_data": "00000000000000000000"
+       }
+      ],
+      "priority": 51,
+      "recipe_id": "\\ YXé11",
+      "unlock": {
+       "context": 0,
+       "ingredients": [
+        {
+         "count": 9882,
+         "kind": "item_tag",
+         "tag": "minecraft:9\"aX9Z:\tY_0.0c"
+        }
+       ]
+      },
+      "uuid": "e754cfa247a63c1984279d2d4ca97c82"
+     },
+     {
+      "block": "Z😀\\\\: \tY \\:\nX",
+      "input": [
+       {
+        "count": 3161,
+        "expression": "cY:€\tca/",
+        "kind": "tags"
+       },
+       {
+        "count": 0,
+        "kind": "invalid"
+       },
+       {
+        "count": 242070816,
+        "kind": "invalid"
+       },
+       {
+        "count": 0,
+        "expression": "___Y1",
+        "kind": "tags"
+       }
+      ],
+      "network_id": 2147483647,
+      "output": [
+       {
+        "block_runtime_id": 6,
+        "count": 24924,
+        "metadata": 818,
+        "network_id": 1162,
+        "user_data": "00000100000004002e632f620200000005002d6163220909005cf09f98802d222059"
+       }
+      ],
+      "priority": 26,
+      "recipe_id": "\n\nZ\n\t_\n0😀€éé-0\tZ-_9😀c:",
+      "unlock": null,
+      "uuid": "5dcbd5d7aa2d2f654ce6aa998d9be0b5"
+     }
+    ]
+   }
+  },
+  {
+   "body": "0323205839f09f9880095a09f09f9880202e592f2ef09f98802e09f09f98803a393a39c3a902060301046e616d65136d696e6563726166743a20205a2e58f09f9880aa90bb019af4d3a20501086974656d5f7461670e6d696e6563726166743a39585c30feff03e80201046e616d651c6d696e6563726166743a09622e30e282ac2e5c225a09583a312e62225ea80302a61e968aeba7e007042a0000020000000b000a62222f0959622f39310a0c005a3a0a59615f2d62c3a93a5902000000000001002fc4139875b2f4d23aee36210000020000000a00623ac3a92d2e2039202d09002f2ef09f98805f635f00000000c67bd384c31ce41d377a4d3283d0977f06302f3a392e39e60300000226092d3a09202e6261205a2e2e61223a3930632e632e6162595c302d63f09f98805c3af09f98800606090104746167731739c3a90a3131612e5a61225a392f5c5f5a2ef09f98805ffeff03b29fba0700feff03e2dc4901046e616d650e6d696e6563726166743a62e282acffffffff0fa080d305010474616773175f3961f09f98805920225a625a2d2e305a2d305f395c39feff03feffffff0f0104746167730b395af09f988062312e5f58feff030401046e616d65146d696e6563726166743a5a6239090939f09f9880fe028e0201086974656d5f7461671d6d696e6563726166743a63e282ac2f09092d5931205c0a205963223061feff03d8b9ea0b01046e616d65186d696e6563726166743a2e5c615c0a610a5c0a2058302f5fffffffff0f80800201046e616d65136d696e6563726166743a300a3a315cf09f98808480bd022e03a21d7fd59a03c2011a000001000000010039020000000200590a07003a2d62f09f9880c408451288d7de0b84262affff010a00000a0700646973706c61790804004e616d6507002f09390a205a30000000000000000000008606dcd2dc03c0103affff010a00000a0700646973706c61790804004e616d6505003a2e31625c00000200000002003a3a02000a5f0100000000000b0000000000000043ab7923db1cab7b9debe17f704554610b2e62f09f988059f09f9880d23800004a146262c3a92059305a6109625a5a6220220a0a392d06020301086974656d5f746167126d696e6563726166743a30315a20f09f9880feff037a01086974656d5f7461670e6d696e6563726166743af09f9880feff038ada2501047461677303315a61feff0398b88f0701b406e6885c82ebc4e40526ffff010a00000a0700646973706c61790804004e616d650300e282ac00000000000000000000c56de9a5d605341545efc7c1d34854f6012ffeff01010104000300023b397f89345ad7f1f0eb87346f454688ed17b716827abf324ea2afee0a3015f8ee10ff7f0213305c6163f09f9880c3a958582059592062620a050104746167732720620a2f303120612e223959c3a939e282ac305859220a5fe282ac395f3a31f09f988022e282acfeff036801046e616d650d6d696e6563726166743ae282acffffffff0f80800200feff03a20600feff030401086974656d5f746167176d696e6563726166743a2ec3a9615958c3a92e6131c3a9feff03aacdef4b019a036732e301ca0144ffff010a00000a0700646973706c61790804004e616d6504005c590a5f0000020000000600612d62e282ac0700612e585c2f2e390200000005003a0ae282ac0300e282aca81dc69f77c07c4ccb2b68b45c8f89250d2e0a205a2d622dc3a9e282ac63020102008a978ef706212d586361e282ac2f5fe282acc3a962396262612d0a31306359613a630a585c612e0801046e616d650f6d696e6563726166743a30f09f988096cff10d0101046e616d65196d696e6563726166743a5f5f20632d613a09623a2e59e282ac82f386151801046e616d65136d696e6563726166743a3a220a3a31c3a9c3a9ffffffff0fc8b81f01086974656d5f7461670c6d696e6563726166743a5a2dfeff038080020104746167730b39f09f9880f09f98806161feff039a1301086974656d5f7461670d6d696e6563726166743ac3a90afeff030001086974656d5f746167196d696e6563726166743a3a63225c5c632f612f632063095a63feff03da1701086974656d5f7461670e6d696e6563726166743a315c2e59feff0384dc2a0174de699ddfa901020a00000000000000000000b952ed7f24b4cad472a7cf04983b35c6063a5f3009c3a94c01060096010000000000000000",
+   "fields": {
+    "clear_recipes": false,
+    "multi": [
+     {
+      "network_id": 3053,
+      "uuid": "f1d75a34897f393b8846456f3487ebf0"
+     },
+     {
+      "network_id": 16383,
+      "uuid": "a24e32bf7a8216b710eef815300aeeaf"
+     }
+    ],
+    "shaped": [
+     {
+      "assume_symmetry": false,
+      "block": "0/:9.9",
+      "height": 3,
+      "input": [
+       {
+        "count": 707427597,
+        "kind": "name",
+        "metadata": 1532949,
+        "name": "minecraft:  Z.X😀"
+       },
+       {
+        "count": 180,
+        "kind": "item_tag",
+        "tag": "minecraft:9X\\0"
+       },
+       {
+        "count": 212,
+        "kind": "name",
+        "metadata": 47,
+        "name": "minecraft:\tb.0€.\\\"Z\tX:1.b\""
+       }
+      ],
+      "network_id": 2,
+      "output": [
+       {
+        "block_runtime_id": 2,
+        "count": 35478,
+        "metadata": 16258027,
+        "network_id": 1939,
+        "user_data": "0000020000000b000a62222f0959622f39310a0c005a3a0a59615f2d62c3a93a5902000000000001002f"
+       },
+       {
+        "block_runtime_id": 3511,
+        "count": 30104,
+        "metadata": 122993202,
+        "network_id": 1250,
+        "user_data": "0000020000000a00623ac3a92d2e2039202d09002f2ef09f98805f635f00000000"
+       }
+      ],
+      "priority": 243,
+      "recipe_id": " X9😀\tZ\t😀 .Y/.😀.\t😀:9:9é",
+      "unlock": null,
+      "uuid": "1de41cc384d37bc67f97d083324d7a37",
+      "width": 1
+     },
+     {
+      "assume_symmetry": false,
+      "block": ".b😀Y😀",
+      "height": 3,
+      "input": [
+       {
+        "count": 7817177,
+        "expression": "9é\n11a.Za\"Z9/\\_Z.😀_",
+        "kind": "tags"
+       },
+       {
+        "count": 603953,
+        "kind": "invalid"
+       },
+       {
+        "count": 5922832,
+        "kind": "name",
+        "metadata": -2147483648,
+        "name": "minecraft:b€"
+       },
+       {
+        "count": 2147483647,
+        "expression": "_9a😀Y \"ZbZ-.0Z-0_9\\9",
+        "kind": "tags"
+       },
+       {
+        "count": 2,
+        "expression": "9Z😀b1._X",
+        "kind": "tags"
+       },
+       {
+        "count": 135,
+        "kind": "name",
+        "metadata": 191,
+        "name": "minecraft:Zb9\t\t9😀"
+       },
+       {
+        "count": 12406380,
+        "kind": "item_tag",
+        "tag": "minecraft:c€/\t\t-Y1 \\\n Yc\"0a"
+       },
+       {
+        "count": 16384,
+        "kind": "name",
+        "metadata": -2147483648,
+        "name": "minecraft:.\\a\\\na\n\\\n X0/_"
+       },
+       {
+        "count": 23,
+        "kind": "name",
+        "metadata": 2596866,
+        "name": "minecraft:0\n:1\\😀"
+       }
+      ],
+      "network_id": 74,
+      "output": [
+       {
+        "block_runtime_id": 97,
+        "count": 54655,
+        "metadata": 410,
+        "network_id": 1873,
+        "user_data": "000001000000010039020000000200590a07003a2d62f09f9880"
+       },
+       {
+        "block_runtime_id": 2434,
+        "count": 4677,
+        "metadata": 24619912,
+        "network_id": 546,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d6507002f09390a205a3000000000000000000000"
+       },
+       {
+        "block_runtime_id": 1056,
+        "count": 53980,
+        "metadata": 476,
+        "network_id": 387,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d6505003a2e31625c00000200000002003a3a02000a5f0100000000000b00000000000000"
+       }
+      ],
+      "priority": 3625,
+      "recipe_id": "\t-:\t .ba Z..a\":90c.c.abY\\0-c😀\\:😀",
+      "unlock": null,
+      "uuid": "7bab1cdb2379ab43615445707fe1eb9d",
+      "width": 3
+     },
+     {
+      "assume_symmetry": true,
+      "block": "/",
+      "height": 1,
+      "input": [
+       {
+        "count": 61,
+        "kind": "item_tag",
+        "tag": "minecraft:01Z 😀"
+       },
+       {
+        "count": 308869,
+        "kind": "item_tag",
+        "tag": "minecraft:😀"
+       },
+       {
+        "count": 7466508,
+        "expression": "1Za",
+        "kind": "tags"
+       }
+      ],
+      "network_id": 3,
+      "output": [
+       {
+        "block_runtime_id": 776510145,
+        "count": 35046,
+        "metadata": 92,
+        "network_id": 410,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650300e282ac00000000000000000000"
+       }
+      ],
+      "priority": 16383,
+      "recipe_id": "bbé Y0Za\tbZZb \"\n\n9-",
+      "unlock": {
+       "context": 2,
+       "ingredients": []
+      },
+      "uuid": "153405d6a5e96dc5f65448d3c1c7ef45",
+      "width": 3
+     }
+    ],
+    "shapeless": [],
+    "user_data_shapeless": [
+     {
+      "block": ".\n Z-b-é€c",
+      "input": [
+       {
+        "count": 52,
+        "expression": " b\n/01 a.\"9Yé9€0XY\"\n_€9_:1😀\"€",
+        "kind": "tags"
+       },
+       {
+        "count": 16384,
+        "kind": "name",
+        "metadata": -2147483648,
+        "name": "minecraft:€"
+       },
+       {
+        "count": 401,
+        "kind": "invalid"
+       },
+       {
+        "count": 2,
+        "kind": "invalid"
+       },
+       {
+        "count": 79557461,
+        "kind": "item_tag",
+        "tag": "minecraft:.éaYXé.a1é"
+       }
+      ],
+      "network_id": 1860406154,
+      "output": [
+       {
+        "block_runtime_id": 101,
+        "count": 12903,
+        "metadata": 227,
+        "network_id": 205,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d6504005c590a5f0000020000000600612d62e282ac0700612e585c2f2e390200000005003a0ae282ac0300e282ac"
+       }
+      ],
+      "priority": 1,
+      "recipe_id": "0\\ac😀éXX YY bb\n",
+      "unlock": {
+       "context": 1,
+       "ingredients": []
+      },
+      "uuid": "4c7cc0779fc61da825898f5cb4682bcb"
+     },
+     {
+      "block": ":_0\té",
+      "input": [
+       {
+        "count": -1,
+        "kind": "name",
+        "metadata": 14562251,
+        "name": "minecraft:0😀"
+       },
+       {
+        "count": 12,
+        "kind": "name",
+        "metadata": 22076609,
+        "name": "minecraft:__ c-a:\tb:.Y€"
+       },
+       {
+        "count": 257572,
+        "kind": "name",
+        "metadata": -2147483648,
+        "name": "minecraft::\"\n:1éé"
+       },
+       {
+        "count": 16384,
+        "kind": "item_tag",
+        "tag": "minecraft:Z-"
+       },
+       {
+        "count": 1229,
+        "expression": "9😀😀aa",
+        "kind": "tags"
+       },
+       {
+        "count": 0,
+        "kind": "item_tag",
+        "tag": "minecraft:é\n"
+       },
+       {
+        "count": 1517,
+        "kind": "item_tag",
+        "tag": "minecraft::c\"\\\\c/a/c c\tZc"
+       },
+       {
+        "count": 349954,
+        "kind": "item_tag",
+        "tag": "minecraft:1\\.Y"
+       }
+      ],
+      "network_id": 150,
+      "output": [
+       {
+        "block_runtime_id": 1,
+        "count": 27102,
+        "metadata": 2781085,
+        "network_id": 58,
+        "user_data": "00000000000000000000"
+       }
+      ],
+      "priority": 38,
+      "recipe_id": "-Xca€/_€éb9bba-\n10cYa:c\nX\\a.",
+      "unlock": {
+       "context": 3,
+       "ingredients": []
+      },
+      "uuid": "d4cab4247fed52b9c6353b9804cfa772"
+     }
+    ]
+   }
+  },
+  {
+   "body": "0106c3a95ac3a92f02060300feff03949a1b01046e616d65126d696e6563726166743a5f3ac3a9f09f988080020000feff03c8abbe01018606f33ef5d3ba169e162e0000020000000a00635862e282ac5959302e0000010000000c00f09f98805c222e2df09f98800dc617b0d4020000873e53a1b6eb67c38f77b0fec1cbe60712f09f988063c3a95ae282ac39582f5f5a61589aa13501010200cb060327395c636120092d2d39c3a95c615c3063e282ac3a0a2d0a30300a3ac3a9092ff09f9880612ec3a90700feff03da990201086974656d5f746167166d696e6563726166743a5a092d2e09592063590a092dfeff0328010474616773062f58630a3158feff03caeb991701046e616d650f6d696e6563726166743ac3a96330618002b60c01086974656d5f7461671a6d696e6563726166743a62310a2f22312d625c395f22225c6122feff03c8f3b73c01086974656d5f7461670f6d696e6563726166743af09f988009feff038ef55501047461677310395cf09f9880616339313a5f302e2209feff03dc0202d612d85e8fa1a4ec02fc042a00000200000005005c395c2e620a0061635ce282ac2e633059010000000b00f09f98805c3a2f5a2e5a5fae07c819f801c0cb010a0000000000000000000003f82e3d88560ce72e8cd0e26f309f180de282ac6163613062c3a9222f39ec010102003e04095f22580101046e616d651c6d696e6563726166743a39312f580a3ac3a95c2d632f09e282ac3a58aa969a2dfeffffff0f0186067a94879914be1f12000000000000000000003259351058170100865e186bb5ec7da59e8d6d1c152b0f50075c3a3af09f9880b4fddd0a010001008001050a2e0a09090900feff03e20101086974656d5f746167126d696e6563726166743a6139612f095f5a58feff0390c8f00101046e616d65166d696e6563726166743a5c2d0922c3a931312f3a622010ffffffff0f01046e616d65146d696e6563726166743ac3a9c3a9e282ac226362feff01a5e7e0d30300feff03f2c6e4d30500feff038e9b050104746167731af09f98805f223a593a5c395f2fc3a9395cc3a963c3a9612e5f5afeff03f2ed2200feff03cc8ce9ea0701086974656d5f7461671d6d696e6563726166743a5922205c2e615f62585a61623a2e632d612d09feff03800202b21381519098499a5c130000000000000200000001002204005f2d6358d0059f926e0417000002000000020059090700582e59f09f988000000000e91a4493ff5fcd19e0846cfcc2d5c7d2082e5c09630a592022caf7ffb6010104008080808008000209f09f98805c620a6231070104746167730c2d2f302d092d396120390a20feff03fc93869b0c01046e616d651b6d696e6563726166743a205af09f98802ee282acf09f988061585cf8b2a10d922300feff030101046e616d651c6d696e6563726166743a61202d2f2d2d392e09f09f98802d5cc3a959e408d030010474616773195f5fc3a909226120e282ac2f63f09f988009c3a9582fe282acfeff03e6560104746167730131feff030401046e616d65166d696e6563726166743a5c5858392f622d22c3a95f0afc03a20302f00d9267d603b01d2b0000020000000900f09f988058310a632f0700f09f98805a3009010000000b00580ac3a92e585a6109305cc002d313bfc2208eb6a8d6010e0000010000000000010000000000eb080a51f47128bc1f456cd5b14f724d145f0a09612fc3a95a0a6320635f5f582e582d6161b2a4f62400c4ccfa3711630a2d2d0a30c3a939f09f988009635c5a0300feff03920300feff03f2e3971801047461677303e282acfeff03b2f4040188066224d9b114f48def1c18000001000000080062632239c3a90a200100000002003162ba4905e0e890ae20583b8beb2949ca45053031632e2dfeca0a0106001e0000000000000001",
+   "fields": {
+    "clear_recipes": true,
+    "multi": [],
+    "shaped": [
+     {
+      "assume_symmetry": true,
+      "block": "😀céZ€9X/_ZaX",
+      "height": 3,
+      "input": [
+       {
+        "count": 222858,
+        "kind": "invalid"
+       },
+       {
+        "count": 0,
+        "kind": "name",
+        "metadata": 128,
+        "name": "minecraft:_:é😀"
+       },
+       {
+        "count": 1559268,
+        "kind": "invalid"
+       }
+      ],
+      "network_id": 843,
+      "output": [
+       {
+        "block_runtime_id": 1423,
+        "count": 16115,
+        "metadata": 47098357,
+        "network_id": 387,
+        "user_data": "0000020000000a00635862e282ac5959302e0000010000000c00f09f98805c222e2df09f98800dc617b0d4020000"
+       }
+      ],
+      "priority": 436301,
+      "recipe_id": "éZé/",
+      "unlock": {
+       "context": 1,
+       "ingredients": []
+      },
+      "uuid": "c367ebb6a1533e8707e6cbc1feb0778f",
+      "width": 1
+     }
+    ],
+    "shapeless": [
+     {
+      "block": "€aca0bé\"/9",
+      "input": [
+       {
+        "count": 18029,
+        "kind": "invalid"
+       },
+       {
+        "count": 20,
+        "kind": "item_tag",
+        "tag": "minecraft:Z\t-.\tY cY\n\t-"
+       },
+       {
+        "count": 24328933,
+        "expression": "/Xc\n1X",
+        "kind": "tags"
+       },
+       {
+        "count": 795,
+        "kind": "name",
+        "metadata": 128,
+        "name": "minecraft:éc0a"
+       },
+       {
+        "count": 63372516,
+        "kind": "item_tag",
+        "tag": "minecraft:b1\n/\"1-b\\9_\"\"\\a\""
+       },
+       {
+        "count": 703815,
+        "kind": "item_tag",
+        "tag": "minecraft:😀\t"
+       },
+       {
+        "count": 174,
+        "expression": "9\\😀ac91:_0.\"\t",
+        "kind": "tags"
+       }
+      ],
+      "network_id": 62,
+      "output": [
+       {
+        "block_runtime_id": 318,
+        "count": 24280,
+        "metadata": 763957391,
+        "network_id": 1195,
+        "user_data": "00000200000005005c395c2e620a0061635ce282ac2e633059010000000b00f09f98805c3a2f5a2e5a5f"
+       },
+       {
+        "block_runtime_id": 13024,
+        "count": 6600,
+        "metadata": 248,
+        "network_id": 471,
+        "user_data": "00000000000000000000"
+       }
+      ],
+      "priority": 118,
+      "recipe_id": "9\\ca \t--9é\\a\\0c€:\n-\n00\n:é\t/😀a.é",
+      "unlock": {
+       "context": 1,
+       "ingredients": []
+      },
+      "uuid": "e70c56883d2ef803189f306fe2d08c2e"
+     },
+     {
+      "block": "\\::😀",
+      "input": [
+       {
+        "count": 2147483647,
+        "kind": "name",
+        "metadata": 47400341,
+        "name": "minecraft:91/X\n:é\\-c/\t€:X"
+       }
+      ],
+      "network_id": 128,
+      "output": [
+       {
+        "block_runtime_id": 2015,
+        "count": 38010,
+        "metadata": 330887,
+        "network_id": 387,
+        "user_data": "000000000000000000003259351058170100"
+       }
+      ],
+      "priority": 11255642,
+      "recipe_id": "\t_\"X",
+      "unlock": {
+       "context": 0,
+       "ingredients": []
+      },
+      "uuid": "a57decb56b185e86500f2b151c6d8d9e"
+     },
+     {
+      "block": ".\\\tc\nY \"",
+      "input": [
+       {
+        "count": 113,
+        "kind": "invalid"
+       },
+       {
+        "count": 1970696,
+        "kind": "item_tag",
+        "tag": "minecraft:a9a/\t_ZX"
+       },
+       {
+        "count": -2147483648,
+        "kind": "name",
+        "metadata": 8,
+        "name": "minecraft:\\-\t\"é11/:b "
+       },
+       {
+        "count": -490478035,
+        "kind": "name",
+        "metadata": 16383,
+        "name": "minecraft:éé€\"cb"
+       },
+       {
+        "count": 758944185,
+        "kind": "invalid"
+       },
+       {
+        "count": 42695,
+        "kind": "invalid"
+       },
+       {
+        "count": 285561,
+        "expression": "😀_\":Y:\\9_/é9\\écéa._Z",
+        "kind": "tags"
+       },
+       {
+        "count": 1051534118,
+        "kind": "invalid"
+       },
+       {
+        "count": 128,
+        "kind": "item_tag",
+        "tag": "minecraft:Y\" \\.a_bXZab:.c-a-\t"
+       }
+      ],
+      "network_id": 2147483648,
+      "output": [
+       {
+        "block_runtime_id": 5901,
+        "count": 20865,
+        "metadata": 1199120,
+        "network_id": 1241,
+        "user_data": "0000000000000200000001002204005f2d6358"
+       },
+       {
+        "block_runtime_id": 2,
+        "count": 37535,
+        "metadata": 110,
+        "network_id": 360,
+        "user_data": "000002000000020059090700582e59f09f988000000000"
+       }
+      ],
+      "priority": 191888869,
+      "recipe_id": "\n.\n\t\t",
+      "unlock": {
+       "context": 2,
+       "ingredients": []
+      },
+      "uuid": "19cd5fff93441ae9d2c7d5c2fc6c84e0"
+     }
+    ],
+    "user_data_shapeless": [
+     {
+      "block": "_\n\ta/éZ\nc c__X.X-aa",
+      "input": [
+       {
+        "count": 1638974718,
+        "expression": "-/0-\t-9a 9\n ",
+        "kind": "tags"
+       },
+       {
+        "count": 2249,
+        "kind": "name",
+        "metadata": 13905084,
+        "name": "minecraft: Z😀.€😀aX\\"
+       },
+       {
+        "count": -1,
+        "kind": "invalid"
+       },
+       {
+        "count": 3112,
+        "kind": "name",
+        "metadata": 562,
+        "name": "minecraft:a -/--9.\t😀-\\éY"
+       },
+       {
+        "count": 5555,
+        "expression": "__é\t\"a €/c😀\téX/€",
+        "kind": "tags"
+       },
+       {
+        "count": 2,
+        "expression": "1",
+        "kind": "tags"
+       },
+       {
+        "count": 209,
+        "kind": "name",
+        "metadata": 254,
+        "name": "minecraft:\\XX9/b-\"é_\n"
+       }
+      ],
+      "network_id": 117352004,
+      "output": [
+       {
+        "block_runtime_id": 1880,
+        "count": 26514,
+        "metadata": 470,
+        "network_id": 888,
+        "user_data": "0000020000000900f09f988058310a632f0700f09f98805a3009010000000b00580ac3a92e585a6109305c"
+       },
+       {
+        "block_runtime_id": 224726407,
+        "count": 5075,
+        "metadata": 532799,
+        "network_id": 160,
+        "user_data": "0000010000000000010000000000"
+       }
+      ],
+      "priority": 38717721,
+      "recipe_id": "😀\\b\nb1",
+      "unlock": null,
+      "uuid": "bc2871f4510a08eb4d724fb1d56c451f"
+     },
+     {
+      "block": "01c.-",
+      "input": [
+       {
+        "count": 201,
+        "kind": "invalid"
+       },
+       {
+        "count": 25360633,
+        "kind": "invalid"
+       },
+       {
+        "count": 40217,
+        "expression": "€",
+        "kind": "tags"
+       }
+      ],
+      "network_id": 30,
+      "output": [
+       {
+        "block_runtime_id": 30270330,
+        "count": 9314,
+        "metadata": 334041,
+        "network_id": 388,
+        "user_data": "000001000000080062632239c3a90a200100000002003162"
+       }
+      ],
+      "priority": 86719,
+      "recipe_id": "c\n--\n0é9😀\tc\\Z",
+      "unlock": {
+       "context": 3,
+       "ingredients": []
+      },
+      "uuid": "20ae90e8e00549ba45ca4929eb8b3b58"
+     }
+    ]
+   }
+  },
+  {
+   "body": "0211615ac3a95a5cf09f9880f09f988030092204040400feff03860401086974656d5f7461671b6d696e6563726166743a3931593a5c5961315a22c3a95909c3a961feff03c4d80601086974656d5f7461670d6d696e6563726166743a0ac3a9feff03b6df0c01046e616d651a6d696e6563726166743ae282ac5ce282ac31f09f98802e622d2000b8a60403f20c33f4b707900155ffff010a00000a0700646973706c61790804004e616d650800612f610a2e59222e0000020000000c00093ae282ac2d5c5f09395822090022305a30f09f98805c020000000900e282ac5a5a5c5c22300400e282ac58e81ee87f7ca6fba6bc012a0000020000000100090a002f5ff09f9880f09f9880020000000c0020630a625fe282ac2f3a2d5a010061e60272e18515080a0000000000000000000047c6d9b857da90e0a4b3eb97a2386da406303930585f39da9079010075192e2f583af09f98802f5f30310a5c2e0a5c2061632f615c592004040401086974656d5f746167176d696e6563726166743a2f30092e2f6222612f5a30c3a9feff03820101047461677311220958c3a95f610a582de282ac5f5cc3a9feff038ac61501046e616d650d6d696e6563726166743a62315afcfa01d6fc1d0104746167730ac3a9223a303a20392d20feff03f82c01a2091917e1ee8308b4c2efb6050a0000000000000000000057067ef0c8b8ec7f9b728e2f210a24c900c81c0100eaf00f0208f09f98802f312e300601046e616d65136d696e6563726166743a595a610a2f2f39c3a9b0f296180401046e616d651b6d696e6563726166743a610a6220f09f98802d2f3163582e595861daa4a805f60f00feff03c3a3eefd040104746167730bf09f98803a2f636258c3a9feff030a00feff03ffffffff0f01086974656d5f746167196d696e6563726166743a63303909e282ac62616158c3a92f5ffeff030203ee161511007c4affff010a00000a0700646973706c61790804004e616d6506005a205f305f390000010000000b00622d3a0a390931f09f9880020000000600585c31093a0a0a0059622f31220a63c3a9319a0544f0b9aebd8707ccc91830ffff010a00000a0700646973706c61790804004e616d65030022583a00000100000002003a310200000002005a620000a01119ce9e01a2b80127ffff010a00000a0700646973706c61790804004e616d650400f09f9880000000000000000000007c3504aaf074ffe430f6fe50eae3bd0d0d61592e220a0a300a595839c3a96c0001082f3062e282ac5863050104746167731c0a310959396263582d2dc3a92dc3a931e282ac5c585a3162f09f9880feff03740104746167731c585c635961626320632d2d63312f39225a200958310a095ae282ac39feff036c0104746167731c5c205a615a5f09c3a9c3a9222059393ac3a9313a5861f09f98802209feff03f602010474616773242f612e0909620a2e223a3a31e282ac5839205c6230e282ac2f3a2f5a3a5962306162585ffeff03b4a5a03601086974656d5f7461670a6d696e6563726166743afeff03ceeb4502cc02669dee0e02170000010000000900622d2e202d3a63095c010000000000fc1b9713ced5fea303fe013effff010a00000a0700646973706c61790804004e616d650700392f3922e282ac0000010000000900595fc3a9c3a9622d2e0100000007003a592ff09f9880acb4bb15d1325953c35f35932b57486d00d002002300010359585f0701086974656d5f746167166d696e6563726166743a095a0a30635920635f30595ffeff03e40501086974656d5f7461670a6d696e6563726166743afeff03fcaf0200feff03ae8dda6701046e616d651b6d696e6563726166743a2258220a393931e282ac61e282ac5f5c22f601c4e23d01086974656d5f746167196d696e6563726166743a202d3a2030c3a9092e5c62f09f9880feff03ceed2400feff03f6f3c333010474616773075c582e22e282acfeff03d2020296099169c0850392b4e1021d000001000000070061092d2d312061010000000800e282ac3131612d20ee1080fea3bc9836c2a80134ffff010a00000a0700646973706c61790804004e616d6505002e3a5c0a5a0000010000000a00c3a93931622f2d09203a00000000e5f61b2de588d69329b8c8557be5cc0f0a0a0a202e582239c3a963c20301000100340000000000000001",
+   "fields": {
+    "clear_recipes": true,
+    "multi": [],
+    "shaped": [
+     {
+      "assume_symmetry": true,
+      "block": "090X_9",
+      "height": 2,
+      "input": [
+       {
+        "count": 259,
+        "kind": "invalid"
+       },
+       {
+        "count": 54818,
+        "kind": "item_tag",
+        "tag": "minecraft:91Y:\\Ya1Z\"éY\téa"
+       },
+       {
+        "count": 104411,
+        "kind": "item_tag",
+        "tag": "minecraft:\né"
+       },
+       {
+        "count": 35228,
+        "kind": "name",
+        "metadata": 0,
+        "name": "minecraft:€\\€1😀.b- "
+       }
+      ],
+      "network_id": 117,
+      "output": [
+       {
+        "block_runtime_id": 72,
+        "count": 62515,
+        "metadata": 951,
+        "network_id": 825,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650800612f610a2e59222e0000020000000c00093ae282ac2d5c5f09395822090022305a30f09f98805c020000000900e282ac5a5a5c5c22300400e282ac58"
+       },
+       {
+        "block_runtime_id": 197451475,
+        "count": 32744,
+        "metadata": 124,
+        "network_id": 1972,
+        "user_data": "0000020000000100090a002f5ff09f9880f09f9880020000000c0020630a625fe282ac2f3a2d5a010061"
+       },
+       {
+        "block_runtime_id": 4,
+        "count": 57714,
+        "metadata": 2693,
+        "network_id": 179,
+        "user_data": "00000000000000000000"
+       }
+      ],
+      "priority": 992301,
+      "recipe_id": "aZéZ\\😀😀0\t\"",
+      "unlock": null,
+      "uuid": "e090da57b8d9c647a46d38a297ebb3a4",
+      "width": 2
+     },
+     {
+      "assume_symmetry": true,
+      "block": "",
+      "height": 2,
+      "input": [
+       {
+        "count": 65,
+        "kind": "item_tag",
+        "tag": "minecraft:/0\t./b\"a/Z0é"
+       },
+       {
+        "count": 176517,
+        "expression": "\"\tXé_a\nX-€_\\é",
+        "kind": "tags"
+       },
+       {
+        "count": 245547,
+        "kind": "name",
+        "metadata": 16062,
+        "name": "minecraft:b1Z"
+       },
+       {
+        "count": 2876,
+        "expression": "é\":0: 9- ",
+        "kind": "tags"
+       }
+      ],
+      "network_id": 260202,
+      "output": [
+       {
+        "block_runtime_id": 728625306,
+        "count": 5913,
+        "metadata": 16840545,
+        "network_id": 593,
+        "user_data": "00000000000000000000"
+       }
+      ],
+      "priority": 1828,
+      "recipe_id": "./X:😀/_01\n\\.\n\\ ac/a\\Y ",
+      "unlock": null,
+      "uuid": "7fecb8c8f07e0657c9240a212f8e729b",
+      "width": 2
+     }
+    ],
+    "shapeless": [
+     {
+      "block": "aY.\"\n\n0\nYX9é",
+      "input": [
+       {
+        "count": 2,
+        "kind": "name",
+        "metadata": 25353368,
+        "name": "minecraft:YZa\n//9é"
+       },
+       {
+        "count": 1019,
+        "kind": "name",
+        "metadata": 5572909,
+        "name": "minecraft:a\nb 😀-/1cX.YXa"
+       },
+       {
+        "count": -668846306,
+        "kind": "invalid"
+       },
+       {
+        "count": 5,
+        "expression": "😀:/cbXé",
+        "kind": "tags"
+       },
+       {
+        "count": -2147483648,
+        "kind": "invalid"
+       },
+       {
+        "count": 1,
+        "kind": "item_tag",
+        "tag": "minecraft:c09\t€baaXé/_"
+       }
+      ],
+      "network_id": 1,
+      "output": [
+       {
+        "block_runtime_id": 62,
+        "count": 4373,
+        "metadata": 0,
+        "network_id": 1463,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d6506005a205f305f390000010000000b00622d3a0a390931f09f9880020000000600585c31093a0a0a0059622f31220a63c3a931"
+       },
+       {
+        "block_runtime_id": 201318,
+        "count": 61508,
+        "metadata": 1894733625,
+        "network_id": 333,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d65030022583a00000100000002003a310200000002005a620000"
+       },
+       {
+        "block_runtime_id": 11793,
+        "count": 52761,
+        "metadata": 158,
+        "network_id": 1104,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650400f09f988000000000000000000000"
+       }
+      ],
+      "priority": 54,
+      "recipe_id": "😀/1.0",
+      "unlock": null,
+      "uuid": "e4ff74f0aa04357c0dbde3ea50fef630"
+     },
+     {
+      "block": "",
+      "input": [
+       {
+        "count": 58,
+        "expression": "\n1\tY9bcX--é-é1€\\XZ1b😀",
+        "kind": "tags"
+       },
+       {
+        "count": 54,
+        "expression": "X\\cYabc c--c1/9\"Z \tX1\n\tZ€9",
+        "kind": "tags"
+       },
+       {
+        "count": 187,
+        "expression": "\\ ZaZ_\téé\" Y9:é1:Xa😀\"\t",
+        "kind": "tags"
+       },
+       {
+        "count": 56887642,
+        "expression": "/a.\t\tb\n.\"::1€X9 \\b0€/:/Z:Yb0abX_",
+        "kind": "tags"
+       },
+       {
+        "count": 572135,
+        "kind": "item_tag",
+        "tag": "minecraft:"
+       }
+      ],
+      "network_id": 35,
+      "output": [
+       {
+        "block_runtime_id": 1,
+        "count": 40294,
+        "metadata": 1902,
+        "network_id": 166,
+        "user_data": "0000010000000900622d2e202d3a63095c010000000000"
+       },
+       {
+        "block_runtime_id": 127,
+        "count": 5015,
+        "metadata": 880782030,
+        "network_id": 1790,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650700392f3922e282ac0000010000000900595fc3a9c3a9622d2e0100000007003a592ff09f9880"
+       }
+      ],
+      "priority": 168,
+      "recipe_id": "/0b€Xc",
+      "unlock": null,
+      "uuid": "535932d115bbb4ac6d48572b93355fc3"
+     }
+    ],
+    "user_data_shapeless": [
+     {
+      "block": "\n\n .X\"9éc",
+      "input": [
+       {
+        "count": 370,
+        "kind": "item_tag",
+        "tag": "minecraft:\tZ\n0cY c_0Y_"
+       },
+       {
+        "count": 19454,
+        "kind": "item_tag",
+        "tag": "minecraft:"
+       },
+       {
+        "count": 108741463,
+        "kind": "invalid"
+       },
+       {
+        "count": 506018,
+        "kind": "name",
+        "metadata": 123,
+        "name": "minecraft:\"X\"\n991€a€_\\\""
+       },
+       {
+        "count": 301927,
+        "kind": "item_tag",
+        "tag": "minecraft: -: 0é\t.\\b😀"
+       },
+       {
+        "count": 54033659,
+        "kind": "invalid"
+       },
+       {
+        "count": 169,
+        "expression": "\\X.\"€",
+        "kind": "tags"
+       }
+      ],
+      "network_id": 52,
+      "output": [
+       {
+        "block_runtime_id": 2895113,
+        "count": 27025,
+        "metadata": 49856,
+        "network_id": 587,
+        "user_data": "000001000000070061092d2d312061010000000800e282ac3131612d20"
+       },
+       {
+        "block_runtime_id": 10785,
+        "count": 65152,
+        "metadata": 113647139,
+        "network_id": 1079,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d6505002e3a5c0a5a0000010000000a00c3a93931622f2d09203a00000000"
+       }
+      ],
+      "priority": 225,
+      "recipe_id": "YX_",
+      "unlock": {
+       "context": 0,
+       "ingredients": []
+      },
+      "uuid": "93d688e52d1bf6e50fcce57b55c8b829"
+     }
+    ]
+   }
+  },
+  {
+   "body": "0203e282ac06040601047461677309615ae282ac5a615a39feff03e4eb9d04010474616773186322585a633a595a20222d2263612e2d5f2d2f2ef09f9880feff03000104746167731261595a202f3a222e3961595820e282ac5863feff03f89fe372010474616773125a30095ae282ac30633009f09f9880095a39feff03b00201046e616d650c6d696e6563726166743a2d22b0030200feff0384d9a62302e41d0527e2a4058af2f0322bffff010a00000a0700646973706c61790804004e616d650500f09f98803a00000100000001006200000000ea089c638109e4c2f2282bffff010a00000a0700646973706c61790804004e616d65080058592f59f09f98800000000000000000000080cb299ffb6db90520a33327c199a507050a3a09613ae2090100840d283a392f22e282ac5f2ee282ac5a31c3a9e282ac3062c3a9592031f09f98802d5c6161e282ac612d2e0604060104746167730c090a09592d2d393961e282acfeff03a2e6f2010104746167731b62615f615f39e282acc3a9585c5ac3a9c3a95c5f3a58635fe282acfeff03a4be0101086974656d5f7461671d6d696e6563726166743a583a390ac3a93a62f09f9880592d392f0a312dfeff03b8a6810301086974656d5f746167186d696e6563726166743a5a2239f09f9880616122313a6159feff030800feff03f60100feff03ffffffff0f02ae12137a03b2fdc5082cffff010a00000a0700646973706c61790804004e616d650900c3a9c3a959f09f988000000000000000000000c006fac49e9e0daa2c0f0000000000000100000003003a0939f2c9006bb6751f60ea62e60f22563567055c3920392dffffffff0f00010200d491fd010000000000000000000001",
+   "fields": {
+    "clear_recipes": true,
+    "multi": [],
+    "shaped": [
+     {
+      "assume_symmetry": true,
+      "block": "\n:\ta:",
+      "height": 2,
+      "input": [
+       {
+        "count": 4438770,
+        "expression": "aZ€ZaZ9",
+        "kind": "tags"
+       },
+       {
+        "count": 0,
+        "expression": "c\"XZc:YZ \"-\"ca.-_-/.😀",
+        "kind": "tags"
+       },
+       {
+        "count": 120350716,
+        "expression": "aYZ /:\".9aYX €Xc",
+        "kind": "tags"
+       },
+       {
+        "count": 152,
+        "expression": "Z0\tZ€0c0\t😀\tZ9",
+        "kind": "tags"
+       },
+       {
+        "count": 1,
+        "kind": "name",
+        "metadata": 216,
+        "name": "minecraft:-\""
+       },
+       {
+        "count": 37017154,
+        "kind": "invalid"
+       }
+      ],
+      "network_id": 1668,
+      "output": [
+       {
+        "block_runtime_id": 53353605,
+        "count": 9989,
+        "metadata": 86626,
+        "network_id": 1906,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650500f09f98803a00000100000001006200000000"
+       },
+       {
+        "block_runtime_id": 42881202,
+        "count": 25500,
+        "metadata": 1153,
+        "network_id": 565,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d65080058592f59f09f988000000000000000000000"
+       }
+      ],
+      "priority": 625,
+      "recipe_id": "€",
+      "unlock": null,
+      "uuid": "05b96dfb9f29cb8007a599c12733a320",
+      "width": 3
+     },
+     {
+      "assume_symmetry": false,
+      "block": "\\9 9-",
+      "height": 2,
+      "input": [
+       {
+        "count": 1989009,
+        "expression": "\t\n\tY--99a€",
+        "kind": "tags"
+       },
+       {
+        "count": 12178,
+        "expression": "ba_a_9€éX\\Zéé\\_:Xc_€",
+        "kind": "tags"
+       },
+       {
+        "count": 3156380,
+        "kind": "item_tag",
+        "tag": "minecraft:X:9\né:b😀Y-9/\n1-"
+       },
+       {
+        "count": 4,
+        "kind": "item_tag",
+        "tag": "minecraft:Z\"9😀aa\"1:aY"
+       },
+       {
+        "count": 123,
+        "kind": "invalid"
+       },
+       {
+        "count": -2147483648,
+        "kind": "invalid"
+       }
+      ],
+      "network_id": 4147412,
+      "output": [
+       {
+        "block_runtime_id": 8961881,
+        "count": 31251,
+        "metadata": 3,
+        "network_id": 1175,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650900c3a9c3a959f09f988000000000000000000000"
+       },
+       {
+        "block_runtime_id": 2837,
+        "count": 50426,
+        "metadata": 216862,
+        "network_id": 416,
+        "user_data": "0000000000000100000003003a0939"
+       }
+      ],
+      "priority": -2147483648,
+      "recipe_id": ":9/\"€_.€Z1é€0béY 1😀-\\aa€a-.",
+      "unlock": {
+       "context": 1,
+       "ingredients": []
+      },
+      "uuid": "601f75b66b00c9f2673556220fe662ea",
+      "width": 3
+     }
+    ],
+    "shapeless": [],
+    "user_data_shapeless": []
+   }
+  },
+  {
+   "body": "03083a312d2e6339c3a904020201046e616d65136d696e6563726166743a5c2d096361625f20593cc40200feff03c4bcb30503ee07f1ffce439a040f0000000000000200000001002000009a138ad7ff7f981e3dffff010a00000a0700646973706c61790804004e616d650a005c635f0931315fe282ac000000000000020000000800392e20c3a93a3920040009632d3ad0129e05b601bc020a0000000000000000000003dbf4ed0677c6de0764dae2f77bd046032009613a0100eea30127e282ac39c3a96362582d2d2f0a58225a62e282ac2f092d5ac3a95f3131e282ac5f58c3a95861390606090104746167731d625a5f2062622f3a592de282ac59202ef09f98805f623161315961612dfeff030200feff038cba0b01046e616d65186d696e6563726166743ac3a90a5a2e22e282ac5a582d2e398c025801086974656d5f746167106d696e6563726166743a5961635f6162feff030401046e616d65186d696e6563726166743a2239e282ac2ef09f988020395c3a9c04fcf1fc0601046e616d65196d696e6563726166743a302e2f610ae282ac2d312fc3a90a62eeb10580800200feff038c8ac51400feff0380800201046e616d65126d696e6563726166743a2de282ac3a22202dcce39a14deca8b0502f4178eae008080023affff010a00000a0700646973706c61790804004e616d650200093a000000000000020000000900c3a9f09f988039c3a908000961585f635c2e2ee0097147d0bc162c0c0000010000000000000000004ced0754d74fa0481631595c11049e08030963390000009ac2072859582f590a09315a3af09f988009610a390a63306261e282ac2d5f2059632d2f395ae282ac582d5a06020301046e616d65156d696e6563726166743a3039315958392d622e222f02e60301086974656d5f7461671d6d696e6563726166743a0a5a09590a5c3a62096222315c612d30625809feff03800201046e616d650c6d696e6563726166743a5f3a9e03b0d26c02d01ebd890de6bf6132ffff010a00000a0700646973706c61790804004e616d6507002f3031305c313000000100000004005a5f6339010000000000a2027cf2ffffffff0ff2233effff010a00000a0700646973706c61790804004e616d6505002ef09f98800000020000000500e282ac0a6109002fc3a9c3a9f09f98800100000002005f3ac5db5f39bee4574c4713f5e4226d9bce0a63e282ac39c3a9e282ac92cafc020101000101010474616773055c0ae282acfeff0301e5ea290105315831312e05010474616773053a315c2059feff03faa60601086974656d5f746167146d696e6563726166743ac3a9315f222e615c2f39feff03c60101046e616d65156d696e6563726166743a2df09f98803a2ee282ac594a000104746167731b30202e39302f31582222390a63580a59593139f09f9880c3a9635cfeff03b2a87001086974656d5f746167106d696e6563726166743a612f5c302d2efeff03ca0203d61afd6b870c0419000001000000070061f09f9880635a0100000004002e623a20c80813e645fa07170000010000000400f09f9880010000000500315a2f225f9c0cee88d8edb6360135ffff010a00000a0700646973706c61790804004e616d6504002061632d00000200000001000a090020e282ac2f623939390000000041b0749e2957daef24c5b5614b84bd0f145930313a590939315963e282ac615c585ae282ac0a0100010101046e616d651c6d696e6563726166743a633063302d612d612d2d2062592259313159f006028805021da787bc958b0a92869455c5a92dcf92c70495a62189de08811df322d26dd1dd16e1a60102140a316362e282ac225a620a5a2fe282ac5c392e620500feff030400feff030a01086974656d5f7461671e6d696e6563726166743a592ff09f98802f5a61632f2ec3a93920f09f9880feff031a010474616773205c30302d300909612e2f63392f5c5ff09f988061e282ac2f0a090a5a300a0959feff03d60201086974656d5f7461670c6d696e6563726166743a5c5afeff03fe0101bc1c1492eddda3ae02fe012affff010a00000a0700646973706c61790804004e616d650700392f580963c3a900000000000000000000154c643c75fdfca265aa44728ceebc6a142031315820300ae282ac5820396320c3a95f63595e010600c8060f2062315c2fc3a9610a3162e282ac5c0200feff03b20200feff03a0e5d087050284181b9742e6960a29ffff010a00000a0700646973706c61790804004e616d650400585a316100000100000000000000000086066a7d1686d801340000020000000900612d5a2e5a62612059070020c3a95f592e30010000000c00313a625a59f09f9880e282ac484b52020000000061a2b1c1fda207824619f9a5fe2d0fd10f226330625cc3a9622239e282ac31631a010200f95a0000000000000000",
+   "fields": {
+    "clear_recipes": false,
+    "multi": [
+     {
+      "network_id": 583,
+      "uuid": "920a8b95bc87a71d92cf2da9c5559486"
+     },
+     {
+      "network_id": 166,
+      "uuid": "1d8108de8921a695e116ddd16dd222f3"
+     }
+    ],
+    "shaped": [
+     {
+      "assume_symmetry": true,
+      "block": " \ta",
+      "height": 1,
+      "input": [
+       {
+        "count": 162,
+        "kind": "name",
+        "metadata": 30,
+        "name": "minecraft:\\-\tcab_ Y"
+       },
+       {
+        "count": 5664546,
+        "kind": "invalid"
+       }
+      ],
+      "network_id": 20974,
+      "output": [
+       {
+        "block_runtime_id": 269,
+        "count": 65521,
+        "metadata": 8654,
+        "network_id": 503,
+        "user_data": "000000000000020000000100200000"
+       },
+       {
+        "block_runtime_id": 1932,
+        "count": 55178,
+        "metadata": 16383,
+        "network_id": 1229,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650a005c635f0931315fe282ac000000000000020000000800392e20c3a93a3920040009632d3a"
+       },
+       {
+        "block_runtime_id": 158,
+        "count": 1438,
+        "metadata": 182,
+        "network_id": 1192,
+        "user_data": "00000000000000000000"
+       }
+      ],
+      "priority": 29,
+      "recipe_id": ":1-.c9é",
+      "unlock": null,
+      "uuid": "dec67706edf4db0346d07bf7e2da6407",
+      "width": 2
+     },
+     {
+      "assume_symmetry": false,
+      "block": "\tc9",
+      "height": 3,
+      "input": [
+       {
+        "count": 1,
+        "expression": "bZ_ bb/:Y-€Y .😀_b1a1Yaa-",
+        "kind": "tags"
+       },
+       {
+        "count": 93830,
+        "kind": "invalid"
+       },
+       {
+        "count": 44,
+        "kind": "name",
+        "metadata": 134,
+        "name": "minecraft:é\nZ.\"€ZX-.9"
+       },
+       {
+        "count": 2,
+        "kind": "item_tag",
+        "tag": "minecraft:Yac_ab"
+       },
+       {
+        "count": 7314558,
+        "kind": "name",
+        "metadata": 270,
+        "name": "minecraft:\"9€.😀 9\\:"
+       },
+       {
+        "count": 16384,
+        "kind": "name",
+        "metadata": 44151,
+        "name": "minecraft:0./a\n€-1/é\nb"
+       },
+       {
+        "count": 21537414,
+        "kind": "invalid"
+       },
+       {
+        "count": 16384,
+        "kind": "invalid"
+       },
+       {
+        "count": 5337775,
+        "kind": "name",
+        "metadata": 21190886,
+        "name": "minecraft:-€:\" -"
+       }
+      ],
+      "network_id": 123162,
+      "output": [
+       {
+        "block_runtime_id": 16384,
+        "count": 44686,
+        "metadata": 0,
+        "network_id": 1530,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650200093a000000000000020000000900c3a9f09f988039c3a908000961585f635c2e2e"
+       },
+       {
+        "block_runtime_id": 22,
+        "count": 18289,
+        "metadata": 368208,
+        "network_id": 624,
+        "user_data": "000001000000000000000000"
+       }
+      ],
+      "priority": 0,
+      "recipe_id": "€9écbX--/\nX\"Zb€/\t-Zé_11€_XéXa9",
+      "unlock": null,
+      "uuid": "48a04fd75407ed4c089e04115c593116",
+      "width": 3
+     },
+     {
+      "assume_symmetry": true,
+      "block": "c€9é€",
+      "height": 1,
+      "input": [
+       {
+        "count": 243,
+        "kind": "name",
+        "metadata": 1,
+        "name": "minecraft:091YX9-b.\"/"
+       },
+       {
+        "count": 128,
+        "kind": "item_tag",
+        "tag": "minecraft:\nZ\tY\n\\:b\tb\"1\\a-0bX\t"
+       },
+       {
+        "count": 890008,
+        "kind": "name",
+        "metadata": 207,
+        "name": "minecraft:_:"
+       }
+      ],
+      "network_id": 685413,
+      "output": [
+       {
+        "block_runtime_id": 798707,
+        "count": 35261,
+        "metadata": 13,
+        "network_id": 1960,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d6507002f3031305c313000000100000004005a5f6339010000000000"
+       },
+       {
+        "block_runtime_id": 2297,
+        "count": 62076,
+        "metadata": 4294967295,
+        "network_id": 145,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d6505002ef09f98800000020000000500e282ac0a6109002fc3a9c3a9f09f98800100000002005f3a"
+       }
+      ],
+      "priority": 3117705,
+      "recipe_id": "YX/Y\n\t1Z:😀\ta\n9\nc0ba€-_ Yc-/9Z€X-Z",
+      "unlock": {
+       "context": 0,
+       "ingredients": [
+        {
+         "count": -1,
+         "expression": "\\\n€",
+         "kind": "tags"
+        }
+       ]
+      },
+      "uuid": "4c57e4be395fdbc5ce9b6d22e4f51347",
+      "width": 3
+     }
+    ],
+    "shapeless": [
+     {
+      "block": "Y01:Y\t91Yc€a\\XZ€",
+      "input": [
+       {
+        "count": 51645,
+        "expression": ":1\\ Y",
+        "kind": "tags"
+       },
+       {
+        "count": 99,
+        "kind": "item_tag",
+        "tag": "minecraft:é1_\".a\\/9"
+       },
+       {
+        "count": 0,
+        "kind": "name",
+        "metadata": 37,
+        "name": "minecraft:-😀:.€Y"
+       },
+       {
+        "count": 920089,
+        "expression": "0 .90/1X\"\"9\ncX\nYY19😀éc\\",
+        "kind": "tags"
+       },
+       {
+        "count": 165,
+        "kind": "item_tag",
+        "tag": "minecraft:a/\\0-."
+       }
+      ],
+      "network_id": 648,
+      "output": [
+       {
+        "block_runtime_id": 2,
+        "count": 27645,
+        "metadata": 1543,
+        "network_id": 1707,
+        "user_data": "000001000000070061f09f9880635a0100000004002e623a20"
+       },
+       {
+        "block_runtime_id": 509,
+        "count": 58899,
+        "metadata": 69,
+        "network_id": 548,
+        "user_data": "0000010000000400f09f9880010000000500315a2f225f"
+       },
+       {
+        "block_runtime_id": -1,
+        "count": 35054,
+        "metadata": 114144984,
+        "network_id": 782,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d6504002061632d00000200000001000a090020e282ac2f6239393900000000"
+       }
+      ],
+      "priority": 5,
+      "recipe_id": "1X11.",
+      "unlock": {
+       "context": 0,
+       "ingredients": [
+        {
+         "count": 1,
+         "kind": "name",
+         "metadata": 440,
+         "name": "minecraft:c0c0-a-a-- bY\"Y11Y"
+        }
+       ]
+      },
+      "uuid": "efda57299e74b0410fbd844b61b5c524"
+     }
+    ],
+    "user_data_shapeless": [
+     {
+      "block": " 11X 0\n€X 9c é_cY",
+      "input": [
+       {
+        "count": 2,
+        "kind": "invalid"
+       },
+       {
+        "count": 5,
+        "kind": "invalid"
+       },
+       {
+        "count": 13,
+        "kind": "item_tag",
+        "tag": "minecraft:Y/😀/Zac/.é9 😀"
+       },
+       {
+        "count": 171,
+        "expression": "\\00-0\t\ta./c9/\\_😀a€/\n\t\nZ0\n\tY",
+        "kind": "tags"
+       },
+       {
+        "count": 127,
+        "kind": "item_tag",
+        "tag": "minecraft:\\Z"
+       }
+      ],
+      "network_id": 840,
+      "output": [
+       {
+        "block_runtime_id": 127,
+        "count": 37396,
+        "metadata": 633925357,
+        "network_id": 1822,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650700392f580963c3a900000000000000000000"
+       }
+      ],
+      "priority": 47,
+      "recipe_id": "\n1cb€\"Zb\nZ/€\\9.b",
+      "unlock": {
+       "context": 3,
+       "ingredients": []
+      },
+      "uuid": "a2fcfd753c644c156abcee8c7244aa65"
+     },
+     {
+      "block": "\"c0b\\éb\"9€1c",
+      "input": [
+       {
+        "count": 153,
+        "kind": "invalid"
+       },
+       {
+        "count": 679090512,
+        "kind": "invalid"
+       }
+      ],
+      "network_id": 11641,
+      "output": [
+       {
+        "block_runtime_id": 83379,
+        "count": 38683,
+        "metadata": 66,
+        "network_id": 1538,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650400585a3161000001000000000000000000"
+       },
+       {
+        "block_runtime_id": 13827,
+        "count": 32106,
+        "metadata": 22,
+        "network_id": 387,
+        "user_data": "0000020000000900612d5a2e5a62612059070020c3a95f592e30010000000c00313a625a59f09f9880e282ac484b520200000000"
+       }
+      ],
+      "priority": 13,
+      "recipe_id": " b1\\/éa\n1b€\\",
+      "unlock": {
+       "context": 1,
+       "ingredients": []
+      },
+      "uuid": "8207a2fdc1b1a261d10f2dfea5f91946"
+     }
+    ]
+   }
+  },
+  {
+   "body": "000000000000000000000000",
+   "fields": {
+    "clear_recipes": false,
+    "multi": [],
+    "shaped": [],
+    "shapeless": [],
+    "user_data_shapeless": []
+   }
+  },
+  {
+   "body": "031d5809312d3a5920c3a92f2de282ac5939632f2d2e20313a61615a2e626204060601046e616d65126d696e6563726166743a61583030612e3a5afe010601046e616d65126d696e6563726166743a0a0a2d20f09f9880c68a4bb2f4c93c01046e616d650f6d696e6563726166743a31312f5863e4900d02010474616773195c3a395cf09f98800a633139220ae282ac6239582d2ee282acfeff03feedd40b01046e616d651c6d696e6563726166743a6163e282ac22f09f9880622e225c595cc3a9f28505800201086974656d5f746167176d696e6563726166743a0a3a200a2f2ef09f9880203062feff03ffffffff0f01c8149197f2f204b62a160000010000000a0058635909e282ac5cc3a90000000040c388bcd5aed146d66dd43ac95e52b6132df09f9880305a3022f09f9880206362595f5ac6b9ca010100a5c1b10e213af09f9880622e3ae282acc3a9392259093a39312ff09f98802d09622e222e580a06040601086974656d5f7461670e6d696e6563726166743a090a3159feff030801086974656d5f7461670f6d696e6563726166743a31f09f9880feff031e01086974656d5f746167106d696e6563726166743a09300a223939feff03d02801086974656d5f746167116d696e6563726166743ae282ac312f5c2dfeff03e20100feff03c81401086974656d5f746167136d696e6563726166743a2230c3a909395f222dfeff030e03a40b900f54c8f6920153ffff010a00000a0700646973706c61790804004e616d650a005cf09f9880225a2259300000020000000c000a5fc3a9316339593a3a205f0400e282ac3902000000090030e282ac595fe282ac050058f09f9880f019c1b58202dc3f37ffff010a00000a0700646973706c61790804004e616d65030061393a00000200000000000300092f5a010000000800610ae282ac5a2f31e0044ae842c41e3effff010a00000a0700646973706c61790804004e616d65050031f09f98800000010000000b00095ae282ac2e5f2ec3a909010000000700c3a93a3a5c2d20c3d26372b2691242a9ee059b070e99d3072e62222d300a5cb0d54b000100010201086974656d5f7461670a6d696e6563726166743afeff03a2dd0301086974656d5f7461670f6d696e6563726166743a5c5c22315cfeff0396930391bb92042009f09f98805831395c30390a5863613a31e282ac5ce282ac3a592e2de282ac5a04040401086974656d5f746167116d696e6563726166743a5c3130205a5959feff03fe0100feff03feff0101086974656d5f746167106d696e6563726166743a2d3159632f59feff030001086974656d5f7461670c6d696e6563726166743a3959feff035602fa0bbb5d72924b270000020000000100580a006361390930e282ac39090200000000000a0031c3a9315c39302e2d30b2031135b407b2e8c3f30344ffff010a00000a0700646973706c61790804004e616d650a005fc3a95f5c20392f315c00000200000004005f09c3a9070061225f3a31c3a9010000000600612f61e282acdbc49a66e9d094522d0b040e362fea590261391c00010400838fbcce02010ec3a9316130f09f98806263092f2f0401086974656d5f7461670f6d696e6563726166743a315c593a39feff0396e2a10300feff03860100feff03aef0b40100feff0392020386064a0eff7fd4f3e8012a000000000000020000000c002f2d6122f09f98805a5a5c5c08005f093062596339300000000000000080b419b3d9b201f8adc049220000010000000b0058302d0939e282ac2d583a01000000090061e282ac2ff09f9880a61788b1d3dbf504560a00000000000000000000c1041f5e4efe214393ad2762e53ea0d50d2e206220615c623962c3a9202e01010200c00100000000000000000001",
+   "fields": {
+    "clear_recipes": true,
+    "multi": [],
+    "shaped": [
+     {
+      "assume_symmetry": true,
+      "block": "-😀0Z0\"😀 cbY_Z",
+      "height": 3,
+      "input": [
+       {
+        "count": 3,
+        "kind": "name",
+        "metadata": 127,
+        "name": "minecraft:aX00a.:Z"
+       },
+       {
+        "count": 63520025,
+        "kind": "name",
+        "metadata": 615075,
+        "name": "minecraft:\n\n- 😀"
+       },
+       {
+        "count": 1,
+        "kind": "name",
+        "metadata": 107570,
+        "name": "minecraft:11/Xc"
+       },
+       {
+        "count": 12229503,
+        "expression": "\\:9\\😀\nc19\"\n€b9X-.€",
+        "kind": "tags"
+       },
+       {
+        "count": 128,
+        "kind": "name",
+        "metadata": 41337,
+        "name": "minecraft:ac€\"😀b.\"\\Y\\é"
+       },
+       {
+        "count": -2147483648,
+        "kind": "item_tag",
+        "tag": "minecraft:\n: \n/.😀 0b"
+       }
+      ],
+      "network_id": 30171301,
+      "output": [
+       {
+        "block_runtime_id": 2715,
+        "count": 38801,
+        "metadata": 80242,
+        "network_id": 1316,
+        "user_data": "0000010000000a0058635909e282ac5cc3a900000000"
+       }
+      ],
+      "priority": 1658467,
+      "recipe_id": "X\t1-:Y é/-€Y9c/-. 1:aaZ.bb",
+      "unlock": null,
+      "uuid": "46d1aed5bc88c340b6525ec93ad46dd6",
+      "width": 2
+     },
+     {
+      "assume_symmetry": false,
+      "block": ".b\"-0\n\\",
+      "height": 2,
+      "input": [
+       {
+        "count": 4,
+        "kind": "item_tag",
+        "tag": "minecraft:\t\n1Y"
+       },
+       {
+        "count": 15,
+        "kind": "item_tag",
+        "tag": "minecraft:1😀"
+       },
+       {
+        "count": 2600,
+        "kind": "item_tag",
+        "tag": "minecraft:\t0\n\"99"
+       },
+       {
+        "count": 113,
+        "kind": "item_tag",
+        "tag": "minecraft:€1/\\-"
+       },
+       {
+        "count": 1316,
+        "kind": "invalid"
+       },
+       {
+        "count": 7,
+        "kind": "item_tag",
+        "tag": "minecraft:\"0é\t9_\"-"
+       }
+      ],
+      "network_id": 8691089,
+      "output": [
+       {
+        "block_runtime_id": 1203620,
+        "count": 3984,
+        "metadata": 84,
+        "network_id": 722,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650a005cf09f9880225a2259300000020000000c000a5fc3a9316339593a3a205f0400e282ac3902000000090030e282ac595fe282ac050058f09f9880"
+       },
+       {
+        "block_runtime_id": 4078,
+        "count": 46529,
+        "metadata": 258,
+        "network_id": 1656,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d65030061393a00000200000000000300092f5a010000000800610ae282ac5a2f31"
+       },
+       {
+        "block_runtime_id": 1954,
+        "count": 59466,
+        "metadata": 66,
+        "network_id": 304,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d65050031f09f98800000010000000b00095ae282ac2e5f2ec3a909010000000700c3a93a3a5c2d20"
+       }
+      ],
+      "priority": 619864,
+      "recipe_id": ":😀b.:€é9\"Y\t:91/😀-\tb.\".X\n",
+      "unlock": {
+       "context": 0,
+       "ingredients": [
+        {
+         "count": 30545,
+         "kind": "item_tag",
+         "tag": "minecraft:"
+        },
+        {
+         "count": 25803,
+         "kind": "item_tag",
+         "tag": "minecraft:\\\\\"1\\"
+        }
+       ]
+      },
+      "uuid": "421269b27263d2c3d3990e079b05eea9",
+      "width": 3
+     },
+     {
+      "assume_symmetry": false,
+      "block": "a9",
+      "height": 2,
+      "input": [
+       {
+        "count": 127,
+        "kind": "item_tag",
+        "tag": "minecraft:\\10 ZYY"
+       },
+       {
+        "count": 16383,
+        "kind": "invalid"
+       },
+       {
+        "count": 0,
+        "kind": "item_tag",
+        "tag": "minecraft:-1Yc/Y"
+       },
+       {
+        "count": 43,
+        "kind": "item_tag",
+        "tag": "minecraft:9Y"
+       }
+      ],
+      "network_id": 701433731,
+      "output": [
+       {
+        "block_runtime_id": 4809,
+        "count": 23995,
+        "metadata": 114,
+        "network_id": 765,
+        "user_data": "0000020000000100580a006361390930e282ac39090200000000000a0031c3a9315c39302e2d30"
+       },
+       {
+        "block_runtime_id": 523794969,
+        "count": 13585,
+        "metadata": 948,
+        "network_id": 217,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650a005fc3a95f5c20392f315c00000200000004005f09c3a9070061225f3a31c3a9010000000600612f61e282ac"
+       }
+      ],
+      "priority": 14,
+      "recipe_id": "\t😀X19\\09\nXca:1€\\€:Y.-€Z",
+      "unlock": {
+       "context": 2,
+       "ingredients": []
+      },
+      "uuid": "5294d0e9669ac4db59ea2f360e040b2d",
+      "width": 2
+     }
+    ],
+    "shapeless": [
+     {
+      "block": ". b a\\b9bé .",
+      "input": [
+       {
+        "count": 3422347,
+        "kind": "item_tag",
+        "tag": "minecraft:1\\Y:9"
+       },
+       {
+        "count": 67,
+        "kind": "invalid"
+       },
+       {
+        "count": 1481751,
+        "kind": "invalid"
+       },
+       {
+        "count": 137,
+        "kind": "invalid"
+       }
+      ],
+      "network_id": 192,
+      "output": [
+       {
+        "block_runtime_id": 1907946,
+        "count": 3658,
+        "metadata": 16383,
+        "network_id": 387,
+        "user_data": "000000000000020000000c002f2d6122f09f98805a5a5c5c08005f093062596339300000000000000080"
+       },
+       {
+        "block_runtime_id": 77073276,
+        "count": 55731,
+        "metadata": 178,
+        "network_id": 1626,
+        "user_data": "0000010000000b0058302d0939e282ac2d583a01000000090061e282ac2ff09f9880"
+       },
+       {
+        "block_runtime_id": 43,
+        "count": 45448,
+        "metadata": 10317267,
+        "network_id": 1491,
+        "user_data": "00000000000000000000"
+       }
+      ],
+      "priority": -1,
+      "recipe_id": "é1a0😀bc\t//",
+      "unlock": {
+       "context": 1,
+       "ingredients": []
+      },
+      "uuid": "4321fe4e5e1f04c1d5a03ee56227ad93"
+     }
+    ],
+    "user_data_shapeless": []
+   }
+  },
+  {
+   "body": "010e5c3a5930633a092e22613a61612004060600feff030001086974656d5f7461671a6d696e6563726166743a5a5c0a30315cc3a9222e316209625931feff03feffffff0f01046e616d650c6d696e6563726166743ac3a9c2d22fb497c3b101010474616773055c09315f20feff03a4b20e01086974656d5f746167186d696e6563726166743a31225c2e09c3a92f20202dc3a962feff03feff0101086974656d5f7461671d6d696e6563726166743a2d09e282acc3a9225c22e282ac200a59e282acfeff03a4f34a01be1b8fbea588cf08920227ffff010a00000a0700646973706c61790804004e616d65000000000100000002005c300000000032f037a3b67bbbb3867909a5163eeb23009c12000100010301046e616d650d6d696e6563726166743a302e5ff8ede6fe0c8aa5b50200feff0382a5860601046e616d65166d696e6563726166743a395c2e3a5f203062c3a95a2fce93b4aa01881531021b5c5a2d302230202ec3a93a302e30612e6362c3a90a623af09f98800002d406887c3c020e00000100000002002d5a000000008a02a8d0d8a4870eb0ebe1024affff010a00000a0700646973706c61790804004e616d650900635a5f2e6131e282ac00000200000000000b005a2e5ac3a96209f09f9880020000000a002f095cc3a9e282ac5963010063ffe0944de54819de0de005991c6d83940a3a5a30635c5c3a093a5a8ead1a01000100f186bd4f02635a04010474616773123931585858e282ac0a61622f303961e282acfeff03fa1e00feff034e00feff03d0903b01046e616d65186d696e6563726166743a2e5f0931f09f98800af09f988009fe9b157401821853a5d388d335cab7390a000000000000000000002c12fc90f7592faedddda98f18554d670f222e63c3a9090a31585f583ae282acce0200e2f093a901012fac30ab4538a663747371ac7f95730cda06010d2f6363312e2d30585863586330020104746167731a635cc3a90a0a59315c625a5f202e312ec3a930f09f988022c3a9feff0390ec5300feff03de01038c176f23808001b81f190000010000000a00c3a90a315c2e2d2d596301000000010063f408fbb8ffffffff07f8b6cb3f250000010000000500222f2e5a2d020000000500f09f9880310b00e282ac305ac3a92d223161f410c60e2cffffffff0f1600000200000006005c625a203a5f0200220900000000dfe0df337c311f98ef447751bf666f710f31582f2d5858223a22f09f988031209801010200060000000000000000",
+   "fields": {
+    "clear_recipes": false,
+    "multi": [
+     {
+      "network_id": 858,
+      "uuid": "63a63845ab30ac2f0c73957fac717374"
+     }
+    ],
+    "shaped": [
+     {
+      "assume_symmetry": false,
+      "block": "",
+      "height": 3,
+      "input": [
+       {
+        "count": 0,
+        "kind": "invalid"
+       },
+       {
+        "count": 2147483647,
+        "kind": "item_tag",
+        "tag": "minecraft:Z\\\n01\\é\".1b\tbY1"
+       },
+       {
+        "count": 186148314,
+        "kind": "name",
+        "metadata": 390305,
+        "name": "minecraft:é"
+       },
+       {
+        "count": 117906,
+        "expression": "\\\t1_ ",
+        "kind": "tags"
+       },
+       {
+        "count": 16383,
+        "kind": "item_tag",
+        "tag": "minecraft:1\"\\.\té/  -éb"
+       },
+       {
+        "count": 613586,
+        "kind": "item_tag",
+        "tag": "minecraft:-\t€é\"\\\"€ \nY€"
+       }
+      ],
+      "network_id": 49,
+      "output": [
+       {
+        "block_runtime_id": 137,
+        "count": 48783,
+        "metadata": 18072613,
+        "network_id": 1759,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d65000000000100000002005c3000000000"
+       }
+      ],
+      "priority": 1166,
+      "recipe_id": "\\:Y0c:\t.\"a:aa ",
+      "unlock": {
+       "context": 0,
+       "ingredients": [
+        {
+         "count": 2533701,
+         "kind": "name",
+         "metadata": 1743575932,
+         "name": "minecraft:0._"
+        },
+        {
+         "count": 6342977,
+         "kind": "invalid"
+        },
+        {
+         "count": 1348,
+         "kind": "name",
+         "metadata": 178685159,
+         "name": "minecraft:9\\.:_ 0béZ/"
+        }
+       ]
+      },
+      "uuid": "b3bb7bb6a337f03223eb3e16a5097986",
+      "width": 2
+     }
+    ],
+    "shapeless": [
+     {
+      "block": ":Z0c\\\\:\t:Z",
+      "input": [],
+      "network_id": 166675313,
+      "output": [
+       {
+        "block_runtime_id": 1,
+        "count": 31880,
+        "metadata": 60,
+        "network_id": 426,
+        "user_data": "00000100000002002d5a00000000"
+       },
+       {
+        "block_runtime_id": 2898648,
+        "count": 53416,
+        "metadata": 29479512,
+        "network_id": 133,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650900635a5f2e6131e282ac00000200000000000b005a2e5ac3a96209f09f9880020000000a002f095cc3a9e282ac5963010063"
+       }
+      ],
+      "priority": 215879,
+      "recipe_id": "\\Z-0\"0 .é:0.0a.cbé\nb:😀",
+      "unlock": {
+       "context": 0,
+       "ingredients": []
+      },
+      "uuid": "de1948e54d94e0ff94836d1c9905e00d"
+     },
+     {
+      "block": "\".cé\t\n1X_X:€",
+      "input": [
+       {
+        "count": 1981,
+        "expression": "91XXX€\nab/09a€",
+        "kind": "tags"
+       },
+       {
+        "count": 39,
+        "kind": "invalid"
+       },
+       {
+        "count": 484392,
+        "kind": "invalid"
+       },
+       {
+        "count": 58,
+        "kind": "name",
+        "metadata": 173823,
+        "name": "minecraft:._\t1😀\n😀\t"
+       }
+      ],
+      "network_id": 354744418,
+      "output": [
+       {
+        "block_runtime_id": 470501,
+        "count": 42323,
+        "metadata": 112510035,
+        "network_id": 1537,
+        "user_data": "00000000000000000000"
+       }
+      ],
+      "priority": 167,
+      "recipe_id": "cZ",
+      "unlock": null,
+      "uuid": "ae2f59f790fc122c674d55188fa9dddd"
+     }
+    ],
+    "user_data_shapeless": [
+     {
+      "block": "1X/-XX\":\"😀1 ",
+      "input": [
+       {
+        "count": 686856,
+        "expression": "c\\é\n\nY1\\bZ_ .1.é0😀\"é",
+        "kind": "tags"
+       },
+       {
+        "count": 111,
+        "kind": "invalid"
+       }
+      ],
+      "network_id": 6,
+      "output": [
+       {
+        "block_runtime_id": 2012,
+        "count": 9071,
+        "metadata": 16384,
+        "network_id": 1478,
+        "user_data": "0000010000000a00c3a90a315c2e2d2d596301000000010063"
+       },
+       {
+        "block_runtime_id": 66678204,
+        "count": 47355,
+        "metadata": 2147483647,
+        "network_id": 570,
+        "user_data": "0000010000000500222f2e5a2d020000000500f09f9880310b00e282ac305ac3a92d223161"
+       },
+       {
+        "block_runtime_id": -2147483648,
+        "count": 3782,
+        "metadata": 44,
+        "network_id": 1082,
+        "user_data": "00000200000006005c625a203a5f0200220900000000"
+       }
+      ],
+      "priority": 76,
+      "recipe_id": "/cc1.-0XXcXc0",
+      "unlock": {
+       "context": 1,
+       "ingredients": []
+      },
+      "uuid": "981f317c33dfe0df716f66bf517744ef"
+     }
+    ]
+   }
+  },
+  {
+   "body": "011a0a3a63c3a90a590a2f313962c3a90a31f09f98800a62f09f988004060601046e616d65136d696e6563726166743af09f98806161225a636eb80200feff0304010474616773225920585f623a58f09f98805a5a3a302d0a5c62313022222d635a5f5c2009582e5a31feff03fc1901046e616d65126d696e6563726166743a2d5f2e58612059228cfe83ac02d00201046e616d65166d696e6563726166743a5c2e302e226358585c20c3a9a4faea8202d6cb2700feff03d25e03860c643f058e1e0a00000000000000000000860600e6af8c05b8ce011a00000100000006006259c3a93909000000006e23000000000000ec144687528af82b1f0000020000000800f09f9880303a612f09003931612e63c3a9310a0000000084c8d9f94eac0f3fd3b33771a173688302c3a9000101000100ddd917030939c3a95f09f09f98800700feff038e0b01086974656d5f7461671c6d696e6563726166743af09f9880312e5fc3a9612f090a63592e225ffeff030200feff030a010474616773133a632df09f98802d0939222239225f615f5961feff03feffffff0f01046e616d650f6d696e6563726166743a3022633a62cabd30e5cea2fa0901086974656d5f746167136d696e6563726166743a2f2d5c0ae282ac2d2dfeff03929f0301086974656d5f7461671c6d696e6563726166743a3a2e5a2e092d620963f09f9880586239305cfeff03e6e50101c21efa040782fe0823000002000000000002005f5c0200000007002058395ce282ac08003959093af09f9880196374678c0f5fe00b59043d7f6617cf130a2e582ee282ac2f3a39305a395f200a2d622f92fed52b010400ffffffff07245a2f63612220092ff09f9880590a3a09202d59205f2d0a2d2d585fe282ac310962e282ac0003a40f6fcb808001808002200000020000000c005f0a582f5af09f98805f632d060030f09f98805800000000e213e6c1f68fa5cb07000a00000000000000000000da033307ff7f000d000000000000010000000100202aff00e13450ab0d5fd3619383e1f06609312f2e2e095c5c2e39f20200631a6230c3a962632f5a5a0a5af09f98806122e282ac62393a3a580a0601046e616d650a6d696e6563726166743a88d102b833010474616773015ffeff03620104746167731a2022625fc3a958092d315939e282ac2222595930612d2f316309feff03b2b10200feff03fcd9b5980200feff038080020104746167732059e282ac5c2f5f3a5fc3a9e282ac583ac3a959615f5c3131c3a9205c09200a22feff03bcba0e03c40e20de0188a087011d0000010000000900615a633009f09f9880010000000600630963e282aca21cd624e680119dc48a9c093dffff010a00000a0700646973706c61790804004e616d650400222d2f390000010000000000020000000a0039222d63f09f98805a5a060031e282ac5c22bc0cd25864f8cab0012200000200000005002df09f98800700585c5a5861310a020000000200313102005c3af5c17686062cc894ecdc82ae5ddf713714595959302d0a58e282ac5cf09f9880615f615f62d8bda0840d010001008ce20c00022863592f63632f58305f615a61302f0a622d585f2d625f31582f58c3a92d2f0a222d635f59f09f98800200feff038c0100feff03eea5e80501d603c229e7f9da60f4e028240000020000000c00305c3159e282ac222f5f595c01002e010000000700315c2e59e282ac1546ec737438e2da736497e1f60d6418020a6180020102008b011259305f225af09f9880c3a96159c3a93a5a300201046e616d65146d696e6563726166743ae282acf09f988030612d98e2857b0000feff038002029c1ff2065b2e3bffff010a00000a0700646973706c61790804004e616d650900e282ac5f592022302000000200000000000b005a5a625f2d0a5c2e39222e000000008606d50e31c0eae4541200000000000000000000547f4c0d000000008db24b17a8c3693323ca3dc85d106dca07223a5a225f635ffefbc226010400250000000000000000",
+   "fields": {
+    "clear_recipes": false,
+    "multi": [],
+    "shaped": [
+     {
+      "assume_symmetry": true,
+      "block": "é",
+      "height": 3,
+      "input": [
+       {
+        "count": 156,
+        "kind": "name",
+        "metadata": 55,
+        "name": "minecraft:😀aa\"Zc"
+       },
+       {
+        "count": 2,
+        "kind": "invalid"
+       },
+       {
+        "count": 1662,
+        "expression": "Y X_b:X😀ZZ:0-\n\\b10\"\"-cZ_\\ \tX.Z1",
+        "kind": "tags"
+       },
+       {
+        "count": 168,
+        "kind": "name",
+        "metadata": 314605446,
+        "name": "minecraft:-_.Xa Y\""
+       },
+       {
+        "count": 324331,
+        "kind": "name",
+        "metadata": 271408786,
+        "name": "minecraft:\\.0.\"cXX\\ é"
+       },
+       {
+        "count": 6057,
+        "kind": "invalid"
+       }
+      ],
+      "network_id": 388317,
+      "output": [
+       {
+        "block_runtime_id": 1927,
+        "count": 16228,
+        "metadata": 5,
+        "network_id": 771,
+        "user_data": "00000000000000000000"
+       },
+       {
+        "block_runtime_id": 13212,
+        "count": 58880,
+        "metadata": 83503,
+        "network_id": 387,
+        "user_data": "00000100000006006259c3a93909000000006e23000000000000"
+       },
+       {
+        "block_runtime_id": 359941,
+        "count": 34630,
+        "metadata": 82,
+        "network_id": 1334,
+        "user_data": "0000020000000800f09f9880303a612f09003931612e63c3a9310a00000000"
+       }
+      ],
+      "priority": 0,
+      "recipe_id": "\n:cé\nY\n/19bé\n1😀\nb😀",
+      "unlock": {
+       "context": 0,
+       "ingredients": []
+      },
+      "uuid": "3f0fac4ef9d9c884836873a17137b3d3",
+      "width": 2
+     }
+    ],
+    "shapeless": [
+     {
+      "block": "\n.X.€/:90Z9_ \n-b/",
+      "input": [
+       {
+        "count": 711,
+        "kind": "invalid"
+       },
+       {
+        "count": 1,
+        "kind": "item_tag",
+        "tag": "minecraft:😀1._éa/\t\ncY.\"_"
+       },
+       {
+        "count": 5,
+        "kind": "invalid"
+       },
+       {
+        "count": 2147483647,
+        "expression": ":c-😀-\t9\"\"9\"_a_Ya",
+        "kind": "tags"
+       },
+       {
+        "count": -1336169395,
+        "kind": "name",
+        "metadata": 397157,
+        "name": "minecraft:0\"c:b"
+       },
+       {
+        "count": 26569,
+        "kind": "item_tag",
+        "tag": "minecraft:/-\\\n€--"
+       },
+       {
+        "count": 14707,
+        "kind": "item_tag",
+        "tag": "minecraft::.Z.\t-b\tc😀Xb90\\"
+       }
+      ],
+      "network_id": 2147483647,
+      "output": [
+       {
+        "block_runtime_id": 73601,
+        "count": 1274,
+        "metadata": 7,
+        "network_id": 1953,
+        "user_data": "000002000000000002005f5c0200000007002058395ce282ac08003959093af09f9880"
+       }
+      ],
+      "priority": 45793161,
+      "recipe_id": "9é_\t😀",
+      "unlock": {
+       "context": 2,
+       "ingredients": []
+      },
+      "uuid": "e05f0f8c67746319cf17667f3d04590b"
+     },
+     {
+      "block": "1/..\t\\\\.9",
+      "input": [],
+      "network_id": 99,
+      "output": [
+       {
+        "block_runtime_id": 16384,
+        "count": 52079,
+        "metadata": 16384,
+        "network_id": 978,
+        "user_data": "0000020000000c005f0a582f5af09f98805f632d060030f09f98805800000000"
+       },
+       {
+        "block_runtime_id": 0,
+        "count": 49638,
+        "metadata": 2036942838,
+        "network_id": 1265,
+        "user_data": "00000000000000000000"
+       },
+       {
+        "block_runtime_id": 0,
+        "count": 1843,
+        "metadata": 16383,
+        "network_id": 237,
+        "user_data": "00000000000001000000010020"
+       }
+      ],
+      "priority": 185,
+      "recipe_id": "Z/ca\" \t/😀Y\n:\t -Y _-\n--X_€1\tb€",
+      "unlock": null,
+      "uuid": "0dab5034e100ff2a66f0e1839361d35f"
+     },
+     {
+      "block": "YYY0-\nX€\\😀a_a_b",
+      "input": [
+       {
+        "count": 3292,
+        "kind": "name",
+        "metadata": 21572,
+        "name": "minecraft:"
+       },
+       {
+        "count": 49,
+        "expression": "_",
+        "kind": "tags"
+       },
+       {
+        "count": 19545,
+        "expression": " \"b_éX\t-1Y9€\"\"YY0a-/1c\t",
+        "kind": "tags"
+       },
+       {
+        "count": 294041214,
+        "kind": "invalid"
+       },
+       {
+        "count": 16384,
+        "kind": "invalid"
+       },
+       {
+        "count": 118430,
+        "expression": "Y€\\/_:_é€X:éYa_\\11é \\\t \n\"",
+        "kind": "tags"
+       }
+      ],
+      "network_id": 209164,
+      "output": [
+       {
+        "block_runtime_id": 1107972,
+        "count": 56864,
+        "metadata": 1,
+        "network_id": 930,
+        "user_data": "0000010000000900615a633009f09f9880010000000600630963e282ac"
+       },
+       {
+        "block_runtime_id": -1237405967,
+        "count": 9430,
+        "metadata": 278630,
+        "network_id": 1809,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650400222d2f390000010000000000020000000a0039222d63f09f98805a5a060031e282ac5c22"
+       },
+       {
+        "block_runtime_id": 1446588,
+        "count": 22738,
+        "metadata": 100,
+        "network_id": 798,
+        "user_data": "00000200000005002df09f98800700585c5a5861310a020000000200313102005c3a"
+       }
+      ],
+      "priority": 1749290860,
+      "recipe_id": "b0ébc/ZZ\nZ😀a\"€b9::X\n",
+      "unlock": {
+       "context": 0,
+       "ingredients": []
+      },
+      "uuid": "94c82c068676c1f53771df5dae82dcec"
+     }
+    ],
+    "user_data_shapeless": [
+     {
+      "block": "\na",
+      "input": [
+       {
+        "count": 70,
+        "kind": "invalid"
+       },
+       {
+        "count": 6097271,
+        "kind": "invalid"
+       }
+      ],
+      "network_id": 139,
+      "output": [
+       {
+        "block_runtime_id": 333882,
+        "count": 10690,
+        "metadata": 202816743,
+        "network_id": 235,
+        "user_data": "0000020000000c00305c3159e282ac222f5f595c01002e010000000700315c2e59e282ac"
+       }
+      ],
+      "priority": 128,
+      "recipe_id": "cY/cc/X0_aZa0/\nb-X_-b_1X/Xé-/\n\"-c_Y😀",
+      "unlock": {
+       "context": 1,
+       "ingredients": []
+      },
+      "uuid": "dae2387473ec461518640df6e1976473"
+     },
+     {
+      "block": "\":Z\"_c_",
+      "input": [
+       {
+        "count": 0,
+        "kind": "name",
+        "metadata": 129022092,
+        "name": "minecraft:€😀0a-"
+       },
+       {
+        "count": 128,
+        "kind": "invalid"
+       }
+      ],
+      "network_id": 37,
+      "output": [
+       {
+        "block_runtime_id": 23,
+        "count": 1778,
+        "metadata": 91,
+        "network_id": 1998,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650900e282ac5f592022302000000200000000000b005a5a625f2d0a5c2e39222e00000000"
+       },
+       {
+        "block_runtime_id": 88906400,
+        "count": 3797,
+        "metadata": 49,
+        "network_id": 387,
+        "user_data": "00000000000000000000547f4c0d00000000"
+       }
+      ],
+      "priority": 40394495,
+      "recipe_id": "Y0_\"Z😀éaYé:Z0",
+      "unlock": {
+       "context": 2,
+       "ingredients": []
+      },
+      "uuid": "3369c3a8174bb28dca6d105dc83dca23"
+     }
+    ]
+   }
+  },
+  {
+   "body": "0326c3a92e6139c3a9220a315c0a2f59e282ac593a5fc3a9e282ac0a315c0a622d0a3a58302e2f5904020201046e616d650d6d696e6563726166743ae282acbd8ab78a0effffffff0f01086974656d5f7461670e6d696e6563726166743a092e2e0afeff03d20103a2031a9d028080020a00000000000000000000cc0dd0fcff7f0a18000000000000010000000c00c3a9f09f98806220f09f9880de137f489a01241b0000020000000900610a6322593ae282ac04000a2f2e59000000009eeed3f7ea8d615910c8c0372f1d95d10d22612d39f09f98802f2039585c1c010001180a612d0959303909092f31625a5f2f580a2d2e092e58302e04060601046e616d651c6d696e6563726166743a5c3a59302dc3a93a5c5f2e61203a625f202f94bb0b942a00feff030201086974656d5f7461671c6d696e6563726166743a31313a5a092ee282ac0a585822c3a9e282acfeff03faeb6501086974656d5f7461671a6d696e6563726166743a302d22e282ac30f09f9880c3a963c3a9feff039e0101086974656d5f746167156d696e6563726166743a30623a595f630af09f9880feff03fe01010474616773232f0ae282ac2e0a61205f6109626231395858395c583a580a09303a39c3a90a5f2d5822feff030002aa1cba8db20188012500000100000004005ae282ac020000000900c3a9e282ac6262625f08003a39c3a909e282acdc0e0b8cf401a0f3917a2a00000200000009002ef09f988009582d590c005a3a6239e282ac5820e282ac01000000050058c3a92222ab6410b35754b480e11b013f34403e6403612d3102010100010200feff030000feff0300fec89e520a5f61582d0a20f09f988002060301046e616d650b6d696e6563726166743a5a8eb1a1aa0ac6f9b1a1020104746167731e22582e595ce282ac2e632259632e610a313a095839e282acf09f98800a09feff03a698e82c01047461677327f09f9880610931625a2f5a5f2ec3a93939315a622d5931622ee282ac30630a2ee282acf09f9880feff03fa4302d6076607fcff9001f6a21b2dffff010a00000a0700646973706c61790804004e616d6506003a58395a09200000000000000200000000000000c8123aff950ddae802140000000000000100000008002d5ce282ac2d595a1e67ea9f09ead3d176555301a3c2ef6b0d222263e282ac6158583ae282acf0c7be12010100010300feff03dc0100feff03e40601046e616d650b6d696e6563726166743a5cf8e1d0b90374ba90d4290222312f2d593a5f31e282ac595fc3a958c3a909e282ac5f5f3963095859583a2f202f39040104746167730f5ff09f9880223131312ef09f988058feff033201046e616d650d6d696e6563726166743a635f20caa001880301086974656d5f7461670e6d696e6563726166743a6120592ffeff03d6af3c01086974656d5f746167106d696e6563726166743ac3a93a585c2ffeff031e018004405c9501aae3060a00000000000000000000076044c1a9c867dad41888b2332448ec0e5c633af09f98802f2d623a300a39b2010100010301046e616d651d6d696e6563726166743a5959582e2209e282acf09f98806220f09f988092b3040401047461677319e282ac315ac3a93a58f09f988062205fc3a95f2e61f09f9880feff03e002010474616773025a0afeff03feffffff0f011831c3a92f30615c585a59f09f98802e3a592f09632de282ac0900feff03ecd50101046e616d65126d696e6563726166743a31095f63f09f9880f2a6f5e405eeac921701046e616d65146d696e6563726166743a2d62316258c3a96222209002cc8fbe920600feff03800201086974656d5f7461670e6d696e6563726166743ac3a9c3a9feff03b2b5e91100feff03f8e20601086974656d5f746167176d696e6563726166743a5c5c2e3059630a0a63f09f9880feff030001086974656d5f746167106d696e6563726166743a0a5a2d582031feff03160104746167731830f09f988058315c580939390ae282ac305f5962582ec3a9feff03b80303ee129822ffb28301e8d9980635ffff010a00000a0700646973706c61790804004e616d650400f09f9880000000000000010000000c000961225c62f09f9880610920941aa8f7b8020c0a00000000000000000000bc06103098d3de8d01ce011a0000010000000b005f22626159095f2f2e092e010000000100595d9cf77ab8189c7e20132d9cba1dab7c103a22635a5c590a5c0a3a31e282ac310ac68da230010600280002152209392e620958633a5830c3a92e5a3a2ef09f98800101086974656d5f7461670a6d696e6563726166743afeff03d18ba0e5050196154a8b04c8010a000000000000000000004da9c4f59af48c11ef7534e280e68f591222c3a95a2dc3a9220ac3a9222f590a39205a28010600cee56f146122202ee282ac615c595ac3a95f6239f09f98800101086974656d5f7461670f6d696e6563726166743a63f09f9880feff0300029a1cce77ab01cc0f1300000100000007002030f09f98806100000000ba1b0886b089d0db018a0349ffff010a00000a0700646973706c61790804004e616d6507003a2e0939392f2000000200000003005c632f02005c3902000000070009c3a9590930590b0031205ff09f988063e282ac0995187bceb6142e48576436a62197fa072d2f5c5f595c3980d432010600c5010000000000000000",
+   "fields": {
+    "clear_recipes": false,
+    "multi": [],
+    "shaped": [
+     {
+      "assume_symmetry": true,
+      "block": "\"a-9😀/ 9X\\",
+      "height": 1,
+      "input": [
+       {
+        "count": -2147483648,
+        "kind": "name",
+        "metadata": -1889985183,
+        "name": "minecraft:€"
+       },
+       {
+        "count": 105,
+        "kind": "item_tag",
+        "tag": "minecraft:\t..\n"
+       }
+      ],
+      "network_id": 1,
+      "output": [
+       {
+        "block_runtime_id": 16384,
+        "count": 40218,
+        "metadata": 2,
+        "network_id": 209,
+        "user_data": "00000000000000000000"
+       },
+       {
+        "block_runtime_id": 5,
+        "count": 64720,
+        "metadata": 16383,
+        "network_id": 870,
+        "user_data": "000000000000010000000c00c3a9f09f98806220f09f9880"
+       },
+       {
+        "block_runtime_id": 18,
+        "count": 18559,
+        "metadata": 154,
+        "network_id": 1263,
+        "user_data": "0000020000000900610a6322593ae282ac04000a2f2e5900000000"
+       }
+      ],
+      "priority": 14,
+      "recipe_id": "é.a9é\"\n1\\\n/Y€Y:_é€\n1\\\nb-\n:X0./Y",
+      "unlock": null,
+      "uuid": "59618deaf7d3ee9ed1951d2f37c0c810",
+      "width": 2
+     },
+     {
+      "assume_symmetry": true,
+      "block": "a-1",
+      "height": 3,
+      "input": [
+       {
+        "count": 2698,
+        "kind": "name",
+        "metadata": 93898,
+        "name": "minecraft:\\:Y0-é:\\_.a :b_ /"
+       },
+       {
+        "count": 1,
+        "kind": "invalid"
+       },
+       {
+        "count": 834301,
+        "kind": "item_tag",
+        "tag": "minecraft:11:Z\t.€\nXX\"é€"
+       },
+       {
+        "count": 79,
+        "kind": "item_tag",
+        "tag": "minecraft:0-\"€0😀écé"
+       },
+       {
+        "count": 127,
+        "kind": "item_tag",
+        "tag": "minecraft:0b:Y_c\n😀"
+       },
+       {
+        "count": 0,
+        "expression": "/\n€.\na _a\tbb19XX9\\X:X\n\t0:9é\n_-X\"",
+        "kind": "tags"
+       }
+      ],
+      "network_id": 172467326,
+      "output": [
+       {
+        "block_runtime_id": 68,
+        "count": 36282,
+        "metadata": 178,
+        "network_id": 1813,
+        "user_data": "00000100000004005ae282ac020000000900c3a9e282ac6262625f08003a39c3a909e282ac"
+       },
+       {
+        "block_runtime_id": 128072912,
+        "count": 35851,
+        "metadata": 244,
+        "network_id": 942,
+        "user_data": "00000200000009002ef09f988009582d590c005a3a6239e282ac5820e282ac01000000050058c3a92222"
+       }
+      ],
+      "priority": 1,
+      "recipe_id": "\na-\tY09\t\t/1bZ_/X\n-.\t.X0.",
+      "unlock": {
+       "context": 0,
+       "ingredients": [
+        {
+         "count": 0,
+         "kind": "invalid"
+        },
+        {
+         "count": 0,
+         "kind": "invalid"
+        }
+       ]
+      },
+      "uuid": "80b45457b31064ab643e40343f011be1",
+      "width": 2
+     },
+     {
+      "assume_symmetry": true,
+      "block": "\"\"c€aXX:€",
+      "height": 3,
+      "input": [
+       {
+        "count": 303447651,
+        "kind": "name",
+        "metadata": 1386490951,
+        "name": "minecraft:Z"
+       },
+       {
+        "count": 46990867,
+        "expression": "\"X.Y\\€.c\"Yc.a\n1:\tX9€😀\n\t",
+        "kind": "tags"
+       },
+       {
+        "count": 4349,
+        "expression": "😀a\t1bZ/Z_.é991Zb-Y1b.€0c\n.€😀",
+        "kind": "tags"
+       }
+      ],
+      "network_id": 87361594,
+      "output": [
+       {
+        "block_runtime_id": 223419,
+        "count": 1894,
+        "metadata": 2375676,
+        "network_id": 491,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d6506003a58395a09200000000000000200000000000000"
+       },
+       {
+        "block_runtime_id": 23085,
+        "count": 65338,
+        "metadata": 1685,
+        "network_id": 1188,
+        "user_data": "0000000000000100000008002d5ce282ac2d595a"
+       }
+      ],
+      "priority": 19386872,
+      "recipe_id": "_aX-\n 😀",
+      "unlock": {
+       "context": 0,
+       "ingredients": [
+        {
+         "count": 110,
+         "kind": "invalid"
+        },
+        {
+         "count": 434,
+         "kind": "invalid"
+        },
+        {
+         "count": 58,
+         "kind": "name",
+         "metadata": 463083644,
+         "name": "minecraft:\\"
+        }
+       ]
+      },
+      "uuid": "d1d3ea099fea671e6befc2a301535576",
+      "width": 1
+     }
+    ],
+    "shapeless": [
+     {
+      "block": "\\c:😀/-b:0\n9",
+      "input": [
+       {
+        "count": 25,
+        "expression": "_😀\"111.😀X",
+        "kind": "tags"
+       },
+       {
+        "count": 196,
+        "kind": "name",
+        "metadata": 10277,
+        "name": "minecraft:c_ "
+       },
+       {
+        "count": 494571,
+        "kind": "item_tag",
+        "tag": "minecraft:a Y/"
+       },
+       {
+        "count": 15,
+        "kind": "item_tag",
+        "tag": "minecraft:é:X\\/"
+       }
+      ],
+      "network_id": 1,
+      "output": [
+       {
+        "block_runtime_id": 55509,
+        "count": 23616,
+        "metadata": 149,
+        "network_id": 256,
+        "user_data": "00000000000000000000"
+       }
+      ],
+      "priority": 89,
+      "recipe_id": "1/-Y:_1€Y_éXé\t€__9c\tXYX:/ /9",
+      "unlock": {
+       "context": 0,
+       "ingredients": [
+        {
+         "count": 2,
+         "kind": "name",
+         "metadata": 36041,
+         "name": "minecraft:YYX.\"\t€😀b 😀"
+        },
+        {
+         "count": 176,
+         "expression": "€1Zé:X😀b _é_.a😀",
+         "kind": "tags"
+        },
+        {
+         "count": 2147483647,
+         "expression": "Z\n",
+         "kind": "tags"
+        }
+       ]
+      },
+      "uuid": "da67c8a9c1446007ec482433b28818d4"
+     },
+     {
+      "block": ":\"cZ\\Y\n\\\n:1€1\n",
+      "input": [
+       {
+        "count": 13686,
+        "kind": "invalid"
+       },
+       {
+        "count": 24267575,
+        "kind": "name",
+        "metadata": 776907193,
+        "name": "minecraft:1\t_c😀"
+       },
+       {
+        "count": 824689638,
+        "kind": "name",
+        "metadata": 136,
+        "name": "minecraft:-b1bXéb\" "
+       },
+       {
+        "count": 128,
+        "kind": "invalid"
+       },
+       {
+        "count": 18689369,
+        "kind": "item_tag",
+        "tag": "minecraft:éé"
+       },
+       {
+        "count": 55484,
+        "kind": "invalid"
+       },
+       {
+        "count": 0,
+        "kind": "item_tag",
+        "tag": "minecraft:\\\\.0Yc\n\nc😀"
+       },
+       {
+        "count": 11,
+        "kind": "item_tag",
+        "tag": "minecraft:\nZ-X 1"
+       },
+       {
+        "count": 220,
+        "expression": "0😀X1\\X\t99\n€0_YbX.é",
+        "kind": "tags"
+       }
+      ],
+      "network_id": 40,
+      "output": [
+       {
+        "block_runtime_id": 6493812,
+        "count": 8856,
+        "metadata": 2152831,
+        "network_id": 1207,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650400f09f9880000000000000010000000c000961225c62f09f9880610920"
+       },
+       {
+        "block_runtime_id": 6,
+        "count": 63400,
+        "metadata": 312,
+        "network_id": 1674,
+        "user_data": "00000000000000000000"
+       },
+       {
+        "block_runtime_id": 103,
+        "count": 12304,
+        "metadata": 297249176,
+        "network_id": 414,
+        "user_data": "0000010000000b005f22626159095f2f2e092e01000000010059"
+       }
+      ],
+      "priority": 50611043,
+      "recipe_id": "1é/0a\\XZY😀.:Y/\tc-€",
+      "unlock": {
+       "context": 3,
+       "ingredients": []
+      },
+      "uuid": "7e9c18b87af79c5d7cab1dba9c2d1320"
+     }
+    ],
+    "user_data_shapeless": [
+     {
+      "block": "\"éZ-é\"\né\"/Y\n9 Z",
+      "input": [
+       {
+        "count": -777257705,
+        "kind": "item_tag",
+        "tag": "minecraft:"
+       }
+      ],
+      "network_id": 1831630,
+      "output": [
+       {
+        "block_runtime_id": 100,
+        "count": 35658,
+        "metadata": 4,
+        "network_id": 1355,
+        "user_data": "00000000000000000000"
+       }
+      ],
+      "priority": 20,
+      "recipe_id": "\"\t9.b\tXc:X0é.Z:.😀",
+      "unlock": {
+       "context": 3,
+       "ingredients": []
+      },
+      "uuid": "118cf49af5c4a94d598fe680e23475ef"
+     },
+     {
+      "block": "-/\\_Y\\9",
+      "input": [
+       {
+        "count": 0,
+        "kind": "item_tag",
+        "tag": "minecraft:c😀"
+       }
+      ],
+      "network_id": 197,
+      "output": [
+       {
+        "block_runtime_id": 998,
+        "count": 30670,
+        "metadata": 171,
+        "network_id": 1805,
+        "user_data": "00000100000007002030f09f98806100000000"
+       },
+       {
+        "block_runtime_id": 197,
+        "count": 34312,
+        "metadata": 460588208,
+        "network_id": 1757,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d6507003a2e0939392f2000000200000003005c632f02005c3902000000070009c3a9590930590b0031205ff09f988063e282ac"
+       }
+      ],
+      "priority": 414976,
+      "recipe_id": "a\" .€a\\YZé_b9😀",
+      "unlock": {
+       "context": 3,
+       "ingredients": []
+      },
+      "uuid": "2e14b6ce7b189509fa9721a636645748"
+     }
+    ]
+   }
+  },
+  {
+   "body": "00031a612e2ff09f9880610a5c2ee282ac61e282acf09f98803922315c0900feff038a0100feff036e010474616773145a6162595f2d20f09f98802df09f988009593920feff03900201046e616d651a6d696e6563726166743a580a2031225a2d2e2220f09f9880315c84fbebfc09cc4c010474616773202ec3a95c2262223130625c5f595a3131593039202d5f585a315c6163f09f9880feff03e6e5d3de0101046e616d650d6d696e6563726166743ae282ac1e80800200feff030e00feff03feff0101046e616d65196d696e6563726166743a2e2d5c5a220a5a2f0a61315f62c3a99e061402941136e788fd8d19ffffffff0f1a00000100000002002e0a0200000002005c5f0600202fc3a95f39ec0e0132eafa0da80227ffff010a00000a0700646973706c61790804004e616d6504002e622d2e000000000000000000001195296db405dfe2f246535b02aacb4f142d09e282ac3a39e282ac5930595a2dc3a9315861baeecc3c00fd0125392d5c61203af09f9880f09f9880f09f9880610a5c3a2e2f5a582e22c3a9622262595f62610100feff03a41602de12863ce0011e2dffff010a00000a0700646973706c61790804004e616d6508003a582d22f09f9880000001000000000000000000c616b559c6abd54e022100000100000008005f0a5822f09f98800200000001003008000a61203161595c207f3ea5ac41fef0aef7a974710ed1830503e282acae9c0101060098e8cb01055930396309010104746167731c2f593a5809e282ac2e0a5c3139f09f9880592e315f625909f09f9880feff031801f2175177f901100d0000000000000100000001006398c82ffcf8e6b077e2a58606cf444fa40f2d205c315a305c302e2059c3a962615e010400bfffb711020bd4e5320b33641dfb2e6b00d86f22b3c50be3a573725a3a19a844cc036ef1237130f5e88903011e595839593a2e223109c3a92e0a5fe282ac202e396122202e5f093a2230390401046e616d650c6d696e6563726166743a225914a0a3f4fb0801086974656d5f7461670f6d696e6563726166743a3a2d635c61feff0386defc0100feff0386971400feff03b6b0db0101fa12bacc950a88900d45ffff010a00000a0700646973706c61790804004e616d6505005f3a2e2e5800000200000006002f22e282ac630700583a39312f2f2f02000000030031205c05005c5ac3a931797d3b0cbc85c91959e7dbd571497634045f5f222fa4e60100040000000000000001",
+   "fields": {
+    "clear_recipes": true,
+    "multi": [
+     {
+      "network_id": 1477,
+      "uuid": "1d64330b32e5d40bb3226fd8006b2efb"
+     },
+     {
+      "network_id": 6452341,
+      "uuid": "a8193a5a7273a5e3307123f16e03cc44"
+     }
+    ],
+    "shaped": [],
+    "shapeless": [
+     {
+      "block": "-\t€:9€Y0YZ-é1Xa",
+      "input": [
+       {
+        "count": 69,
+        "kind": "invalid"
+       },
+       {
+        "count": 55,
+        "kind": "invalid"
+       },
+       {
+        "count": 136,
+        "expression": "ZabY_- 😀-😀\tY9 ",
+        "kind": "tags"
+       },
+       {
+        "count": 4902,
+        "kind": "name",
+        "metadata": 1338867394,
+        "name": "minecraft:X\n 1\"Z-.\" 😀1\\"
+       },
+       {
+        "count": 233470323,
+        "expression": ".é\\\"b\"10b\\_YZ11Y09 -_XZ1\\ac😀",
+        "kind": "tags"
+       },
+       {
+        "count": 16384,
+        "kind": "name",
+        "metadata": 15,
+        "name": "minecraft:€"
+       },
+       {
+        "count": 7,
+        "kind": "invalid"
+       },
+       {
+        "count": 16383,
+        "kind": "invalid"
+       },
+       {
+        "count": 10,
+        "kind": "name",
+        "metadata": 399,
+        "name": "minecraft:.-\\Z\"\nZ/\na1_bé"
+       }
+      ],
+      "network_id": 253,
+      "output": [
+       {
+        "block_runtime_id": -2147483648,
+        "count": 59190,
+        "metadata": 52657800,
+        "network_id": 1098,
+        "user_data": "00000100000002002e0a0200000002005c5f0600202fc3a95f39"
+       },
+       {
+        "block_runtime_id": 148,
+        "count": 12801,
+        "metadata": 228714,
+        "network_id": 950,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d6504002e622d2e00000000000000000000"
+       }
+      ],
+      "priority": 63544221,
+      "recipe_id": "a./😀a\n\\.€a€😀9\"1\\",
+      "unlock": null,
+      "uuid": "e2df05b46d2995114fcbaa025b5346f2"
+     },
+     {
+      "block": "€",
+      "input": [
+       {
+        "count": 1426,
+        "kind": "invalid"
+       }
+      ],
+      "network_id": 3339288,
+      "output": [
+       {
+        "block_runtime_id": 15,
+        "count": 15494,
+        "metadata": 224,
+        "network_id": 1199,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d6508003a582d22f09f9880000001000000000000000000"
+       },
+       {
+        "block_runtime_id": 1,
+        "count": 22965,
+        "metadata": 164976070,
+        "network_id": 1443,
+        "user_data": "00000100000008005f0a5822f09f98800200000001003008000a61203161595c20"
+       }
+      ],
+      "priority": 10007,
+      "recipe_id": "9-\\a :😀😀😀a\n\\:./ZX.\"éb\"bY_ba",
+      "unlock": {
+       "context": 3,
+       "ingredients": []
+      },
+      "uuid": "aef0fe41aca53e7f0583d10e7174a9f7"
+     },
+     {
+      "block": "- \\1Z0\\0. Yéba",
+      "input": [
+       {
+        "count": 12,
+        "expression": "/Y:X\t€.\n\\19😀Y.1_bY\t😀",
+        "kind": "tags"
+       }
+      ],
+      "network_id": 36569023,
+      "output": [
+       {
+        "block_runtime_id": 8,
+        "count": 30545,
+        "metadata": 249,
+        "network_id": 1529,
+        "user_data": "00000000000001000000010063"
+       }
+      ],
+      "priority": 47,
+      "recipe_id": "Y09c\t",
+      "unlock": {
+       "context": 2,
+       "ingredients": []
+      },
+      "uuid": "77b0e6f8fc2fc898a44f44cf0686a5e2"
+     }
+    ],
+    "user_data_shapeless": [
+     {
+      "block": "__\"/",
+      "input": [
+       {
+        "count": 1203669200,
+        "kind": "name",
+        "metadata": 10,
+        "name": "minecraft:\"Y"
+       },
+       {
+        "count": 2070403,
+        "kind": "item_tag",
+        "tag": "minecraft::-c\\a"
+       },
+       {
+        "count": 165315,
+        "kind": "invalid"
+       },
+       {
+        "count": 1797147,
+        "kind": "invalid"
+       }
+      ],
+      "network_id": 4,
+      "output": [
+       {
+        "block_runtime_id": 107524,
+        "count": 52410,
+        "metadata": 1301,
+        "network_id": 1213,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d6505005f3a2e2e5800000200000006002f22e282ac630700583a39312f2f2f02000000030031205c05005c5ac3a931"
+       }
+      ],
+      "priority": 14738,
+      "recipe_id": "YX9Y:.\"1\té.\n_€ .9a\" ._\t:\"09",
+      "unlock": null,
+      "uuid": "19c985bc0c3b7d7934764971d5dbe759"
+     }
+    ]
+   }
+  },
+  {
+   "body": "00010c20593959302258225fc3a92e0301046e616d650d6d696e6563726166743a39202deae4a9ae01060104746167730ae282ac3a2f5f5f313961feff0382cae3010104746167732063e282acc3a930c3a92e0963f09f98805c5922625fc3a9e282acc3a9592ec3a9feff03f295bb0503fc11d86183aa4a96dffa82060a00000000000000000000f61012adec9e838402f0a9ce0834ffff010a00000a0700646973706c61790804004e616d650700590a3061e282ac0000010000000800312e5c205fe282ac00000000bc1c93079ea90cf09ad9201c0000010000000700c3a92f5a2f315c0100000007005a615a3a5c2e39a170dae968ffb7a9aacb7c174328221f052f58e282aca6a7100100010301086974656d5f746167146d696e6563726166743a0a225a625f22305f2e5ffeff033001086974656d5f746167146d696e6563726166743a30582e205a5a3a090a2ffeff03fe0300feff0310690001135c5a09f09f9880313a5c2d5f302022f09f988009010474616773200a583a2f612063203959613963f09f9880630a222062622f20635f585a5f305cfeff03c00701086974656d5f746167166d696e6563726166743a6220220a5a2f2ff09f988063feff03c2b5020104746167731458092d2e5c625a635f392e3031622d5c2de282acfeff03b0b8f814010474616773215a3a39205f30c3a9f09f98805cf09f98800a2d61c3a9e282ac5822613a59096358feff03980501086974656d5f7461670d6d696e6563726166743a2ec3a9feff03c4f71000feff03e2b40f00feff035e01046e616d651e6d696e6563726166743a6363303a2e2d2d0a613a0a5a5a2e09625ce282acf206f80200feff030e03900bee14a0e236ae9b0312000000000000010000000600f09f9880305cbc1b785cf2beb452a0b60d1400000100000008003a626363f09f988000000000e80a136601aae303360000020000000b005c6130c3a93ac3a96261620a00200a09305f2e2f2059590200000006000ae282ac62300900615f2f0a2d3ac3a90a267f00e616f6dd7b31b517e18a071adb0ee282ac615c2e0a095862095c3059ee5e010400ecd3020000000000000000",
+   "fields": {
+    "clear_recipes": false,
+    "multi": [],
+    "shaped": [],
+    "shapeless": [
+     {
+      "block": "/X€",
+      "input": [
+       {
+        "count": 3,
+        "kind": "name",
+        "metadata": 182794549,
+        "name": "minecraft:9 -"
+       },
+       {
+        "count": 1864321,
+        "expression": "€:/__19a",
+        "kind": "tags"
+       },
+       {
+        "count": 5727609,
+        "expression": "c€é0é.\tc😀\\Y\"b_é€éY.é",
+        "kind": "tags"
+       }
+      ],
+      "network_id": 105,
+      "output": [
+       {
+        "block_runtime_id": 808409035,
+        "count": 25048,
+        "metadata": 1217795,
+        "network_id": 1150,
+        "user_data": "00000000000000000000"
+       },
+       {
+        "block_runtime_id": 9030264,
+        "count": 44306,
+        "metadata": 545312620,
+        "network_id": 1083,
+        "user_data": "ffff010a00000a0700646973706c61790804004e616d650700590a3061e282ac0000010000000800312e5c205fe282ac00000000"
+       },
+       {
+        "block_runtime_id": 34285240,
+        "count": 1939,
+        "metadata": 201886,
+        "network_id": 1822,
+        "user_data": "0000010000000700c3a92f5a2f315c0100000007005a615a3a5c2e39"
+       }
+      ],
+      "priority": 133587,
+      "recipe_id": " Y9Y0\"X\"_é.",
+      "unlock": {
+       "context": 0,
+       "ingredients": [
+        {
+         "count": 24,
+         "kind": "item_tag",
+         "tag": "minecraft:\n\"Zb_\"0_._"
+        },
+        {
+         "count": 255,
+         "kind": "item_tag",
+         "tag": "minecraft:0X. ZZ:\t\n/"
+        },
+        {
+         "count": 8,
+         "kind": "invalid"
+        }
+       ]
+      },
+      "uuid": "a9b7ff68e9da70a11f222843177ccbaa"
+     }
+    ],
+    "user_data_shapeless": [
+     {
+      "block": "€a\\.\n\tXb\t\\0Y",
+      "input": [
+       {
+        "count": 480,
+        "expression": "\nX:/a c 9Ya9c😀c\n\" bb/ c_XZ_0\\",
+        "kind": "tags"
+       },
+       {
+        "count": 19809,
+        "kind": "item_tag",
+        "tag": "minecraft:b \"\nZ//😀c"
+       },
+       {
+        "count": 21958168,
+        "expression": "X\t-.\\bZc_9.01b-\\-€",
+        "kind": "tags"
+       },
+       {
+        "count": 332,
+        "expression": "Z:9 _0é😀\\😀\n-aé€X\"a:Y\tcX",
+        "kind": "tags"
+       },
+       {
+        "count": 138722,
+        "kind": "item_tag",
+        "tag": "minecraft:.é"
+       },
+       {
+        "count": 126257,
+        "kind": "invalid"
+       },
+       {
+        "count": 47,
+        "kind": "invalid"
+       },
+       {
+        "count": 188,
+        "kind": "name",
+        "metadata": 441,
+        "name": "minecraft:cc0:.--\na:\nZZ.\tb\\€"
+       },
+       {
+        "count": 7,
+        "kind": "invalid"
+       }
+      ],
+      "network_id": 43500,
+      "output": [
+       {
+        "block_runtime_id": 26327,
+        "count": 5358,
+        "metadata": 897312,
+        "network_id": 712,
+        "user_data": "000000000000010000000600f09f9880305c"
+       },
+       {
+        "block_runtime_id": 109968,
+        "count": 23672,
+        "metadata": 172826482,
+        "network_id": 1758,
+        "user_data": "00000100000008003a626363f09f988000000000"
+       },
+       {
+        "block_runtime_id": 30933,
+        "count": 26131,
+        "metadata": 1,
+        "network_id": 692,
+        "user_data": "0000020000000b005c6130c3a93ac3a96261620a00200a09305f2e2f2059590200000006000ae282ac62300900615f2f0a2d3ac3a90a"
+       }
+      ],
+      "priority": 6071,
+      "recipe_id": "\\Z\t😀1:\\-_0 \"😀",
+      "unlock": {
+       "context": 2,
+       "ingredients": []
+      },
+      "uuid": "7bddf616e6007f26db1a078ae117b531"
+     }
+    ]
+   }
+  }
+ ]
+}

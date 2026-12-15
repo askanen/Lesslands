@@ -6,6 +6,7 @@
     clippy::panic
 )]
 
+pub mod block_entity;
 pub mod block_states;
 pub mod breaking;
 pub mod chunk;
@@ -18,6 +19,7 @@ pub mod source;
 pub mod storage;
 pub mod vanilla;
 
+pub use block_entity::{BlockEntity, BlockEntityError, NamedStack};
 pub use block_states::{BlockIdMode, BlockState, BlockStates, PropertyValue, StateId};
 pub use breaking::{
     BreakConditions, BreakInfo, Drop, DropSpec, break_info, break_ticks, break_ticks_with,

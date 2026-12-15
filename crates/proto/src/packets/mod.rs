@@ -2,6 +2,7 @@ pub mod actor;
 pub mod block;
 pub mod chunk;
 pub mod common;
+pub mod crafting;
 pub mod diagnostics;
 pub mod inventory;
 pub mod item;
@@ -27,6 +28,7 @@ pub use actor::{
 };
 pub use block::{LevelEvent, UpdateBlock};
 pub use chunk::{LevelChunk, NetworkChunkPublisherUpdate};
+pub use crafting::{ContainerSetData, CraftingData};
 pub use diagnostics::{NetworkStackLatency, PacketViolationWarning};
 pub use inventory::{
     ContainerClose, ContainerOpen, Interact, InventoryContent, InventorySlot, InventoryTransaction,
@@ -175,6 +177,8 @@ packet_enum!(ServerPacket {
     Respawn(Respawn),
     ActorEvent(ActorEvent),
     Text(Text),
+    CraftingData(CraftingData),
+    ContainerSetData(ContainerSetData),
 });
 
 #[cfg(test)]
@@ -303,6 +307,8 @@ mod tests {
             ItemStackResponse::ID,
             ContainerOpen::ID,
             ContainerClose::ID,
+            CraftingData::ID,
+            ContainerSetData::ID,
             Respawn::ID,
             ActorEvent::ID,
             Text::ID,

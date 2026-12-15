@@ -35,7 +35,7 @@ use lesslands_proto::packets::stack_request::{
     SlotRef, StackAction, StackRequest, StackResponse, status,
 };
 use lesslands_proto::packets::{
-    AvailableActorIdentifiers, BiomeDefinitionList, ClientCacheStatus, ClientPacket,
+    AvailableActorIdentifiers, BiomeDefinitionList, ClientCacheStatus, ClientPacket, CraftingData,
     CreativeContent, InventoryContent, InventoryTransaction, ItemRegistry, ItemStackRequest,
     JigsawStructureData, Login, PROTOCOL_VERSION, PlayerAuthInput, RequestChunkRadius,
     RequestNetworkSettings, ResourcePackClientResponse, ServerPacket, SetLocalPlayerAsInitialised,
@@ -321,7 +321,7 @@ fn flat_world_on(ground: Ground) -> AnyResult<(BlockStates, FlatGenerator)> {
     Ok((states, generator))
 }
 
-const SPAWN_ORDER: [u32; 13] = [
+const SPAWN_ORDER: [u32; 14] = [
     JigsawStructureData::ID,
     VoxelShapes::ID,
     StartGame::ID,
@@ -329,6 +329,7 @@ const SPAWN_ORDER: [u32; 13] = [
     AvailableActorIdentifiers::ID,
     BiomeDefinitionList::ID,
     CreativeContent::ID,
+    CraftingData::ID,
     UpdateAttributes::ID,
     UpdateAbilities::ID,
     InventoryContent::ID,
@@ -358,6 +359,8 @@ struct Harness {
     session: Option<SessionId>,
     closed: Option<NetReason>,
     max_tick: Duration,
+    busy: Duration,
+    max_busy: Duration,
     lift: i32,
 }
 
@@ -487,6 +490,8 @@ impl Harness {
             session: None,
             closed: None,
             max_tick: Duration::ZERO,
+            busy: Duration::ZERO,
+            max_busy: Duration::ZERO,
             lift,
         };
         h.drain_client()?;
@@ -559,7 +564,9 @@ impl Harness {
                 self.net_events
                     .push(format!("{event:?}").chars().take(40).collect());
                 let clock = self.clock();
+                let started = Instant::now();
                 self.game.handle_event(event, clock);
+                self.busy += started.elapsed();
             }
             for command in self.game.take_commands() {
                 progressed = true;
@@ -641,6 +648,9 @@ impl Harness {
             let started = Instant::now();
             self.game.tick(clock);
             self.max_tick = self.max_tick.max(started.elapsed());
+            self.busy += started.elapsed();
+            self.max_busy = self.max_busy.max(self.busy);
+            self.busy = Duration::ZERO;
             self.next_tick += TICK;
         }
         self.collect_server()
@@ -2853,5 +2863,680 @@ fn a_placement_flood_is_rate_limited_then_kicked_within_the_tick_budget() -> Tes
     assert!((10..=80).contains(&placed), "{placed} placed");
     assert!(h.closed.is_some());
     assert!(h.max_tick < Duration::from_millis(35), "{:?}", h.max_tick);
+    Ok(())
+}
+
+fn recipe_id(h: &Harness, output: &str, count: u16, input: &str) -> AnyResult<u32> {
+    use lesslands_proto::packets::crafting::RecipeDescriptor;
+    let out = i32::from(item_id(h, output)?);
+    let named = |d: &RecipeDescriptor| match d {
+        RecipeDescriptor::Default { name, .. } => name == input,
+        RecipeDescriptor::ItemTag { tag } => tag == input,
+        _ => false,
+    };
+    h.received
+        .iter()
+        .find_map(|p| match p {
+            ServerPacket::CraftingData(c) => c
+                .shaped
+                .iter()
+                .map(|r| (&r.output, &r.input, r.network_id))
+                .chain(
+                    c.shapeless
+                        .iter()
+                        .map(|r| (&r.output, &r.input, r.network_id)),
+                )
+                .find(|(o, i, _)| {
+                    o.first()
+                        .is_some_and(|o| o.network_id == out && o.count == count)
+                        && i.iter().any(|x| named(&x.descriptor))
+                })
+                .map(|(_, _, id)| id),
+            _ => None,
+        })
+        .ok_or_else(|| format!("no recipe for {output}").into())
+}
+
+fn slot_ref(container_id: u8, slot: u8, stack_network_id: i32) -> SlotRef {
+    SlotRef {
+        container: FullContainerName::of(container_id),
+        slot,
+        stack_network_id,
+    }
+}
+
+fn created_output(request_id: i32) -> SlotRef {
+    slot_ref(container::CREATED_OUTPUT, 50, request_id)
+}
+
+fn hotbar_id(h: &Harness, slot: u8) -> i32 {
+    slot_updates(h, 0, u32::from(slot))
+        .last()
+        .and_then(|i| i.stack_network_id)
+        .unwrap_or(0)
+}
+
+fn request(
+    h: &mut Harness,
+    request_id: i32,
+    actions: Vec<StackAction>,
+) -> AnyResult<StackResponse> {
+    h.send(&[ItemStackRequest {
+        requests: vec![StackRequest {
+            request_id,
+            actions,
+            filter_strings: Vec::new(),
+            filter_cause: 0,
+        }],
+    }
+    .into()])?;
+    h.wait(TICK)?;
+    responses(h)
+        .into_iter()
+        .rev()
+        .find(|r| r.request_id == request_id)
+        .ok_or_else(|| "no response".into())
+}
+
+fn response_count(r: &StackResponse, container_id: u8, slot: u8) -> Option<u8> {
+    r.containers
+        .as_ref()?
+        .iter()
+        .filter(|c| c.container.container_id == container_id)
+        .flat_map(|c| c.slots.iter())
+        .filter(|s| s.slot == slot)
+        .map(|s| s.count)
+        .next_back()
+}
+
+fn opened(h: &Harness) -> Vec<(u8, u8, WireBlockPos)> {
+    h.received
+        .iter()
+        .filter_map(|p| match p {
+            ServerPacket::ContainerOpen(o) => Some((o.window_id, o.container_type, o.position)),
+            _ => None,
+        })
+        .collect()
+}
+
+fn open_block(h: &mut Harness, model: &ClientModel, pos: BlockPos) -> AnyResult<u8> {
+    h.send(&[click_block(pos, FACE_UP, 0, model.body.network_position())])?;
+    h.wait(TICK)?;
+    let (window, _, at) = opened(h).last().copied().ok_or("nothing opened")?;
+    assert_eq!((at.x, at.y, at.z), (pos.x, pos.y, pos.z));
+    Ok(window)
+}
+
+fn craft_into(
+    h: &mut Harness,
+    request_id: i32,
+    recipe: u32,
+    crafts: u8,
+    consumed: &[(u8, i32)],
+    out: (u8, u8),
+) -> AnyResult<StackResponse> {
+    let mut actions = vec![
+        StackAction::CraftRecipe {
+            recipe_network_id: recipe,
+            crafts,
+        },
+        StackAction::CraftResultsDeprecated {
+            results: Vec::new(),
+            times: crafts,
+        },
+    ];
+    for (slot, id) in consumed {
+        actions.push(StackAction::Consume {
+            count: crafts,
+            source: slot_ref(container::CRAFTING_INPUT, *slot, *id),
+        });
+    }
+    actions.push(StackAction::Place {
+        count: out.1,
+        source: created_output(request_id),
+        destination: slot_ref(container::HOTBAR, out.0, 0),
+    });
+    request(h, request_id, actions)
+}
+
+#[test]
+fn logs_become_planks_sticks_a_table_and_a_wooden_pickaxe_crafted_on_it() -> TestResult {
+    let (mut h, model) = joined(Mode::Survival)?;
+    let name = h.game.players().first().cloned().ok_or("no player")?;
+    let crafting_data = h.count(
+        |p| matches!(p, ServerPacket::CraftingData(c) if c.shaped.len() > 1000 && c.clear_recipes),
+    );
+    assert_eq!(crafting_data, 1);
+    h.game.give(&name, "oak_log", 3)?;
+    h.wait(TICK)?;
+    let log = hotbar_id(&h, 0);
+    let planks = recipe_id(&h, "minecraft:oak_planks", 4, "minecraft:oak_log")?;
+    let sticks = recipe_id(&h, "minecraft:stick", 4, "minecraft:planks")?;
+    let table = recipe_id(&h, "minecraft:crafting_table", 1, "minecraft:planks")?;
+    let pickaxe = recipe_id(&h, "minecraft:wooden_pickaxe", 1, "minecraft:planks")?;
+
+    let r = request(
+        &mut h,
+        -1,
+        vec![StackAction::Place {
+            count: 3,
+            source: slot_ref(container::HOTBAR, 0, log),
+            destination: slot_ref(container::CRAFTING_INPUT, 28, 0),
+        }],
+    )?;
+    assert_eq!(r.status, status::OK);
+    let r = craft_into(&mut h, -3, planks, 3, &[(28, -1)], (1, 12))?;
+    assert_eq!(r.status, status::OK, "{r:?}");
+    assert_eq!(response_count(&r, container::HOTBAR, 1), Some(12));
+    assert_eq!(response_count(&r, container::CRAFTING_INPUT, 28), Some(0));
+
+    let before = responses(&h).len();
+    let refused = craft_into(&mut h, -5, planks, 1, &[(28, -1)], (2, 4))?;
+    assert_eq!(refused.status, status::ERROR);
+    assert_eq!(responses(&h).len(), before + 1);
+
+    let r = request(
+        &mut h,
+        -7,
+        vec![
+            StackAction::Place {
+                count: 1,
+                source: slot_ref(container::HOTBAR, 1, -3),
+                destination: slot_ref(container::CRAFTING_INPUT, 28, 0),
+            },
+            StackAction::Place {
+                count: 1,
+                source: slot_ref(container::HOTBAR, 1, -7),
+                destination: slot_ref(container::CRAFTING_INPUT, 30, 0),
+            },
+        ],
+    )?;
+    assert_eq!(r.status, status::OK, "{r:?}");
+    let r = craft_into(&mut h, -9, sticks, 1, &[(28, -7), (30, -7)], (2, 4))?;
+    assert_eq!(r.status, status::OK, "{r:?}");
+    assert_eq!(response_count(&r, container::HOTBAR, 2), Some(4));
+
+    let actions = (28..32)
+        .map(|slot| StackAction::Place {
+            count: 1,
+            source: slot_ref(container::HOTBAR, 1, if slot == 28 { -7 } else { -11 }),
+            destination: slot_ref(container::CRAFTING_INPUT, slot, 0),
+        })
+        .collect();
+    let r = request(&mut h, -11, actions)?;
+    assert_eq!(r.status, status::OK, "{r:?}");
+    assert_eq!(response_count(&r, container::HOTBAR, 1), Some(6));
+    let r = craft_into(
+        &mut h,
+        -15,
+        table,
+        1,
+        &[(28, -11), (29, -11), (30, -11), (31, -11)],
+        (0, 1),
+    )?;
+    assert_eq!(r.status, status::OK, "{r:?}");
+    assert_eq!(response_count(&r, container::HOTBAR, 0), Some(1));
+
+    let ground = BlockPos::new(-1, -61, 0);
+    let at = BlockPos::new(-1, -60, 0);
+    let table_item = item_id(&h, "minecraft:crafting_table")?;
+    place_on(&mut h, &model, ground, table_item)?;
+    assert_eq!(h.game.block_name(at), Some("minecraft:crafting_table"));
+    open_block(&mut h, &model, at)?;
+    assert_eq!(opened(&h).last().map(|o| o.1), Some(1));
+
+    let mut actions = Vec::new();
+    let mut source = -11;
+    for slot in [32, 33, 34] {
+        actions.push(StackAction::Place {
+            count: 1,
+            source: slot_ref(container::HOTBAR, 1, source),
+            destination: slot_ref(container::CRAFTING_INPUT, slot, 0),
+        });
+        source = -17;
+    }
+    let sticks_id = -9;
+    actions.push(StackAction::Place {
+        count: 1,
+        source: slot_ref(container::HOTBAR, 2, sticks_id),
+        destination: slot_ref(container::CRAFTING_INPUT, 36, 0),
+    });
+    actions.push(StackAction::Place {
+        count: 1,
+        source: slot_ref(container::HOTBAR, 2, -17),
+        destination: slot_ref(container::CRAFTING_INPUT, 39, 0),
+    });
+    let r = request(&mut h, -17, actions)?;
+    assert_eq!(r.status, status::OK, "{r:?}");
+    assert_eq!(response_count(&r, container::HOTBAR, 1), Some(3));
+    assert_eq!(response_count(&r, container::HOTBAR, 2), Some(2));
+    let r = craft_into(
+        &mut h,
+        -19,
+        pickaxe,
+        1,
+        &[(32, -17), (33, -17), (34, -17), (36, -17), (39, -17)],
+        (4, 1),
+    )?;
+    assert_eq!(r.status, status::OK, "{r:?}");
+    assert_eq!(response_count(&r, container::HOTBAR, 4), Some(1));
+    for slot in [32, 33, 34, 36, 39] {
+        assert_eq!(response_count(&r, container::CRAFTING_INPUT, slot), Some(0));
+    }
+    h.send(&[drop_request(-21, 4, 1, -19)])?;
+    h.wait(TICK)?;
+    let pickaxe_item = item_id(&h, "minecraft:wooden_pickaxe")?;
+    assert!(
+        item_adds(&h)
+            .iter()
+            .any(|a| a.item.network_id == pickaxe_item)
+    );
+    Ok(())
+}
+
+fn click_air(held_network_id: i16, position: Vec3) -> ClientPacket {
+    InventoryTransaction {
+        legacy_request_id: 0,
+        legacy_set_item_slots: None,
+        actions: Vec::new(),
+        data: TransactionData::UseItem(Box::new(UseItemTransaction {
+            legacy_request_id: 0,
+            legacy_set_item_slots: None,
+            actions: Vec::new(),
+            action_type: UseItemAction::ClickAir,
+            trigger_type: TriggerType::PlayerInput,
+            block_position: WireBlockPos { x: 0, y: 0, z: 0 },
+            block_face: 255,
+            hotbar_slot: 0,
+            hand: 0,
+            held_item: ItemInstance {
+                network_id: held_network_id,
+                count: 1,
+                ..ItemInstance::default()
+            },
+            position,
+            clicked_position: Vec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            block_runtime_id: 0,
+            client_prediction: PredictedResult::Success,
+            client_cooldown_state: 0,
+        })),
+    }
+    .into()
+}
+
+fn food(h: &Harness) -> AnyResult<u8> {
+    let session = h.session()?;
+    Ok(h.game.player_stats(session).ok_or("no stats")?.food)
+}
+
+#[test]
+fn eating_bread_takes_its_time_and_restores_hunger() -> TestResult {
+    let (mut h, model) = joined(Mode::Survival)?;
+    let name = h.game.players().first().cloned().ok_or("no player")?;
+    h.game.give(&name, "bread", 3)?;
+    h.wait(TICK)?;
+    let bread = item_id(&h, "minecraft:bread")?;
+    let eye = model.body.network_position();
+    assert_eq!(food(&h)?, 20);
+    for _ in 0..2 {
+        h.send(&[click_air(bread, eye)])?;
+        h.wait(Duration::from_secs(2))?;
+    }
+    assert_eq!(slot_updates(&h, 0, 0).last().map(|i| i.count), Some(3));
+
+    let session = h.session()?;
+    for _ in 0..2 {
+        h.game.exhaust_player(session, 30.0);
+    }
+    let hungry = food(&h)?;
+    assert!(hungry <= 15, "{hungry}");
+    h.send(&[click_air(bread, eye)])?;
+    h.wait(Duration::from_millis(500))?;
+    h.send(&[click_air(bread, eye)])?;
+    h.wait(TICK)?;
+    assert_eq!(food(&h)?, hungry, "eaten too soon");
+    h.wait(Duration::from_millis(1200))?;
+    h.send(&[click_air(bread, eye)])?;
+    h.wait(TICK)?;
+    assert_eq!(food(&h)?, hungry + 5);
+    assert_eq!(slot_updates(&h, 0, 0).last().map(|i| i.count), Some(2));
+    let attributes = h.count(|p| {
+        matches!(p, ServerPacket::UpdateAttributes(u) if u.attributes.iter().any(|a| a.name == "minecraft:player.hunger" && a.value == f32::from(hungry + 5)))
+    });
+    assert!(attributes >= 1);
+    Ok(())
+}
+
+fn furnace_slot(h: &Harness, window: u8, slot: u32) -> Option<ItemInstance> {
+    h.received.iter().rev().find_map(|p| match p {
+        ServerPacket::InventorySlot(s) if s.window_id == u32::from(window) && s.slot == slot => {
+            Some(s.new_item.clone())
+        }
+        ServerPacket::InventoryContent(c) if c.window_id == u32::from(window) => {
+            c.content.get(usize::try_from(slot).ok()?).cloned()
+        }
+        _ => None,
+    })
+}
+
+fn place_furnace(h: &mut Harness, model: &ClientModel, name: &str) -> AnyResult<BlockPos> {
+    h.game.give(name, "furnace", 1)?;
+    h.wait(TICK)?;
+    let furnace = item_id(h, "minecraft:furnace")?;
+    place_on(h, model, BlockPos::new(1, -61, 0), furnace)?;
+    let at = BlockPos::new(1, -60, 0);
+    assert_eq!(h.game.block_name(at), Some("minecraft:furnace"));
+    Ok(at)
+}
+
+fn fill_furnace(
+    h: &mut Harness,
+    name: &str,
+    raw_iron: u32,
+    first_slot: u8,
+) -> AnyResult<StackResponse> {
+    use lesslands_proto::packets::crafting::furnace_container;
+    h.game.give(name, "raw_iron", raw_iron)?;
+    h.game.give(name, "coal", 1)?;
+    h.wait(TICK)?;
+    let iron = hotbar_id(h, first_slot);
+    let coal = hotbar_id(h, first_slot + 1);
+    request(
+        h,
+        -31,
+        vec![
+            StackAction::Place {
+                count: u8::try_from(raw_iron)?,
+                source: slot_ref(container::HOTBAR, first_slot, iron),
+                destination: slot_ref(furnace_container::INGREDIENT, 0, 0),
+            },
+            StackAction::Place {
+                count: 1,
+                source: slot_ref(container::HOTBAR, first_slot + 1, coal),
+                destination: slot_ref(furnace_container::FUEL, 1, 0),
+            },
+        ],
+    )
+}
+
+#[test]
+fn raw_iron_smelts_with_coal_and_the_ingots_are_taken_out() -> TestResult {
+    use lesslands_proto::packets::crafting::furnace_container;
+    let (mut h, model) = joined(Mode::Survival)?;
+    let name = h.game.players().first().cloned().ok_or("no player")?;
+    let at = place_furnace(&mut h, &model, &name)?;
+    let window = open_block(&mut h, &model, at)?;
+    assert_eq!(opened(&h).last().map(|o| o.1), Some(2));
+    let r = fill_furnace(&mut h, &name, 2, 0)?;
+    assert_eq!(r.status, status::OK, "{r:?}");
+    h.wait(TICK * 2)?;
+    assert_eq!(h.game.block_name(at), Some("minecraft:lit_furnace"));
+    let data = h.count(|p| matches!(p, ServerPacket::ContainerSetData(d) if d.window_id == window && d.key == 2 && d.value == 1600));
+    assert_eq!(data, 1);
+    h.wait(TICK * 410)?;
+    let ingot = item_id(&h, "minecraft:iron_ingot")?;
+    let out = furnace_slot(&h, window, 2).ok_or("no output")?;
+    assert_eq!((out.network_id, out.count), (ingot, 2));
+    assert_eq!(furnace_slot(&h, window, 0).map(|i| i.count), Some(0));
+    assert_eq!(furnace_slot(&h, window, 1).map(|i| i.count), Some(0));
+    let cook = h
+        .received
+        .iter()
+        .filter_map(|p| match p {
+            ServerPacket::ContainerSetData(d) if d.window_id == window && d.key == 0 => {
+                Some(d.value)
+            }
+            _ => None,
+        })
+        .max();
+    assert_eq!(cook, Some(199));
+    let r = request(
+        &mut h,
+        -33,
+        vec![StackAction::Take {
+            count: 2,
+            source: slot_ref(
+                furnace_container::RESULT,
+                2,
+                out.stack_network_id.unwrap_or(0),
+            ),
+            destination: slot_ref(container::HOTBAR, 5, 0),
+        }],
+    )?;
+    assert_eq!(r.status, status::OK, "{r:?}");
+    assert_eq!(response_count(&r, container::HOTBAR, 5), Some(2));
+    assert_eq!(response_count(&r, furnace_container::RESULT, 2), Some(0));
+    let r = request(
+        &mut h,
+        -35,
+        vec![StackAction::Place {
+            count: 1,
+            source: slot_ref(container::HOTBAR, 5, -33),
+            destination: slot_ref(furnace_container::RESULT, 2, 0),
+        }],
+    )?;
+    assert_eq!(r.status, status::ERROR);
+    h.send(&[lesslands_proto::packets::inventory::ContainerClose {
+        window_id: window,
+        container_type: 2,
+        server_side: false,
+    }
+    .into()])?;
+    h.wait(TICK)?;
+    let r = request(
+        &mut h,
+        -37,
+        vec![StackAction::Take {
+            count: 1,
+            source: slot_ref(container::HOTBAR, 5, -33),
+            destination: slot_ref(furnace_container::INGREDIENT, 0, 0),
+        }],
+    )?;
+    assert_eq!(r.status, status::ERROR);
+    Ok(())
+}
+
+#[test]
+fn a_smelting_furnace_survives_a_restart() -> TestResult {
+    let dir = TempWorld(
+        std::env::temp_dir().join(format!("lesslands-e2e-furnace-{}", std::process::id())),
+    );
+    let _ = std::fs::remove_dir_all(&dir.0);
+    let mut storage = None;
+    let (mut h, model) = joined_with(Mode::Survival, stored_source(&dir.0, &mut storage))?;
+    let first = storage.ok_or("no storage")?;
+    h.game.attach_storage(first.saver(), None, h.now);
+    let name = h.game.players().first().cloned().ok_or("no player")?;
+    let at = place_furnace(&mut h, &model, &name)?;
+    open_block(&mut h, &model, at)?;
+    let r = fill_furnace(&mut h, &name, 5, 0)?;
+    assert_eq!(r.status, status::OK, "{r:?}");
+    h.wait(TICK * 250)?;
+    assert_eq!(h.game.block_name(at), Some("minecraft:lit_furnace"));
+    h.game.shutdown(h.now);
+    drop(h);
+    let stats = first.close();
+    assert_eq!(stats.failed, 0);
+
+    let mut storage = None;
+    let (mut h, model) = joined_with(Mode::Survival, stored_source(&dir.0, &mut storage))?;
+    let second = storage.ok_or("no storage")?;
+    assert_eq!(h.game.block_name(at), Some("minecraft:lit_furnace"));
+    let window = open_block(&mut h, &model, at)?;
+    let ingot = item_id(&h, "minecraft:iron_ingot")?;
+    let raw = item_id(&h, "minecraft:raw_iron")?;
+    let input = furnace_slot(&h, window, 0).ok_or("no input")?;
+    let output = furnace_slot(&h, window, 2).ok_or("no output")?;
+    assert_eq!(input.network_id, raw);
+    assert_eq!(output.network_id, ingot);
+    assert!(output.count >= 1);
+    assert_eq!(input.count + output.count, 5);
+    let lit = h.count(|p| matches!(p, ServerPacket::ContainerSetData(d) if d.window_id == window && d.key == 2 && d.value == 1600));
+    assert_eq!(lit, 1);
+    drop(h);
+    second.close();
+    Ok(())
+}
+
+#[test]
+fn breaking_a_furnace_drops_what_it_holds() -> TestResult {
+    let (mut h, mut model) = joined(Mode::Creative)?;
+    let name = h.game.players().first().cloned().ok_or("no player")?;
+    let at = place_furnace(&mut h, &model, &name)?;
+    open_block(&mut h, &model, at)?;
+    let r = fill_furnace(&mut h, &name, 3, 1)?;
+    assert_eq!(r.status, status::OK, "{r:?}");
+    h.wait(TICK * 5)?;
+    let before = item_adds(&h).len();
+    stand(
+        &mut h,
+        &mut model,
+        &[
+            (PlayerAction::START_BREAK, at),
+            (PlayerAction::PREDICT_DESTROY_BLOCK, at),
+        ],
+    )?;
+    h.wait(TICK * 2)?;
+    assert_eq!(h.game.block_name(at), Some("minecraft:air"));
+    let raw = item_id(&h, "minecraft:raw_iron")?;
+    let adds = item_adds(&h);
+    let dropped: u16 = adds
+        .iter()
+        .skip(before)
+        .filter(|a| a.item.network_id == raw)
+        .map(|a| a.item.count)
+        .sum();
+    assert_eq!(dropped, 3);
+    let closed = h.count(|p| matches!(p, ServerPacket::ContainerClose(c) if c.server_side));
+    assert_eq!(closed, 1);
+    Ok(())
+}
+
+fn creative_id(h: &Harness, name: &str) -> AnyResult<u32> {
+    let item = item_id(h, name)?;
+    h.received
+        .iter()
+        .find_map(|p| match p {
+            ServerPacket::CreativeContent(c) => c
+                .items
+                .iter()
+                .find(|i| i.item.network_id == i32::from(item))
+                .map(|i| i.creative_network_id),
+            _ => None,
+        })
+        .ok_or_else(|| format!("{name} is not in the creative menu").into())
+}
+
+fn craft_cycle(request_id: i32, log: u32, planks: u32, hostile: Option<u32>) -> StackRequest {
+    let mut actions = vec![
+        StackAction::CraftCreative {
+            creative_item_network_id: log,
+            crafts: 1,
+        },
+        StackAction::Place {
+            count: 1,
+            source: created_output(request_id),
+            destination: slot_ref(container::CRAFTING_INPUT, 28, 0),
+        },
+        StackAction::CraftRecipe {
+            recipe_network_id: planks,
+            crafts: 1,
+        },
+        StackAction::Consume {
+            count: 1,
+            source: slot_ref(container::CRAFTING_INPUT, 28, request_id),
+        },
+        StackAction::Destroy {
+            count: 4,
+            source: created_output(request_id),
+        },
+    ];
+    match hostile.map(|n| n % 4) {
+        Some(0) => actions.push(StackAction::CraftRecipe {
+            recipe_network_id: u32::MAX,
+            crafts: 1,
+        }),
+        Some(1) => actions.insert(
+            2,
+            StackAction::Consume {
+                count: 1,
+                source: slot_ref(container::CRAFTING_INPUT, 28, request_id),
+            },
+        ),
+        Some(2) => actions.push(StackAction::Create { results_slot: 9 }),
+        Some(_) => actions.push(StackAction::CraftRecipe {
+            recipe_network_id: planks,
+            crafts: 0,
+        }),
+        None => {}
+    }
+    StackRequest {
+        request_id,
+        actions,
+        filter_strings: Vec::new(),
+        filter_cause: 0,
+    }
+}
+
+#[test]
+fn a_craft_request_flood_stays_within_the_tick_budget_and_hostile_crafts_are_kicked() -> TestResult
+{
+    let (mut h, _) = joined(Mode::Creative)?;
+    h.max_busy = Duration::ZERO;
+    let log = creative_id(&h, "minecraft:oak_log")?;
+    let planks = recipe_id(&h, "minecraft:oak_planks", 4, "minecraft:oak_log")?;
+    let mut next = -1;
+    let mut sent = 0;
+    for _ in 0..60 {
+        let packets: Vec<ClientPacket> = (0..5)
+            .map(|_| {
+                ItemStackRequest {
+                    requests: (0..16)
+                        .map(|_| {
+                            next -= 2;
+                            craft_cycle(next, log, planks, None)
+                        })
+                        .collect(),
+                }
+                .into()
+            })
+            .collect();
+        sent += 80;
+        h.send(&packets)?;
+        h.wait(TICK)?;
+    }
+    let all = responses(&h);
+    let ok = all.iter().filter(|r| r.status == status::OK).count();
+    assert_eq!(
+        ok,
+        sent,
+        "{:?}",
+        all.iter().find(|r| r.status != status::OK)
+    );
+    assert!(h.closed.is_none());
+    assert!(
+        h.max_busy < Duration::from_millis(35),
+        "{:?} for 80 crafts per tick",
+        h.max_busy
+    );
+    let mut round = 0u32;
+    while h.closed.is_none() && round < 200 {
+        let requests = (0..16)
+            .map(|k| {
+                next -= 2;
+                craft_cycle(next, log, planks, (k == 0).then_some(round))
+            })
+            .collect();
+        h.send(&[ItemStackRequest { requests }.into()])?;
+        h.wait(TICK)?;
+        round += 1;
+    }
+    h.run_until(|h| h.closed.is_some(), 4000)?;
+    assert!(round < 50, "{round} rounds before the kick");
+    assert!(h.max_busy < Duration::from_millis(35), "{:?}", h.max_busy);
     Ok(())
 }
