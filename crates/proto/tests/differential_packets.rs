@@ -1665,3 +1665,38 @@ fn crafting_packets_match_gophertunnel() {
         (0, 1, 2)
     );
 }
+
+#[test]
+fn container_packets_match_gophertunnel() {
+    use lesslands_proto::packets::block::{BlockActorData, BlockEvent, block_event};
+    use lesslands_proto::packets::crafting::container_type;
+    use lesslands_proto::packets::inventory::container;
+    let report = run("BlockEvent", |f| BlockEvent {
+        position: f.get("position").block_pos(),
+        event_type: f.get("event_type").i32(),
+        event_data: f.get("event_data").i32(),
+    });
+    assert_eq!(report.cases, 16);
+    let report = run("BlockActorData", |f| BlockActorData {
+        position: f.get("position").block_pos(),
+        nbt: f.get("nbt").hex(),
+    });
+    assert_eq!(report.cases, 12);
+    assert_eq!(block_event::CHANGE_CHEST_STATE, 1);
+    assert_eq!(container_type::CONTAINER, 0);
+    assert_eq!((container::LEVEL_ENTITY, container::BARREL), (7, 58));
+    assert_eq!(
+        (
+            sound_event::CHEST_OPEN,
+            sound_event::CHEST_CLOSED,
+            sound_event::BARREL_OPEN,
+            sound_event::BARREL_CLOSE
+        ),
+        (
+            "chest.open",
+            "chest.closed",
+            "block.barrel.open",
+            "block.barrel.close"
+        )
+    );
+}

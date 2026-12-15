@@ -15,7 +15,7 @@ use super::actor::{
     AddItemActor, EntityMetadata, EntityProperties, MetadataValue, MoveActorAbsolute, RemoveActor,
     SetActorData, SetActorMotion, TakeItemActor,
 };
-use super::block::{LevelEvent, UpdateBlock};
+use super::block::{BlockActorData, BlockEvent, LevelEvent, UpdateBlock};
 use super::chunk::{LevelChunk, NetworkChunkPublisherUpdate};
 use super::common::{BlockPos, ChunkPos, Uuid, Vec2, Vec3};
 use super::crafting::{
@@ -1348,6 +1348,20 @@ fn level_sound_event() -> impl Strategy<Value = LevelSoundEvent> {
         )
 }
 
+fn block_event() -> impl Strategy<Value = BlockEvent> {
+    (block_pos(), any::<i32>(), any::<i32>()).prop_map(|(position, event_type, event_data)| {
+        BlockEvent {
+            position,
+            event_type,
+            event_data,
+        }
+    })
+}
+
+fn block_actor_data() -> impl Strategy<Value = BlockActorData> {
+    (block_pos(), nbt_root()).prop_map(|(position, nbt)| BlockActorData { position, nbt })
+}
+
 fn level_event() -> impl Strategy<Value = LevelEvent> {
     (any::<i32>(), vec3(), any::<i32>()).prop_map(|(event, position, data)| LevelEvent {
         event,
@@ -1942,6 +1956,8 @@ packet_properties! {
     set_actor_data_round_trip: SetActorData = set_actor_data();
     update_block_round_trip: UpdateBlock = update_block();
     level_event_round_trip: LevelEvent = level_event();
+    block_event_round_trip: BlockEvent = block_event();
+    block_actor_data_round_trip: BlockActorData = block_actor_data();
     level_sound_event_round_trip: LevelSoundEvent = level_sound_event();
     add_item_actor_round_trip: AddItemActor = add_item_actor();
     remove_actor_round_trip: RemoveActor = any::<i64>().prop_map(|entity_unique_id| RemoveActor { entity_unique_id });
@@ -2060,6 +2076,7 @@ fn server_bounds(p: &ServerPacket) -> bool {
                 && p.editor_pack_types <= 3
         }
         ServerPacket::JigsawStructureData(p) => p.structure_data.len() <= MAX_LARGE_NBT_LEN,
+        ServerPacket::BlockActorData(p) => p.nbt.len() <= MAX_NBT_LEN,
         ServerPacket::VoxelShapes(p) => {
             p.shapes.len() <= MAX_VOXEL_SHAPES
                 && p.names.len() <= MAX_VOXEL_NAMES
@@ -2177,6 +2194,7 @@ fn server_bounds(p: &ServerPacket) -> bool {
         }
         ServerPacket::NetworkSettings(_)
         | ServerPacket::ContainerSetData(_)
+        | ServerPacket::BlockEvent(_)
         | ServerPacket::Respawn(_)
         | ServerPacket::ActorEvent(_)
         | ServerPacket::RemoveActor(_)
@@ -2266,6 +2284,8 @@ fn server_ids() -> Vec<u32> {
         Text::ID,
         CraftingData::ID,
         ContainerSetData::ID,
+        BlockEvent::ID,
+        BlockActorData::ID,
     ]
 }
 

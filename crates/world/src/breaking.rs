@@ -357,6 +357,9 @@ const TABLE: &[(&str, BreakInfo, Drop)] = &[
         Drop::Item("minecraft:smoker", 1, 1),
     ),
     ("minecraft:crafting_table", hand(2.5, AXE), Drop::Itself),
+    ("minecraft:chest", hand(2.5, AXE), Drop::Itself),
+    ("minecraft:trapped_chest", hand(2.5, AXE), Drop::Itself),
+    ("minecraft:barrel", hand(2.5, AXE), Drop::Itself),
     (
         "minecraft:coal_ore",
         needs(3.0, PICK, 1),
@@ -674,6 +677,8 @@ mod tests {
         assert_eq!(ticks("minecraft:oak_planks", GROUND), Some(60));
         assert_eq!(ticks("minecraft:stone", GROUND), Some(150));
         assert_eq!(ticks("minecraft:cobblestone", GROUND), Some(200));
+        assert_eq!(ticks("minecraft:chest", GROUND), Some(75));
+        assert_eq!(ticks("minecraft:barrel", GROUND), Some(75));
     }
 
     #[test]
@@ -811,6 +816,13 @@ mod tests {
 
     #[test]
     fn drops_follow_the_harvest_rules() {
+        for name in [
+            "minecraft:chest",
+            "minecraft:trapped_chest",
+            "minecraft:barrel",
+        ] {
+            assert_eq!(drop_of(name, "minecraft:stick"), Some((name, 1, 1)));
+        }
         assert_eq!(drop_of("minecraft:stone", "minecraft:stick"), None);
         assert_eq!(drop_of("minecraft:stone", "minecraft:wooden_axe"), None);
         assert_eq!(

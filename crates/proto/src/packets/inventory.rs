@@ -14,11 +14,13 @@ pub mod window {
 
 pub mod container {
     pub const ARMOR: u8 = 6;
+    pub const LEVEL_ENTITY: u8 = 7;
     pub const COMBINED_HOTBAR_AND_INVENTORY: u8 = 12;
     pub const CRAFTING_INPUT: u8 = 13;
     pub const HOTBAR: u8 = 28;
     pub const INVENTORY: u8 = 29;
     pub const OFFHAND: u8 = 34;
+    pub const BARREL: u8 = 58;
     pub const CURSOR: u8 = 59;
     pub const CREATED_OUTPUT: u8 = 60;
 }

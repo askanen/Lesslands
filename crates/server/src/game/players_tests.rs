@@ -39,17 +39,17 @@ use super::{Clock, Game, GameSetup, Mode, TICK, World};
 use crate::persist::Persisting;
 use crate::test_keys::{self, NOW_UNIX};
 
-type AnyResult<T> = Result<T, Box<dyn std::error::Error>>;
-type TestResult = AnyResult<()>;
+pub(super) type AnyResult<T> = Result<T, Box<dyn std::error::Error>>;
+pub(super) type TestResult = AnyResult<()>;
 
 const THRESHOLD: u16 = 256;
-const XUID: u64 = 2_535_400_000_000_077;
+pub(super) const XUID: u64 = 2_535_400_000_000_077;
 const WAIT: Duration = Duration::from_secs(30);
 
-struct TempWorld(PathBuf);
+pub(super) struct TempWorld(pub(super) PathBuf);
 
 impl TempWorld {
-    fn new(name: &str) -> Self {
+    pub(super) fn new(name: &str) -> Self {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
         let path = std::env::temp_dir().join(format!(
@@ -111,18 +111,18 @@ fn decode(message: &[u8]) -> AnyResult<Vec<ServerPacket>> {
     Ok(out)
 }
 
-struct Server {
-    game: Game,
+pub(super) struct Server {
+    pub(super) game: Game,
     storage: Storage,
     base: VerifiedIdentity,
     now: Instant,
-    seen: HashMap<SessionId, Vec<ServerPacket>>,
-    ended: HashMap<SessionId, Vec<ServerPacket>>,
+    pub(super) seen: HashMap<SessionId, Vec<ServerPacket>>,
+    pub(super) ended: HashMap<SessionId, Vec<ServerPacket>>,
     next: u64,
 }
 
 impl Server {
-    fn start(dir: &Path) -> AnyResult<Self> {
+    pub(super) fn start(dir: &Path) -> AnyResult<Self> {
         let states = BlockStates::vanilla()?;
         let generator = FlatGenerator::vanilla(&states)?;
         let spawn = generator.spawn();
@@ -238,7 +238,7 @@ impl Server {
         }
     }
 
-    fn step(&mut self) -> TestResult {
+    pub(super) fn step(&mut self) -> TestResult {
         self.settle()?;
         self.now += TICK;
         let clock = self.clock();
@@ -246,7 +246,7 @@ impl Server {
         self.collect()
     }
 
-    fn send(&mut self, id: SessionId, packet: ClientPacket) -> TestResult {
+    pub(super) fn send(&mut self, id: SessionId, packet: ClientPacket) -> TestResult {
         let bytes = message(packet, true)?;
         let clock = self.clock();
         self.game.handle_event(
@@ -259,7 +259,7 @@ impl Server {
         self.collect()
     }
 
-    fn until(&mut self, mut done: impl FnMut(&Self) -> bool) -> TestResult {
+    pub(super) fn until(&mut self, mut done: impl FnMut(&Self) -> bool) -> TestResult {
         for _ in 0..400 {
             if done(self) {
                 return Ok(());
@@ -269,7 +269,7 @@ impl Server {
         Err("condition not reached".into())
     }
 
-    fn packets(&self, id: SessionId) -> &[ServerPacket] {
+    pub(super) fn packets(&self, id: SessionId) -> &[ServerPacket] {
         self.seen.get(&id).map_or(&[], Vec::as_slice)
     }
 
@@ -329,7 +329,7 @@ impl Server {
         Ok(id)
     }
 
-    fn join(&mut self, xuid: u64) -> AnyResult<(SessionId, StartGame)> {
+    pub(super) fn join(&mut self, xuid: u64) -> AnyResult<(SessionId, StartGame)> {
         let id = self.login(xuid)?;
         self.until(|s| {
             s.ended.contains_key(&id)
@@ -369,7 +369,7 @@ impl Server {
         Ok((id, start))
     }
 
-    fn leave(&mut self, id: SessionId) -> TestResult {
+    pub(super) fn leave(&mut self, id: SessionId) -> TestResult {
         let clock = self.clock();
         self.game.handle_event(
             NetEvent::Disconnected {
@@ -381,7 +381,7 @@ impl Server {
         self.collect()
     }
 
-    fn stop(mut self) -> AnyResult<lesslands_storage::Stats> {
+    pub(super) fn stop(mut self) -> AnyResult<lesslands_storage::Stats> {
         self.game.shutdown(self.now);
         self.collect()?;
         drop(self.game);
@@ -405,7 +405,7 @@ impl Server {
         })
     }
 
-    fn walk(&mut self, id: SessionId, ticks: u64) -> TestResult {
+    pub(super) fn walk(&mut self, id: SessionId, ticks: u64) -> TestResult {
         let states = BlockStates::vanilla()?;
         let generator = FlatGenerator::vanilla(&states)?;
         let mut region = Region::whole_world(256);

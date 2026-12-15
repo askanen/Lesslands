@@ -5,6 +5,10 @@ use crate::packet::Packet;
 
 pub mod sound_event {
     pub const PLACE: &str = "place";
+    pub const CHEST_OPEN: &str = "chest.open";
+    pub const CHEST_CLOSED: &str = "chest.closed";
+    pub const BARREL_OPEN: &str = "block.barrel.open";
+    pub const BARREL_CLOSE: &str = "block.barrel.close";
 }
 
 #[derive(Debug, Clone, PartialEq)]

@@ -173,6 +173,23 @@ impl<B: Blocks + ?Sized> Ctx<'_, '_, B> {
         with(self.w.states, base, overrides).ok_or(Refusal::NoState)
     }
 
+    fn facing_all(&self, pos: BlockPos) -> Face {
+        let eye = self.actor.eye;
+        let near = (f64::from(eye.x).floor() - f64::from(pos.x)).abs() < 2.0
+            && (f64::from(eye.z).floor() - f64::from(pos.z)).abs() < 2.0;
+        if near {
+            let y = f64::from(eye.y);
+            let base = f64::from(pos.y);
+            if y - base > 2.0 {
+                return Face::Up;
+            }
+            if base - y > 0.0 {
+                return Face::Down;
+            }
+        }
+        self.direction().opposite().face()
+    }
+
     fn top_half(&self, face: Face) -> bool {
         face == Face::Down || (self.req.click.y > 0.5 && face != Face::Up)
     }
@@ -335,6 +352,24 @@ impl<B: Blocks + ?Sized> Ctx<'_, '_, B> {
                 "minecraft:cardinal_direction",
                 Value::Text(self.direction().rotate_left().name()),
             )]),
+            Kind::FacingAll => {
+                let (pos, _) = self.first_replaceable()?;
+                let face = self.facing_all(pos);
+                let index = Face::ALL.iter().position(|f| *f == face).unwrap_or(0);
+                Ok(vec![(
+                    pos,
+                    self.state(
+                        entry.base,
+                        &[
+                            (
+                                "facing_direction",
+                                Value::Int(i32::try_from(index).unwrap_or(0)),
+                            ),
+                            ("open_bit", Value::Bit(false)),
+                        ],
+                    )?,
+                )])
+            }
         }
     }
 
